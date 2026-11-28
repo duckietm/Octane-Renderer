@@ -142,15 +142,14 @@ the cherry-pick), not the parser side. Document any future
 trailing-int extension in this same place so the next reader doesn't
 re-introduce a bytesAvailable guard "for safety".
 
-**Profile picture pose** (Polaris): inside the `type === 1` (user) branch,
-right after `badgesRank`, `RoomUnitParser` reads three more unconditional
-ints, `avatarDirection` / `avatarOffsetX` / `avatarOffsetY`. Polaris'
-`RoomUsersComposer` writes them in both user paths (bots and pets do not
-carry them), so this renderer needs a Polaris build that sends them. The
-same three ints are optional trailing fields of `RoomUnitInfoParser` (UNIT_INFO,
-per-field ternaries like the rest of that parser) and `UserProfileParser`,
-and trail `RoomUnitBackgroundComposer` (direction `KEEP_PROFILE_AVATAR_POSE`
-keeps the saved pose).
+**Profile picture pose** (Polaris): NOT inside the user records. `RoomUsersComposer` writes one block after the last
+record: a count, then per user its room unit id (`roomIndex`), direction, offset x and offset y; `RoomUnitParser` reads it
+behind `if(!wrapper.bytesAvailable) return true;` (safe there: it is the end of the packet, not the middle of a loop) and
+matches users by `roomIndex`. A server without the block leaves the default pose (2, 0, 0); a renderer without it leaves the
+block unread. (The first version read three ints inside each user record, and a hotel whose server was older than its
+renderer lost the whole room roster to "Error parsing message 374".) The same three ints are optional trailing fields of
+`RoomUnitInfoParser` (UNIT_INFO, per-field ternaries like the rest of that parser) and `UserProfileParser`, and trail
+`RoomUnitBackgroundComposer` (direction `KEEP_PROFILE_AVATAR_POSE` keeps the saved pose).
 
 ### Dropped dead code: `sendWhisperGroupMessage`
 

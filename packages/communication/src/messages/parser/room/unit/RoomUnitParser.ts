@@ -86,10 +86,6 @@ export class RoomUnitParser implements IMessageParser
                 user.displayOrder = wrapper.readString();
                 // Always sent per user; a bytesAvailable guard would misread the next record.
                 user.badgesRank = wrapper.readInt();
-                // The avatar's pose in the profile picture, also always sent per user (unguarded, see above).
-                user.avatarDirection = wrapper.readInt();
-                user.avatarOffsetX = wrapper.readInt();
-                user.avatarOffsetY = wrapper.readInt();
             }
 
             else if(type === 2)
@@ -165,6 +161,28 @@ export class RoomUnitParser implements IMessageParser
             user.borderId = wrapper.readInt();
 
             i++;
+        }
+
+        // Polaris appends the profile picture pose of the users after the last record: a count, then per user its room
+        // index, direction and offsets. Behind every record it can be optional: a server without it ends the packet here
+        // and the users keep the default pose, a renderer without it leaves the block unread.
+        if(!wrapper.bytesAvailable) return true;
+
+        const totalPoses = wrapper.readInt();
+
+        for(let j = 0; j < totalPoses; j++)
+        {
+            const roomIndex = wrapper.readInt();
+            const direction = wrapper.readInt();
+            const offsetX = wrapper.readInt();
+            const offsetY = wrapper.readInt();
+            const user = this._users.find(entry => (entry.roomIndex === roomIndex) && (entry.userType === RoomObjectType.USER));
+
+            if(!user) continue;
+
+            user.avatarDirection = direction;
+            user.avatarOffsetX = offsetX;
+            user.avatarOffsetY = offsetY;
         }
 
         return true;
