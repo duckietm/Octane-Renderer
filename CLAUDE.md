@@ -151,6 +151,11 @@ renderer lost the whole room roster to "Error parsing message 374".) The same th
 `RoomUnitInfoParser` (UNIT_INFO, per-field ternaries like the rest of that parser) and `UserProfileParser`, and trail
 `RoomUnitBackgroundComposer` (direction `KEEP_PROFILE_AVATAR_POSE` keeps the saved pose).
 
+### `GetDesiredResolution(maxResolution?)`
+
+`packages/utils/src/DprRenderingMode.ts` takes an optional whole-number cap (ignored when missing, not finite or below 1). The
+client passes `room.render.handheld.max_resolution` on phones only; without an argument the answer is unchanged.
+
 ### Dropped dead code: `sendWhisperGroupMessage`
 
 `IRoomSession.sendWhisperGroupMessage(userId)` referenced a
