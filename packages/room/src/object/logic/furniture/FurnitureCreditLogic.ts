@@ -4,6 +4,24 @@ import { FurnitureLogic } from './FurnitureLogic';
 
 export class FurnitureCreditLogic extends FurnitureLogic
 {
+    /**
+     * What the server pays for a credit furni: the number after `CF_` or `CFC_` in its type
+     * (`CFC_200_moneybag` is worth 200). Null when the type carries no such number, as for
+     * `CF_diamond_<amount>`, which pays diamonds.
+     */
+    public static creditValueFromType(type: string): number | null
+    {
+        if(!type || type.includes('_diamond_')) return null;
+
+        const match = type.match(/^CFC?_(\d+)(?:_|$)/);
+
+        if(!match) return null;
+
+        const value = parseInt(match[1], 10);
+
+        return Number.isSafeInteger(value) ? value : null;
+    }
+
     public getEventTypes(): string[]
     {
         const types = [
@@ -17,11 +35,15 @@ export class FurnitureCreditLogic extends FurnitureLogic
     {
         super.initialize(asset);
 
-        let creditValue = 0;
+        // The server pays by the type's name, so that number wins; the asset's own value only
+        // stands in for a type that carries none. Many converted assets lack it or disagree.
+        let creditValue = FurnitureCreditLogic.creditValueFromType(this.object?.type);
 
-        if(asset.logic)
+        if(creditValue === null)
         {
-            if(asset.logic.credits && (asset.logic.credits !== '') && (asset.logic.credits.length > 0)) creditValue = parseInt(asset.logic.credits);
+            const assetValue = parseInt(asset?.logic?.credits ?? '', 10);
+
+            creditValue = Number.isFinite(assetValue) ? assetValue : 0;
         }
 
         this.object.model.setValue(RoomObjectVariable.FURNITURE_CREDIT_VALUE, creditValue);
