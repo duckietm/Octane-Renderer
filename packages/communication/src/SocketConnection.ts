@@ -945,7 +945,9 @@ export class SocketConnection implements IConnection
 
         catch (e)
         {
-            OctaneLogger.error('Error parsing message', e, events[0].constructor.name);
+            // The header names the packet in a minified build too (the class name does not): the server's composer with this id
+            // writes something other than what this parser reads, usually a server and a renderer from different releases.
+            OctaneLogger.error(`Error parsing message ${ wrapper.header } (${ events[0].constructor.name })`, e);
 
             return null;
         }
