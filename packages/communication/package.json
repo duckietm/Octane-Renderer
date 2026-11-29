@@ -13,7 +13,7 @@
     "@octane/configuration": "1.0.0",
     "@octane/events": "1.0.0",
     "@octane/utils": "1.0.0",
-    "@thumbmarkjs/thumbmarkjs": "^1.11.0",
+    "@thumbmarkjs/thumbmarkjs": "^1.13.0",
     "pako": "^3.0.3",
     "pixi.js": "^8.23.0"
   },
