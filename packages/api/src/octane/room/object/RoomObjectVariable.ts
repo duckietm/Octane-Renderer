@@ -54,6 +54,8 @@ export class RoomObjectVariable
     public static FURNITURE_CRACKABLE_HITS: string = 'furniture_crackable_hits';
     public static FURNITURE_CRACKABLE_TARGET: string = 'furniture_crackable_target';
     public static FURNITURE_CREDIT_VALUE: string = 'furniture_credit_value';
+    /** The currency a credit furni pays in, numbered as activity points: -1 credits, 0 duckets, 5 diamonds. */
+    public static FURNITURE_CREDIT_CURRENCY: string = 'furniture_credit_currency';
     public static FURNITURE_NFT_CREDIT: string = 'furniture_nft_credit';
     public static FURNITURE_DATA: string = 'furniture_data';
     public static FURNITURE_ITEMDATA: string = 'furniture_itemdata';
