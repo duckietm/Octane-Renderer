@@ -46,6 +46,28 @@ describe('DprRenderingMode', () =>
         expect(GetDesiredResolution()).toBe(1);
     });
 
+    it('caps the resolution at a whole-number maximum when one is given', () =>
+    {
+        withDpr(3);
+        expect(GetDesiredResolution(2)).toBe(2);
+        expect(GetDesiredResolution(2.9)).toBe(2);
+        expect(GetDesiredResolution(4)).toBe(3);
+        withDpr(2.625);
+        expect(GetDesiredResolution(2)).toBe(2);
+        withDpr(1);
+        expect(GetDesiredResolution(2)).toBe(1);
+    });
+
+    it('ignores a missing, invalid or below-1 maximum', () =>
+    {
+        withDpr(3);
+        expect(GetDesiredResolution(undefined)).toBe(3);
+        expect(GetDesiredResolution(0)).toBe(3);
+        expect(GetDesiredResolution(0.5)).toBe(3);
+        expect(GetDesiredResolution(Number.NaN)).toBe(3);
+        expect(GetDesiredResolution(Number.POSITIVE_INFINITY)).toBe(3);
+    });
+
     it('keeps nearest-neighbour texture sampling', () =>
     {
         withDpr(1.25);
