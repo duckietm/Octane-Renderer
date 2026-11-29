@@ -1,6 +1,6 @@
 import { RoomObjectVariable } from '@octane/api';
 import { describe, expect, it } from 'vitest';
-import { CREDIT_FURNI_CREDITS, CREDIT_FURNI_DIAMONDS, CREDIT_FURNI_DUCKETS, FurnitureCreditLogic } from './FurnitureCreditLogic';
+import { CREDIT_FURNI_CREDITS, CREDIT_FURNI_CURRENCY_NAMES, CREDIT_FURNI_DIAMONDS, CREDIT_FURNI_DUCKETS, FurnitureCreditLogic } from './FurnitureCreditLogic';
 
 const initialized = (type: string, credits?: string): Map<string, unknown> =>
 {
@@ -61,5 +61,23 @@ describe('FurnitureCreditLogic', () =>
     {
         expect(valueShownFor('credit_furni_custom', '75')).toBe(75);
         expect(valueShownFor('credit_furni_custom')).toBe(0);
+    });
+    it('reads the currency a word after the amount names, for any other type', () =>
+    {
+        expect(FurnitureCreditLogic.redeemFromType('BCL_1000_belcredits')).toEqual({ currency: CREDIT_FURNI_CREDITS, amount: 1000 });
+        expect(FurnitureCreditLogic.redeemFromType('XX_50_diamonds')).toEqual({ currency: CREDIT_FURNI_DIAMONDS, amount: 50 });
+        expect(FurnitureCreditLogic.redeemFromType('XX_20_Duckets')).toEqual({ currency: CREDIT_FURNI_DUCKETS, amount: 20 });
+        expect(FurnitureCreditLogic.redeemFromType('XX_15_pixel_bag')).toEqual({ currency: CREDIT_FURNI_DUCKETS, amount: 15 });
+        expect(FurnitureCreditLogic.redeemFromType('XX_10_gold_shells', { ...CREDIT_FURNI_CURRENCY_NAMES, shell: 4 })).toEqual({ currency: 4, amount: 10 });
+        expect(FurnitureCreditLogic.redeemFromType('XX_10_gold_shells')).toBeNull();
+        expect(FurnitureCreditLogic.redeemFromType('BCL_500_goldb7r')).toBeNull();
+        expect(FurnitureCreditLogic.redeemFromType('BCL_0_belcredits')).toBeNull();
+        expect(FurnitureCreditLogic.redeemFromType('CFC_ddiamond_250')).toBeNull();
+    });
+
+    it('shows a belcredits furni as the credits its name says', () =>
+    {
+        expect(valueShownFor('BCL_1000_belcredits')).toBe(1000);
+        expect(currencyFor('BCL_1000_belcredits')).toBe(CREDIT_FURNI_CREDITS);
     });
 });
