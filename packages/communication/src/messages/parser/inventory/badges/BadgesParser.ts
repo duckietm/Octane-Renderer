@@ -1,6 +1,7 @@
 ﻿import { IAdvancedMap, IMessageDataWrapper, IMessageParser } from '@octane/api';
 import { AdvancedMap, BinaryReader } from '@octane/utils';
 import { EvaWireDataWrapper } from '../../../../codec/evawire/EvaWireDataWrapper';
+import { placeWornBadges } from './placeWornBadges';
 
 /** One badge as the inventory badges packet carries it. */
 export interface IBadgeDetail
@@ -103,11 +104,17 @@ export class BadgesParser implements IMessageParser
 
             if(activeCount < 0 || (typeof wrapper.remainingBytes === 'number' && activeCount > Math.floor(wrapper.remainingBytes / 6))) return null;
 
+            const worn: { slotId: number; badgeCode: string }[] = [];
+
             for(let index = 0; index < activeCount; index++)
             {
-                wrapper.readInt(); // Equipped slot precedes each badge code.
-                active.push(this.readBadgeCode(wrapper));
+                const slotId = wrapper.readInt();
+
+                worn.push({ slotId, badgeCode: this.readBadgeCode(wrapper) });
             }
+
+            // By slot, gaps kept: the codes in arrival order would close the gaps of the layout the user chose.
+            active.push(...placeWornBadges(worn));
 
             if(wrapper.bytesAvailable || (typeof wrapper.remainingBytes === 'number' && wrapper.remainingBytes !== 0)) return null;
 

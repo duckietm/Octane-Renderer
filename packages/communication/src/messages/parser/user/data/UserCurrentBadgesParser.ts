@@ -1,4 +1,5 @@
 import { IMessageDataWrapper, IMessageParser } from '@octane/api';
+import { placeWornBadges } from '../../inventory/badges/placeWornBadges';
 
 export interface IUserCurrentBadgeData
 {
@@ -44,11 +45,13 @@ export class UserCurrentBadgesParser implements IMessageParser
             const ownerCount = wrapper.readInt();
             const badgeRarityId = wrapper.readInt();
 
-            this._badges.push(badgeCode);
             this._badgeDetails.push({ slotId, badgeCode, ownerCount, badgeRarityId });
 
             totalBadges--;
         }
+
+        // By slot, gaps kept: a badge worn in slot 3 alone stays in the third place.
+        this._badges = placeWornBadges(this._badgeDetails);
 
         return true;
     }
@@ -58,6 +61,7 @@ export class UserCurrentBadgesParser implements IMessageParser
         return this._userId;
     }
 
+    /** The worn codes by slot (slot 1 at index 0), '' for an empty slot. */
     public get badges(): string[]
     {
         return this._badges;
