@@ -232,3 +232,30 @@ describe('ConfigurationManager.registerDefaults', () =>
         expect(manager.getValue('__proto__.polluted', 'fallback')).toBe('fallback');
     });
 });
+
+describe('ConfigurationManager %timestamp%', () =>
+{
+    it('gives gamedata addresses one fixed value instead of the current time, so the browser can keep the files', () =>
+    {
+        const manager = new ConfigurationManager();
+
+        manager.parseConfiguration({ 'gamedata.url': 'https://hotel.example/gamedata', 'furnidata.url': '${gamedata.url}/FurnitureData.json?t=%timestamp%' });
+
+        const first = manager.getValue<string>('furnidata.url');
+
+        expect(first).toBe('https://hotel.example/gamedata/FurnitureData.json?t=1');
+        expect(manager.getValue<string>('furnidata.url')).toBe(first);
+        expect(manager.interpolate('${gamedata.url}/ExternalTexts.json?t=%timestamp%')).toBe('https://hotel.example/gamedata/ExternalTexts.json?t=1');
+    });
+
+    it('uses gamedata.version when the hotel sets one, also when it comes after the address', () =>
+    {
+        const manager = new ConfigurationManager();
+
+        manager.parseConfiguration({ 'furnidata.url': '/gamedata/FurnitureData.json?t=%timestamp%' });
+        manager.parseConfiguration({ 'gamedata.version': '2026-12 b' });
+
+        expect(manager.getValue<string>('furnidata.url')).toBe('/gamedata/FurnitureData.json?t=2026-12%20b');
+        expect(manager.interpolate('/gamedata/FigureMap.json?t=%timestamp%')).toBe('/gamedata/FigureMap.json?t=2026-12%20b');
+    });
+});
