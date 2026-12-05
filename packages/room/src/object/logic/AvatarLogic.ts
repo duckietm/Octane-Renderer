@@ -1,7 +1,7 @@
 
 import { AvatarAction, IRoomGeometry, IRoomObjectModel, IVector3D, MouseEventType, RoomObjectVariable } from '@octane/api';
 import { RoomObjectFurnitureActionEvent, RoomObjectMouseEvent, RoomObjectMoveEvent, RoomSpriteMouseEvent } from '@octane/events';
-import { GetTickerTime, Vector3d } from '@octane/utils';
+import { GetLiveTickerTime, GetTickerTime, Vector3d } from '@octane/utils';
 import { ObjectAvatarBlockedUpdateMessage, ObjectAvatarCarryObjectUpdateMessage, ObjectAvatarChatUpdateMessage, ObjectAvatarDanceUpdateMessage, ObjectAvatarEffectUpdateMessage, ObjectAvatarExpressionUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarFlatControlUpdateMessage, ObjectAvatarGestureUpdateMessage, ObjectAvatarHabbiconUpdateMessage, ObjectAvatarMutedUpdateMessage, ObjectAvatarOwnMessage, ObjectAvatarPlayerValueUpdateMessage, ObjectAvatarPlayingGameUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarSelectedMessage, ObjectAvatarSignUpdateMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarTypingUpdateMessage, ObjectAvatarUpdateMessage, ObjectAvatarUseObjectUpdateMessage, ObjectFurnitureHighlightUpdateMessage, ObjectFurnitureTransparencyUpdateMessage, RoomObjectUpdateMessage } from '../../messages';
 import { HabbiconAssetManager } from '../visualization/avatar/additions/HabbiconAssetManager';
 import { MovingObjectLogic } from './MovingObjectLogic';
@@ -311,7 +311,7 @@ export class AvatarLogic extends MovingObjectLogic
         {
             model.setValue(RoomObjectVariable.FIGURE_TALK, 1);
 
-            this._talkingEndTimestamp = (this.time + (message.numberOfWords * 1000));
+            this._talkingEndTimestamp = (GetLiveTickerTime(this.time) + (message.numberOfWords * 1000));
 
             return;
         }
@@ -357,7 +357,7 @@ export class AvatarLogic extends MovingObjectLogic
         {
             model.setValue(RoomObjectVariable.FIGURE_GESTURE, message.gesture);
 
-            this._gestureEndTimestamp = (this.time + 3000);
+            this._gestureEndTimestamp = (GetLiveTickerTime(this.time) + 3000);
 
             return;
         }
@@ -368,7 +368,7 @@ export class AvatarLogic extends MovingObjectLogic
 
             this._animationEndTimestamp = AvatarAction.getExpressionTimeout(model.getValue<number>(RoomObjectVariable.FIGURE_EXPRESSION));
 
-            if(this._animationEndTimestamp > -1) this._animationEndTimestamp += this.time;
+            if(this._animationEndTimestamp > -1) this._animationEndTimestamp += GetLiveTickerTime(this.time);
 
             return;
         }
@@ -385,7 +385,7 @@ export class AvatarLogic extends MovingObjectLogic
             model.setValue(RoomObjectVariable.FIGURE_SLEEP, message.isSleeping ? 1 : 0);
 
             if(message.isSleeping) this._blinkingStartTimestamp = -1;
-            else this._blinkingStartTimestamp = (this.time + this.randomBlinkStartTimestamp());
+            else this._blinkingStartTimestamp = (GetLiveTickerTime(this.time) + this.randomBlinkStartTimestamp());
 
             return;
         }
@@ -394,14 +394,14 @@ export class AvatarLogic extends MovingObjectLogic
         {
             model.setValue(RoomObjectVariable.FIGURE_NUMBER_VALUE, message.value);
 
-            this._numberValueEndTimestamp = (this.time + 3000);
+            this._numberValueEndTimestamp = (GetLiveTickerTime(this.time) + 3000);
 
             return;
         }
 
         if(message instanceof ObjectAvatarHabbiconUpdateMessage)
         {
-            const now = this.time;
+            const now = GetLiveTickerTime(this.time);
 
             model.setValue(RoomObjectVariable.FIGURE_HABBICON, message.habbiconId);
             model.setValue(RoomObjectVariable.FIGURE_HABBICON_TRIGGER_SEQUENCE, now);
@@ -431,7 +431,7 @@ export class AvatarLogic extends MovingObjectLogic
             }
             else
             {
-                this._carryObjectStartTimestamp = this.time;
+                this._carryObjectStartTimestamp = GetLiveTickerTime(this.time);
 
                 if(message.itemType < AvatarLogic.MAX_HAND_ID)
                 {
@@ -459,7 +459,7 @@ export class AvatarLogic extends MovingObjectLogic
         {
             model.setValue(RoomObjectVariable.FIGURE_SIGN, message.signType);
 
-            this._signEndTimestamp = (this.time + 5000);
+            this._signEndTimestamp = (GetLiveTickerTime(this.time) + 5000);
 
             return;
         }
@@ -560,19 +560,19 @@ export class AvatarLogic extends MovingObjectLogic
     {
         if(effect === AvatarLogic.EFFECT_TYPE_SPLASH)
         {
-            this._effectChangeTimeStamp = (GetTickerTime() + AvatarLogic.EFFECT_SPLASH_LENGTH);
+            this._effectChangeTimeStamp = (GetLiveTickerTime() + AvatarLogic.EFFECT_SPLASH_LENGTH);
             this._newEffect = AvatarLogic.EFFECT_TYPE_SWIM;
         }
 
         else if(effect === AvatarLogic.EFFECT_TYPE_SPLASH_DARK)
         {
-            this._effectChangeTimeStamp = (GetTickerTime() + AvatarLogic.EFFECT_SPLASH_LENGTH);
+            this._effectChangeTimeStamp = (GetLiveTickerTime() + AvatarLogic.EFFECT_SPLASH_LENGTH);
             this._newEffect = AvatarLogic.EFFECT_TYPE_SWIM_DARK;
         }
 
         else if(model.getValue<number>(RoomObjectVariable.FIGURE_EFFECT) === AvatarLogic.EFFECT_TYPE_SWIM)
         {
-            this._effectChangeTimeStamp = (GetTickerTime() + AvatarLogic.EFFECT_SPLASH_LENGTH);
+            this._effectChangeTimeStamp = (GetLiveTickerTime() + AvatarLogic.EFFECT_SPLASH_LENGTH);
             this._newEffect = effect;
 
             effect = AvatarLogic.EFFECT_TYPE_SPLASH;
@@ -580,7 +580,7 @@ export class AvatarLogic extends MovingObjectLogic
 
         else if(model.getValue<number>(RoomObjectVariable.FIGURE_EFFECT) === AvatarLogic.EFFECT_TYPE_SWIM_DARK)
         {
-            this._effectChangeTimeStamp = (GetTickerTime() + AvatarLogic.EFFECT_SPLASH_LENGTH);
+            this._effectChangeTimeStamp = (GetLiveTickerTime() + AvatarLogic.EFFECT_SPLASH_LENGTH);
             this._newEffect = effect;
 
             effect = AvatarLogic.EFFECT_TYPE_SPLASH_DARK;
@@ -593,7 +593,7 @@ export class AvatarLogic extends MovingObjectLogic
 
         else
         {
-            this._effectChangeTimeStamp = (GetTickerTime() + delay);
+            this._effectChangeTimeStamp = (GetLiveTickerTime() + delay);
             this._newEffect = effect;
 
             return;
