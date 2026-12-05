@@ -214,12 +214,12 @@ export class RoomSession implements IRoomSession
         GetCommunication().connection.send(new RoomUsersClassificationMessageComposer(userClassType));
     }
 
-    public updateMoodlightData(id: number, effectId: number, color: number, brightness: number, apply: boolean): void
+    public updateMoodlightData(id: number, effectId: number, color: number, brightness: number, apply: boolean, keepLights: boolean = false): void
     {
         let colorString = '000000' + color.toString(16).toUpperCase();
         colorString = '#' + colorString.substring((colorString.length - 6));
 
-        GetCommunication().connection.send(new MoodlightSettingsSaveComposer(id, effectId, colorString, brightness, apply));
+        GetCommunication().connection.send(new MoodlightSettingsSaveComposer(id, effectId, colorString, brightness, apply, keepLights));
     }
 
     public toggleMoodlightState(): void

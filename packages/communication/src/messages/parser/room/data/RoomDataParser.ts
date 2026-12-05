@@ -14,6 +14,8 @@ export class RoomDataParser
     public static PASSWORD_STATE = 2;
     public static INVISIBLE_STATE = 3;
     public static NOOB_STATE = 4;
+    /** Polaris (Habbo build 116): only the owner's friends, whoever has rights and staff get in; the room stays listed. */
+    public static FRIENDS_ONLY_STATE = 7;
 
     private _roomId: number;
     private _roomName: string;

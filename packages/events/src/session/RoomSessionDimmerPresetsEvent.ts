@@ -16,9 +16,9 @@ export class RoomSessionDimmerPresetsEvent extends RoomSessionEvent
         this._presets = [];
     }
 
-    public storePreset(id: number, type: number, color: number, brightness: number): void
+    public storePreset(id: number, type: number, color: number, brightness: number, keepLights: boolean = false): void
     {
-        this._presets[(id - 1)] = new RoomSessionDimmerPresetsEventPresetItem(id, type, color, brightness);
+        this._presets[(id - 1)] = new RoomSessionDimmerPresetsEventPresetItem(id, type, color, brightness, keepLights);
     }
 
     public getPreset(id: number): RoomSessionDimmerPresetsEventPresetItem

@@ -795,4 +795,6 @@ export class IncomingHeader
     public static PLUGIN_CHANNEL_MESSAGE = 10200;
     // Bot dialogues in the bot menu (ours), 10210-10219.
     public static BOT_DIALOGUE = 10210;
+    public static PET_RENAME_RESULT = 10301;
+    public static TELEPORT_RELINK_RESULT = 10303;
 }

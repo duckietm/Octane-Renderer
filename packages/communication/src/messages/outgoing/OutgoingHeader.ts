@@ -838,4 +838,6 @@ export class OutgoingHeader
     // Bot dialogues in the bot menu (ours), 10210-10219.
     public static BOT_DIALOGUE_OPEN = 10211;
     public static BOT_DIALOGUE_CHOOSE = 10212;
+    public static RENAME_PET = 10300;
+    public static RELINK_TELEPORT = 10302;
 }

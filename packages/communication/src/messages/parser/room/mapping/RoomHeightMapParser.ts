@@ -6,19 +6,26 @@ export class RoomHeightMapParser implements IMessageParser
     private _height: number;
     private _heights: number[];
 
+    /**
+     * A tile of the stacking height map: -1 is no tile; otherwise the low 15 bits are the height x 256 and bit 15
+     * (Habbo's room.stacking_blocked_mask_bit) marks a tile nothing may be stacked on. The value arrives as a
+     * signed short, so a blocked tile is negative.
+     */
+    public static readonly STACKING_BLOCKED_BIT = 0x8000;
+
     public static decodeTileHeight(height: number): number
     {
-        return ((height < 0) ? -1 : ((height & 16383) / 0x0100));
+        return (!RoomHeightMapParser.decodeIsRoomTile(height) ? -1 : ((height & (RoomHeightMapParser.STACKING_BLOCKED_BIT - 1)) / 0x0100));
     }
 
     public static decodeIsStackingBlocked(height: number): boolean
     {
-        return !!(height & 0x4000);
+        return !RoomHeightMapParser.decodeIsRoomTile(height) || !!(height & RoomHeightMapParser.STACKING_BLOCKED_BIT);
     }
 
     public static decodeIsRoomTile(height: number): boolean
     {
-        return height >= 0;
+        return (height !== -1);
     }
 
     public getTileHeight(x: number, y: number): number

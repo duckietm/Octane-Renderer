@@ -4,9 +4,11 @@
     private _type: number;
     private _color: number;
     private _brightness: number;
+    private _keepLights: boolean;
 
-    constructor(id: number, type: number, color: number, brightness: number)
+    constructor(id: number, type: number, color: number, brightness: number, keepLights: boolean = false)
     {
+        this._keepLights = keepLights;
         this._id = id;
         this._type = type;
         this._color = color;
@@ -31,5 +33,11 @@
     public get brightness(): number
     {
         return this._brightness;
+    }
+
+    /** The room is coloured but its furniture lights are left unchanged. */
+    public get keepLights(): boolean
+    {
+        return this._keepLights;
     }
 }

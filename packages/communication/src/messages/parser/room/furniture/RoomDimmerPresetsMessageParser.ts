@@ -3,7 +3,8 @@ import { RoomDimmerPresetsMessageData } from './RoomDimmerPresetsMessageData';
 
 /**
  * The dimmer presets (AIR `?_-J2Y?/?_-DL?`): preset count, selected preset, the presets, then whether the dimmer
- * is on and its item id. The tail is read only when the server sent it.
+ * is on and its item id, then (Polaris) a count and per preset whether it keeps the furniture lights unchanged.
+ * Each tail is read only when the server sent it.
  */
 export class RoomDimmerPresetsMessageParser implements IMessageParser
 {
@@ -49,6 +50,18 @@ export class RoomDimmerPresetsMessageParser implements IMessageParser
 
         this._isOn = wrapper.readBoolean();
         this._itemId = wrapper.readInt();
+
+        // Polaris' tail: per preset whether it keeps the furniture lights unchanged.
+        if(!wrapper.bytesAvailable) return true;
+
+        const flags = wrapper.readInt();
+
+        for(let i = 0; i < flags; i++)
+        {
+            const keepLights = wrapper.readBoolean();
+
+            if(this._presets[i]) this._presets[i].keepLights = keepLights;
+        }
 
         return true;
     }

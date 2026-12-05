@@ -28,3 +28,4 @@ export * from './toner';
 export * from './wall';
 export * from './youtube';
 export * from './RecolorFurniComposer';
+export * from './RelinkTeleportComposer';

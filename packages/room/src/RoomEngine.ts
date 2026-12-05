@@ -1,5 +1,5 @@
 import { IFurnitureStackingHeightMap, IGetImageListener, IImageResult, ILegacyWallGeometry, IObjectData, IPetColorResult, IPlaneDrawingData, IPetCustomPart, IRoomAreaSelectionManager, IRoomContentListener, IRoomContentLoader, IRoomCreator, IRoomEngine, IRoomEngineServices, IRoomGeometry, IRoomInstance, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectModel, IRoomObjectVariableFxEntry, IRoomObjectVisualization, IRoomRenderer, IRoomRenderingCanvas, IRoomSessionManager, ISelectedRoomObjectData, ISessionDataManager, ITileObjectMap, IUpdateReceiver, IVector3D, LegacyDataType, MouseEventType, ObjectDataFactory, PetFigureData, RoomControllerLevel, RoomObjectCategory, RoomObjectOperationType, RoomObjectUserType, RoomObjectVariable, ToolbarIconEnum } from '@octane/api';
-import { GetCommunication, RenderRoomMessageComposer, RenderRoomThumbnailMessageComposer } from '@octane/communication';
+import { GetCommunication, RenderRoomMessageComposer, RenderRoomThumbnailMessageComposer, RoomUnitLookComposer } from '@octane/communication';
 import { GetAssetManager } from '@octane/assets';
 import { GetAvatarRenderManager } from '@octane/avatar';
 import { GetConfiguration } from '@octane/configuration';
@@ -7,6 +7,7 @@ import { BadgeImageReadyEvent, GetEventDispatcher, OctaneToolbarAnimateIconEvent
 import { GetRoomSessionManager, GetSessionDataManager } from '@octane/session';
 import { FurniId, GetRenderer, GetTexturePool, GetTickerTime, OctaneLogger, NumberBank, TextureUtils, Vector3d } from '@octane/utils';
 import { Container, Matrix, Point, PointData, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from 'pixi.js';
+import { AvatarTurnTracker } from './utils/AvatarTurnTracker';
 import { DEFAULT_WIRED_CLICK_SETTINGS, normalizeWiredClickSettings, WiredClickSettings } from './utils/WiredClickSettings';
 import { GetRoomContentLoader } from './GetRoomContentLoader';
 import { buildContentImageKey } from './RoomContentLoader';
@@ -61,6 +62,10 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     private _activeRoomActiveCanvasMouseX: number = 0;
     private _activeRoomActiveCanvasMouseY: number = 0;
     private _activeRoomIsDragged: boolean = false;
+    /** Drag to turn: the press on the own avatar being dragged, while it is held. */
+    private _ownAvatarTurn: AvatarTurnTracker = null;
+    /** The last press turned the own avatar: the click that follows does not reach the room. */
+    private _ownAvatarTurned: boolean = false;
     private _activeRoomWasDragged: boolean = false;
     private _activeRoomDragStartX: number = 0;
     private _activeRoomDragStartY: number = 0;
@@ -824,7 +829,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         return rectangles;
     }
 
-    public updateObjectRoomColor(roomId: number, color: number, light: number, backgroundOnly: boolean): boolean
+    public updateObjectRoomColor(roomId: number, color: number, light: number, backgroundOnly: boolean, keepLights: boolean = false): boolean
     {
         const roomObject = this.getRoomOwnObject(roomId);
 
@@ -834,7 +839,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         roomObject.logic.processUpdateMessage(event);
 
-        GetEventDispatcher().dispatchEvent(new RoomBackgroundColorEvent(roomId, color, light, backgroundOnly));
+        GetEventDispatcher().dispatchEvent(new RoomBackgroundColorEvent(roomId, color, light, backgroundOnly, keepLights));
 
         return true;
     }
@@ -2655,6 +2660,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             sprite.y = (y - (rectangle.height / 2));
         }
 
+        if(this.handleOwnAvatarTurn(canvas, x, y, type, altKey, ctrlKey, shiftKey, buttonDown)) return;
+
         if(type === MouseEventType.MOUSE_CLICK && this._areaSelectionManager.finishSelecting())
         {
             this._areaSelectionManager.finishSelecting();
@@ -2692,6 +2699,147 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         this._activeRoomActiveCanvas = canvasId;
         this._activeRoomActiveCanvasMouseX = x;
         this._activeRoomActiveCanvasMouseY = y;
+    }
+
+    public getFurnitureAt(canvasId: number, x: number, y: number): { object: IRoomObject; category: number }[]
+    {
+        const canvas = this.getRoomInstanceRenderingCanvas(this._activeRoomId, canvasId);
+
+        if(!canvas?.getRoomObjectsAt) return [];
+
+        const furniture: { object: IRoomObject; category: number }[] = [];
+
+        for(const object of canvas.getRoomObjectsAt(x, y))
+        {
+            const category = this.getRoomObjectCategoryForType(object.type);
+
+            if((category === RoomObjectCategory.FLOOR) || (category === RoomObjectCategory.WALL)) furniture.push({ object, category });
+        }
+
+        return furniture;
+    }
+
+    /**
+     * Drag to turn the own avatar (client build 116). A press on the own, standing avatar with no modifier key,
+     * while nothing is being placed or moved, starts a {@link AvatarTurnTracker}; once it turns the avatar the moves
+     * turn it locally instead of dragging the room. The release sends the turn as a look at the tile next to the
+     * avatar in that direction (the server turns a standing avatar's body to it); any other end puts the avatar
+     * back. True when the event was used up.
+     */
+    private handleOwnAvatarTurn(canvas: IRoomRenderingCanvas, x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean, buttonDown: boolean): boolean
+    {
+        switch(type)
+        {
+            case MouseEventType.MOUSE_DOWN:
+                this.endOwnAvatarTurn(false);
+                this._ownAvatarTurned = false;
+                // Only a press of the main button: a right press opens the menu of the furni under it.
+                if(buttonDown) this._ownAvatarTurn = this.startOwnAvatarTurn(canvas, x, y, altKey, ctrlKey, shiftKey);
+
+                return false;
+            case MouseEventType.MOUSE_MOVE: {
+                const tracker = this._ownAvatarTurn;
+
+                if(!tracker) return false;
+
+                if(!buttonDown)
+                {
+                    this.endOwnAvatarTurn(false);
+
+                    return false;
+                }
+
+                const direction = tracker.move(x, y, Date.now());
+
+                if(tracker.cancelled) this._ownAvatarTurn = null;
+
+                if(direction < 0) return false;
+
+                this._ownAvatarTurned = true;
+                this.previewOwnAvatarDirection(direction * 45, direction * 45);
+
+                return true;
+            }
+            case MouseEventType.MOUSE_UP:
+                this.endOwnAvatarTurn(true);
+
+                return false;
+            case MouseEventType.MOUSE_CLICK:
+            case MouseEventType.DOUBLE_CLICK:
+                this.endOwnAvatarTurn(false);
+
+                if(!this._ownAvatarTurned) return false;
+
+                this._ownAvatarTurned = false;
+
+                return true;
+        }
+
+        return false;
+    }
+
+    private startOwnAvatarTurn(canvas: IRoomRenderingCanvas, x: number, y: number, altKey: boolean, ctrlKey: boolean, shiftKey: boolean): AvatarTurnTracker
+    {
+        if(altKey || ctrlKey || shiftKey || !canvas?.getRoomObjectsAt) return null;
+
+        const session = this._roomSessionManager?.getSession(this._activeRoomId);
+
+        if(!session || session.isSpectator || (session.ownRoomIndex < 0)) return null;
+
+        const operation = this.getSelectedRoomObjectData(this._activeRoomId)?.operation;
+
+        if((operation === RoomObjectOperationType.OBJECT_PLACE) || (operation === RoomObjectOperationType.OBJECT_MOVE) || (operation === RoomObjectOperationType.OBJECT_MOVE_TO)) return null;
+
+        const unit = canvas.getRoomObjectsAt(x, y).find(object => (this.getRoomObjectCategoryForType(object.type) === RoomObjectCategory.UNIT));
+
+        if(!unit || (unit.id !== session.ownRoomIndex)) return null;
+
+        // Only a standing avatar: a look at a tile turns a seated one's head, not its body.
+        if(unit.model.getValue<string>(RoomObjectVariable.FIGURE_POSTURE) !== 'std') return null;
+
+        const body = unit.getDirection().x;
+        const head = unit.model.getValue<number>(RoomObjectVariable.HEAD_DIRECTION);
+
+        return new AvatarTurnTracker(x, y, Date.now(), body, (Number.isFinite(head) ? head : body));
+    }
+
+    /** Drops the tracker; a turn made is sent when `send`, else the avatar is put back as it was at the press. */
+    private endOwnAvatarTurn(send: boolean): void
+    {
+        const tracker = this._ownAvatarTurn;
+
+        if(!tracker) return;
+
+        this._ownAvatarTurn = null;
+
+        if(tracker.direction < 0) return;
+
+        const session = this._roomSessionManager?.getSession(this._activeRoomId);
+        const avatar = session ? this.getRoomObjectUser(this._activeRoomId, session.ownRoomIndex) : null;
+        const location = avatar?.getLocation();
+
+        if(send && location)
+        {
+            const tile = AvatarTurnTracker.tileTowards(Math.round(location.x), Math.round(location.y), tracker.direction);
+
+            GetCommunication()?.connection?.send(new RoomUnitLookComposer(tile.x, tile.y));
+
+            return;
+        }
+
+        this.previewOwnAvatarDirection(tracker.bodyDirection, tracker.headDirection);
+    }
+
+    /** Turns the own avatar locally; the server's next update of it is what it ends as. */
+    private previewOwnAvatarDirection(bodyDegrees: number, headDegrees: number): void
+    {
+        const session = this._roomSessionManager?.getSession(this._activeRoomId);
+        const avatar = session ? this.getRoomObjectUser(this._activeRoomId, session.ownRoomIndex) : null;
+
+        if(!avatar) return;
+
+        avatar.setDirection(new Vector3d(bodyDegrees));
+        avatar.model.setValue(RoomObjectVariable.HEAD_DIRECTION, headDegrees);
     }
 
     private handleRoomDragging(canvas: IRoomRenderingCanvas, x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean): boolean

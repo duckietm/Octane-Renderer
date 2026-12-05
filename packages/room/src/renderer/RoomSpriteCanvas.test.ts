@@ -360,3 +360,19 @@ describe('RoomSpriteCanvas sprite pool', () =>
         expect(sprite.destroyed).toBe(false);
     });
 });
+
+describe('RoomSpriteCanvas sprite colour (dimmer that keeps the furniture lights)', () =>
+{
+    it('multiplies an ordinary sprite by the canvas colour', () =>
+    {
+        expect(RoomSpriteCanvas.tintFor(0xFFFFFF, 'normal', 0x804020)).toBe(0x804020);
+        expect(RoomSpriteCanvas.tintFor(0x808080, 'normal', 0xFF0000)).toBe(0x800000);
+    });
+
+    it('leaves the lights (add and screen) and a white canvas colour alone', () =>
+    {
+        expect(RoomSpriteCanvas.tintFor(0xFFFFFF, 'add', 0x202020)).toBe(0xFFFFFF);
+        expect(RoomSpriteCanvas.tintFor(0xABCDEF, 'screen', 0x202020)).toBe(0xABCDEF);
+        expect(RoomSpriteCanvas.tintFor(0xABCDEF, 'normal', 0xFFFFFF)).toBe(0xABCDEF);
+    });
+});
