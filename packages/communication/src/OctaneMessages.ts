@@ -1404,6 +1404,26 @@ import {
     RelinkTeleportComposer,
     RenamePetComposer,
     TeleportRelinkResultEvent,
+    GetWornCollectiblesComposer,
+    WornCollectiblesEvent,
+    GetPetLocationsComposer,
+    PetLocationsEvent,
+    GetPetRetirementPriceComposer,
+    PetRetirementPriceEvent,
+    RetirePetComposer,
+    PetRetirementResultEvent,
+    GetFurniRoomsComposer,
+    FurniRoomsEvent,
+    PickUpFurniFromRoomComposer,
+    FurniRoomPickedUpEvent,
+    GetNameChangeOfferComposer,
+    NameChangeOfferEvent,
+    BuyNameChangeComposer,
+    NameChangeBoughtEvent,
+    MakePrivateMarketplaceOfferComposer,
+    PrivateMarketplaceOfferResultEvent,
+    GetPrivateMarketplaceOffersComposer,
+    PrivateMarketplaceOffersEvent,
     PluginChannelMessageEvent,
     WiredTradeAcceptComposer,
     WiredTradeCancelComposer,
@@ -2115,6 +2135,16 @@ export class OctaneMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.BOT_DIALOGUE, BotDialogueEvent);
         this._events.set(IncomingHeader.PET_RENAME_RESULT, PetRenameResultEvent);
         this._events.set(IncomingHeader.TELEPORT_RELINK_RESULT, TeleportRelinkResultEvent);
+        this._events.set(IncomingHeader.WORN_COLLECTIBLES, WornCollectiblesEvent);
+        this._events.set(IncomingHeader.PET_LOCATIONS, PetLocationsEvent);
+        this._events.set(IncomingHeader.PET_RETIREMENT_PRICE, PetRetirementPriceEvent);
+        this._events.set(IncomingHeader.PET_RETIREMENT_RESULT, PetRetirementResultEvent);
+        this._events.set(IncomingHeader.FURNI_ROOMS, FurniRoomsEvent);
+        this._events.set(IncomingHeader.FURNI_ROOM_PICKED_UP, FurniRoomPickedUpEvent);
+        this._events.set(IncomingHeader.NAME_CHANGE_OFFER, NameChangeOfferEvent);
+        this._events.set(IncomingHeader.NAME_CHANGE_BOUGHT, NameChangeBoughtEvent);
+        this._events.set(IncomingHeader.PRIVATE_MARKETPLACE_OFFER_RESULT, PrivateMarketplaceOfferResultEvent);
+        this._events.set(IncomingHeader.PRIVATE_MARKETPLACE_OFFERS, PrivateMarketplaceOffersEvent);
         this._events.set(IncomingHeader.WIRED_ENVIRONMENT, WiredEnvironmentEvent);
         this._events.set(IncomingHeader.WIRED_CLICK_USER_RESPONSE, WiredClickUserResponseEvent);
         this._events.set(IncomingHeader.WIRED_CLICK_SETTINGS, WiredClickSettingsEvent);
@@ -2951,6 +2981,16 @@ export class OctaneMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.BOT_DIALOGUE_CHOOSE, BotDialogueChooseComposer);
         this._composers.set(OutgoingHeader.RENAME_PET, RenamePetComposer);
         this._composers.set(OutgoingHeader.RELINK_TELEPORT, RelinkTeleportComposer);
+        this._composers.set(OutgoingHeader.GET_WORN_COLLECTIBLES, GetWornCollectiblesComposer);
+        this._composers.set(OutgoingHeader.GET_PET_LOCATIONS, GetPetLocationsComposer);
+        this._composers.set(OutgoingHeader.GET_PET_RETIREMENT_PRICE, GetPetRetirementPriceComposer);
+        this._composers.set(OutgoingHeader.RETIRE_PET, RetirePetComposer);
+        this._composers.set(OutgoingHeader.GET_FURNI_ROOMS, GetFurniRoomsComposer);
+        this._composers.set(OutgoingHeader.PICK_UP_FURNI_FROM_ROOM, PickUpFurniFromRoomComposer);
+        this._composers.set(OutgoingHeader.GET_NAME_CHANGE_OFFER, GetNameChangeOfferComposer);
+        this._composers.set(OutgoingHeader.BUY_NAME_CHANGE, BuyNameChangeComposer);
+        this._composers.set(OutgoingHeader.MAKE_PRIVATE_MARKETPLACE_OFFER, MakePrivateMarketplaceOfferComposer);
+        this._composers.set(OutgoingHeader.GET_PRIVATE_MARKETPLACE_OFFERS, GetPrivateMarketplaceOffersComposer);
         this._composers.set(OutgoingHeader.WIRED_USER_SELECTED, WiredUserSelectedComposer);
         this._composers.set(OutgoingHeader.WIRED_MENU_PERMISSIONS_SAVE, WiredMenuPermissionsSaveComposer);
         this._composers.set(OutgoingHeader.WIRED_ROOM_STATE_ACTION, WiredRoomStateActionComposer);

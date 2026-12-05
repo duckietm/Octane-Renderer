@@ -23,3 +23,4 @@ export * from './CollectorScoreEvent';
 export * from './NftEmeraldConvertResultEvent';
 export * from './SelectedNftWardrobeOutfitEvent';
 export * from './UserNftWardrobeEvent';
+export * from './WornCollectiblesEvent';

@@ -19,3 +19,4 @@ export * from './NftEmeraldConvertResultParser';
 export * from './NftWardrobeItemData';
 export * from './SelectedNftWardrobeOutfitParser';
 export * from './UserNftWardrobeParser';
+export * from './WornCollectiblesParser';

@@ -797,4 +797,14 @@ export class IncomingHeader
     public static BOT_DIALOGUE = 10210;
     public static PET_RENAME_RESULT = 10301;
     public static TELEPORT_RELINK_RESULT = 10303;
+    public static WORN_COLLECTIBLES = 10305;
+    public static PET_LOCATIONS = 10307;
+    public static PET_RETIREMENT_PRICE = 10309;
+    public static PET_RETIREMENT_RESULT = 10311;
+    public static FURNI_ROOMS = 10313;
+    public static FURNI_ROOM_PICKED_UP = 10315;
+    public static NAME_CHANGE_OFFER = 10317;
+    public static NAME_CHANGE_BOUGHT = 10319;
+    public static PRIVATE_MARKETPLACE_OFFER_RESULT = 10321;
+    public static PRIVATE_MARKETPLACE_OFFERS = 10323;
 }

@@ -840,4 +840,14 @@ export class OutgoingHeader
     public static BOT_DIALOGUE_CHOOSE = 10212;
     public static RENAME_PET = 10300;
     public static RELINK_TELEPORT = 10302;
+    public static GET_WORN_COLLECTIBLES = 10304;
+    public static GET_PET_LOCATIONS = 10306;
+    public static GET_PET_RETIREMENT_PRICE = 10308;
+    public static RETIRE_PET = 10310;
+    public static GET_FURNI_ROOMS = 10312;
+    public static PICK_UP_FURNI_FROM_ROOM = 10314;
+    public static GET_NAME_CHANGE_OFFER = 10316;
+    public static BUY_NAME_CHANGE = 10318;
+    public static MAKE_PRIVATE_MARKETPLACE_OFFER = 10320;
+    public static GET_PRIVATE_MARKETPLACE_OFFERS = 10322;
 }

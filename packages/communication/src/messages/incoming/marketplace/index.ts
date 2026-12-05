@@ -11,3 +11,5 @@ export * from './MarketplaceClearOwnHistoryResultEvent';
 export * from './NftMarketplaceBuyResultEvent';
 export * from './NftMarketplaceItemStatsEvent';
 export * from './NftMarketplaceMakeOfferResultEvent';
+export * from './PrivateMarketplaceOfferResultEvent';
+export * from './PrivateMarketplaceOffersEvent';

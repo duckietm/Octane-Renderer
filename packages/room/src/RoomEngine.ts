@@ -2701,7 +2701,11 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         this._activeRoomActiveCanvasMouseY = y;
     }
 
-    public getFurnitureAt(canvasId: number, x: number, y: number): { object: IRoomObject; category: number }[]
+    /**
+     * The furni drawn under a screen point, front-most first; with includeUnits also the players, pets and bots there
+     * (client build 128's area menu).
+     */
+    public getFurnitureAt(canvasId: number, x: number, y: number, includeUnits: boolean = false): { object: IRoomObject; category: number }[]
     {
         const canvas = this.getRoomInstanceRenderingCanvas(this._activeRoomId, canvasId);
 
@@ -2713,7 +2717,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         {
             const category = this.getRoomObjectCategoryForType(object.type);
 
-            if((category === RoomObjectCategory.FLOOR) || (category === RoomObjectCategory.WALL)) furniture.push({ object, category });
+            if((category === RoomObjectCategory.FLOOR) || (category === RoomObjectCategory.WALL) || (includeUnits && (category === RoomObjectCategory.UNIT))) furniture.push({ object, category });
         }
 
         return furniture;

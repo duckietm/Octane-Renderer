@@ -94,7 +94,7 @@ export interface IRoomEngine
     processRoomObjectPlacement(placementSource: string, id: number, category: number, typeId: number, legacyString?: string, stuffData?: IObjectData, state?: number, frameNumber?: number, posture?: string): boolean;
     dispatchMouseEvent(canvasId: number, x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean, buttonDown: boolean): void;
     /** The floor and wall furni of the active room drawn under a canvas point, front-most first. */
-    getFurnitureAt(canvasId: number, x: number, y: number): { object: IRoomObject; category: number }[];
+    getFurnitureAt(canvasId: number, x: number, y: number, includeUnits?: boolean): { object: IRoomObject; category: number }[];
     createTextureFromRoom(roomId: number, canvasId?: number, bounds?: Rectangle): Texture;
     // Direct planes (room.planes.direct): on or off for every open room at once; WebGL2 only, else it stays off.
     setPlaneRenderMode(direct: boolean): void;

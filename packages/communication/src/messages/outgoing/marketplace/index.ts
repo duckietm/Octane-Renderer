@@ -14,3 +14,5 @@ export * from './MakeMultipleOffersMessageComposer';
 export * from './BuyNftMarketplaceOfferComposer';
 export * from './GetNftMarketplaceItemStatsComposer';
 export * from './MakeNftMarketplaceOfferComposer';
+export * from './MakePrivateMarketplaceOfferComposer';
+export * from './GetPrivateMarketplaceOffersComposer';

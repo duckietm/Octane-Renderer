@@ -21,3 +21,4 @@ export * from './TransferCollectiblesComposer';
 export * from './GetSelectedNftWardrobeOutfitComposer';
 export * from './GetUserNftWardrobeComposer';
 export * from './SaveUserNftWardrobeComposer';
+export * from './GetWornCollectiblesComposer';

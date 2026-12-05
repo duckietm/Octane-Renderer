@@ -9,3 +9,6 @@ export * from './PetFigureDataParser';
 export * from './PetInventoryParser';
 export * from './PetReceivedMessageParser';
 export * from './PetRemovedFromInventoryParser';
+export * from './PetLocationsParser';
+export * from './PetRetirementPriceParser';
+export * from './PetRetirementResultParser';
