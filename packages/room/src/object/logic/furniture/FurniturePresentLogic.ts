@@ -6,7 +6,6 @@ import { FurnitureLogic } from './FurnitureLogic';
 export class FurniturePresentLogic extends FurnitureLogic
 {
     private static MESSAGE: string = 'MESSAGE';
-    private static PRODUCT_CODE: string = 'PRODUCT_CODE';
     private static EXTRA_PARAM: string = 'EXTRA_PARAM';
     private static PURCHASER_NAME: string = 'PURCHASER_NAME';
     private static PURCHASER_FIGURE: string = 'PURCHASER_FIGURE';
@@ -74,7 +73,8 @@ export class FurniturePresentLogic extends FurnitureLogic
             this.object.model.setValue(RoomObjectVariable.FURNITURE_DATA, stuffData.getValue(FurniturePresentLogic.MESSAGE));
         }
 
-        this.writeToModel(RoomObjectVariable.FURNITURE_TYPE_ID, stuffData.getValue(FurniturePresentLogic.PRODUCT_CODE));
+        // PRODUCT_CODE is the wrapped product's name: written into FURNITURE_TYPE_ID it replaced the gift's own furni type
+        // id with a string, so the infostand, recolour and chest lookups of a placed gift found no furni type.
         this.writeToModel(RoomObjectVariable.FURNITURE_PURCHASER_NAME, stuffData.getValue(FurniturePresentLogic.PURCHASER_NAME));
         this.writeToModel(RoomObjectVariable.FURNITURE_PURCHASER_FIGURE, stuffData.getValue(FurniturePresentLogic.PURCHASER_FIGURE));
         // AIR: 1 when staff sent the gift, 0 for any other sender (and for a server that does not say).

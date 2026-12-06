@@ -31,3 +31,5 @@ export * from './wardrobe';
 export * from './WelcomeGiftChangeEmailResultEvent';
 export * from './wordfilter';
 export * from './FirstLoginSetupEvent';
+export * from './NameChangeBoughtEvent';
+export * from './NameChangeOfferEvent';

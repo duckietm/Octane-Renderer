@@ -48,3 +48,4 @@ export * from './ChestSettingsUpdatedMessageParser';
 export * from './WiredTradeErrorMessageParser';
 export * from './WiredTransactionFailMessageParser';
 export * from './WiredTransactionSuccessMessageParser';
+export * from './TeleportRelinkResultParser';

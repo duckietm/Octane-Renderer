@@ -90,6 +90,8 @@ export class FurnitureRoomDimmerLogic extends FurnitureLogic
             const presetId = parseInt(parts[1]);
             const effectId = parseInt(parts[2]);
             const color = parts[3];
+            // Polaris' optional sixth field: the furniture lights are left unchanged.
+            const keepLights = (parts[5] === '1');
 
             let colorCode = parseInt(color.substr(1), 16);
             let brightness = parseInt(parts[4]);
@@ -102,7 +104,7 @@ export class FurnitureRoomDimmerLogic extends FurnitureLogic
 
             if(this.eventDispatcher && this.object)
             {
-                this.eventDispatcher.dispatchEvent(new RoomObjectDimmerStateUpdateEvent(this.object, state, presetId, effectId, colorCode, brightness));
+                this.eventDispatcher.dispatchEvent(new RoomObjectDimmerStateUpdateEvent(this.object, state, presetId, effectId, colorCode, brightness, keepLights));
 
                 this._roomColorUpdated = true;
             }

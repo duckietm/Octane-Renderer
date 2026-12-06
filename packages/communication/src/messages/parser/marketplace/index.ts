@@ -13,3 +13,5 @@ export * from './MarketplaceClearOwnHistoryResultParser';
 export * from './NftMarketplaceBuyResultParser';
 export * from './NftMarketplaceItemStatsParser';
 export * from './NftMarketplaceMakeOfferResultParser';
+export * from './PrivateMarketplaceOfferResultParser';
+export * from './PrivateMarketplaceOffersParser';

@@ -104,6 +104,31 @@ describe('fetchConfigJson', () =>
         }
     });
 
+    it('asks the server whether the file changed (no-cache) instead of downloading it again', async () =>
+    {
+        const originalFetch = globalThis.fetch;
+        const calls: (RequestInit | undefined)[] = [];
+        globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) =>
+        {
+            calls.push(init);
+
+            return new Response('{ "a": 1 }', { status: 200, headers: { 'content-type': 'application/json' } });
+        });
+
+        try
+        {
+            await fetchConfigJson('https://example.com/FurnitureData.json?t=1');
+            await fetchConfigJson('https://example.com/other.json', { cache: 'no-store' });
+
+            expect(calls[0]).toEqual({ cache: 'no-cache' });
+            expect(calls[1]).toEqual({ cache: 'no-store' });
+        }
+        finally
+        {
+            globalThis.fetch = originalFetch;
+        }
+    });
+
     it('throws for non-200 responses', async () =>
     {
         const originalFetch = globalThis.fetch;

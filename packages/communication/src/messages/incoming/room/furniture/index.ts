@@ -45,3 +45,4 @@ export * from './WiredTransactionFailEvent';
 export * from './WiredTransactionSuccessEvent';
 export * from './ObjectRemoveConfirmEvent';
 export * from './RecolorFurniUpdateEvent';
+export * from './TeleportRelinkResultEvent';

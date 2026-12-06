@@ -7,11 +7,13 @@ export class RoomBackgroundColorEvent extends RoomEngineEvent
     private _color: number;
     private _brightness: number;
     private _bgOnly: boolean;
+    private _keepLights: boolean;
 
-    constructor(roomId: number, color: number, brightness: number, bgOnly: boolean)
+    constructor(roomId: number, color: number, brightness: number, bgOnly: boolean, keepLights: boolean = false)
     {
         super(RoomBackgroundColorEvent.ROOM_COLOR, roomId);
 
+        this._keepLights = keepLights;
         this._color = color;
         this._brightness = brightness;
         this._bgOnly = bgOnly;
@@ -30,5 +32,11 @@ export class RoomBackgroundColorEvent extends RoomEngineEvent
     public get bgOnly(): boolean
     {
         return this._bgOnly;
+    }
+
+    /** The colour goes on every sprite but the furniture lights (`IRoomRenderingCanvas.setSpriteColor`), not over the view. */
+    public get keepLights(): boolean
+    {
+        return this._keepLights;
     }
 }

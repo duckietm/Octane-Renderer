@@ -7,3 +7,5 @@ export * from './FurnitureListRemovedParser';
 export * from './FurniturePostItPlacedParser';
 export * from './IFurnitureItemData';
 export * from './PresentOpenedMessageParser';
+export * from './FurniRoomPickedUpParser';
+export * from './FurniRoomsParser';

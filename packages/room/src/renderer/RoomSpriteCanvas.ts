@@ -73,6 +73,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     private _usesExclusionRectangles: boolean = false;
     private _usesMask: boolean = true;
     private _canvasUpdated: boolean = false;
+    private _spriteColor: number = 0xFFFFFF;
 
     private _objectCache: RoomObjectCache;
 
@@ -241,6 +242,26 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
         if(this._mask) this._mask.visible = (mask === this._mask);
         if(this._boundaryMask) this._boundaryMask.visible = (mask === this._boundaryMask);
+    }
+
+    public setSpriteColor(color: number): void
+    {
+        this._spriteColor = (color & 0xFFFFFF);
+    }
+
+    public get spriteColor(): number
+    {
+        return this._spriteColor;
+    }
+
+    /** A sprite's own colour multiplied by the canvas colour; the lights (add / screen blend) keep their own. */
+    public static tintFor(color: number, blendMode: string, spriteColor: number): number
+    {
+        if((spriteColor === 0xFFFFFF) || (blendMode === 'add') || (blendMode === 'screen')) return color;
+
+        const channel = (shift: number) => Math.round((((color >> shift) & 0xFF) * ((spriteColor >> shift) & 0xFF)) / 255);
+
+        return ((channel(16) << 16) | (channel(8) << 8) | channel(0));
     }
 
     public setMask(flag: boolean): void
@@ -800,8 +821,6 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
             if(extendedSprite.alpha !== alpha) extendedSprite.alpha = alpha;
 
-            if(extendedSprite.tint !== objectSprite.color) extendedSprite.tint = objectSprite.color;
-
             if(extendedSprite.blendMode !== objectSprite.blendMode) extendedSprite.blendMode = objectSprite.blendMode;
 
             const objectTexture = ((objectSprite.texture && !objectSprite.texture.destroyed && objectSprite.texture.source) ? objectSprite.texture : Texture.EMPTY);
@@ -815,6 +834,11 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
             extendedSprite.updateHighlight();
         }
+
+        // Every frame, so a dimmer colour reaches sprites that did not change themselves.
+        const tint = RoomSpriteCanvas.tintFor(objectSprite.color, objectSprite.blendMode, this._spriteColor);
+
+        if(extendedSprite.tint !== tint) extendedSprite.tint = tint;
 
         extendedSprite.setPlaneDrawData(objectSprite.planeDrawData);
         extendedSprite.validateHighlight();
@@ -856,7 +880,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         extendedSprite.tag = sprite.tag;
         extendedSprite.alphaTolerance = sprite.alphaTolerance;
         extendedSprite.alpha = (sprite.alpha / 255);
-        extendedSprite.tint = sprite.color;
+        extendedSprite.tint = RoomSpriteCanvas.tintFor(sprite.color, sprite.blendMode, this._spriteColor);
         extendedSprite.x = sortableSprite.x;
         extendedSprite.y = sortableSprite.y;
         extendedSprite.offsetX = sprite.offsetX;
@@ -1049,6 +1073,40 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     }
 
     private static SCRATCH_MOUSE_POINT: Point = new Point();
+
+    public getRoomObjectsAt(x: number, y: number): IRoomObject[]
+    {
+        const displayScale = this.displayScale;
+        const localX = Math.trunc((x - this._screenOffsetX) / displayScale);
+        const localY = Math.trunc((y - this._screenOffsetY) / displayScale);
+        const hitPoint = RoomSpriteCanvas.SCRATCH_MOUSE_POINT;
+        const seen = new Set<string>();
+        const objects: IRoomObject[] = [];
+
+        // The sprites are drawn back to front, so walking them backwards meets the front-most first.
+        for(let spriteId = (this._activeSpriteCount - 1); spriteId >= 0; spriteId--)
+        {
+            const sprite = this.getExtendedSprite(spriteId);
+
+            if(!sprite || sprite.skipMouseHandling) continue;
+
+            hitPoint.set((localX - sprite.x), (localY - sprite.y));
+
+            if(!sprite.containsPoint(hitPoint)) continue;
+
+            const identifier = this.getExtendedSpriteIdentifier(sprite);
+
+            if(!identifier || seen.has(identifier)) continue;
+
+            seen.add(identifier);
+
+            const object = this._container?.getRoomObject(parseInt(identifier));
+
+            if(object) objects.push(object);
+        }
+
+        return objects;
+    }
 
     private checkMouseHits(x: number, y: number, type: string, altKey: boolean = false, ctrlKey: boolean = false, shiftKey: boolean = false, buttonDown: boolean = false): boolean
     {

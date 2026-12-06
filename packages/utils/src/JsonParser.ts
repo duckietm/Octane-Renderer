@@ -227,6 +227,8 @@ const readPrefetchedJson = async <T>(url: string): Promise<{ value: T } | undefi
     return { value: parseConfigJson<T>(entry.text, resolvedUrl) };
 };
 
+const REVALIDATE: RequestInit = { cache: 'no-cache' };
+
 export const fetchConfigJson = async <T = any>(url: string, init?: RequestInit): Promise<T> =>
 {
     // Only a plain GET can stand in for what the page downloaded.
@@ -241,7 +243,9 @@ export const fetchConfigJson = async <T = any>(url: string, init?: RequestInit):
 
     try
     {
-        response = await ((!init && takePrefetchedResponse(url)) || fetch(url, init));
+        // Without options: asked with `no-cache`, so the browser checks with the server and reuses its own copy when the
+        // file did not change (a 304 instead of megabytes of gamedata on every start), and never uses an old copy.
+        response = await ((!init && takePrefetchedResponse(url)) || fetch(url, init ?? REVALIDATE));
     }
     catch (networkError)
     {

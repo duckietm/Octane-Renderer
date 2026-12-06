@@ -34,7 +34,7 @@ export class RoomDimmerPresetsHandler extends BaseHandler
         {
             const preset = parser.getPreset(i);
 
-            if(preset) presetEvent.storePreset(preset.id, preset.type, preset.color, preset.brightness);
+            if(preset) presetEvent.storePreset(preset.id, preset.type, preset.color, preset.brightness, preset.keepLights);
 
             i++;
         }

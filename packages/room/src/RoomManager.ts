@@ -1,6 +1,7 @@
-import { IGraphicAssetCollection, IRoomInstance, IRoomInstanceContainer, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectManager } from '@octane/api';
+import { IGraphicAssetCollection, IRoomInstance, IRoomObjectGraphicVisualization, IRoomInstanceContainer, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectManager } from '@octane/api';
 import { GetEventDispatcher, RoomContentLoadedEvent } from '@octane/events';
-import { OctaneLogger } from '@octane/utils';
+import { GetRenderer, OctaneLogger } from '@octane/utils';
+import { Renderer } from 'pixi.js';
 import { GetRoomContentLoader } from './GetRoomContentLoader';
 import { GetRoomObjectLogicFactory } from './GetRoomObjectLogicFactory';
 import { GetRoomObjectVisualizationFactory } from './GetRoomObjectVisualizationFactory';
@@ -17,6 +18,15 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
     private _pendingContentTypes: string[] = [];
     private _skipContentProcessing: boolean = false;
     private _contentLoadedCallback: (event: RoomContentLoadedEvent) => void = null;
+
+    // A lost and restored GPU context leaves every render texture empty: room planes, furni images and badges
+    // drawn once into one are never drawn again. The next update gives every room object a new visualization.
+    private _watchedRenderer: Renderer = null;
+    private _visualizationsLost: boolean = false;
+    private _contextListener = { contextChange: (): void =>
+    {
+        this._visualizationsLost = true;
+    } };
 
     public async init(listener: IRoomManagerListener): Promise<void>
     {
@@ -49,6 +59,9 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
             GetEventDispatcher().removeEventListener(RoomContentLoadedEvent.RCLE_CANCEL, this._contentLoadedCallback);
             this._contentLoadedCallback = null;
         }
+
+        this._watchedRenderer?.runners?.contextChange?.remove(this._contextListener);
+        this._watchedRenderer = null;
 
         // Dispose all room instances
         for(const room of this._rooms.values())
@@ -307,11 +320,88 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
 
     public update(time: number, update: boolean = false): void
     {
+        this.watchRendererContext();
         this.processPendingContentTypes(time);
+
+        if(this._visualizationsLost)
+        {
+            this._visualizationsLost = false;
+            this.rebuildVisualizations();
+        }
 
         if(!this._rooms.size) return;
 
         for(const room of this._rooms.values()) room && room.update(time, update);
+    }
+
+    private watchRendererContext(): void
+    {
+        const renderer = GetRenderer();
+
+        if(renderer === this._watchedRenderer) return;
+
+        this._watchedRenderer?.runners?.contextChange?.remove(this._contextListener);
+        this._watchedRenderer = renderer ?? null;
+        this._watchedRenderer?.runners?.contextChange?.add(this._contextListener);
+    }
+
+    /**
+     * A new visualization for every room object, made as {@link createRoomObjectAndInitalize} makes it; the
+     * logic and the model stay, so the object draws itself again as it was. An object whose content is still
+     * loading keeps its placeholder: the finished download replaces it anyway.
+     */
+    public rebuildVisualizations(): void
+    {
+        for(const room of this._rooms.values())
+        {
+            if(!room) continue;
+
+            for(const manager of room.managers.values())
+            {
+                if(!manager) continue;
+
+                for(const object of manager.objects.getValues())
+                {
+                    if(!object) continue;
+
+                    const visualization = this.createVisualization(object.type);
+
+                    if(visualization) object.setVisualization(visualization);
+                }
+            }
+        }
+    }
+
+    private createVisualization(type: string): IRoomObjectGraphicVisualization
+    {
+        let visualizationType = type;
+        let asset: IGraphicAssetCollection = null;
+
+        if(GetRoomContentLoader().isLoaderType(type))
+        {
+            asset = GetRoomContentLoader().getCollection(type);
+
+            if(!asset) return null;
+
+            visualizationType = asset.data.visualizationType;
+        }
+
+        const visualization = GetRoomObjectVisualizationFactory().getVisualization(visualizationType);
+
+        if(!visualization) return null;
+
+        visualization.asset = asset;
+
+        const data = GetRoomObjectVisualizationFactory().getVisualizationData(type, visualizationType, ((asset && asset.data) || null));
+
+        if(!data || !visualization.initialize(data))
+        {
+            visualization.dispose();
+
+            return null;
+        }
+
+        return visualization;
     }
 
     public createRoomObjectManager(category: number): IRoomObjectManager

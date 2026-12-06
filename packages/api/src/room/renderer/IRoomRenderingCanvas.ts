@@ -1,5 +1,6 @@
 import { Container, PointData, Texture } from 'pixi.js';
 import { IRoomGeometry } from '../IRoomGeometry';
+import { IRoomObject } from '../object';
 import { RoomObjectSpriteData } from '../RoomObjectSpriteData';
 import { ISortableSprite } from '../object';
 import { IRoomCanvasMouseListener } from './IRoomCanvasMouseListener';
@@ -9,6 +10,12 @@ export interface IRoomRenderingCanvas
     dispose(): void;
     initialize(width: number, height: number): void;
     setMask(flag: boolean): void;
+    /**
+     * The colour every sprite of the canvas is multiplied by, except the furniture lights (sprites drawn with the
+     * `add` or `screen` blend): a room dimmer that keeps the lights unchanged. White is none.
+     */
+    setSpriteColor(color: number): void;
+    readonly spriteColor: number;
     // `point` is the screen position that must stay under the cursor across the
     // transform change; `offsetPoint` is where it should land (defaults to `point`).
     setScale(scale: number, point?: PointData, offsetPoint?: PointData, isFlipForced?: boolean): void;
@@ -20,6 +27,8 @@ export interface IRoomRenderingCanvas
     resumeSpriteVisibilityChecking(): void;
     getPlaneSortableSprites(): ISortableSprite[];
     handleMouseEvent(x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean, buttonDown: boolean): boolean;
+    /** Every room object with a sprite under the point (screen pixels, as handleMouseEvent), front-most first. */
+    getRoomObjectsAt(x: number, y: number): IRoomObject[];
     getSortableSpriteList(): RoomObjectSpriteData[];
     getDisplayAsTexture(): Texture;
     moveLeft(): void;

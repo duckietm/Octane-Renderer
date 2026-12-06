@@ -33,7 +33,7 @@ export interface IRoomSession
     votePoll(counter: number): void;
     sendPeerUsersClassificationMessage(userClassType: string): void;
     sendRoomUsersClassificationMessage(userClassType: string): void;
-    updateMoodlightData(id: number, effectId: number, color: number, brightness: number, apply: boolean): void;
+    updateMoodlightData(id: number, effectId: number, color: number, brightness: number, apply: boolean, keepLights?: boolean): void;
     toggleMoodlightState(): void;
     pickupPet(id: number): void;
     pickupBot(id: number): void;

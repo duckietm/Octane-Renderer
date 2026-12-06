@@ -131,7 +131,7 @@ export class ConfigurationManager implements IConfigurationManager
                 {
                     let value = data[key];
 
-                    if(typeof value === 'string') value = this.interpolate(value, regex);
+                    if(typeof value === 'string') value = this.interpolate(value, regex, false);
 
                     if(this._definitions.has(key))
                     {
@@ -161,7 +161,8 @@ export class ConfigurationManager implements IConfigurationManager
         }
     }
 
-    public interpolate(value: string, regex: RegExp = null): string
+    /** `withVersion` false leaves `%timestamp%` in place (read time fills it, once every file set gamedata.version). */
+    public interpolate(value: string, regex: RegExp = null, withVersion = true): string
     {
         if(!regex) regex = new RegExp(/\${(.*?)}/g);
 
@@ -177,12 +178,29 @@ export class ConfigurationManager implements IConfigurationManager
             }
         }
 
-        if(value.indexOf('%timestamp%') >= 0)
+        if(withVersion && value.indexOf('%timestamp%') >= 0)
         {
-            value = value.replace(/%timestamp%/gi, Date.now().toString());
+            value = value.replace(/%timestamp%/gi, this.gamedataVersion());
         }
 
         return value;
+    }
+
+    /**
+     * What `%timestamp%` in a gamedata address becomes: the hotel's `gamedata.version` when it sets one, else a fixed
+     * value. It used to be the current time, which gave every start new addresses, so the browser could never keep
+     * FurnitureData, the texts or the figure map and downloaded them in full each time. The files are now asked for
+     * with `cache: 'no-cache'` (fetchConfigJson): the browser checks with the server each start and downloads only a
+     * file that changed, so a new furni still shows at once. `gamedata.version` is for a CDN that keeps its own copy:
+     * changing it gives every file a new address.
+     */
+    private gamedataVersion(): string
+    {
+        const version = this._definitions.get('gamedata.version');
+
+        if((typeof version === 'string' && version.length) || typeof version === 'number') return encodeURIComponent(String(version));
+
+        return '1';
     }
 
     private removeInterpolateKey(value: string): string
@@ -227,6 +245,8 @@ export class ConfigurationManager implements IConfigurationManager
 
             existing = value;
         }
+
+        if(typeof existing === 'string' && existing.indexOf('%timestamp%') >= 0) existing = existing.replace(/%timestamp%/gi, this.gamedataVersion());
 
         return (existing as T);
     }

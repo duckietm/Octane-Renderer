@@ -14,3 +14,5 @@ export * from './UserRespectComposer';
 export * from './WelcomeGiftChangeEmailComposer';
 export * from './wordfilter';
 export * from './FirstLoginSetupChooseComposer';
+export * from './BuyNameChangeComposer';
+export * from './GetNameChangeOfferComposer';

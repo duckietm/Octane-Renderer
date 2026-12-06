@@ -6,3 +6,6 @@ export * from './PetAddedToInventoryEvent';
 export * from './PetInventoryEvent';
 export * from './PetReceivedMessageEvent';
 export * from './PetRemovedFromInventoryEvent';
+export * from './PetLocationsEvent';
+export * from './PetRetirementPriceEvent';
+export * from './PetRetirementResultEvent';

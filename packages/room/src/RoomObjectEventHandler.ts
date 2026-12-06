@@ -843,7 +843,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         switch(event.type)
         {
             case RoomObjectDimmerStateUpdateEvent.DIMMER_STATE:
-                GetEventDispatcher().dispatchEvent(new RoomEngineDimmerStateEvent(roomId, event.state, event.presetId, event.effectId, event.color, event.brightness));
+                GetEventDispatcher().dispatchEvent(new RoomEngineDimmerStateEvent(roomId, event.state, event.presetId, event.effectId, event.color, event.brightness, event.keepLights));
                 return;
         }
     }
