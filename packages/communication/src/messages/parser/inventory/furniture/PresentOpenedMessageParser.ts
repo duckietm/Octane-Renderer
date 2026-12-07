@@ -9,12 +9,14 @@ export class PresentOpenedMessageParser implements IMessageParser
     private _placedItemType: string;
     private _placedInRoom: boolean;
     private _petFigureString: string;
+    private _amount: number;
 
     public flush(): boolean
     {
         this._itemType = '';
         this._classId = 0;
         this._productCode = '';
+        this._amount = 0;
 
         return true;
     }
@@ -30,6 +32,13 @@ export class PresentOpenedMessageParser implements IMessageParser
         this._placedItemType = wrapper.readString();
         this._placedInRoom = wrapper.readBoolean();
         this._petFigureString = wrapper.readString();
+        // A present of currency ends with its amount; other presents and older servers stop before.
+        this._amount = 0;
+
+        if(!wrapper.bytesAvailable) return true;
+
+        this._amount = wrapper.readInt();
+
         return true;
     }
 
@@ -66,5 +75,10 @@ export class PresentOpenedMessageParser implements IMessageParser
     public get petFigureString(): string
     {
         return this._petFigureString;
+    }
+
+    public get amount(): number
+    {
+        return this._amount;
     }
 }

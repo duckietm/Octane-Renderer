@@ -35,6 +35,8 @@ export interface IHotelViewLandingScene
     hallOfFameMode: string;
     hallOfFameCurrencyType: number;
     hallOfFameUsers: IHotelViewHallOfFameUser[];
+    /** False: the view ends on top of the toolbar instead of running on behind it. */
+    backgroundUnderToolbar: boolean;
 }
 
 export interface IHotelViewHallOfFameUser
@@ -48,13 +50,13 @@ export interface IHotelViewHallOfFameUser
 export class HotelViewLandingParser implements IMessageParser
 {
     private _canEdit: boolean = false;
-    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [] };
+    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], backgroundUnderToolbar: true };
     private _slots: IHotelViewLandingSlot[] = [];
 
     public flush(): boolean
     {
         this._canEdit = false;
-        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [] };
+        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], backgroundUnderToolbar: true };
         this._slots = [];
 
         return true;
@@ -81,7 +83,8 @@ export class HotelViewLandingParser implements IMessageParser
             hallOfFameEnabled: false,
             hallOfFameMode: 'latest_registered',
             hallOfFameCurrencyType: 0,
-            hallOfFameUsers: []
+            hallOfFameUsers: [],
+            backgroundUnderToolbar: true
         };
 
         const count = wrapper.readInt();
@@ -128,6 +131,11 @@ export class HotelViewLandingParser implements IMessageParser
         this._scene.drapeY = wrapper.readInt();
         this._scene.hallOfFameX = wrapper.readInt();
         this._scene.hallOfFameY = wrapper.readInt();
+
+        // The end of the packet: a server from before the toolbar option sends nothing, and the background stays under it.
+        if(!wrapper.bytesAvailable) return true;
+
+        this._scene.backgroundUnderToolbar = wrapper.readBoolean();
 
         return true;
     }

@@ -40,6 +40,8 @@ export interface IRoomEngineServices
     activeRoomId: number;
     isDecorating: boolean;
     moveBlocked: boolean;
+    /** AIR "Click through avatars": a plain click on a player goes to what is under the avatar. Off by default. */
+    avatarClickThrough: boolean;
     readonly wiredClickUserOption: number;
     readonly wiredClickFurniOption: number;
     isAreaSelectionMode(): boolean;

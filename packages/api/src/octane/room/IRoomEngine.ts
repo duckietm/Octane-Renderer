@@ -116,6 +116,8 @@ export interface IRoomEngine
     /** AIR: the room's ConfigurationItemStates let this viewer move, rotate and use any furni. */
     readonly activeRoomHasFreeFurniMovementsMode: boolean;
     moveBlocked: boolean;
+    /** AIR "Click through avatars": a plain click on a player goes to what is under the avatar. Off by default. */
+    avatarClickThrough: boolean;
     isAreaSelectionMode(): boolean;
     whereYouClickIsWhereYouGo(): boolean;
     /** What the room's wired asked this player's clicks on avatars and furni to do; forgotten with the room. */

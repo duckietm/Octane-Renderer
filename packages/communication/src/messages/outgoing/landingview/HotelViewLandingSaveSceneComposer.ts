@@ -22,7 +22,8 @@ export class HotelViewLandingSaveSceneComposer implements IMessageComposer<(stri
             scene.hallOfFameY,
             scene.hallOfFameEnabled,
             scene.hallOfFameMode,
-            scene.hallOfFameCurrencyType
+            scene.hallOfFameCurrencyType,
+            scene.backgroundUnderToolbar !== false
         ];
     }
 
