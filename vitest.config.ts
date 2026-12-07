@@ -2,18 +2,18 @@ import { defineConfig } from 'vitest/config';
 import { resolve } from 'path';
 
 export const aliases = {
-    '@octane/api': resolve(__dirname, 'packages/api/src'),
-    '@octane/assets': resolve(__dirname, 'packages/assets/src'),
-    '@octane/avatar': resolve(__dirname, 'packages/avatar/src'),
-    '@octane/camera': resolve(__dirname, 'packages/camera/src'),
-    '@octane/communication': resolve(__dirname, 'packages/communication/src'),
-    '@octane/configuration': resolve(__dirname, 'packages/configuration/src'),
-    '@octane/events': resolve(__dirname, 'packages/events/src'),
-    '@octane/localization': resolve(__dirname, 'packages/localization/src'),
-    '@octane/room': resolve(__dirname, 'packages/room/src'),
-    '@octane/session': resolve(__dirname, 'packages/session/src'),
-    '@octane/sound': resolve(__dirname, 'packages/sound/src'),
-    '@octane/utils': resolve(__dirname, 'packages/utils/src')
+    '@octane/api': resolve(import.meta.dirname, 'packages/api/src'),
+    '@octane/assets': resolve(import.meta.dirname, 'packages/assets/src'),
+    '@octane/avatar': resolve(import.meta.dirname, 'packages/avatar/src'),
+    '@octane/camera': resolve(import.meta.dirname, 'packages/camera/src'),
+    '@octane/communication': resolve(import.meta.dirname, 'packages/communication/src'),
+    '@octane/configuration': resolve(import.meta.dirname, 'packages/configuration/src'),
+    '@octane/events': resolve(import.meta.dirname, 'packages/events/src'),
+    '@octane/localization': resolve(import.meta.dirname, 'packages/localization/src'),
+    '@octane/room': resolve(import.meta.dirname, 'packages/room/src'),
+    '@octane/session': resolve(import.meta.dirname, 'packages/session/src'),
+    '@octane/sound': resolve(import.meta.dirname, 'packages/sound/src'),
+    '@octane/utils': resolve(import.meta.dirname, 'packages/utils/src')
 };
 
 export default defineConfig({
