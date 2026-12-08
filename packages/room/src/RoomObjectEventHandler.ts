@@ -76,6 +76,8 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
         let category = this._roomEngine.getRoomObjectCategoryForType(type);
 
+        if((category === RoomObjectCategory.UNIT) && this.isAvatarClickedThrough(event, type)) return;
+
         if((category !== RoomObjectCategory.ROOM) && (!this._roomEngine.isPlayingGame() || category !== RoomObjectCategory.UNIT)) category = RoomObjectCategory.MINIMUM;
 
         const storedEventId = this.getMouseEventId(category, event.type);
@@ -105,6 +107,27 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         }
 
         if(object.mouseHandler) object.mouseHandler.mouseEvent(event, geometry);
+    }
+
+    /**
+     * AIR "Click through avatars" (Me menu, other settings): a plain click on a player is not handed to the
+     * avatar at all, so it reaches whatever is under it and the player walks to that tile. A click with Alt,
+     * Ctrl or Shift still selects the avatar. Pets and bots are clicked as always; so is everything while a
+     * game is played or while a furni is being placed or moved.
+     */
+    private isAvatarClickedThrough(event: RoomSpriteMouseEvent, type: string): boolean
+    {
+        if(!this._roomEngine.avatarClickThrough || (type !== RoomObjectUserType.USER)) return false;
+
+        if((event.type !== MouseEventType.MOUSE_CLICK) && (event.type !== MouseEventType.DOUBLE_CLICK)) return false;
+
+        if(event.altKey || event.ctrlKey || event.shiftKey) return false;
+
+        if(this._roomEngine.isPlayingGame()) return false;
+
+        const operation = this.getSelectedRoomObjectData(this._roomEngine.activeRoomId)?.operation;
+
+        return (!operation || (operation === RoomObjectOperationType.OBJECT_UNDEFINED));
     }
 
     public processRoomObjectPlacement(placementSource: string, roomId: number, id: number, category: number, typeId: number, extra: string = null, stuffData: IObjectData = null, state: number = -1, frameNumber: number = -1, posture: string = null): boolean

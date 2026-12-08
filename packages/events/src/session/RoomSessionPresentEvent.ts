@@ -12,8 +12,9 @@ export class RoomSessionPresentEvent extends RoomSessionEvent
     private _placedItemType: string = '';
     private _placedInRoom: boolean;
     private _petFigureString: string;
+    private _amount: number = 0;
 
-    constructor(type: string, session: IRoomSession, classId: number, itemType: string, productCode: string, placedItemId: number, placedItemType: string, placedInRoom: boolean, petFigureString: string)
+    constructor(type: string, session: IRoomSession, classId: number, itemType: string, productCode: string, placedItemId: number, placedItemType: string, placedInRoom: boolean, petFigureString: string, amount: number = 0)
     {
         super(type, session);
 
@@ -24,6 +25,7 @@ export class RoomSessionPresentEvent extends RoomSessionEvent
         this._placedItemType = placedItemType;
         this._placedInRoom = placedInRoom;
         this._petFigureString = petFigureString;
+        this._amount = amount;
     }
 
     public get classId(): number
@@ -60,5 +62,11 @@ export class RoomSessionPresentEvent extends RoomSessionEvent
     public get petFigureString(): string
     {
         return this._petFigureString;
+    }
+
+    /** How much currency the present held; 0 for any other present. */
+    public get amount(): number
+    {
+        return this._amount;
     }
 }

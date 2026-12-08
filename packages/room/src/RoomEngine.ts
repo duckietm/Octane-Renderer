@@ -72,6 +72,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     private _activeRoomDragX: number = 0;
     private _activeRoomDragY: number = 0;
     private _moveBlocked: boolean = false;
+    private _avatarClickThrough: boolean = false;
     private _wiredClickSettings: WiredClickSettings = DEFAULT_WIRED_CLICK_SETTINGS;
     private _roomDraggingAlwaysCenters: boolean = false;
     private _roomAllowsDragging: boolean = true;
@@ -4247,6 +4248,16 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     public set moveBlocked(flag: boolean)
     {
         this._moveBlocked = flag;
+    }
+
+    public get avatarClickThrough(): boolean
+    {
+        return this._avatarClickThrough;
+    }
+
+    public set avatarClickThrough(flag: boolean)
+    {
+        this._avatarClickThrough = !!flag;
     }
 
     public isAreaSelectionMode(): boolean

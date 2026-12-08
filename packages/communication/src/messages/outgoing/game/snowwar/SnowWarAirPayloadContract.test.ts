@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SnowWarCreateSnowballComposer } from './SnowWarCreateSnowballComposer';
 import { SnowWarLoadStageReadyComposer } from './SnowWarLoadStageReadyComposer';
 import { SnowWarSelectArenaComposer } from './SnowWarSelectArenaComposer';
+import { SnowWarSelectModeComposer } from './SnowWarSelectModeComposer';
 import { SnowWarGetAllTimeFriendsLeaderboardComposer } from './SnowWarGetAllTimeFriendsLeaderboardComposer';
 import { SnowWarGetAllTimeLeaderboardComposer } from './SnowWarGetAllTimeLeaderboardComposer';
 import { SnowWarGetWeeklyFriendsLeaderboardComposer } from './SnowWarGetWeeklyFriendsLeaderboardComposer';
@@ -33,6 +34,7 @@ describe('SnowWar AIR-compatible outgoing payloads', () =>
     it('sends the lobby leader arena choice', () =>
     {
         expect(new SnowWarSelectArenaComposer(11).getMessageArray()).toEqual([ 11 ]);
+        expect(new SnowWarSelectModeComposer(1).getMessageArray()).toEqual([ 1 ]);
     });
 
     it('preserves all four AIR leaderboard request shapes', () =>
