@@ -13,6 +13,7 @@ export * from './SnowWarLeaveQueueComposer';
 export * from './SnowWarSaveEditorComposer';
 export * from './SnowWarExitEditorComposer';
 export * from './SnowWarSelectArenaComposer';
+export * from './SnowWarSelectModeComposer';
 export * from './SnowWarGetAllTimeLeaderboardComposer';
 export * from './SnowWarGetAllTimeFriendsLeaderboardComposer';
 export * from './SnowWarGetWeeklyLeaderboardComposer';

@@ -15,6 +15,8 @@ export class SnowWarOnGameEndingParser implements IMessageParser
     private _playerWithMostHits: number;
     private _playerWithMostKills: number;
     private _hasPlayerStats: boolean;
+    private _cooperative: boolean;
+    private _outcome: number;
 
     public flush(): boolean
     {
@@ -23,6 +25,8 @@ export class SnowWarOnGameEndingParser implements IMessageParser
         this._playerWithMostHits = 0;
         this._playerWithMostKills = 0;
         this._hasPlayerStats = false;
+        this._cooperative = false;
+        this._outcome = 0;
 
         return true;
     }
@@ -71,6 +75,12 @@ export class SnowWarOnGameEndingParser implements IMessageParser
             totalStats--;
         }
 
+        // Optional cooperative-mode tail.
+        if(!wrapper.bytesAvailable) return true;
+
+        this._cooperative = (wrapper.readInt() === 1);
+        this._outcome = wrapper.readInt();
+
         return true;
     }
 
@@ -99,5 +109,17 @@ export class SnowWarOnGameEndingParser implements IMessageParser
     public get hasPlayerStats(): boolean
     {
         return this._hasPlayerStats;
+    }
+
+    /** The match was the cooperative "Snowman defence" mode. */
+    public get cooperative(): boolean
+    {
+        return this._cooperative;
+    }
+
+    /** Cooperative mode: 1 = snowman defended, 2 = snowman fell. */
+    public get outcome(): number
+    {
+        return this._outcome;
     }
 }

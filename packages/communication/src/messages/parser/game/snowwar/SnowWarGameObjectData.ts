@@ -7,6 +7,8 @@ export class SnowWarGameObjectData
     public static OBJECT_TYPE_MACHINE = 3;
     public static OBJECT_TYPE_TREE = 4;
     public static OBJECT_TYPE_PILE = 5;
+    /** The snowman of the cooperative "Snowman defence" mode. */
+    public static OBJECT_TYPE_SNOWMAN = 6;
 
     private _objectType: number;
     private _objectId: number = -1;
@@ -44,6 +46,14 @@ export class SnowWarGameObjectData
     private _maximumHits: number = 0;
     private _hits: number = 0;
     private _maxSnowballs: number = 0;
+
+    // snowman fields (cooperative mode)
+    private _maxHitPoints: number = 0;
+    private _hitPoints: number = 0;
+    private _wave: number = 0;
+    private _totalWaves: number = 0;
+    private _enemiesRemaining: number = 0;
+    private _outcome: number = 0;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -107,6 +117,18 @@ export class SnowWarGameObjectData
                 this._worldY = wrapper.readInt();
                 this._maxSnowballs = wrapper.readInt();
                 this._snowballCount = wrapper.readInt();
+                break;
+            case SnowWarGameObjectData.OBJECT_TYPE_SNOWMAN:
+                this._objectId = wrapper.readInt();
+                this._worldX = wrapper.readInt();
+                this._worldY = wrapper.readInt();
+                this._rotation = wrapper.readInt();
+                this._maxHitPoints = wrapper.readInt();
+                this._hitPoints = wrapper.readInt();
+                this._wave = wrapper.readInt();
+                this._totalWaves = wrapper.readInt();
+                this._enemiesRemaining = wrapper.readInt();
+                this._outcome = wrapper.readInt();
                 break;
         }
     }
@@ -269,5 +291,36 @@ export class SnowWarGameObjectData
     public get maxSnowballs(): number
     {
         return this._maxSnowballs;
+    }
+
+    public get maxHitPoints(): number
+    {
+        return this._maxHitPoints;
+    }
+
+    public get hitPoints(): number
+    {
+        return this._hitPoints;
+    }
+
+    public get wave(): number
+    {
+        return this._wave;
+    }
+
+    public get totalWaves(): number
+    {
+        return this._totalWaves;
+    }
+
+    public get enemiesRemaining(): number
+    {
+        return this._enemiesRemaining;
+    }
+
+    /** 0 = still playing, 1 = snowman defended, 2 = snowman fell. */
+    public get outcome(): number
+    {
+        return this._outcome;
     }
 }

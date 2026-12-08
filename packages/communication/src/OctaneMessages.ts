@@ -1151,6 +1151,7 @@ import {
     SnowWarRequestFullGameStatusComposer,
     SnowWarSaveEditorComposer,
     SnowWarSelectArenaComposer,
+    SnowWarSelectModeComposer,
     SnowWarStartLobbyCounterEvent,
     SnowWarThrowAtLocationComposer,
     SnowWarThrowAtPlayerComposer,
@@ -2582,6 +2583,7 @@ export class OctaneMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.SNOWWAR_SAVE_EDITOR, SnowWarSaveEditorComposer);
         this._composers.set(OutgoingHeader.SNOWWAR_EXIT_EDITOR, SnowWarExitEditorComposer);
         this._composers.set(OutgoingHeader.SNOWWAR_SELECT_ARENA, SnowWarSelectArenaComposer);
+        this._composers.set(OutgoingHeader.SNOWWAR_SELECT_MODE, SnowWarSelectModeComposer);
         this._composers.set(OutgoingHeader.SNOWWAR_GET_ALL_TIME_LEADERBOARD, SnowWarGetAllTimeLeaderboardComposer);
         this._composers.set(OutgoingHeader.SNOWWAR_GET_ALL_TIME_FRIENDS_LEADERBOARD, SnowWarGetAllTimeFriendsLeaderboardComposer);
         this._composers.set(OutgoingHeader.SNOWWAR_GET_WEEKLY_LEADERBOARD, SnowWarGetWeeklyLeaderboardComposer);

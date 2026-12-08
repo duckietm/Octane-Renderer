@@ -14,7 +14,8 @@ export interface ISnowWarArenaData
  * arena splash. Player records use the SnowWarPlayerData wire shape (objectId
  * is 0 here - the real match, and its object ids, only exists once the
  * countdown ends). The AIR GameLobbyPlayerData skill level follows the arena
- * list as an optional tail (count, [userId, skillLevel]) merged into players.
+ * list as an optional tail (count, [userId, skillLevel]) merged into players,
+ * then the lobby mode (mode, cooperativeAvailable).
  */
 export class SnowWarLobbyTeamsParser implements IMessageParser
 {
@@ -23,6 +24,8 @@ export class SnowWarLobbyTeamsParser implements IMessageParser
     private _leaderUserId: number;
     private _selectedArenaId: number;
     private _arenas: ISnowWarArenaData[];
+    private _mode: number;
+    private _cooperativeAvailable: boolean;
 
     public flush(): boolean
     {
@@ -31,6 +34,8 @@ export class SnowWarLobbyTeamsParser implements IMessageParser
         this._leaderUserId = 0;
         this._selectedArenaId = 0;
         this._arenas = [];
+        this._mode = 0;
+        this._cooperativeAvailable = false;
 
         return true;
     }
@@ -85,6 +90,13 @@ export class SnowWarLobbyTeamsParser implements IMessageParser
             totalSkillLevels--;
         }
 
+        // Optional mode tail: what the lobby will play and whether the
+        // cooperative "Snowman defence" mode is on offer.
+        if(!wrapper.bytesAvailable) return true;
+
+        this._mode = wrapper.readInt();
+        this._cooperativeAvailable = wrapper.readBoolean();
+
         return true;
     }
 
@@ -111,5 +123,16 @@ export class SnowWarLobbyTeamsParser implements IMessageParser
     public get arenas(): ISnowWarArenaData[]
     {
         return this._arenas;
+    }
+
+    /** 0 = teams, 1 = cooperative "Snowman defence". */
+    public get mode(): number
+    {
+        return this._mode;
+    }
+
+    public get cooperativeAvailable(): boolean
+    {
+        return this._cooperativeAvailable;
     }
 }
