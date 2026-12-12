@@ -90,9 +90,10 @@ class AvatarAtlasPage
         return slot;
     }
 
-    public release(slot: AvatarAtlasSlot): void
+    /** False when the cell is no longer this slot's (released already): nothing changes then. */
+    public release(slot: AvatarAtlasSlot): boolean
     {
-        if(this.slots[slot.cell] !== slot) return;
+        if(this.slots[slot.cell] !== slot) return false;
 
         this.slots[slot.cell] = undefined;
         this._free.push(slot.cell);
@@ -101,6 +102,8 @@ class AvatarAtlasPage
         UnregisterRegionHitMap(slot.texture);
         slot.texture.destroy(false);
         slot.owner = null;
+
+        return true;
     }
 
     public destroy(): void
@@ -223,17 +226,18 @@ export class AvatarAtlasCompositor
 
         const page = slot.page;
 
-        page.release(slot);
-
-        if(!page.empty) return;
+        // A slot released twice must not drop its page again: by then the page may be gone, and
+        // splice(-1) would take the last page of the size, avatars and all.
+        if(!page.release(slot) || !page.empty) return;
 
         // Keep one page per size; drop the extra ones once their last avatar left.
         const key = `${ page.width }x${ page.height }`;
         const pages = this._pages.get(key);
+        const index = (pages ? pages.indexOf(page) : -1);
 
-        if(!pages || (this._keepEmptyPages && (pages.length < 2))) return;
+        if((index < 0) || (this._keepEmptyPages && (pages.length < 2))) return;
 
-        pages.splice(pages.indexOf(page), 1);
+        pages.splice(index, 1);
         this._dirtyPages.delete(page);
         page.destroy();
     }
