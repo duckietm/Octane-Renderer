@@ -253,6 +253,23 @@ describe('AvatarAtlasCompositor', () =>
         compositor.dispose();
     });
 
+    it('ignores a cell released twice instead of dropping another page of its size', () =>
+    {
+        const compositor = new AvatarAtlasCompositor();
+        const slots = Array.from({ length: 5 }, () => compositor.allocate(1022, 1022, owner()));
+        const firstPage = slots[0].page;
+
+        compositor.release(slots[4]);
+        compositor.release(slots[4]);
+        compositor.release(slots[0]);
+
+        // The first page is still listed, so its free cell is used again.
+        expect(compositor.allocate(1022, 1022, owner()).page).toBe(firstPage);
+        expect(firstPage.texture.destroyed).toBe(false);
+
+        compositor.dispose();
+    });
+
     it('draws the other pages when one fails, and has the failed cells drawn again', () =>
     {
         const compositor = new AvatarAtlasCompositor();
