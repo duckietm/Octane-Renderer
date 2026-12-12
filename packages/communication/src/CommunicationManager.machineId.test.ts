@@ -3,10 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommunicationManager, MACHINE_ID_STORAGE_KEY } from './CommunicationManager';
 import { AuthenticatedEvent, ClientHelloMessageComposer, SSOTicketMessageComposer, UniqueIDMessageComposer } from './messages';
 
-const fingerprint = vi.hoisted(() => ({ value: 'freshfingerprint1', calls: 0 }));
+const fingerprint = vi.hoisted((): { value: string, calls: number, options?: unknown } => ({ value: 'freshfingerprint1', calls: 0 }));
 
 vi.mock('@thumbmarkjs/thumbmarkjs', () => ({ Thumbmark: class
 {
+    constructor(options?: unknown)
+    {
+        fingerprint.options = options;
+    }
+
     get = async () =>
     {
         fingerprint.calls++;
@@ -86,6 +91,7 @@ describe('CommunicationManager machine id', () =>
         expect(sent.slice(0, 3)).toEqual([ ClientHelloMessageComposer, UniqueIDMessageComposer, SSOTicketMessageComposer ]);
         expect(sentMachineIds()).toEqual([ 'IID-freshfingerprint1' ]);
         expect(localStorage.getItem(MACHINE_ID_STORAGE_KEY)).toBe('IID-freshfingerprint1');
+        expect(fingerprint.options).toEqual({ logging: false });
     });
 
     it('logs in with the remembered fingerprint and sends the real one after the login when it changed', async () =>
