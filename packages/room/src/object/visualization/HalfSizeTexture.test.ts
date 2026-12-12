@@ -96,7 +96,7 @@ describe('HalfSizeTextureCache', () =>
         expect(cache.getTexture('h_fx_1', texture)).toBe(half);
     });
 
-    it('makes the texture again when the name now draws another texture, and destroys the old one', () =>
+    it('makes the texture again when the name now draws another texture, and leaves the old one to its sprites', () =>
     {
         const cache = new HalfSizeTextureCache(4);
         const first = createTexture(4, 4);
@@ -107,10 +107,10 @@ describe('HalfSizeTextureCache', () =>
         const oldHalf = cache.getTexture('h_fx_1', first);
 
         expect(cache.getTexture('h_fx_1', createTexture(4, 4))).toBeNull();
-        expect(oldHalf.destroyed).toBe(true);
+        expect(oldHalf.destroyed).toBe(false);
     });
 
-    it('destroys the least recently used texture beyond its size', () =>
+    it('drops the least recently used texture beyond its size without destroying it', () =>
     {
         const cache = new HalfSizeTextureCache(2);
         const textures = [ createTexture(2, 2), createTexture(2, 2), createTexture(2, 2) ];
@@ -119,6 +119,15 @@ describe('HalfSizeTextureCache', () =>
         vi.runAllTimers();
 
         expect(cache.size).toBe(2);
+
+        const evicted = cache.getTexture('fx_1', textures[1]);
+
+        cache.getTexture('fx_3', createTexture(2, 2));
+        cache.getTexture('fx_4', createTexture(2, 2));
+        vi.runAllTimers();
+
+        // An avatar that is not redrawn still shows an evicted texture: it stays usable.
+        expect(evicted.destroyed).toBe(false);
         expect(cache.getTexture('fx_0', textures[0])).toBeNull();
     });
 

@@ -148,8 +148,10 @@ interface IHalfSizeEntry
 }
 
 /**
- * Bounded cache of half-size textures keyed by asset name; evicted textures are destroyed. An entry made from another
- * texture than the one asked for (the library was loaded again) is thrown away and made again.
+ * Bounded cache of half-size textures keyed by asset name. An entry made from another texture than the one asked for
+ * (the library was loaded again) is made again. A texture leaving the cache is dropped, never destroyed: an avatar
+ * that is not redrawn still shows it, and destroying it would blank that effect. Pixi's GC unloads it from the GPU once
+ * nothing draws it, and it is freed with the last sprite that holds it.
  */
 export class HalfSizeTextureCache
 {
@@ -177,8 +179,6 @@ export class HalfSizeTextureCache
 
                 return existing.texture;
             }
-
-            existing.texture.destroy(true);
         }
 
         if(this._failed.has(texture) || (this._pending.get(name) === texture)) return null;
@@ -216,19 +216,12 @@ export class HalfSizeTextureCache
 
     private add(name: string, source: Texture, texture: Texture): void
     {
-        const previous = this._textures.get(name);
-
-        if(previous) previous.texture.destroy(true);
-
         this._textures.delete(name);
         this._textures.set(name, { source, texture });
 
         while(this._textures.size > this._maximumSize)
         {
-            const [ oldestName, oldest ] = this._textures.entries().next().value;
-
-            this._textures.delete(oldestName);
-            oldest.texture.destroy(true);
+            this._textures.delete(this._textures.keys().next().value);
         }
     }
 }
