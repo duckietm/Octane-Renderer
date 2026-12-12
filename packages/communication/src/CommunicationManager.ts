@@ -53,7 +53,8 @@ export class CommunicationManager implements ICommunicationManager
         try
         {
             const { Thumbmark } = await import('@thumbmarkjs/thumbmarkjs');
-            const result = await new Thumbmark().get();
+            // No remote logging: the library otherwise sends a sample of the components to its own endpoint.
+            const result = await new Thumbmark({ logging: false }).get();
 
             if(!result.thumbmark) return 'FAILED';
 
