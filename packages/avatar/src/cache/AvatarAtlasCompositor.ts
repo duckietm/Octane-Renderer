@@ -1,5 +1,5 @@
 // Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
-import { GetRenderer, MarkRegionHitMapDirty, RegisterRegionHitMap, UnregisterRegionHitMap } from '@octane/utils';
+import { GetRenderer, MarkRegionHitMapDirty, OctaneLogger, RegisterRegionHitMap, UnregisterRegionHitMap } from '@octane/utils';
 import { Container, Rectangle, Renderer, RenderTexture, Texture, WebGLRenderer } from 'pixi.js';
 import { AvatarAtlasGl } from './AvatarAtlasGl';
 import { AvatarAtlasBatch, AvatarAtlasQuad, EnsureAvatarAtlasBatchPipe } from './AvatarAtlasBatch';
@@ -329,7 +329,21 @@ export class AvatarAtlasCompositor
 
         try
         {
-            for(const page of this._dirtyPages) this.flushPage(renderer, page);
+            for(const page of this._dirtyPages)
+            {
+                // One page that fails (a lost context, a broken texture) must not leave the others undrawn.
+                const queued = page.pending.slice();
+
+                try
+                {
+                    this.flushPage(renderer, page);
+                }
+                catch (error)
+                {
+                    this.abandonPage(page, queued);
+                    OctaneLogger.warn('[AvatarAtlasCompositor] Failed to draw an atlas page', error);
+                }
+            }
         }
         finally
         {
@@ -338,6 +352,20 @@ export class AvatarAtlasCompositor
             this._lastFlushMs = (performance.now() - startedAt);
             this._lastFlushJobs = this._flushJobs;
         }
+    }
+
+    // The cells of a page that failed to draw are drawn again by their avatars on the next update.
+    private abandonPage(page: AvatarAtlasPage, queued: AvatarAtlasSlot[]): void
+    {
+        for(const slot of queued)
+        {
+            slot.pending = null;
+            slot.pendingCount = 0;
+
+            if(page.slots[slot.cell] === slot) slot.incomplete = true;
+        }
+
+        page.pending.length = 0;
     }
 
     private getGl(renderer: Renderer): AvatarAtlasGl

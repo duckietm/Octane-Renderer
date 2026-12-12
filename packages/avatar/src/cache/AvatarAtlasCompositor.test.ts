@@ -253,6 +253,38 @@ describe('AvatarAtlasCompositor', () =>
         compositor.dispose();
     });
 
+    it('draws the other pages when one fails, and has the failed cells drawn again', () =>
+    {
+        const compositor = new AvatarAtlasCompositor();
+        const layers: AvatarPartLayer[] = [{ texture: imageTexture(), flipped: false, x: 0, y: 0, tint: 0xFFFFFF }];
+        const failing = compositor.allocate(64, 110, owner());
+        const drawn = compositor.allocate(70, 110, owner());
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+        vi.spyOn(renderer, 'render').mockImplementationOnce(() =>
+        {
+            throw new Error('context lost');
+        });
+
+        compositor.queue(failing, [ part(layers) ], 1);
+        compositor.queue(drawn, [ part(layers) ], 1);
+        compositor.flush();
+
+        expect(rendering.targets).toContain(drawn.page.texture);
+        expect(failing.incomplete).toBe(true);
+        expect(failing.page.pending).toHaveLength(0);
+        expect(compositor.hasPending).toBe(false);
+
+        // The failed cell can be queued and drawn again.
+        compositor.queue(failing, [ part(layers) ], 1);
+        compositor.flush();
+
+        expect(rendering.targets).toContain(failing.page.texture);
+
+        warn.mockRestore();
+        compositor.dispose();
+    });
+
     it('tells every owner to draw again after the context was restored', () =>
     {
         const compositor = new AvatarAtlasCompositor();
