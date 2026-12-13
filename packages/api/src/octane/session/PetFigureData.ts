@@ -72,7 +72,7 @@ export class PetFigureData
         return this._customParts;
     }
 
-    public getCustomPart(layerId: number): IPetCustomPart
+    public getCustomPart(layerId: number): IPetCustomPart | null
     {
         if(this._customParts)
         {

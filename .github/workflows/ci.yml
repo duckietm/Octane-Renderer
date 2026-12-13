@@ -38,6 +38,10 @@ jobs:
       - name: Compile
         run: yarn compile
 
+      # Packages whose tsconfig turns on strict and strictNullChecks; each one counts its own files only.
+      - name: Compile strict packages
+        run: yarn compile:strict
+
       # Without this step the findings piled up to 80 before anyone saw them.
       - name: Lint
         run: yarn eslint
