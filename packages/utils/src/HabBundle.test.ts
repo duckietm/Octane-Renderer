@@ -60,7 +60,12 @@ describe('readHabBundleAsync', () =>
 {
     // Pseudo-random bytes, so they stay above the native inflate threshold once compressed.
     let seed = 12345;
-    const original = new Uint8Array(HAB_NATIVE_INFLATE_MIN_BYTES * 2).map(() => (seed = (seed * 1103515245 + 12345) >>> 0) >>> 24);
+    const original = new Uint8Array(HAB_NATIVE_INFLATE_MIN_BYTES * 2).map(() =>
+    {
+        seed = (seed * 1103515245 + 12345) >>> 0;
+
+        return seed >>> 24;
+    });
     const NativeDecompressionStream = globalThis.DecompressionStream;
     let nativeStreams = 0;
 

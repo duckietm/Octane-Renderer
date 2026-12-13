@@ -1303,7 +1303,9 @@ export class RoomPlaneParser
             col = startX;
             while(col < columnLimit)
             {
-                if(!((value = tiles[row][col]) < 0 || visited[row][col]))
+                value = tiles[row][col];
+
+                if(!(value < 0 || visited[row][col]))
                 {
                     leftEdge = col === 0 || tiles[row][col - 1] !== value;
                     topEdge = row === 0 || tiles[row - 1][col] !== value;
