@@ -3,9 +3,9 @@ import { CrackableDataType, EmptyDataType, HighScoreDataType, LegacyDataType, Ma
 
 export class ObjectDataFactory
 {
-    public static getData(flags: number): IObjectData
+    public static getData(flags: number): IObjectData | null
     {
-        let objectData: IObjectData = null;
+        let objectData: IObjectData | null = null;
 
         switch(flags & 0xFF)
         {

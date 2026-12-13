@@ -32,6 +32,7 @@
     "build": "vite build",
     "compile": "tsc --project ./tsconfig.json --noEmit false",
     "compile:fast": "node node_modules/typescript7/bin/tsc --project ./tsconfig.json --noEmit",
+    "compile:strict": "node scripts/compile-strict.mjs",
     "eslint": "eslint ./src ./packages/*/src",
     "eslint-fix": "eslint ./src --fix",
     "knip": "knip",

@@ -8,9 +8,9 @@ export class ObjectRolling
     private _id: number;
     private _location: IVector3D;
     private _targetLocation: IVector3D;
-    private _movementType: string;
+    private _movementType: string | null;
 
-    constructor(id: number, location: IVector3D, targetLocation: IVector3D, movementType: string = null)
+    constructor(id: number, location: IVector3D, targetLocation: IVector3D, movementType: string | null = null)
     {
         this._id = id;
         this._location = location;
@@ -33,7 +33,7 @@ export class ObjectRolling
         return this._targetLocation;
     }
 
-    public get movementType(): string
+    public get movementType(): string | null
     {
         return this._movementType;
     }
