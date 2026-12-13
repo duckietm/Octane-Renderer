@@ -47,7 +47,7 @@ export class PlaneMask
         this._maskVisualizations.set(size, visualization);
 
         this._sizes.push(size);
-        this._sizes.sort();
+        this._sizes.sort((a, b) => a - b);
 
         return visualization;
     }
