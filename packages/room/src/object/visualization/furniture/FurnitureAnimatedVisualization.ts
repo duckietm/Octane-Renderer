@@ -319,7 +319,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
                     update = (update | layerUpdate);
                 }
 
-                if(!frame || (frame.remainingFrameRepeats == AnimationFrame.FRAME_REPEAT_FOREVER))
+                if(!frame || (frame.remainingFrameRepeats === AnimationFrame.FRAME_REPEAT_FOREVER))
                 {
                     lastFramePlayed = true;
                     animationPlayed = true;

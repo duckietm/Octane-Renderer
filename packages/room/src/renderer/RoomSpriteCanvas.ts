@@ -1063,7 +1063,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         this._mouseLocation.x = (x / displayScale);
         this._mouseLocation.y = (y / displayScale);
 
-        if((this._mouseCheckCount > 0) && (type == MouseEventType.MOUSE_MOVE)) return this._mouseSpriteWasHit;
+        if((this._mouseCheckCount > 0) && (type === MouseEventType.MOUSE_MOVE)) return this._mouseSpriteWasHit;
 
         this._mouseSpriteWasHit = this.checkMouseHits(Math.trunc(x / displayScale), Math.trunc(y / displayScale), type, altKey, ctrlKey, shiftKey, buttonDown);
 

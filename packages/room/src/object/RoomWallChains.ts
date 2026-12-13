@@ -71,9 +71,9 @@ export function resolveOriginalWallIndex(startPoint: Point, endPoint: Point, wal
     {
         corner = wallData.getCorner(index);
         wallEnd = wallData.getEndPoint(index);
-        if(startPoint.x == endPoint.x)
+        if(startPoint.x === endPoint.x)
         {
-            if(((corner.x == startPoint.x) && (wallEnd.x == startPoint.x)))
+            if(((corner.x === startPoint.x) && (wallEnd.x === startPoint.x)))
             {
                 cornerMinY = Math.min(corner.y, wallEnd.y);
                 cornerMaxY = Math.max(corner.y, wallEnd.y);
@@ -85,9 +85,9 @@ export function resolveOriginalWallIndex(startPoint: Point, endPoint: Point, wal
         }
         else
         {
-            if(startPoint.y == endPoint.y)
+            if(startPoint.y === endPoint.y)
             {
-                if(((corner.y == startPoint.y) && (wallEnd.y == startPoint.y)))
+                if(((corner.y === startPoint.y) && (wallEnd.y === startPoint.y)))
                 {
                     cornerMinX = Math.min(corner.x, wallEnd.x);
                     cornerMaxX = Math.max(corner.x, wallEnd.x);
@@ -163,9 +163,9 @@ export function updateWallsNextToHoles(wallData: RoomWallData, getTileHeight: (x
             offset = 0;
             while(offset < length)
             {
-                if(getTileHeight(((corner.x + (offset * directionVector.x)) - normalVector.x), ((corner.y + (offset * directionVector.y)) - normalVector.y)) == TILE_HOLE)
+                if(getTileHeight(((corner.x + (offset * directionVector.x)) - normalVector.x), ((corner.y + (offset * directionVector.y)) - normalVector.y)) === TILE_HOLE)
                 {
-                    if(((offset > 0) && (holeCount == 0)))
+                    if(((offset > 0) && (holeCount === 0)))
                     {
                         wallData.setLength(index, offset);
                         break;
@@ -182,7 +182,7 @@ export function updateWallsNextToHoles(wallData: RoomWallData, getTileHeight: (x
                 }
                 offset++;
             }
-            if(holeCount == length)
+            if(holeCount === length)
             {
                 wallData.setHideWall(index, true);
             }

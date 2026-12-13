@@ -32,7 +32,7 @@ export class QuestionParser implements IMessageParser
 
         this._question = { id: questionId, number: questionNumber, type: questionType, content: questionContent };
 
-        if(((this._question.type == 1) || (this._question.type == 2)))
+        if(((this._question.type === 1) || (this._question.type === 2)))
         {
             this._question.selection_min = wrapper.readInt();
             const count = wrapper.readInt();

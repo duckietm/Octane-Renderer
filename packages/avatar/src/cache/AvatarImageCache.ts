@@ -405,7 +405,7 @@ export class AvatarImageCache
 
             containerIndex--;
 
-            if((direction == 7) && ((container.partType === 'fc') || (container.partType === 'ey'))) continue;
+            if((direction === 7) && ((container.partType === 'fc') || (container.partType === 'ey'))) continue;
 
             if((container.partType === 'ri') && !container.partId) continue;
 
@@ -540,7 +540,7 @@ export class AvatarImageCache
 
             let color = 16777215;
 
-            if(!((direction == 7) && ((container.partType === 'fc') || (container.partType === 'ey'))))
+            if(!((direction === 7) && ((container.partType === 'fc') || (container.partType === 'ey'))))
             {
                 if(!((container.partType === 'ri') && !container.partId))
                 {
@@ -784,7 +784,7 @@ export class AvatarImageCache
 
             if(isFlipped) regX = (containerWidth - (regX + data.rect.width));
 
-            const flipped = (isFlipped != data.flipH);
+            const flipped = (isFlipped !== data.flipH);
             const x = flipped ? ((data.rect.x + data.rect.width) + regX) : (regX - data.rect.x);
             const y = (regY - data.rect.y);
             // Pixi's quad bounds: the trimmed rectangle when there is one.

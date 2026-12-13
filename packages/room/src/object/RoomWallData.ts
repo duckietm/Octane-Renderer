@@ -67,7 +67,7 @@ export class RoomWallData
 
         while(index < this._count)
         {
-            if(((((((this._corners[index].x == corner.x) && (this._corners[index].y == corner.y)) && (this._directions[index] == direction)) && (this._lengths[index] == length)) && (this._borders[index] == border)) && (this._leftTurns[index] == leftTurn)))
+            if(((((((this._corners[index].x === corner.x) && (this._corners[index].y === corner.y)) && (this._directions[index] === direction)) && (this._lengths[index] === length)) && (this._borders[index] === border)) && (this._leftTurns[index] === leftTurn)))
             {
                 return false;
             }
@@ -162,7 +162,7 @@ export class RoomWallData
         let endPoint: Point;
         let directionVector: IVector3D;
         let length: number;
-        if(this._endPoints.length != this.count)
+        if(this._endPoints.length !== this.count)
         {
             this._endPoints = [];
             index = 0;

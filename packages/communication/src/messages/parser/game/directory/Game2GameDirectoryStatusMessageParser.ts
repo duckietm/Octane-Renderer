@@ -56,6 +56,6 @@ export class Game2GameDirectoryStatusMessageParser implements IMessageParser
 
     public get hasUnlimitedGames(): boolean
     {
-        return this._freeGamesLeft == -1;
+        return this._freeGamesLeft === -1;
     }
 }

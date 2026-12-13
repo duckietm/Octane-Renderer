@@ -46,7 +46,7 @@ export class RoomPlaneData
             angleRoll = 0;
             deltaX = 0;
             deltaY = 0;
-            if(((!(this.normal.x == 0)) || (!(this.normal.y == 0))))
+            if(((!(this.normal.x === 0)) || (!(this.normal.y === 0))))
             {
                 deltaX = this.normal.x;
                 deltaY = this.normal.y;

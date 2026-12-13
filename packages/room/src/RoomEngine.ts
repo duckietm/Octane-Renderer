@@ -2985,7 +2985,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
                 offsetY = 0;
             }
 
-            if(((!(offsetX == 0)) || (!(offsetY == 0))))
+            if(((!(offsetX === 0)) || (!(offsetY === 0))))
             {
                 this._activeRoomDragX += offsetX;
                 this._activeRoomDragY += offsetY;
@@ -3117,7 +3117,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public getRoomObjectScreenLocation(roomId: number, objectId: number, objectType: number, canvasId: number = -1): Point
     {
-        if(canvasId == -1) canvasId = this._activeRoomActiveCanvas;
+        if(canvasId === -1) canvasId = this._activeRoomActiveCanvas;
 
         const geometry = this.getRoomInstanceGeometry(roomId, canvasId);
 

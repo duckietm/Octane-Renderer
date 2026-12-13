@@ -34,19 +34,19 @@ export class MarketplaceOwnOffersParser implements IMessageParser
             let stuffData: IObjectData;
             let productCode: string = null;
             let nftFurniType = 0;
-            if(furniType == 1)
+            if(furniType === 1)
             {
                 furniId = wrapper.readInt();
                 stuffData = this.getStuffData(wrapper);
             }
             else
             {
-                if(furniType == 2)
+                if(furniType === 2)
                 {
                     furniId = wrapper.readInt();
                     extraData = wrapper.readString();
                 }
-                else if(furniType == 3)
+                else if(furniType === 3)
                 {
                     furniId = wrapper.readInt();
                     stuffData = ObjectDataFactory.getData(LegacyDataType.FORMAT_KEY);
@@ -55,7 +55,7 @@ export class MarketplaceOwnOffersParser implements IMessageParser
                     furniType = 1;
                 }
                 // A collectible: its product code, the furni and its kind (1 floor, 2 wall).
-                else if(furniType == MarketplaceOffer.TYPE_NFT)
+                else if(furniType === MarketplaceOffer.TYPE_NFT)
                 {
                     productCode = wrapper.readString();
                     furniId = wrapper.readInt();
