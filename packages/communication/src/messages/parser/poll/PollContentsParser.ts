@@ -56,7 +56,7 @@ export class PollContentsParser implements IMessageParser
         pollQuestion.questionCategory = wrapper.readInt();
         pollQuestion.questionAnswerType = wrapper.readInt();
         pollQuestion.questionAnswerCount = wrapper.readInt();
-        if(((pollQuestion.questionType == 1) || (pollQuestion.questionType == 2)))
+        if(((pollQuestion.questionType === 1) || (pollQuestion.questionType === 2)))
         {
             for(let i = 0; i < pollQuestion.questionAnswerCount; i++)
             {

@@ -1982,7 +1982,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                 {
                     let direction = 0;
 
-                    if(operation == RoomObjectOperationType.OBJECT_ROTATE_NEGATIVE)
+                    if(operation === RoomObjectOperationType.OBJECT_ROTATE_NEGATIVE)
                     {
                         direction = this.getValidRoomObjectDirection(roomObject, false);
                     }

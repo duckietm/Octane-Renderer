@@ -106,11 +106,11 @@ export const getCameraMargins = (roomCamera: RoomCamera, width: number, height: 
     {
         marginBottomFraction = (150 / height);
     }
-    if((((roomCamera.limitedLocationX) && (roomCamera.screenWd == width)) && (roomCamera.screenHt == height)))
+    if((((roomCamera.limitedLocationX) && (roomCamera.screenWd === width)) && (roomCamera.screenHt === height)))
     {
         marginXFraction = 0;
     }
-    if((((roomCamera.limitedLocationY) && (roomCamera.screenWd == width)) && (roomCamera.screenHt == height)))
+    if((((roomCamera.limitedLocationY) && (roomCamera.screenWd === width)) && (roomCamera.screenHt === height)))
     {
         marginTopFraction = 0;
         marginBottomFraction = 0;
@@ -162,5 +162,5 @@ export const needsNewCameraTarget = (
     bounds: Rectangle
 ): boolean =>
 {
-    return ((((((((screenPoint.x < canvasRectangle.left) || (screenPoint.x > canvasRectangle.right)) && (!(roomCamera.centeredLocX))) || (((screenPoint.y < canvasRectangle.top) || (screenPoint.y > canvasRectangle.bottom)) && (!(roomCamera.centeredLocY)))) || (((centeredX) && (!(roomCamera.centeredLocX))) && (!(roomCamera.screenWd == width)))) || (((centeredY) && (!(roomCamera.centeredLocY))) && (!(roomCamera.screenHt == height)))) || ((!(roomCamera.roomWd == bounds.width)) || (!(roomCamera.roomHt == bounds.height)))) || ((!(roomCamera.screenWd == width)) || (!(roomCamera.screenHt == height))));
+    return ((((((((screenPoint.x < canvasRectangle.left) || (screenPoint.x > canvasRectangle.right)) && (!(roomCamera.centeredLocX))) || (((screenPoint.y < canvasRectangle.top) || (screenPoint.y > canvasRectangle.bottom)) && (!(roomCamera.centeredLocY)))) || (((centeredX) && (!(roomCamera.centeredLocX))) && (!(roomCamera.screenWd === width)))) || (((centeredY) && (!(roomCamera.centeredLocY))) && (!(roomCamera.screenHt === height)))) || ((!(roomCamera.roomWd === bounds.width)) || (!(roomCamera.roomHt === bounds.height)))) || ((!(roomCamera.screenWd === width)) || (!(roomCamera.screenHt === height))));
 };

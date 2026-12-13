@@ -35,27 +35,27 @@ export class MemberData
 
     public get admin(): boolean
     {
-        return this._type == MemberData.TYPE_ADMIN;
+        return this._type === MemberData.TYPE_ADMIN;
     }
 
     public get owner(): boolean
     {
-        return this._type == MemberData.TYPE_OWNER;
+        return this._type === MemberData.TYPE_OWNER;
     }
 
     public get pending(): boolean
     {
-        return this._type == MemberData.TYPE_PENDING;
+        return this._type === MemberData.TYPE_PENDING;
     }
 
     public get member(): boolean
     {
-        return this._type != MemberData.TYPE_MEMBER;
+        return this._type !== MemberData.TYPE_MEMBER;
     }
 
     public get blocked(): boolean
     {
-        return this._type == MemberData.TYPE_BLOCKED;
+        return this._type === MemberData.TYPE_BLOCKED;
     }
 
     public get figure(): string

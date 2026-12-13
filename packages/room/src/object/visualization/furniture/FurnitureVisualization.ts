@@ -1168,7 +1168,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
     public set lookThrough(flag: boolean)
     {
-        if(this._lookThrough == flag) return;
+        if(this._lookThrough === flag) return;
 
         this._lookThrough = flag;
         this._needsLookThroughUpdate = true;

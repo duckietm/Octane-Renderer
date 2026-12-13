@@ -9,7 +9,7 @@ export class NewUserExperienceGift
     constructor(wrapper: IMessageDataWrapper)
     {
         this._thumbnailUrl = wrapper.readString();
-        if(this._thumbnailUrl == '')
+        if(this._thumbnailUrl === '')
         {
             this._thumbnailUrl = null;
         }

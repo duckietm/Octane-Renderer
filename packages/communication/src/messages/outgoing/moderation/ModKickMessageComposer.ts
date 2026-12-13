@@ -9,7 +9,7 @@ export class ModKickMessageComposer implements IMessageComposer<ConstructorParam
     {
         this._data = [userId, message, categoryId];
 
-        if(issueId != ModBanMessageComposer.NO_ISSUE_ID)
+        if(issueId !== ModBanMessageComposer.NO_ISSUE_ID)
         {
             this._data.push(issueId);
         }

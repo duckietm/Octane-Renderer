@@ -372,7 +372,7 @@ export class RoomLogic extends RoomObjectLogicBase
         const leftSideLength = planeLeftSide.length;
         const rightSideLength = planeRightSide.length;
 
-        if(((leftSideLength == 0) || (rightSideLength == 0))) return;
+        if(((leftSideLength === 0) || (rightSideLength === 0))) return;
 
         const screenX = event.screenX;
         const screenY = event.screenY;

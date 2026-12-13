@@ -88,7 +88,7 @@ export class RoomGeometry implements IRoomGeometry
             scale = 1;
         }
         scale = (scale * Math.sqrt(0.5));
-        if(scale != this._scale)
+        if(scale !== this._scale)
         {
             this._scale = scale;
             this._updateId++;
@@ -126,7 +126,7 @@ export class RoomGeometry implements IRoomGeometry
         this._loc.x = (this._loc.x / this._x_scale);
         this._loc.y = (this._loc.y / this._y_scale);
         this._loc.z = (this._loc.z / this._z_scale);
-        if((((!(this._loc.x == previousX)) || (!(this._loc.y == previousY))) || (!(this._loc.z == previousZ))))
+        if((((!(this._loc.x === previousX)) || (!(this._loc.y === previousY))) || (!(this._loc.z === previousZ))))
         {
             this._updateId++;
         }
@@ -158,7 +158,7 @@ export class RoomGeometry implements IRoomGeometry
         const previousZ: number = this._dir.z;
         this._dir.assign(direction);
         this._direction.assign(direction);
-        const changed = (((!(this._dir.x == previousX)) || (!(this._dir.y == previousY))) || (!(this._dir.z == previousZ)));
+        const changed = (((!(this._dir.x === previousX)) || (!(this._dir.y === previousY))) || (!(this._dir.z === previousZ)));
         if(changed)
         {
             this._updateId++;
@@ -181,7 +181,7 @@ export class RoomGeometry implements IRoomGeometry
         const xAxis2: IVector3D = new Vector3d(xAxis1.x, xAxis1.y, xAxis1.z);
         const yAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, cosY), Vector3d.product(yAxis1, sinY));
         const zAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, -(sinY)), Vector3d.product(yAxis1, cosY));
-        if(radiansZ != 0)
+        if(radiansZ !== 0)
         {
             cosZ = Math.cos(radiansZ);
             sinZ = Math.sin(radiansZ);
@@ -204,7 +204,7 @@ export class RoomGeometry implements IRoomGeometry
 
     public set x_scale(xScale: number)
     {
-        if(this._x_scale != (xScale * this._x_scale_internal))
+        if(this._x_scale !== (xScale * this._x_scale_internal))
         {
             this._x_scale = (xScale * this._x_scale_internal);
             this._updateId++;
@@ -213,7 +213,7 @@ export class RoomGeometry implements IRoomGeometry
 
     public set y_scale(yScale: number)
     {
-        if(this._y_scale != (yScale * this._y_scale_internal))
+        if(this._y_scale !== (yScale * this._y_scale_internal))
         {
             this._y_scale = (yScale * this._y_scale_internal);
             this._updateId++;
@@ -222,7 +222,7 @@ export class RoomGeometry implements IRoomGeometry
 
     public set z_scale(zScale: number)
     {
-        if(this._z_scale != (zScale * this._z_scale_internal))
+        if(this._z_scale !== (zScale * this._z_scale_internal))
         {
             this._z_scale = (zScale * this._z_scale_internal);
             this._updateId++;
@@ -296,7 +296,7 @@ export class RoomGeometry implements IRoomGeometry
         const xAxis2: IVector3D = new Vector3d(xAxis1.x, xAxis1.y, xAxis1.z);
         const yAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, cosY), Vector3d.product(yAxis1, sinY));
         const zAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, -(sinY)), Vector3d.product(yAxis1, cosY));
-        if(radiansZ != 0)
+        if(radiansZ !== 0)
         {
             cosZ = Math.cos(radiansZ);
             sinZ = Math.sin(radiansZ);
@@ -419,7 +419,7 @@ export class RoomGeometry implements IRoomGeometry
 
     public isZoomedIn(): boolean
     {
-        return this.scale == RoomGeometry.SCALE_ZOOMED_IN;
+        return this.scale === RoomGeometry.SCALE_ZOOMED_IN;
     }
 
     public performZoomOut(): void

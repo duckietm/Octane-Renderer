@@ -73,7 +73,7 @@ export class RoomPlaneParser
 
     public get wallHeight(): number
     {
-        if(this._fixedWallHeight != -1)
+        if(this._fixedWallHeight !== -1)
         {
             return this._fixedWallHeight + 3.6;
         }
@@ -125,7 +125,7 @@ export class RoomPlaneParser
 
     public get floorHeight(): number
     {
-        if(this._fixedWallHeight != -1)
+        if(this._fixedWallHeight !== -1)
         {
             return this._fixedWallHeight;
         }
@@ -295,7 +295,7 @@ export class RoomPlaneParser
             }
             else
             {
-                if(((x == this._minX) || (x == this._maxX)))
+                if(((x === this._minX) || (x === this._maxX)))
                 {
                     foundInColumn = false;
                     checkY = this._minY;
@@ -310,17 +310,17 @@ export class RoomPlaneParser
                     }
                     if(!foundInColumn)
                     {
-                        if(x == this._minX)
+                        if(x === this._minX)
                         {
                             this._minX++;
                         }
-                        if(x == this._maxX)
+                        if(x === this._maxX)
                         {
                             this._maxX--;
                         }
                     }
                 }
-                if(((y == this._minY) || (y == this._maxY)))
+                if(((y === this._minY) || (y === this._maxY)))
                 {
                     foundInRow = false;
                     checkX = this._minX;
@@ -335,11 +335,11 @@ export class RoomPlaneParser
                     }
                     if(!foundInRow)
                     {
-                        if(y == this._minY)
+                        if(y === this._minY)
                         {
                             this._minY++;
                         }
-                        if(y == this._maxY)
+                        if(y === this._maxY)
                         {
                             this._maxY--;
                         }
@@ -507,7 +507,7 @@ export class RoomPlaneParser
             return false;
         }
 
-        return this._highlights.indexOf(planeData) != -1;
+        return this._highlights.indexOf(planeData) !== -1;
     }
 
     public getMapData(): RoomMapData
@@ -827,7 +827,7 @@ export class RoomPlaneParser
                 return null;
             }
             length = (Math.abs((next.x - current.x)) + Math.abs((next.y - current.y)));
-            if(((current.x == next.x) || (current.y == next.y)))
+            if(((current.x === next.x) || (current.y === next.y)))
             {
                 direction = (((direction - 1) + extractors.length) % extractors.length);
                 length = (length + 1);
@@ -839,13 +839,13 @@ export class RoomPlaneParser
                 length--;
             }
             wallData.addWall(current, startDirection, length, isBorder, isLeftTurn);
-            if((((next.x == startCorner.x) && (next.y == startCorner.y)) && ((!(next.x == current.x)) || (!(next.y == current.y)))))
+            if((((next.x === startCorner.x) && (next.y === startCorner.y)) && ((!(next.x === current.x)) || (!(next.y === current.y)))))
             {
                 break;
             }
             current = next;
         }
-        if(wallData.count == 0)
+        if(wallData.count === 0)
         {
             return null;
         }
@@ -919,13 +919,13 @@ export class RoomPlaneParser
 
                 let cornerNormal = null;
 
-                if((((nextDirection - direction) + 4) % 4) == 3)
+                if((((nextDirection - direction) + 4) % 4) === 3)
                 {
                     cornerNormal = RoomWallData.WALL_NORMAL_VECTORS[nextDirection];
                 }
                 else
                 {
-                    if((((direction - prevDirection) + 4) % 4) == 3)
+                    if((((direction - prevDirection) + 4) % 4) === 3)
                     {
                         cornerNormal = RoomWallData.WALL_NORMAL_VECTORS[prevDirection];
                     }
@@ -958,7 +958,7 @@ export class RoomPlaneParser
         let row: number[];
         const rowCount: number = tileMatrix.length;
         let minColumns = 0;
-        if(rowCount == 0)
+        if(rowCount === 0)
         {
             return false;
         }
@@ -966,7 +966,7 @@ export class RoomPlaneParser
         while(x < rowCount)
         {
             row = tileMatrix[x];
-            if(((row == null) || (row.length == 0)))
+            if(((row == null) || (row.length === 0)))
             {
                 return false;
             }
@@ -980,7 +980,7 @@ export class RoomPlaneParser
             }
             x++;
         }
-        const additionalHeight: number = Math.min(RoomPlaneParser.MAX_WALL_ADDITIONAL_HEIGHT, ((this._fixedWallHeight != -1) ? this._fixedWallHeight : getFloorHeight(tileMatrix)));
+        const additionalHeight: number = Math.min(RoomPlaneParser.MAX_WALL_ADDITIONAL_HEIGHT, ((this._fixedWallHeight !== -1) ? this._fixedWallHeight : getFloorHeight(tileMatrix)));
         const startX: number = this.minX;
         let startY: number = this.minY;
         startY = this.minY;
@@ -1188,7 +1188,7 @@ export class RoomPlaneParser
 
     private addPlane(type: number, location: IVector3D, leftSide: IVector3D, rightSide: IVector3D, secondaryNormals: IVector3D[] = null, highlight: boolean = false): RoomPlaneData
     {
-        if(((leftSide.length == 0) || (rightSide.length == 0)))
+        if(((leftSide.length === 0) || (rightSide.length === 0)))
         {
             return null;
         }
@@ -1288,8 +1288,8 @@ export class RoomPlaneParser
         let planeHeight = NaN;
         const rows: number = tiles.length;
         const columns: number = tiles[0].length;
-        const rowLimit: number = maxHeight == -1 ? rows : Math.min(rows, startY + maxHeight);
-        const columnLimit: number = maxWidth == -1 ? columns : Math.min(columns, startX + maxWidth);
+        const rowLimit: number = maxHeight === -1 ? rows : Math.min(rows, startY + maxHeight);
+        const columnLimit: number = maxWidth === -1 ? columns : Math.min(columns, startX + maxWidth);
         const visited: boolean[][] = [];
         i = 0;
         while(i < rowLimit)
@@ -1305,32 +1305,32 @@ export class RoomPlaneParser
             {
                 if(!((value = tiles[row][col]) < 0 || visited[row][col]))
                 {
-                    leftEdge = col == 0 || tiles[row][col - 1] != value;
-                    topEdge = row == 0 || tiles[row - 1][col] != value;
+                    leftEdge = col === 0 || tiles[row][col - 1] !== value;
+                    topEdge = row === 0 || tiles[row - 1][col] !== value;
                     right = col + 1;
                     while(right < columnLimit)
                     {
-                        if(tiles[row][right] != value || visited[row][right] || row > 0 && tiles[row - 1][right] == value == topEdge)
+                        if(tiles[row][right] !== value || visited[row][right] || row > 0 && tiles[row - 1][right] === value === topEdge)
                         {
                             break;
                         }
                         right++;
                     }
-                    rightEdge = right == columns || tiles[row][right] != value;
+                    rightEdge = right === columns || tiles[row][right] !== value;
                     stop = false;
                     bottom = row + 1;
                     while(bottom <= rowLimit && !stop)
                     {
-                        bottomEdge = bottom == rows || tiles[bottom][col] != value;
-                        stop = bottom == rowLimit || bottomEdge || col > 0 && tiles[bottom][col - 1] == value == leftEdge || right < columns && tiles[bottom][right] == value == rightEdge;
-                        if(bottom == rows)
+                        bottomEdge = bottom === rows || tiles[bottom][col] !== value;
+                        stop = bottom === rowLimit || bottomEdge || col > 0 && tiles[bottom][col - 1] === value === leftEdge || right < columns && tiles[bottom][right] === value === rightEdge;
+                        if(bottom === rows)
                         {
                             break;
                         }
                         scanCol = col;
                         while(scanCol < right)
                         {
-                            if(tiles[bottom][scanCol] == value == bottomEdge)
+                            if(tiles[bottom][scanCol] === value === bottomEdge)
                             {
                                 stop = true;
                                 right = scanCol;
@@ -1346,9 +1346,9 @@ export class RoomPlaneParser
                     }
                     if(!bottomEdge)
                     {
-                        bottomEdge = bottom == rows;
+                        bottomEdge = bottom === rows;
                     }
-                    rightEdge = right == columns || tiles[row][right] != value;
+                    rightEdge = right === columns || tiles[row][right] !== value;
                     fillRow = row;
                     while(fillRow < bottom)
                     {

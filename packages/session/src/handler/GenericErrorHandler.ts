@@ -35,7 +35,7 @@ export class GenericErrorHandler extends BaseHandler
                 return;
         }
 
-        if(!type || type.length == 0) return;
+        if(!type || type.length === 0) return;
 
         GetEventDispatcher().dispatchEvent(new RoomSessionErrorMessageEvent(type, roomSession));
     }

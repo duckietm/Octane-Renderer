@@ -10,7 +10,7 @@ export class ProductOffer
         this._itemName = wrapper.readString();
         this._extraInfo = wrapper.readString();
 
-        if(this._extraInfo == '')
+        if(this._extraInfo === '')
         {
             this._extraInfo = null;
         }
