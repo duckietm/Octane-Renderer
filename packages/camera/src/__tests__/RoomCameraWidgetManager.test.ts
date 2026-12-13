@@ -74,8 +74,7 @@ describe('composeCameraColorMatrices', () =>
         const color = [0.2, 0.4, 0.6, 0.8];
         const composed = composeCameraColorMatrices(tint, brighten);
 
-        applyMatrix(composed, color).forEach((value, index) =>
-            expect(value).toBeCloseTo(applyMatrix(tint, applyMatrix(brighten, color))[index], 10));
+        for(const [ index, value ] of applyMatrix(composed, color).entries()) expect(value).toBeCloseTo(applyMatrix(tint, applyMatrix(brighten, color))[index], 10);
     });
 
     it('leaves a matrix unchanged when composed with the identity', () =>

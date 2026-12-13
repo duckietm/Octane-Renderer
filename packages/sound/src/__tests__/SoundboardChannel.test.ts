@@ -35,7 +35,7 @@ describe('SoundboardChannel', () =>
     {
         const voices = [createAudioStub(), createAudioStub(), createAudioStub(), createAudioStub()];
         const factory = vi.fn();
-        voices.forEach(voice => factory.mockReturnValueOnce(voice));
+        for(const voice of voices) factory.mockReturnValueOnce(voice);
         const channel = new SoundboardChannel(factory as any, 3);
 
         for(let index = 0; index < 3; index++) await channel.play(`/sounds/pad-${ index }.mp3`, 0.8);

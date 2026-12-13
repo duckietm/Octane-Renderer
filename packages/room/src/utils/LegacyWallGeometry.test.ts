@@ -6,7 +6,7 @@ const geometryOf = (rows: number[][]): LegacyWallGeometry =>
     const geometry = new LegacyWallGeometry();
 
     geometry.initialize(rows[0].length, rows.length, 0);
-    rows.forEach((row, y) => row.forEach((height, x) => geometry.setHeight(x, y, height)));
+    for(const [ y, row ] of rows.entries()) for(const [ x, height ] of row.entries()) geometry.setHeight(x, y, height);
 
     return geometry;
 };

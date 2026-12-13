@@ -158,7 +158,7 @@ const extractIncomingScope = (scope: ts.Node, context: IncomingScopeContext): Po
             consumed.add(node);
             const delegated = extractDelegate(node, context.stack);
             if(typeof delegated === 'string') return delegated;
-            delegated.forEach(field => fields.push({ field, position }));
+            for(const field of delegated) fields.push({ field, position });
             continue;
         }
         const call = node;
@@ -203,7 +203,7 @@ const extractIncomingScope = (scope: ts.Node, context: IncomingScopeContext): Po
         if(context.overloaded.has(helperName)) return `Overloaded packet helper ${ helperName } cannot be resolved safely`;
         const helper = extractIncomingFunction(context.methods.get(helperName), context.stack, context.strict);
         if(helper.unsupportedReason) return helper.unsupportedReason;
-        helper.fields.forEach(field => fields.push({ field, position }));
+        for(const field of helper.fields) fields.push({ field, position });
     }
     return fields;
 };
@@ -216,7 +216,7 @@ const wrapperNames = (node: ts.Node): ReadonlySet<string> =>
 {
     const names = new Set<string>();
     for(let current = node.parent; current; current = current.parent)
-        if(ts.isFunctionLike(current)) current.parameters.forEach(parameter => names.add(parameter.name.getText()));
+        if(ts.isFunctionLike(current)) for(const parameter of current.parameters) names.add(parameter.name.getText());
     return names;
 };
 
@@ -493,11 +493,11 @@ const findExport = (file: string, name: string, depth: number): ts.Node[] =>
         if(!ts.isExportDeclaration(statement) || !statement.moduleSpecifier) continue;
         const target = resolveModule((statement.moduleSpecifier as ts.StringLiteral).text, file);
         if(!target) continue;
-        if(!statement.exportClause) findExport(target, name, depth + 1).forEach(node => found.add(node));
+        if(!statement.exportClause) for(const node of findExport(target, name, depth + 1)) found.add(node);
         else if(ts.isNamedExports(statement.exportClause))
         {
             const element = statement.exportClause.elements.find(candidate => candidate.name.text === name);
-            if(element) findExport(target, element.propertyName?.text ?? name, depth + 1).forEach(node => found.add(node));
+            if(element) for(const node of findExport(target, element.propertyName?.text ?? name, depth + 1)) found.add(node);
         }
     }
     const result = [ ...found ];
@@ -716,7 +716,7 @@ const extractOutgoing = (packetClass: ts.ClassDeclaration): TypeScriptExtraction
     }
 
     const parameters = new Map<string, ts.ParameterDeclaration>();
-    ctor?.parameters.forEach(parameter => parameters.set(parameter.name.getText(), parameter));
+    for(const parameter of ctor?.parameters ?? []) parameters.set(parameter.name.getText(), parameter);
     const fields: WireSchema[] = [];
     for(const expression of array.elements)
     {
@@ -784,7 +784,7 @@ const extractConstructorSequence = (
     if(mutatedElsewhere) return unsupported(`Outgoing message array ${ returnedName } is mutated outside the constructor`);
 
     const parameters = new Map<string, ts.ParameterDeclaration>();
-    ctor.parameters.forEach(parameter => parameters.set(parameter.name.getText(), parameter));
+    for(const parameter of ctor.parameters) parameters.set(parameter.name.getText(), parameter);
     const source = packetClass.getSourceFile();
     const fields: WireSchema[] = [];
     let pending: { collection: string; type: ScalarType } | undefined;

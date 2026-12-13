@@ -28,7 +28,7 @@ export class JukeboxPlaylistController implements IPlaylistController
             new JukeboxPlayListFullMessageEvent(this.onJukeboxPlayListFullMessageEvent.bind(this))
         ];
 
-        this._messageEvents.forEach(event => GetCommunication().registerMessageEvent(event));
+        for(const event of this._messageEvents) GetCommunication().registerMessageEvent(event);
 
         GetEventDispatcher().addEventListener(SongInfoReceivedEvent.SIR_TRAX_SONG_INFO_RECEIVED, this.onSongInfoReceivedEvent);
     }
@@ -41,7 +41,7 @@ export class JukeboxPlaylistController implements IPlaylistController
 
         GetEventDispatcher().removeEventListener(SongInfoReceivedEvent.SIR_TRAX_SONG_INFO_RECEIVED, this.onSongInfoReceivedEvent);
 
-        this._messageEvents.forEach(event => GetCommunication().removeMessageEvent(event));
+        for(const event of this._messageEvents) GetCommunication().removeMessageEvent(event);
 
         this._disposed = true;
     }

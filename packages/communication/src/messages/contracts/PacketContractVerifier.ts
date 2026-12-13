@@ -29,8 +29,8 @@ const compare = (expected: WireSchema, observed: WireSchema, path: string): void
         const observedKeys = Object.keys(observed.branches).sort();
         if(expectedKeys.join(',') !== observedKeys.join(','))
             throw new Error(`${ path }.variant: expected branches ${ expectedKeys.join(', ') }, observed ${ observedKeys.join(', ') }`);
-        expectedKeys.forEach(key => compareFields(
-            expected.branches[key], observed.branches[key], `${ path }.variant.branches.${ key }`));
+        for(const key of expectedKeys) compareFields(
+            expected.branches[key], observed.branches[key], `${ path }.variant.branches.${ key }`);
     }
 };
 
@@ -44,5 +44,5 @@ const compareFields = (
         && expected.slice(observed.length).every(field => field.type === 'optional');
     if(observed.length > expected.length || (observed.length < expected.length && !missingOnlyOptionals))
         throw new Error(`${ path }: expected ${ expected.length } fields, observed ${ observed.length }`);
-    observed.forEach((field, index) => compare(expected[index], field, `${ path }[${ index }]`));
+    for(const [ index, field ] of observed.entries()) compare(expected[index], field, `${ path }[${ index }]`);
 };
