@@ -152,7 +152,12 @@ export class RoomObject implements IRoomObjectController
 
     public processUpdateMessage(message: IRoomObjectUpdateMessage): void
     {
-        if(this._logic) return this._logic.processUpdateMessage(message);
+        if(this._logic)
+        {
+            this._logic.processUpdateMessage(message);
+
+            return;
+        }
 
         this._pendingLogicMessages.push(message);
     }

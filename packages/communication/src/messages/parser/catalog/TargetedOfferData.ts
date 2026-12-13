@@ -47,7 +47,6 @@ export class TargetedOfferData
 
             count--;
         }
-        return this;
     }
 
     public populate(offerData: TargetedOfferData)

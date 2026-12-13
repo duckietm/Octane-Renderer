@@ -1719,7 +1719,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setSelectedObject(data);
 
@@ -1739,7 +1739,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setPlacedObject(data);
     }
@@ -1764,7 +1764,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setFurnitureStackingHeightMap(heightMap);
     }
@@ -1871,7 +1871,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public removeRoomObjectUser(roomId: number, objectId: number): void
     {
-        return this.removeRoomObject(roomId, objectId, RoomObjectCategory.UNIT);
+        this.removeRoomObject(roomId, objectId, RoomObjectCategory.UNIT);
     }
 
     public createRoomObjectUser(roomId: number, objectId: number, type: string): IRoomObjectController
@@ -1992,7 +1992,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instance = this.getRoomInstance(roomId);
 
-        if(!instance) return null;
+        if(!instance) return;
 
         instance.removeRoomObject(objectId, category);
         this.pruneBadgeImageListeners();

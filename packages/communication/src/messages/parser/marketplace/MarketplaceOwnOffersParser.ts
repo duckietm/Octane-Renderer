@@ -29,8 +29,8 @@ export class MarketplaceOwnOffersParser implements IMessageParser
             const status = wrapper.readInt();
             let furniType = wrapper.readInt();
 
-            let furniId;
-            let extraData;
+            let furniId: number;
+            let extraData: string;
             let stuffData: IObjectData;
             let productCode: string = null;
             let nftFurniType = 0;
