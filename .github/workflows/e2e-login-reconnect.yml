@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Maven Central answers bursts with 429 while the emulator is built; the resolver retries them
+  # (same values as the emulator's own CI) instead of failing the job.
+  MAVEN_ARGS: -Daether.transport.http.retryHandler.count=6 -Daether.transport.http.retryHandler.interval=10000
+
 jobs:
   login-reconnect:
     runs-on: ubuntu-latest

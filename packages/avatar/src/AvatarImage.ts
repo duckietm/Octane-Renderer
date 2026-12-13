@@ -973,7 +973,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
         for(let pixelIndex = 0; pixelIndex < pixelData.length; pixelIndex += 4)
         {
-            if(reds.length == 256)
+            if(reds.length === 256)
             {
                 let paletteColor = reds[pixelData[pixelIndex]];
                 if(paletteColor === undefined) paletteColor = 0;
@@ -983,7 +983,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                 pixelData[pixelIndex + 2] = (paletteColor & 0xFF);
             }
 
-            if(greens.length == 256)
+            if(greens.length === 256)
             {
                 let paletteColor = greens[pixelData[pixelIndex + 1]];
                 if(paletteColor === undefined) paletteColor = 0;
@@ -992,7 +992,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                 pixelData[pixelIndex + 1] = ((paletteColor >> 8) & 0xFF);
                 pixelData[pixelIndex + 2] = (paletteColor & 0xFF);
             }
-            if(blues.length == 256)
+            if(blues.length === 256)
             {
                 let paletteColor = blues[pixelData[pixelIndex + 2]];
                 if(paletteColor === undefined) paletteColor = 0;
@@ -1083,7 +1083,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                         {
                             if(actionParameter === AvatarAction.POSTURE_LAY)
                             {
-                                if(this._mainDirection == 0)
+                                if(this._mainDirection === 0)
                                 {
                                     this.setDirection(AvatarSetType.FULL, 4);
                                 }
@@ -1261,7 +1261,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
             if(effectChanged) this._cache.disposeInactiveActions(0);
 
-            if(this._lastActionsString != this._currentActionsString)
+            if(this._lastActionsString !== this._currentActionsString)
             {
                 hasChanges = true;
 

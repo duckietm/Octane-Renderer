@@ -70,7 +70,7 @@ export class SoundManager implements ISoundManager
         // a later init threw.
         this._internalSamples.reset();
         this._furniSamples.reset();
-        this._roomObjectSounds.forEach(sample => sample.pause());
+        for(const sample of this._roomObjectSounds.values()) sample.pause();
         this._roomObjectSounds.clear();
         this._roomObjectSoundPlayedAt.clear();
         this.stopSoundboard();

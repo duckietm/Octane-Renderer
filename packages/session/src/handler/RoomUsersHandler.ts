@@ -431,7 +431,7 @@ export class RoomUsersHandler extends BaseHandler
                 break;
         }
 
-        if(!type || type.length == 0) return;
+        if(!type || type.length === 0) return;
 
         GetEventDispatcher().dispatchEvent(new RoomSessionErrorMessageEvent(type, session));
     }
@@ -471,7 +471,7 @@ export class RoomUsersHandler extends BaseHandler
                 break;
         }
 
-        if(!type || type.length == 0) return;
+        if(!type || type.length === 0) return;
 
         GetEventDispatcher().dispatchEvent(new RoomSessionErrorMessageEvent(type, session));
     }

@@ -8,7 +8,7 @@ export class ModAlertMessageComposer implements IMessageComposer<ConstructorPara
     constructor(userId: number, message: string, categoryId: number, issueId: number = -1)
     {
         this._data = [userId, message, categoryId];
-        if(issueId != ModBanMessageComposer.NO_ISSUE_ID)
+        if(issueId !== ModBanMessageComposer.NO_ISSUE_ID)
         {
             this._data.push(issueId);
         }

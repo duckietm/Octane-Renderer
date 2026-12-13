@@ -30,11 +30,11 @@ export class GameStatusMessageParser implements IMessageParser
 
     public get isOk():boolean
     {
-        return this._status == GameStatusMessageParser.OK;
+        return this._status === GameStatusMessageParser.OK;
     }
 
     public get isInMaintenance():boolean
     {
-        return this._status == GameStatusMessageParser.MAINTENANCE;
+        return this._status === GameStatusMessageParser.MAINTENANCE;
     }
 }

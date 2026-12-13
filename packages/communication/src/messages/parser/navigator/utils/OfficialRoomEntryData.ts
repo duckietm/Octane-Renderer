@@ -26,19 +26,19 @@ export class OfficialRoomEntryData
         this._index = wrapper.readInt();
         this._popupCaption = wrapper.readString();
         this._popupDesc = wrapper.readString();
-        this._showDetails = wrapper.readInt() == 1;
+        this._showDetails = wrapper.readInt() === 1;
         this._picText = wrapper.readString();
         this._picRef = wrapper.readString();
         this._folderId = wrapper.readInt();
         this._userCount = wrapper.readInt();
         this._type = wrapper.readInt();
-        if(this._type == OfficialRoomEntryData.TYPE_TAG)
+        if(this._type === OfficialRoomEntryData.TYPE_TAG)
         {
             this._tag = wrapper.readString();
         }
         else
         {
-            if(this._type == OfficialRoomEntryData.TYPE_GUEST_ROOM)
+            if(this._type === OfficialRoomEntryData.TYPE_GUEST_ROOM)
             {
                 this._guestRoomData = new RoomDataParser(wrapper);
             }
@@ -135,11 +135,11 @@ export class OfficialRoomEntryData
 
     public get maxUsers(): number
     {
-        if(this.type == OfficialRoomEntryData.TYPE_TAG)
+        if(this.type === OfficialRoomEntryData.TYPE_TAG)
         {
             return 0;
         }
-        if(this.type == OfficialRoomEntryData.TYPE_GUEST_ROOM)
+        if(this.type === OfficialRoomEntryData.TYPE_GUEST_ROOM)
         {
             return this._guestRoomData.maxUserCount;
         }

@@ -134,7 +134,7 @@ export class RoomCamera
 
     public set scale(scale: number)
     {
-        if(this._scale != scale)
+        if(this._scale !== scale)
         {
             this._scale = scale;
             this._scaleChanged = true;
@@ -187,7 +187,7 @@ export class RoomCamera
         {
             this._targetLoc = new Vector3d();
         }
-        if((((!(this._targetLoc.x == location.x)) || (!(this._targetLoc.y == location.y))) || (!(this._targetLoc.z == location.z))))
+        if((((!(this._targetLoc.x === location.x)) || (!(this._targetLoc.y === location.y))) || (!(this._targetLoc.z === location.z))))
         {
             this._targetLoc.assign(location);
             difference = Vector3d.dif(this._targetLoc, this._currentLoc);

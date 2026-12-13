@@ -9,7 +9,7 @@ export class ModTradingLockMessageComposer implements IMessageComposer<Construct
     {
         this._data = [userId, message, lengthInSeconds, categoryId];
 
-        if(issueId != ModBanMessageComposer.NO_ISSUE_ID)
+        if(issueId !== ModBanMessageComposer.NO_ISSUE_ID)
         {
             this._data.push(issueId);
         }

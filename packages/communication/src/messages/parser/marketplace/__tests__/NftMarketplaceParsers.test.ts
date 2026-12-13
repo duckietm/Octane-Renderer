@@ -99,16 +99,16 @@ describe('Collectibles marketplace parsers', () =>
     {
         const writer = new BinaryWriter();
         writer.writeByte(1);
-        [ 1, 1, 5, 1, 1000000, 48, 7 ].forEach(value => writer.writeInt(value));
+        for(const value of [ 1, 1, 5, 1, 1000000, 48, 7 ]) writer.writeInt(value);
 
         const old = new MarketplaceConfigurationMessageParser();
         old.flush();
         expect(old.parse(wrap(writer))).toBe(true);
         expect(old.nftEnabled).toBe(false);
 
-        [ 0, 1000000, 2147483647 ].forEach(value => writer.writeInt(value));
+        for(const value of [ 0, 1000000, 2147483647 ]) writer.writeInt(value);
         writer.writeByte(1);
-        [ 1, 100000, 10080, 25, 5, 2147483647 ].forEach(value => writer.writeInt(value));
+        for(const value of [ 1, 100000, 10080, 25, 5, 2147483647 ]) writer.writeInt(value);
 
         const parser = new MarketplaceConfigurationMessageParser();
         parser.flush();
@@ -143,7 +143,7 @@ describe('Collectibles marketplace parsers', () =>
     it('reads the item stats', () =>
     {
         const writer = new BinaryWriter();
-        [ 80, 3, 30, 1, -2, 75, 4, 70, 80 ].forEach(value => writer.writeInt(value));
+        for(const value of [ 80, 3, 30, 1, -2, 75, 4, 70, 80 ]) writer.writeInt(value);
 
         const parser = new NftMarketplaceItemStatsParser();
         parser.flush();

@@ -28,7 +28,7 @@ export class FurnitureQueueTileVisualization extends FurnitureAnimatedVisualizat
             this._animationCounter = FurnitureQueueTileVisualization.ANIMATION_DURATION;
         }
 
-        return super.setAnimation(animationId);
+        super.setAnimation(animationId);
     }
 
     protected updateAnimation(scale: number): number

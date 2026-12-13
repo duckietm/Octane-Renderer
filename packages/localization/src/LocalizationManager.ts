@@ -299,7 +299,7 @@ export class LocalizationManager implements ILocalizationManager
             }
 
 
-            if(indexKey == -1 || typeof result[indexKey] == 'undefined')
+            if(indexKey === -1 || typeof result[indexKey] === 'undefined')
             {
                 return replacedValue;
             }
@@ -437,7 +437,7 @@ export class LocalizationManager implements ILocalizationManager
         for(const entry of keys)
         {
             const item = this.getValue(entry);
-            if(item != entry) return item;
+            if(item !== entry) return item;
         }
 
         return '';

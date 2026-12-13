@@ -144,7 +144,7 @@ export class FurnitureParticleSystem
 
     public controlsSprite(spriteId: number): boolean
     {
-        if(this._currentEmitter) return this._currentEmitter.roomObjectSpriteId == spriteId;
+        if(this._currentEmitter) return this._currentEmitter.roomObjectSpriteId === spriteId;
 
         return false;
     }

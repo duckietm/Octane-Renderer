@@ -450,7 +450,12 @@ export class AvatarAtlasCompositor
 
         const gl = AvatarAtlasCompositor.USE_GL ? this.getGl(renderer) : null;
 
-        if(gl) return this.flushPageGl(renderer as WebGLRenderer, gl, page);
+        if(gl)
+        {
+            this.flushPageGl(renderer as WebGLRenderer, gl, page);
+
+            return;
+        }
 
         const gutter = AvatarAtlasCompositor.GUTTER;
 

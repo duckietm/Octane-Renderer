@@ -158,7 +158,7 @@ const extractIncomingScope = (scope: ts.Node, context: IncomingScopeContext): Po
             consumed.add(node);
             const delegated = extractDelegate(node, context.stack);
             if(typeof delegated === 'string') return delegated;
-            delegated.forEach(field => fields.push({ field, position }));
+            for(const field of delegated) fields.push({ field, position });
             continue;
         }
         const call = node;
@@ -203,7 +203,7 @@ const extractIncomingScope = (scope: ts.Node, context: IncomingScopeContext): Po
         if(context.overloaded.has(helperName)) return `Overloaded packet helper ${ helperName } cannot be resolved safely`;
         const helper = extractIncomingFunction(context.methods.get(helperName), context.stack, context.strict);
         if(helper.unsupportedReason) return helper.unsupportedReason;
-        helper.fields.forEach(field => fields.push({ field, position }));
+        for(const field of helper.fields) fields.push({ field, position });
     }
     return fields;
 };
@@ -216,7 +216,7 @@ const wrapperNames = (node: ts.Node): ReadonlySet<string> =>
 {
     const names = new Set<string>();
     for(let current = node.parent; current; current = current.parent)
-        if(ts.isFunctionLike(current)) current.parameters.forEach(parameter => names.add(parameter.name.getText()));
+        if(ts.isFunctionLike(current)) for(const parameter of current.parameters) names.add(parameter.name.getText());
     return names;
 };
 
@@ -493,11 +493,11 @@ const findExport = (file: string, name: string, depth: number): ts.Node[] =>
         if(!ts.isExportDeclaration(statement) || !statement.moduleSpecifier) continue;
         const target = resolveModule((statement.moduleSpecifier as ts.StringLiteral).text, file);
         if(!target) continue;
-        if(!statement.exportClause) findExport(target, name, depth + 1).forEach(node => found.add(node));
+        if(!statement.exportClause) for(const node of findExport(target, name, depth + 1)) found.add(node);
         else if(ts.isNamedExports(statement.exportClause))
         {
             const element = statement.exportClause.elements.find(candidate => candidate.name.text === name);
-            if(element) findExport(target, element.propertyName?.text ?? name, depth + 1).forEach(node => found.add(node));
+            if(element) for(const node of findExport(target, element.propertyName?.text ?? name, depth + 1)) found.add(node);
         }
     }
     const result = [ ...found ];
@@ -671,25 +671,25 @@ const trailingOptionalGuard = (
 
 const extractOutgoing = (packetClass: ts.ClassDeclaration): TypeScriptExtractionResult =>
 {
-    const constructor = packetClass.members.find(ts.isConstructorDeclaration);
+    const ctor = packetClass.members.find(ts.isConstructorDeclaration);
     const method = packetClass.members.find(member => ts.isMethodDeclaration(member)
         && member.name.getText() === 'getMessageArray') as ts.MethodDeclaration | undefined;
     if(!method?.body) return unsupported('Outgoing composer has no getMessageArray method');
     const returnStatement = method.body.statements.find(ts.isReturnStatement);
     if(!returnStatement?.expression) return unsupported('Outgoing composer getMessageArray has no returned value');
     const returnedName = propertyName(returnStatement.expression);
-    if(constructor?.body && returnedName && ts.isPropertyAccessExpression(unwrap(returnStatement.expression))
-        && !trailingOptionalPush(constructor, returnedName))
+    if(ctor?.body && returnedName && ts.isPropertyAccessExpression(unwrap(returnStatement.expression))
+        && !trailingOptionalPush(ctor, returnedName))
     {
-        const sequence = extractConstructorSequence(packetClass, constructor, returnedName);
+        const sequence = extractConstructorSequence(packetClass, ctor, returnedName);
         if(sequence) return sequence;
     }
     let array = unwrapArray(returnStatement.expression);
-    if(!array && constructor?.body)
+    if(!array && ctor?.body)
     {
         if(returnedName)
         {
-            for(const statement of constructor.body.statements)
+            for(const statement of ctor.body.statements)
             {
                 if(!ts.isExpressionStatement(statement) || !ts.isBinaryExpression(statement.expression)) continue;
                 const assignment = statement.expression;
@@ -701,7 +701,7 @@ const extractOutgoing = (packetClass: ts.ClassDeclaration): TypeScriptExtraction
         }
     }
     if(!array) return unsupported('Outgoing composer message array cannot be resolved statically');
-    const optionalPush = constructor && returnedName ? trailingOptionalPush(constructor, returnedName) : undefined;
+    const optionalPush = ctor && returnedName ? trailingOptionalPush(ctor, returnedName) : undefined;
     if(returnedName)
     {
         let mutator: string | undefined;
@@ -716,7 +716,7 @@ const extractOutgoing = (packetClass: ts.ClassDeclaration): TypeScriptExtraction
     }
 
     const parameters = new Map<string, ts.ParameterDeclaration>();
-    constructor?.parameters.forEach(parameter => parameters.set(parameter.name.getText(), parameter));
+    for(const parameter of ctor?.parameters ?? []) parameters.set(parameter.name.getText(), parameter);
     const fields: WireSchema[] = [];
     for(const expression of array.elements)
     {
@@ -741,10 +741,10 @@ const extractOutgoing = (packetClass: ts.ClassDeclaration): TypeScriptExtraction
  */
 const extractConstructorSequence = (
     packetClass: ts.ClassDeclaration,
-    constructor: ts.ConstructorDeclaration,
+    ctor: ts.ConstructorDeclaration,
     returnedName: string): TypeScriptExtractionResult | undefined =>
 {
-    const statements = constructor.body.statements;
+    const statements = ctor.body.statements;
     let start = -1;
     let arrayName = returnedName;
     let initial: ts.ArrayLiteralExpression | undefined;
@@ -778,13 +778,13 @@ const extractConstructorSequence = (
     let mutatedElsewhere = false;
     visit(packetClass, node =>
     {
-        if(isPushOn(node, returnedName) && !constructor.body.statements.some(statement => containsNode(statement, child => child === node)))
+        if(isPushOn(node, returnedName) && !ctor.body.statements.some(statement => containsNode(statement, child => child === node)))
             mutatedElsewhere = true;
     });
     if(mutatedElsewhere) return unsupported(`Outgoing message array ${ returnedName } is mutated outside the constructor`);
 
     const parameters = new Map<string, ts.ParameterDeclaration>();
-    constructor.parameters.forEach(parameter => parameters.set(parameter.name.getText(), parameter));
+    for(const parameter of ctor.parameters) parameters.set(parameter.name.getText(), parameter);
     const source = packetClass.getSourceFile();
     const fields: WireSchema[] = [];
     let pending: { collection: string; type: ScalarType } | undefined;
@@ -1005,14 +1005,14 @@ const propertyType = (members: ts.NodeArray<ts.TypeElement>, member: string): ts
 };
 
 /** Recognize one optional scalar at the end, without accepting arbitrary packet mutation. */
-const trailingOptionalPush = (constructor: ts.ConstructorDeclaration, returnedName: string): ts.CallExpression | undefined =>
+const trailingOptionalPush = (ctor: ts.ConstructorDeclaration, returnedName: string): ts.CallExpression | undefined =>
 {
-    const statement = constructor.body?.statements.at(-1);
+    const statement = ctor.body?.statements.at(-1);
     if(!statement || !ts.isIfStatement(statement) || statement.elseStatement) return undefined;
     const condition = unwrap(statement.expression);
     if(!ts.isBinaryExpression(condition) || condition.operatorToken.kind !== ts.SyntaxKind.ExclamationEqualsEqualsToken
         || !ts.isIdentifier(condition.left) || condition.right.getText() !== 'undefined') return undefined;
-    const parameter = constructor.parameters.find(parameter => parameter.name.getText() === condition.left.getText());
+    const parameter = ctor.parameters.find(parameter => parameter.name.getText() === condition.left.getText());
     if(!parameter?.questionToken) return undefined;
     const body = ts.isBlock(statement.thenStatement) ? statement.thenStatement.statements : [statement.thenStatement];
     if(body.length !== 1 || !ts.isExpressionStatement(body[0])) return undefined;

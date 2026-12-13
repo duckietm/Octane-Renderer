@@ -405,7 +405,7 @@ export class AvatarImageCache
 
             containerIndex--;
 
-            if((direction == 7) && ((container.partType === 'fc') || (container.partType === 'ey'))) continue;
+            if((direction === 7) && ((container.partType === 'fc') || (container.partType === 'ey'))) continue;
 
             if((container.partType === 'ri') && !container.partId) continue;
 
@@ -540,7 +540,7 @@ export class AvatarImageCache
 
             let color = 16777215;
 
-            if(!((direction == 7) && ((container.partType === 'fc') || (container.partType === 'ey'))))
+            if(!((direction === 7) && ((container.partType === 'fc') || (container.partType === 'ey'))))
             {
                 if(!((container.partType === 'ri') && !container.partId))
                 {
@@ -649,15 +649,30 @@ export class AvatarImageCache
 
         let byId = AvatarImageCache.RESOLVED_ASSETS.get(partType);
 
-        if(!byId) AvatarImageCache.RESOLVED_ASSETS.set(partType, (byId = new Map()));
+        if(!byId)
+        {
+            byId = new Map();
+
+            AvatarImageCache.RESOLVED_ASSETS.set(partType, byId);
+        }
 
         let byAction = byId.get(partId);
 
-        if(!byAction) byId.set(partId, (byAction = new Map()));
+        if(!byAction)
+        {
+            byAction = new Map();
+
+            byId.set(partId, byAction);
+        }
 
         let byFrame = byAction.get(assetPartDefinition);
 
-        if(!byFrame) byAction.set(assetPartDefinition, (byFrame = new Map()));
+        if(!byFrame)
+        {
+            byFrame = new Map();
+
+            byAction.set(assetPartDefinition, byFrame);
+        }
 
         // Frame, direction, the scale and the default action, in one number.
         const key = ((((frameNumber * 16) + direction) * 4) + ((this._scale === AvatarScaleType.LARGE) ? 0 : 2) + ((this._defaultAction === 'std') ? 0 : 1));
@@ -784,7 +799,7 @@ export class AvatarImageCache
 
             if(isFlipped) regX = (containerWidth - (regX + data.rect.width));
 
-            const flipped = (isFlipped != data.flipH);
+            const flipped = (isFlipped !== data.flipH);
             const x = flipped ? ((data.rect.x + data.rect.width) + regX) : (regX - data.rect.x);
             const y = (regY - data.rect.y);
             // Pixi's quad bounds: the trimmed rectangle when there is one.

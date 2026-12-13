@@ -757,7 +757,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
                         updated = true;
                     }
 
-                    if(sprite.visible != ((plane.visible) && (this._typeVisibility[plane.type])))
+                    if(sprite.visible !== ((plane.visible) && (this._typeVisibility[plane.type])))
                     {
                         sprite.visible = (!(sprite.visible));
                         updated = true;

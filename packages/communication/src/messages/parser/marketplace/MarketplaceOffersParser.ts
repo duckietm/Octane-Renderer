@@ -54,7 +54,7 @@ export class MarketplaceOffersParser implements IMessageParser
                 extraData = wrapper.readString();
             }
 
-            else if(furniType == MarketplaceOffersParser.FAKE_FURNITYPE_UNIQUE)
+            else if(furniType === MarketplaceOffersParser.FAKE_FURNITYPE_UNIQUE)
             {
                 furniId = wrapper.readInt();
                 stuffData = ObjectDataFactory.getData(LegacyDataType.FORMAT_KEY);

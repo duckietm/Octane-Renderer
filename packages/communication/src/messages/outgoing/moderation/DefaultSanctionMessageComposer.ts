@@ -8,7 +8,7 @@ export class DefaultSanctionMessageComposer implements IMessageComposer<Construc
     constructor(userId: number, categoryId: number, message: string, issueId: number = -1)
     {
         this._data = [userId, categoryId, message];
-        if(issueId != ModBanMessageComposer.NO_ISSUE_ID)
+        if(issueId !== ModBanMessageComposer.NO_ISSUE_ID)
         {
             this._data.push(issueId);
         }

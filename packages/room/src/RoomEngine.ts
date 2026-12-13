@@ -1719,7 +1719,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setSelectedObject(data);
 
@@ -1739,7 +1739,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setPlacedObject(data);
     }
@@ -1764,7 +1764,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setFurnitureStackingHeightMap(heightMap);
     }
@@ -1871,7 +1871,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public removeRoomObjectUser(roomId: number, objectId: number): void
     {
-        return this.removeRoomObject(roomId, objectId, RoomObjectCategory.UNIT);
+        this.removeRoomObject(roomId, objectId, RoomObjectCategory.UNIT);
     }
 
     public createRoomObjectUser(roomId: number, objectId: number, type: string): IRoomObjectController
@@ -1992,7 +1992,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instance = this.getRoomInstance(roomId);
 
-        if(!instance) return null;
+        if(!instance) return;
 
         instance.removeRoomObject(objectId, category);
         this.pruneBadgeImageListeners();
@@ -2985,7 +2985,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
                 offsetY = 0;
             }
 
-            if(((!(offsetX == 0)) || (!(offsetY == 0))))
+            if(((!(offsetX === 0)) || (!(offsetY === 0))))
             {
                 this._activeRoomDragX += offsetX;
                 this._activeRoomDragY += offsetY;
@@ -3117,7 +3117,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public getRoomObjectScreenLocation(roomId: number, objectId: number, objectType: number, canvasId: number = -1): Point
     {
-        if(canvasId == -1) canvasId = this._activeRoomActiveCanvas;
+        if(canvasId === -1) canvasId = this._activeRoomActiveCanvas;
 
         const geometry = this.getRoomInstanceGeometry(roomId, canvasId);
 

@@ -299,7 +299,16 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
                     }
                 }
 
-                if((this._directionChanged || !frame) || ((frame.remainingFrameRepeats >= 0) && ((frame.remainingFrameRepeats = (frame.remainingFrameRepeats - this.frameIncrease)) <= 0)))
+                let advanceFrame = (this._directionChanged || !frame);
+
+                if(!advanceFrame && (frame.remainingFrameRepeats >= 0))
+                {
+                    frame.remainingFrameRepeats = (frame.remainingFrameRepeats - this.frameIncrease);
+
+                    advanceFrame = (frame.remainingFrameRepeats <= 0);
+                }
+
+                if(advanceFrame)
                 {
                     sequenceId = AnimationFrame.SEQUENCE_NOT_DEFINED;
 
@@ -319,7 +328,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
                     update = (update | layerUpdate);
                 }
 
-                if(!frame || (frame.remainingFrameRepeats == AnimationFrame.FRAME_REPEAT_FOREVER))
+                if(!frame || (frame.remainingFrameRepeats === AnimationFrame.FRAME_REPEAT_FOREVER))
                 {
                     lastFramePlayed = true;
                     animationPlayed = true;

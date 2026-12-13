@@ -53,7 +53,7 @@ const legacyUnionImage = (images: ImageData[], isFlipped: boolean): ImageData =>
 
         if(isFlipped) regPoint.x = (container.width - (regPoint.x + data.rect.width));
 
-        if(isFlipped != data.flipH)
+        if(isFlipped !== data.flipH)
         {
             matrix.a = -1;
             matrix.tx = ((data.rect.x + data.rect.width) + regPoint.x);

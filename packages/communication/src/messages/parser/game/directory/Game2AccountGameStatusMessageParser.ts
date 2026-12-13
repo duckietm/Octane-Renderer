@@ -39,7 +39,7 @@ export class Game2AccountGameStatusMessageParser implements IMessageParser
 
     public get hasUnlimitedGames():boolean
     {
-        return this._freeGamesLeft == -1;
+        return this._freeGamesLeft === -1;
     }
 
 }

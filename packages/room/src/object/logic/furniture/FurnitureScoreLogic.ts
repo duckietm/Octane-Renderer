@@ -22,7 +22,12 @@ export class FurnitureScoreLogic extends FurnitureLogic
 
     public processUpdateMessage(message: RoomObjectUpdateMessage): void
     {
-        if(message instanceof ObjectDataUpdateMessage) return this.updateScore(message.state);
+        if(message instanceof ObjectDataUpdateMessage)
+        {
+            this.updateScore(message.state);
+
+            return;
+        }
 
         super.processUpdateMessage(message);
     }

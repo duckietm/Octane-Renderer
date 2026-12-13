@@ -252,7 +252,7 @@ export class MusicController implements IMusicController
     {
         if(this.getSongIdPlayingAtPriority(this._priorityPlaying) === event.id)
         {
-            if(((this.getTopRequestPriority() === this._priorityPlaying) && (this.getSongRequestCountAtPriority(this._priorityPlaying) == this._requestNumberPlaying)))
+            if(((this.getTopRequestPriority() === this._priorityPlaying) && (this.getSongRequestCountAtPriority(this._priorityPlaying) === this._requestNumberPlaying)))
             {
                 this.resetSongStartRequest(this._priorityPlaying);
             }
@@ -473,7 +473,7 @@ export class MusicController implements IMusicController
     {
         const notifyThreshold = 8000;
         const timeNow = Date.now();
-        if(((song.length >= notifyThreshold) && ((!(this._previousNotifiedSongId == song.id)) || (timeNow > (this._previousNotificationTime + notifyThreshold)))))
+        if(((song.length >= notifyThreshold) && ((!(this._previousNotifiedSongId === song.id)) || (timeNow > (this._previousNotificationTime + notifyThreshold)))))
         {
             GetEventDispatcher().dispatchEvent(new NotifyPlayedSongEvent(song.name, song.creator));
             this._previousNotifiedSongId = song.id;
