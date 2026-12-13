@@ -10,7 +10,7 @@
   "scripts": {
     "compile": "tsc --project ./tsconfig.json --noEmit false"
   },
-  "main": "./index",
+  "main": "./index.ts",
   "dependencies": {
     "@jsquash/avif": "^2.1.1",
     "@octane/api": "1.0.0",
