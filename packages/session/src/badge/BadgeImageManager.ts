@@ -502,8 +502,8 @@ export class BadgeImageManager
         this._groupBases = new Map();
         this._groupSymbols = new Map();
 
-        tables.bases.forEach((names, id) => this._groupBases.set(id, strip(names)));
-        tables.symbols.forEach((names, id) => this._groupSymbols.set(id, strip(names)));
+        for(const [ id, names ] of tables.bases) this._groupBases.set(id, strip(names));
+        for(const [ id, names ] of tables.symbols) this._groupSymbols.set(id, strip(names));
 
         this._groupPartColors = tables.partColors;
         this._readyToGenerateGroupBadges = true;

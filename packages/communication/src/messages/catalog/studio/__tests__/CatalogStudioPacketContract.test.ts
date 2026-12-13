@@ -67,10 +67,8 @@ describe('catalog studio packet contract', () =>
     {
         const messages = new OctaneMessages();
 
-        [ 10067, 10071, 10072, 10073, 10078, 10079, 10080 ].forEach(header =>
-            expect(messages.composers.has(header)).toBe(true));
-        [ 10067, 10071, 10072, 10073, 10078 ].forEach(header =>
-            expect(messages.events.has(header)).toBe(true));
+        for(const header of [ 10067, 10071, 10072, 10073, 10078, 10079, 10080 ]) expect(messages.composers.has(header)).toBe(true);
+        for(const header of [ 10067, 10071, 10072, 10073, 10078 ]) expect(messages.events.has(header)).toBe(true);
         expect(OutgoingHeader.CATALOG_STUDIO_OPEN_SESSION).toBe(10067);
         expect(IncomingHeader.CATALOG_STUDIO_LOAD_HISTORY).toBe(10071);
     });
@@ -99,7 +97,7 @@ describe('catalog studio packet contract', () =>
         resultWriter.writeString('Dry-run ready'); resultWriter.writeInt(7); resultWriter.writeString('SQL');
         const encodedDocument = encodeCatalogStudioDocument('UPDATE catalog_pages SET caption = \'Shop\' WHERE id = 1;');
         resultWriter.writeString(encodedDocument.encoding); resultWriter.writeInt(encodedDocument.chunks.length);
-        encodedDocument.chunks.forEach(chunk => resultWriter.writeString(chunk));
+        for(const chunk of encodedDocument.chunks) resultWriter.writeString(chunk);
         resultWriter.writeString('fingerprint'); resultWriter.writeInt(3);
         resultWriter.writeInt(1);
         resultWriter.writeString('PAGE'); resultWriter.writeString('NORMAL'); resultWriter.writeInt(1);

@@ -10,13 +10,13 @@ const landingPacket = (toolbarFlag: boolean | null) =>
     const writer = new BinaryWriter();
 
     writer.writeByte(1);
-    ['bg.png', 'left.png', 'right.png', 'drape.png'].forEach(url => writer.writeString(url));
+    for(const url of ['bg.png', 'left.png', 'right.png', 'drape.png']) writer.writeString(url);
     writer.writeInt(0);
     writer.writeByte(0);
     writer.writeString('latest_registered');
     writer.writeInt(0);
     writer.writeInt(0);
-    [10, 20, 30, 40, 50, 60, 70, 80].forEach(value => writer.writeInt(value));
+    for(const value of [10, 20, 30, 40, 50, 60, 70, 80]) writer.writeInt(value);
 
     if(toolbarFlag !== null) writer.writeByte(toolbarFlag ? 1 : 0);
 

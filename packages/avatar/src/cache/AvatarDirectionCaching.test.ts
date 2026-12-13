@@ -91,8 +91,8 @@ describe('avatar action cache directions', () =>
         const cache = new AvatarImageActionCache();
         const directions = Array.from({ length: 8 }, () => direction());
 
-        directions.forEach((entry, index) => cache.updateDirectionCache(index, entry));
-        directions.forEach((entry, index) => expect(cache.getDirectionCache(index)).toBe(entry));
+        for(const [ index, entry ] of directions.entries()) cache.updateDirectionCache(index, entry);
+        for(const [ index, entry ] of directions.entries()) expect(cache.getDirectionCache(index)).toBe(entry);
 
         expect(directions.every(entry => !(entry.dispose as unknown as { mock: { calls: unknown[] } }).mock.calls.length)).toBe(true);
     });

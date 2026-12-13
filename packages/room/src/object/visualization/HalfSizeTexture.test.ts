@@ -115,7 +115,7 @@ describe('HalfSizeTextureCache', () =>
         const cache = new HalfSizeTextureCache(2);
         const textures = [ createTexture(2, 2), createTexture(2, 2), createTexture(2, 2) ];
 
-        textures.forEach((texture, index) => cache.getTexture(`fx_${ index }`, texture));
+        for(const [ index, texture ] of textures.entries()) cache.getTexture(`fx_${ index }`, texture);
         vi.runAllTimers();
 
         expect(cache.size).toBe(2);
