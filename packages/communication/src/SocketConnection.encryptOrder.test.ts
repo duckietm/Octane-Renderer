@@ -39,6 +39,7 @@ type Internals = {
     _socket: { readyState: number, send: (data: ArrayBuffer) => void };
     _cryptoState: string;
     _sessionKey: unknown;
+    _encryptChain: Promise<void>;
     write(buffer: ArrayBuffer): void;
     handleServerHello(frame: ArrayBuffer): Promise<void>;
 };
@@ -61,8 +62,6 @@ const setup = (state: string) =>
     return { internals, sent };
 };
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 120));
-
 describe('SocketConnection encrypted send order', () =>
 {
     beforeEach(() =>
@@ -82,7 +81,8 @@ describe('SocketConnection encrypted send order', () =>
         internals.write(packet(1));
         internals.write(packet(2));
         internals.write(packet(3));
-        await settle();
+        // Every send is chained behind the one written before it, so the chain ends after the last send.
+        await internals._encryptChain;
 
         expect(sent).toEqual([ 1, 2, 3 ]);
     });
@@ -101,7 +101,7 @@ describe('SocketConnection encrypted send order', () =>
         while(internals._cryptoState !== 'ready') await Promise.resolve();
         internals.write(packet(3));
         await handshake;
-        await settle();
+        await internals._encryptChain;
 
         expect(sent).toEqual([ 255, 1, 2, 3 ]);
     });
