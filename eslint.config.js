@@ -172,6 +172,34 @@ export default tseslint.config(
             ],
             '@typescript-eslint/no-redundant-type-constituents': [
                 'off'
+            ],
+            // Kept clean by the pass that rewrote them: loose comparisons (comparing with null stays allowed),
+            // forEach callbacks that return a value, and a constructor that returns.
+            'eqeqeq': [
+                'error',
+                'always',
+                {
+                    'null': 'ignore'
+                }
+            ],
+            'array-callback-return': [
+                'error',
+                {
+                    'checkForEach': true,
+                    'allowVoid': true
+                }
+            ],
+            'no-constructor-return': [
+                'error'
+            ]
+        }
+    },
+    {
+        // Inputs of the packet signature extractor's tests: they mirror real parser shapes on purpose.
+        files: ['packages/communication/src/messages/contracts/__fixtures__/**'],
+        rules: {
+            'array-callback-return': [
+                'off'
             ]
         }
     },
