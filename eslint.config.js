@@ -191,6 +191,13 @@ export default tseslint.config(
             ],
             'no-constructor-return': [
                 'error'
+            ],
+            // A bare sort() compares numbers as text: [ 1, 128, 32, 64 ]. Strings may keep the default order.
+            '@typescript-eslint/require-array-sort-compare': [
+                'error',
+                {
+                    'ignoreStringArrays': true
+                }
             ]
         }
     },

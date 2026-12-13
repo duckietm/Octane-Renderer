@@ -108,7 +108,7 @@ export class FurnitureVisualizationData implements IObjectVisualizationData
 
         this.removeInvalidSizes();
 
-        this._sizes.sort();
+        this._sizes.sort((a, b) => a - b);
 
         return true;
     }
