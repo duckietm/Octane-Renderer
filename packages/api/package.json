@@ -10,7 +10,7 @@
   "scripts": {
     "compile": "tsc --project ./tsconfig.json --noEmit false"
   },
-  "main": "./index",
+  "main": "./index.ts",
   "dependencies": {
     "pixi.js": "^8.23.0"
   },
