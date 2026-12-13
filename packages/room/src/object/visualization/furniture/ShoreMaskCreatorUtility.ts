@@ -129,7 +129,12 @@ export class ShoreMaskCreatorUtility
             ShoreMaskCreatorUtility.storeRightMask(collection, mask, size, innerCuts[i], outerCuts[i]);
         }
 
-        if(!done) ShoreMaskCreatorUtility._masksDone.set(collection, done = new Set());
+        if(!done)
+        {
+            done = new Set();
+
+            ShoreMaskCreatorUtility._masksDone.set(collection, done);
+        }
 
         done.add(size);
 
@@ -304,7 +309,12 @@ export class ShoreMaskCreatorUtility
     {
         let masks = ShoreMaskCreatorUtility._masks.get(collection);
 
-        if(!masks) ShoreMaskCreatorUtility._masks.set(collection, masks = new Map());
+        if(!masks)
+        {
+            masks = new Map();
+
+            ShoreMaskCreatorUtility._masks.set(collection, masks);
+        }
 
         return masks;
     }
