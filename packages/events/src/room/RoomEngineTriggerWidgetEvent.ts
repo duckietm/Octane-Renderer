@@ -39,21 +39,21 @@ export class RoomEngineTriggerWidgetEvent extends RoomEngineObjectEvent
     public static REQUEST_ROOM_LINK: string = 'RETWE_REQUEST_ROOM_LINK';
     public static REQUEST_YOUTUBE: string = 'RETWE_REQUEST_YOUTUBE';
 
-    private _widget: string;
+    private _widget: string | null;
 
-    constructor(type: string, roomId: number, objectId: number, category: number, widget: string = null)
+    constructor(type: string, roomId: number, objectId: number, category: number, widget: string | null = null)
     {
         super(type, roomId, objectId, category);
 
         this._widget = widget;
     }
 
-    public get widget(): string
+    public get widget(): string | null
     {
         return this._widget;
     }
 
-    public get contextMenu(): string
+    public get contextMenu(): string | null
     {
         return this._widget;
     }

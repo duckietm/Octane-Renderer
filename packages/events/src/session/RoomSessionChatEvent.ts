@@ -25,7 +25,7 @@ export class RoomSessionChatEvent extends RoomSessionEvent
     private _message: string;
     private _chatType: number;
     private _chatColours: string;
-    private _links: string[];
+    private _links: string[] | null;
     private _extraParam: number;
     private _style: number;
     private _prefixText: string;
@@ -38,7 +38,7 @@ export class RoomSessionChatEvent extends RoomSessionEvent
     private _bubbleWidthOverride: number;
     private _hideUsername: boolean;
 
-    constructor(type: string, session: IRoomSession, objectId: number, message: string, chatType: number, style: number = 0, chatColours: string = '', links: string[] = null, extraParam: number = -1, prefixText: string = '', prefixColor: string = '', prefixIcon: string = '', prefixEffect: string = '', prefixFont: string = '', nickIcon: string = '', displayOrder: string = 'icon-prefix-name', bubbleWidthOverride: number = -1, hideUsername: boolean = false)
+    constructor(type: string, session: IRoomSession, objectId: number, message: string, chatType: number, style: number = 0, chatColours: string = '', links: string[] | null = null, extraParam: number = -1, prefixText: string = '', prefixColor: string = '', prefixIcon: string = '', prefixEffect: string = '', prefixFont: string = '', nickIcon: string = '', displayOrder: string = 'icon-prefix-name', bubbleWidthOverride: number = -1, hideUsername: boolean = false)
     {
         super(type, session);
 
@@ -75,7 +75,7 @@ export class RoomSessionChatEvent extends RoomSessionEvent
         return this._chatType;
     }
 
-    public get links(): string[]
+    public get links(): string[] | null
     {
         return this._links;
     }

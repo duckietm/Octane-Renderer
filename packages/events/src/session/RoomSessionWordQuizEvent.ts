@@ -8,14 +8,14 @@ export class RoomSessionWordQuizEvent extends RoomSessionEvent
     public static ANSWERED: string = 'RWPUW_QUESTION_ANSWERED';
 
     private _id: number = -1;
-    private _pollType: string = null;
+    private _pollType: string | null = null;
     private _pollId: number = -1;
     private _questionId: number = -1;
     private _duration: number = -1;
-    private _question: IQuestion = null;
+    private _question: IQuestion | null = null;
     private _userId: number = -1;
-    private _value: string;
-    private _answerCounts: Map<string, number>;
+    private _value!: string;
+    private _answerCounts!: Map<string, number>;
 
     constructor(type: string, session: IRoomSession, id: number = -1)
     {
@@ -29,7 +29,7 @@ export class RoomSessionWordQuizEvent extends RoomSessionEvent
         return this._id;
     }
 
-    public get pollType(): string
+    public get pollType(): string | null
     {
         return this._pollType;
     }
@@ -69,7 +69,7 @@ export class RoomSessionWordQuizEvent extends RoomSessionEvent
         this._duration = value;
     }
 
-    public get question(): IQuestion
+    public get question(): IQuestion | null
     {
         return this._question;
     }

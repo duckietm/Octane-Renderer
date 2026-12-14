@@ -24,7 +24,7 @@ export class RoomObjectEvent extends OctaneEvent
         return this._object.id;
     }
 
-    public get objectType(): string
+    public get objectType(): string | null
     {
         if(!this._object) return null;
 

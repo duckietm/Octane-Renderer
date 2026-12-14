@@ -5,8 +5,8 @@ export class OctaneToolbarEvent extends OctaneEvent
     public static TOOLBAR_CLICK: string = 'NTE_TOOLBAR_CLICK';
     public static SELECT_OWN_AVATAR: string = 'NTE_SELECT_OWN_AVATAR';
 
-    private _iconId: string;
-    private _iconName: string;
+    private _iconId!: string;
+    private _iconName!: string;
 
     constructor(type: string)
     {

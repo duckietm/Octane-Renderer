@@ -16,16 +16,16 @@ export class RoomSessionErrorMessageEvent extends RoomSessionEvent
     public static RSEME_SELECTED_TILE_NOT_FREE_FOR_BOT: string = 'RSEME_SELECTED_TILE_NOT_FREE_FOR_BOT';
     public static RSEME_BOT_NAME_NOT_ACCEPTED: string = 'RSEME_BOT_NAME_NOT_ACCEPTED';
 
-    private _message: string;
+    private _message: string | null;
 
-    constructor(type: string, session: IRoomSession, message: string = null)
+    constructor(type: string, session: IRoomSession, message: string | null = null)
     {
         super(type, session);
 
         this._message = message;
     }
 
-    public get message(): string
+    public get message(): string | null
     {
         return this._message;
     }

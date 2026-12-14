@@ -9,7 +9,7 @@ export class RoomSessionPetPackageEvent extends RoomSessionEvent
     private _objectId: number = -1;
     private _figureData: PetFigureData;
     private _nameValidationStatus: number = 0;
-    private _nameValidationInfo: string = null;
+    private _nameValidationInfo: string | null = null;
 
     constructor(petPackageName: string, session: IRoomSession, objectId: number, figureData: PetFigureData, nameValidationStatus: number, nameValidationInfo: string)
     {
@@ -36,7 +36,7 @@ export class RoomSessionPetPackageEvent extends RoomSessionEvent
         return this._nameValidationStatus;
     }
 
-    public get nameValidationInfo(): string
+    public get nameValidationInfo(): string | null
     {
         return this._nameValidationInfo;
     }

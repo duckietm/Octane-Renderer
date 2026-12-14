@@ -2,10 +2,10 @@ import { IConnection, IMessageEvent, IMessageParser } from '@octane/api';
 
 export class MessageEvent implements IMessageEvent
 {
-    private _callBack: Function;
-    private _parserClass: Function;
-    private _parser: IMessageParser;
-    private _connection: IConnection;
+    private _callBack: Function | null;
+    private _parserClass: Function | null;
+    private _parser: IMessageParser | null;
+    private _connection: IConnection | null;
 
     constructor(callBack: Function, parser: { new(): IMessageParser })
     {
@@ -23,32 +23,32 @@ export class MessageEvent implements IMessageEvent
         this._connection = null;
     }
 
-    public get callBack(): Function
+    public get callBack(): Function | null
     {
         return this._callBack;
     }
 
-    public get parserClass(): Function
+    public get parserClass(): Function | null
     {
         return this._parserClass;
     }
 
-    public get parser(): IMessageParser
+    public get parser(): IMessageParser | null
     {
         return this._parser;
     }
 
-    public set parser(parser: IMessageParser)
+    public set parser(parser: IMessageParser | null)
     {
         this._parser = parser;
     }
 
-    public get connection(): IConnection
+    public get connection(): IConnection | null
     {
         return this._connection;
     }
 
-    public set connection(connection: IConnection)
+    public set connection(connection: IConnection | null)
     {
         this._connection = connection;
     }

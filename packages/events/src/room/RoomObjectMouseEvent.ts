@@ -17,10 +17,10 @@ export class RoomObjectMouseEvent extends RoomObjectEvent
     private _ctrlKey: boolean;
     private _shiftKey: boolean;
     private _buttonDown: boolean;
-    private _localX: number;
-    private _localY: number;
-    private _spriteOffsetX: number;
-    private _spriteOffsetY: number;
+    private _localX!: number;
+    private _localY!: number;
+    private _spriteOffsetX!: number;
+    private _spriteOffsetY!: number;
 
     constructor(type: string, object: IRoomObject, eventId: string, altKey: boolean = false, ctrlKey: boolean = false, shiftKey: boolean = false, buttonDown: boolean = false)
     {
