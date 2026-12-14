@@ -1,6 +1,6 @@
 ﻿import { GetTickerFPS } from '../GetTickerFPS';
 import { GetTickerTime } from '../GetTickerTime';
-import { Motion } from './Motion';
+import type { Motion } from './Motion';
 
 export class Motions
 {
