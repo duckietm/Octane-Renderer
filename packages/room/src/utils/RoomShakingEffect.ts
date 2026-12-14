@@ -1,78 +1,31 @@
-import { GetTickerTime } from '@octane/utils';
+import { SCREEN_EFFECT_STATE_NOT_INITIALIZED, SCREEN_EFFECT_STATE_OVER, SCREEN_EFFECT_STATE_RUNNING, SCREEN_EFFECT_STATE_START_DELAY, ScreenEffectTimer } from './ScreenEffectTimer';
 
 export class RoomShakingEffect
 {
-    public static STATE_NOT_INITIALIZED: number = 0;
-    public static STATE_START_DELAY: number = 1;
-    public static STATE_RUNNING: number = 2;
-    public static STATE_OVER: number = 3;
+    public static STATE_NOT_INITIALIZED: number = SCREEN_EFFECT_STATE_NOT_INITIALIZED;
+    public static STATE_START_DELAY: number = SCREEN_EFFECT_STATE_START_DELAY;
+    public static STATE_RUNNING: number = SCREEN_EFFECT_STATE_RUNNING;
+    public static STATE_OVER: number = SCREEN_EFFECT_STATE_OVER;
 
-    private static _SafeStr_448: number = 0;
-    private static _SafeStr_4512: boolean = false;
-    private static _SafeStr_4513: number;
-    private static _SafeStr_4514: number = 0;
-    private static _SafeStr_4515: number = 20000;
-    private static _SafeStr_4516: number = 5000;
-    private static _SafeStr_4524: ReturnType<typeof setTimeout>;
+    private static _timer: ScreenEffectTimer = new ScreenEffectTimer();
 
     public static init(delay: number, duration: number): void
     {
-        // A timer left from the previous effect would end this one on the old duration.
-        this.turnVisualizationOff();
-
-        this._SafeStr_4513 = 0;
-        this._SafeStr_4515 = delay;
-        this._SafeStr_4516 = duration;
-        this._SafeStr_4514 = GetTickerTime();
-        this._SafeStr_448 = 1;
+        this._timer.init(delay, duration);
     }
 
     public static turnVisualizationOn(): void
     {
-        if((this._SafeStr_448 === 0) || (this._SafeStr_448 === 3)) return;
-
-        if(!this._SafeStr_4524) this._SafeStr_4524 = setTimeout(() => this.turnVisualizationOff(), this._SafeStr_4516);
-
-        const elapsed = (GetTickerTime() - this._SafeStr_4514);
-
-        if(elapsed > (this._SafeStr_4515 + this._SafeStr_4516))
-        {
-            this._SafeStr_448 = 3;
-
-            return;
-        }
-
-        this._SafeStr_4512 = true;
-
-        if(elapsed < this._SafeStr_4515)
-        {
-            this._SafeStr_448 = 1;
-
-            return;
-        }
-
-        this._SafeStr_448 = 2;
-        this._SafeStr_4513 = ((elapsed - this._SafeStr_4515) / this._SafeStr_4516);
+        this._timer.turnVisualizationOn();
     }
 
     public static turnVisualizationOff(): void
     {
-        this._SafeStr_4512 = false;
-
-        clearTimeout(this._SafeStr_4524);
-
-        this._SafeStr_4524 = null;
+        this._timer.turnVisualizationOff();
     }
 
     public static isVisualizationOn(): boolean
     {
-        return (this._SafeStr_4512 && this.isRunning());
-    }
-
-    private static isRunning(): boolean
-    {
-        if((this._SafeStr_448 === 1) || (this._SafeStr_448 === 2)) return true;
-
-        return false;
+        return this._timer.isVisualizationOn();
     }
 }
