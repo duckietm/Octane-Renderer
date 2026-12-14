@@ -227,6 +227,10 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
             this._lastRoomPassword = null;
             this.clearPersistedRoom();
             this.clearPersistedPosition();
+
+            // The close is final (a reconnect that gave up ends here too): the room is gone, so its session ends and the
+            // engine lets go of the room instead of keeping it frozen under the client's connection overlay.
+            if(this._viewerSession) this.removeSession(this._viewerSession.roomId);
         });
     }
 
