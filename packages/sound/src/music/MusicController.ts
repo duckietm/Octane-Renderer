@@ -15,18 +15,18 @@ export class MusicController implements IMusicController
     public static readonly SKIP_POSITION_SET: number = -1;
     private static readonly MAXIMUM_NOTIFY_PRIORITY: number = MusicPriorities.PRIORITY_ROOM_PLAYLIST;
 
-    private _timerInstance: number = undefined;
+    private _timerInstance: number | undefined = undefined;
     private _songRequestList: number[] = [];
     private _requestedSongs: Map<number, boolean> = new Map();
     private _availableSongs: Map<number, SongDataEntry> = new Map();
-    private _songRequestsPerPriority: SongStartRequestData[] = [];
+    private _songRequestsPerPriority: (SongStartRequestData | undefined)[] = [];
     private _songRequestCountsPerPriority: number[] = [];
     private _diskInventoryMissingData: Set<number> = new Set();
     private _songDiskInventory: IAdvancedMap<number, number> = new AdvancedMap();
     private _priorityPlaying: number = -1;
     private _requestNumberPlaying: number = -1;
-    private _roomItemPlaylist: IPlaylistController;
-    private _musicPlayer: MusicPlayer;
+    private _roomItemPlaylist: IPlaylistController | undefined;
+    private _musicPlayer: MusicPlayer | undefined;
 
     private _songIdPlaying: number = 1;
     private _previousNotifiedSongId: number = -1;
@@ -60,7 +60,7 @@ export class MusicController implements IMusicController
         GetEventDispatcher().addEventListener(SoundManagerEvent.TRAX_SONG_COMPLETE, this.onTraxSongComplete);
     }
 
-    public getRoomItemPlaylist(roomId?: number): IPlaylistController
+    public getRoomItemPlaylist(roomId?: number): IPlaylistController | undefined
     {
         return this._roomItemPlaylist;
     }
@@ -93,9 +93,9 @@ export class MusicController implements IMusicController
         return -1;
     }
 
-    public getSongInfo(songId: number): ISongInfo
+    public getSongInfo(songId: number): ISongInfo | undefined
     {
-        const songDataEntry: SongDataEntry = this.getSongDataEntry(songId);
+        const songDataEntry = this.getSongDataEntry(songId);
         if(!songDataEntry)
         {
             this.requestSongInfoWithoutSamples(songId);
@@ -138,25 +138,25 @@ export class MusicController implements IMusicController
     public async previewTraxData(songData: string, startPosSeconds: number = 0): Promise<void>
     {
         this.stop(MusicPriorities.PRIORITY_PURCHASE_PREVIEW);
-        this._musicPlayer.setVolume(GetSoundManager().traxVolume);
-        await this._musicPlayer.preloadAndPlay(songData, -1, Math.max(0, startPosSeconds), -1);
+        this._musicPlayer?.setVolume(GetSoundManager().traxVolume);
+        await this._musicPlayer?.preloadAndPlay(songData, -1, Math.max(0, startPosSeconds), -1);
     }
 
     public stopPreview(): void
     {
-        this._musicPlayer.stop();
+        this._musicPlayer?.stop();
     }
 
     /** Auditions a single sample once (trax editor sample buttons). */
     public async previewSample(sampleId: number): Promise<void>
     {
-        this._musicPlayer.setVolume(GetSoundManager().traxVolume);
-        await this._musicPlayer.playSampleOnce(sampleId);
+        this._musicPlayer?.setVolume(GetSoundManager().traxVolume);
+        await this._musicPlayer?.playSampleOnce(sampleId);
     }
 
     public stopSamplePreview(): void
     {
-        this._musicPlayer.stopSampleOnce();
+        this._musicPlayer?.stopSampleOnce();
     }
 
     public addSongInfoRequest(songId: number): void
@@ -176,7 +176,7 @@ export class MusicController implements IMusicController
 
     public updateVolume(volume: number): void
     {
-        this._musicPlayer.setVolume(volume);
+        this._musicPlayer?.setVolume(volume);
     }
 
     public dispose(): void
@@ -207,14 +207,15 @@ export class MusicController implements IMusicController
 
     public get samplesIdsInUse(): number[]
     {
-        let request: SongStartRequestData;
-        let songEntry: SongDataEntry;
-        let sampleIds = [];
+        let request: SongStartRequestData | undefined;
+        let songEntry: SongDataEntry | undefined;
+        let sampleIds: number[] = [];
         for(let i = 0; i < this._songRequestsPerPriority.length; i++)
         {
-            if(this._songRequestsPerPriority[i])
+            request = this._songRequestsPerPriority[i];
+
+            if(request)
             {
-                request = this._songRequestsPerPriority[i];
                 songEntry = this._availableSongs.get(request.songId);
                 if(songEntry)
                 {
@@ -362,12 +363,12 @@ export class MusicController implements IMusicController
         {
             return false;
         }
-        return this._requestedSongs.get(songId);
+        return this._requestedSongs.get(songId) ?? false;
     }
 
     private processSongEntryForPlaying(songId: number, withSamples: boolean = true): boolean
     {
-        const songData: SongDataEntry = this.getSongDataEntry(songId);
+        const songData = this.getSongDataEntry(songId);
         if(!songData)
         {
             this.addSongInfoRequest(songId);
@@ -413,7 +414,7 @@ export class MusicController implements IMusicController
         {
             stopped = true;
         }
-        const songData: SongDataEntry = this.getSongDataEntry(songId);
+        const songData = this.getSongDataEntry(songId);
         if(!songData)
         {
             return false;
@@ -422,13 +423,13 @@ export class MusicController implements IMusicController
         {
             return true;
         }
-        this._musicPlayer.setVolume(GetSoundManager().traxVolume);
+        this._musicPlayer?.setVolume(GetSoundManager().traxVolume);
         let startPos = MusicController.SKIP_POSITION_SET;
         let playLength = 0;
         let fadeInSeconds = 2;
         let fadeOutSeconds = 1;
 
-        const songRequestData: SongStartRequestData = this.getSongStartRequest(priority);
+        const songRequestData = this.getSongStartRequest(priority);
 
         if(songRequestData)
         {
@@ -461,7 +462,7 @@ export class MusicController implements IMusicController
         {
             this.notifySongPlaying(songData);
         }
-        this._musicPlayer.preloadAndPlay(songData.songData, songData.id, startPos, playLength).catch(error => OctaneLogger.error('failed to play song ' + songData.id, error));
+        this._musicPlayer?.preloadAndPlay(songData.songData, songData.id, startPos, playLength).catch(error => OctaneLogger.error('failed to play song ' + songData.id, error));
         if(priority > MusicPriorities.PRIORITY_ROOM_PLAYLIST)
         {
             GetEventDispatcher().dispatchEvent(new NowPlayingEvent(NowPlayingEvent.NPE_USER_PLAY_SONG, priority, songData.id, -1));
@@ -493,9 +494,9 @@ export class MusicController implements IMusicController
         return true;
     }
 
-    private getSongDataEntry(songId: number): SongDataEntry
+    private getSongDataEntry(songId: number): SongDataEntry | undefined
     {
-        let entry: SongDataEntry;
+        let entry: SongDataEntry | undefined;
         if(this._availableSongs)
         {
             entry = (this._availableSongs.get(songId));
@@ -503,7 +504,7 @@ export class MusicController implements IMusicController
         return entry;
     }
 
-    private getSongStartRequest(priority: number): SongStartRequestData
+    private getSongStartRequest(priority: number): SongStartRequestData | undefined
     {
         return this._songRequestsPerPriority[priority];
     }
@@ -572,7 +573,7 @@ export class MusicController implements IMusicController
             {
                 const songData = this.getSongDataEntry(songIdAtPriority);
                 //this.stopSongDataEntry(_local_3);
-                this._musicPlayer.stop();
+                this._musicPlayer?.stop();
                 return true;
             }
         }

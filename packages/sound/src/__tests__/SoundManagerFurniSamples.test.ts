@@ -23,8 +23,8 @@ class FakeAudio
     public playbackRate = 1;
     public defaultPlaybackRate = 1;
     public preservesPitch = true;
-    public onended: () => void = null;
-    public onerror: () => void = null;
+    public onended: (() => void) | null = null;
+    public onerror: (() => void) | null = null;
     public play = vi.fn(() => Promise.resolve());
     public pause = vi.fn();
 
@@ -81,8 +81,8 @@ describe('furni samples', () =>
 
         const instance = FakeAudio.created.find(audio => audio.play.mock.calls.length);
 
-        expect(instance.playbackRate).toBe(1.5);
-        expect(instance.preservesPitch).toBe(false);
+        expect(instance?.playbackRate).toBe(1.5);
+        expect(instance?.preservesPitch).toBe(false);
     });
 
     it('forgets a furni whose sample ended, so a later removal stops nothing of another furni', () =>
@@ -92,7 +92,7 @@ describe('furni samples', () =>
         play(manager, 1, 7);
         const first = FakeAudio.created.find(audio => audio.play.mock.calls.length);
 
-        first.onended();
+        first?.onended?.();
         play(manager, 2, 7);
         remove(manager, 1);
 

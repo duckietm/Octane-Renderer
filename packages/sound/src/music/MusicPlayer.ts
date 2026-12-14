@@ -8,7 +8,7 @@ const MAX_CACHED_SAMPLES = 64;
 export class MusicPlayer
 {
     private _currentSong: TraxData | undefined;
-    private _currentSongId: number;
+    private _currentSongId: number = -1;
     private _startPos: number;
     private _playLength: number;
     private _isPlaying: boolean;
@@ -134,9 +134,15 @@ export class MusicPlayer
         if(sample) return sample;
 
         // Requests for a sample already loading share that load: a second copy would never be unloaded.
-        if(!this._loading.has(id)) this._loading.set(id, this.loadSong(id).finally(() => this._loading.delete(id)));
+        let loading = this._loading.get(id);
 
-        return this._loading.get(id);
+        if(loading === undefined)
+        {
+            loading = this.loadSong(id).finally(() => this._loading.delete(id));
+            this._loading.set(id, loading);
+        }
+
+        return loading;
     }
 
     public async playSampleOnce(sampleId: number): Promise<void>

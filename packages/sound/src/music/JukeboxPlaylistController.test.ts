@@ -79,7 +79,7 @@ describe('JukeboxPlaylistController disk list', () =>
         receiveDisks(controller, [ [ 10, 1 ] ]);
 
         expect(state.dispatched).toEqual([ 'PLUE_PLAY_LIST_UPDATED' ]);
-        expect(controller.getEntry(0).id).toBe(1);
+        expect(controller.getEntry(0)?.id).toBe(1);
         expect(state.requestSongInfoWithoutSamples).toHaveBeenCalledWith(1);
     });
 
@@ -92,9 +92,9 @@ describe('JukeboxPlaylistController disk list', () =>
 
         receiveDisks(controller, [ [ 10, 1 ], [ 11, 1 ] ]);
 
-        expect(controller.getEntry(0).diskId).toBe(10);
-        expect(controller.getEntry(1).diskId).toBe(11);
-        expect(controller.getEntry(0).name).toBe('song');
+        expect(controller.getEntry(0)?.diskId).toBe(10);
+        expect(controller.getEntry(1)?.diskId).toBe(11);
+        expect(controller.getEntry(0)?.name).toBe('song');
         expect(cached.diskId).toBe(-1);
     });
 
@@ -122,6 +122,6 @@ describe('JukeboxPlaylistController disk list', () =>
         receiveSongInfo(controller, 1);
 
         expect(state.dispatched).toEqual([]);
-        expect(controller.getEntry(0).id).toBe(2);
+        expect(controller.getEntry(0)?.id).toBe(2);
     });
 });
