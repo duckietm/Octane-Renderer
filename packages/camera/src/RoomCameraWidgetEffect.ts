@@ -6,16 +6,16 @@ export class RoomCameraWidgetEffect implements IRoomCameraWidgetEffect
     private _name: string;
     private _type: 'colormatrix' | 'composite' | 'frame';
     private _minLevel: number = -1;
-    private _texture: Texture = null;
-    private _colorMatrix: ColorMatrix = null;
+    private _texture: Texture | null = null;
+    private _colorMatrix: ColorMatrix | null = null;
     private _blendMode: RoomCameraWidgetBlendMode = 'normal';
 
     constructor(
         name: string,
         minLevel: number = -1,
         type: 'colormatrix' | 'composite' | 'frame' = 'composite',
-        texture: Texture = null,
-        colorMatrix: ColorMatrix = null,
+        texture: Texture | null = null,
+        colorMatrix: ColorMatrix | null = null,
         blendMode: RoomCameraWidgetBlendMode = 'normal'
     )
     {
@@ -37,22 +37,22 @@ export class RoomCameraWidgetEffect implements IRoomCameraWidgetEffect
         return this._type;
     }
 
-    public get texture(): Texture
+    public get texture(): Texture | null
     {
         return this._texture;
     }
 
-    public set texture(texture: Texture)
+    public set texture(texture: Texture | null)
     {
         this._texture = texture;
     }
 
-    public get colorMatrix(): ColorMatrix
+    public get colorMatrix(): ColorMatrix | null
     {
         return this._colorMatrix;
     }
 
-    public set colorMatrix(colorMatrix: ColorMatrix)
+    public set colorMatrix(colorMatrix: ColorMatrix | null)
     {
         this._colorMatrix = colorMatrix;
     }

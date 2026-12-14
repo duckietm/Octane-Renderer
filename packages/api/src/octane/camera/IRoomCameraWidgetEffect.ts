@@ -7,7 +7,7 @@ export interface IRoomCameraWidgetEffect
     name: string;
     type: 'colormatrix' | 'composite' | 'frame';
     minLevel: number;
-    texture: Texture;
-    colorMatrix: ColorMatrix;
+    texture: Texture | null;
+    colorMatrix: ColorMatrix | null;
     blendMode: RoomCameraWidgetBlendMode;
 }
