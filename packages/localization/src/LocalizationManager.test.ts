@@ -116,6 +116,15 @@ describe('LocalizationManager text files and furniture texts', () =>
         expect(localization.getValue('missing')).toBe('missing');
     });
 
+    it('gives an empty key an empty text, with or without parameters', () =>
+    {
+        const localization = withTexts({ 'a': 'first' });
+
+        expect(localization.getValue('')).toBe('');
+        expect(localization.getValueWithParameter('', 'name', 'x')).toBe('');
+        expect(localization.getValueWithParameters('', [ 'name' ], [ 'x' ])).toBe('');
+    });
+
     it('turns a written \\n of a text file into a line break', () =>
     {
         expect(withTexts({ 'lines': 'one\\ntwo' }).getValue('lines')).toBe('one\ntwo');
