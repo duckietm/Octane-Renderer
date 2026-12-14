@@ -6,7 +6,7 @@ const jsonResponse = (body: unknown, status = 200) => new Response(JSON.stringif
 
 const deferred = <T>() =>
 {
-    let resolve: (value: T) => void = null;
+    let resolve!: (value: T) => void;
     const promise = new Promise<T>(r => (resolve = r));
 
     return { promise, resolve };
@@ -161,7 +161,7 @@ describe('ConfigurationManager.parseConfiguration', () =>
     {
         (window as any).OctaneConfig = { 'config.urls': [ '/ui-config.json' ] };
         vi.stubGlobal('fetch', vi.fn().mockReturnValue(Promise.resolve(jsonResponse({ 'legacy.parent.origin': 'https://hotel.example' }))));
-        vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, ancestorOrigins: undefined });
+        vi.spyOn(window, 'location', 'get').mockReturnValue(Object.assign({}, window.location, { ancestorOrigins: undefined }));
 
         await new ConfigurationManager().init();
 

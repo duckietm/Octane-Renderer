@@ -9,7 +9,7 @@ export class ConfigurationManager implements IConfigurationManager
     private _defaults: Map<string, unknown> = new Map();
     private _config: any = {};
     private _missingKeys: string[] = [];
-    private _initialLoad: Promise<void> = null;
+    private _initialLoad: Promise<void> | null = null;
 
     constructor()
     {
@@ -61,7 +61,7 @@ export class ConfigurationManager implements IConfigurationManager
                 }
                 catch (fetchError)
                 {
-                    throw new Error(`Failed to fetch config "${ url }" — check that the file exists and the server is reachable (${ fetchError.message })`);
+                    throw new Error(`Failed to fetch config "${ url }" — check that the file exists and the server is reachable (${ fetchError instanceof Error ? fetchError.message : String(fetchError) })`);
                 }
 
                 if(response.status !== 200) throw new Error(`Failed to load config "${ url }" — server returned HTTP ${ response.status }`);
@@ -74,7 +74,7 @@ export class ConfigurationManager implements IConfigurationManager
                 }
                 catch (parseError)
                 {
-                    throw new Error(`Invalid config "${ url }" — JSON/JSONC parse failed. JSONC allows comments and trailing commas (${ parseError.message })`);
+                    throw new Error(`Invalid config "${ url }" — JSON/JSONC parse failed. JSONC allows comments and trailing commas (${ parseError instanceof Error ? parseError.message : String(parseError) })`);
                 }
 
                 return json;
@@ -105,7 +105,7 @@ export class ConfigurationManager implements IConfigurationManager
 
         catch (err)
         {
-            throw new Error(err.message || String(err));
+            throw new Error(err instanceof Error ? err.message : String(err));
         }
     }
 
@@ -155,14 +155,14 @@ export class ConfigurationManager implements IConfigurationManager
 
         catch (e)
         {
-            OctaneLogger.error(e.stack);
+            OctaneLogger.error(e instanceof Error ? e.stack : e);
 
             return false;
         }
     }
 
     /** `withVersion` false leaves `%timestamp%` in place (read time fills it, once every file set gamedata.version). */
-    public interpolate(value: string, regex: RegExp = null, withVersion = true): string
+    public interpolate(value: string, regex: RegExp | null = null, withVersion = true): string
     {
         if(!regex) regex = new RegExp(/\${(.*?)}/g);
 
@@ -224,7 +224,8 @@ export class ConfigurationManager implements IConfigurationManager
         }
     }
 
-    public getValue<T>(key: string, value: T = null): T
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- a strict package needs it; eslint reads the root, non-strict program
+    public getValue<T>(key: string, value: T = null as T): T
     {
         let existing = this._definitions.get(key);
 
@@ -281,7 +282,7 @@ export class ConfigurationManager implements IConfigurationManager
         this._definitions.set(key, value);
     }
 
-    public getDefaultConfig(): { [index: string]: any }
+    public getDefaultConfig(): { [index: string]: any } | undefined
     {
         return window.OctaneConfig;
     }
