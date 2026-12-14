@@ -94,7 +94,7 @@ export class RoomUsersHandler extends BaseHandler
                 userData.roomEntryMethod = user.roomEntryMethod;
                 userData.roomEntryTeleportId = user.roomEntryTeleportId;
 
-                if(!session.userDataManager.getUserData(user.roomIndex)) usersToAdd.push(userData);
+                if(!session.userDataManager.getUserDataByIndex(user.roomIndex)) usersToAdd.push(userData);
 
                 session.userDataManager.updateUserData(userData);
             }
