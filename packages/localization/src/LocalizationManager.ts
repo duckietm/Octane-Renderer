@@ -64,7 +64,7 @@ export class LocalizationManager implements ILocalizationManager
                 }
                 catch (err)
                 {
-                    throw new Error(`Could not load localization file "${ url }" — check "external.texts.url" in ui-config.json (${ err?.message || err })`);
+                    throw new Error(`Could not load localization file "${ url }" — check "external.texts.url" in ui-config.json (${ err instanceof Error ? err.message : String(err) })`);
                 }
             }));
 
@@ -79,7 +79,7 @@ export class LocalizationManager implements ILocalizationManager
 
         catch (err)
         {
-            throw new Error(err.message || String(err));
+            throw new Error(err instanceof Error ? err.message : String(err));
         }
     }
 
@@ -182,7 +182,7 @@ export class LocalizationManager implements ILocalizationManager
 
     private resolveValue(key: string, doParams: boolean, placeholder: boolean): string
     {
-        if(!key || !key.length) return null;
+        if(!key || !key.length) return '';
 
         const keys = key.match(/\$\{.[^}]*\}/g);
 
