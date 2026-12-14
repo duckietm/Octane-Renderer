@@ -68,7 +68,7 @@ describe('WebAudioMusicAudio', () =>
         expect(context.sources[0].start).toHaveBeenCalledWith(0, 1);
         expect(sample.isPlaying()).toBe(true);
 
-        context.sources[0].onended();
+        context.sources[0].onended?.();
 
         expect(sample.isPlaying()).toBe(false);
     });

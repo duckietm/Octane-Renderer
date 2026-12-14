@@ -105,7 +105,7 @@ export class SoundboardChannel
 
     private static clampGain(gain: number | undefined): number
     {
-        return Math.max(0, Math.min(1, Number.isFinite(gain) ? gain : 1));
+        return Math.max(0, Math.min(1, ((typeof gain === 'number') && Number.isFinite(gain)) ? gain : 1));
     }
 
     private static isSafeUrl(url: string): boolean

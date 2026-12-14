@@ -25,7 +25,7 @@ export class SoundManager implements ISoundManager
     private _musicController: IMusicController = new MusicController();
     private _soundboardChannel = new SoundboardChannel();
     private _soundboardPreviewChannel = new SoundboardChannel(undefined, 1);
-    private _eventCallback: (event: IOctaneEvent) => void = null;
+    private _eventCallback: ((event: IOctaneEvent) => void) | null = null;
 
     public async init(): Promise<void>
     {
