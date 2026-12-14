@@ -167,7 +167,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         GetRoomMessageHandler().dispose();
 
-        for(const roomId of this._roomDatas.keys())
+        // _roomDatas only holds rooms waiting for their instance; an open room is in _roomInstanceDatas.
+        for(const roomId of new Set([ ...this._roomDatas.keys(), ...this._roomInstanceDatas.keys() ]))
         {
             this.removeRoomInstance(roomId);
         }
