@@ -7,6 +7,10 @@ interface TestEvent
     data?: any;
 }
 
+// The guards against a missing type or callback are reached only from untyped callers.
+const NO_TYPE = null as unknown as string;
+const NO_CALLBACK = null as unknown as () => void;
+
 describe('EventDispatcher', () =>
 {
     let dispatcher: EventDispatcher;
@@ -45,7 +49,7 @@ describe('EventDispatcher', () =>
         it('should not add listener if type is null', () =>
         {
             const callback = vi.fn();
-            dispatcher.addEventListener(null, callback);
+            dispatcher.addEventListener(NO_TYPE, callback);
 
             // Should not throw and callback should never be called
             expect(() => dispatcher.dispatchEvent({ type: 'test' })).not.toThrow();
@@ -53,7 +57,7 @@ describe('EventDispatcher', () =>
 
         it('should not add listener if callback is null', () =>
         {
-            dispatcher.addEventListener('test', null);
+            dispatcher.addEventListener('test', NO_CALLBACK);
 
             // Should not throw
             expect(() => dispatcher.dispatchEvent({ type: 'test' })).not.toThrow();
@@ -100,7 +104,7 @@ describe('EventDispatcher', () =>
         {
             const callback = vi.fn();
             dispatcher.addEventListener('test', callback);
-            dispatcher.removeEventListener(null, callback);
+            dispatcher.removeEventListener(NO_TYPE, callback);
 
             dispatcher.dispatchEvent({ type: 'test' });
 
