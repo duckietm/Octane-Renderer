@@ -197,7 +197,7 @@ export class RoomCameraWidgetManager implements IRoomCameraWidgetManager
             };
 
             const scaledColorMatrix = (selectedEffect: IRoomCameraWidgetSelectedEffect): ColorMatrix =>
-                selectedEffect.effect.colorMatrix.map((value, index) => IDENTITY_COLOR_MATRIX[index] + (value - IDENTITY_COLOR_MATRIX[index]) * selectedEffect.strength) as ColorMatrix;
+                (selectedEffect.effect.colorMatrix ?? IDENTITY_COLOR_MATRIX).map((value, index) => IDENTITY_COLOR_MATRIX[index] + (value - IDENTITY_COLOR_MATRIX[index]) * selectedEffect.strength) as ColorMatrix;
 
             // Adjacent colour-matrix effects collapse into one matrix on one cached filter.
             const applyColorMatrixEffects = (selectedEffects: IRoomCameraWidgetSelectedEffect[]): void =>
@@ -219,13 +219,13 @@ export class RoomCameraWidgetManager implements IRoomCameraWidgetManager
                 });
             };
 
-            const applyTextureEffect = (selectedEffect: IRoomCameraWidgetSelectedEffect): void =>
+            const applyTextureEffect = (selectedEffect: IRoomCameraWidgetSelectedEffect, effectTexture: Texture): void =>
             {
                 const effect = selectedEffect.effect;
 
                 renderPass(stage =>
                 {
-                    const effectSprite = new Sprite(effect.texture);
+                    const effectSprite = new Sprite(effectTexture);
 
                     effectSprite.width = texture.width;
                     effectSprite.height = texture.height;
@@ -258,7 +258,7 @@ export class RoomCameraWidgetManager implements IRoomCameraWidgetManager
                     else if(effect.texture)
                     {
                         flushColorMatrixRun();
-                        applyTextureEffect(selectedEffect);
+                        applyTextureEffect(selectedEffect, effect.texture);
                     }
                 }
 
