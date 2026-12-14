@@ -61,13 +61,13 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     private _scale: number = 1;
     private _isFlipped: boolean = false;
 
-    private _SafeStr_4507: boolean = false;
+    private _shaking: boolean = false;
     private _rotation: number = 0;
     private _rotationOrigin: Vector3d = null;
     private _rotationRodLength: number = 0;
     private _effectDirection: Vector3d;
     private _effectLocation: Vector3d;
-    private _SafeStr_795: number = 0;
+    private _shakeTick: number = 0;
 
     private _noSpriteVisibilityChecking: boolean = false;
     private _usesExclusionRectangles: boolean = false;
@@ -1323,29 +1323,29 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
             this._effectDirection.assign(geometry.direction);
         }
 
-        if(RoomShakingEffect.isVisualizationOn() && !this._SafeStr_4507)
+        if(RoomShakingEffect.isVisualizationOn() && !this._shaking)
         {
             this.changeShaking();
         }
         else
         {
-            if(!RoomShakingEffect.isVisualizationOn() && this._SafeStr_4507) this.changeShaking();
+            if(!RoomShakingEffect.isVisualizationOn() && this._shaking) this.changeShaking();
         }
 
         if(RoomRotatingEffect.isVisualizationOn()) this.changeRotation();
 
-        if(this._SafeStr_4507)
+        if(this._shaking)
         {
-            this._SafeStr_795++;
+            this._shakeTick++;
 
             const baseDirection = this._effectDirection;
-            const direction = Vector3d.sum(baseDirection, new Vector3d((Math.sin((((this._SafeStr_795 * 5) / 180) * Math.PI)) * 2), (Math.sin(((this._SafeStr_795 / 180) * Math.PI)) * 5), (Math.sin((((this._SafeStr_795 * 10) / 180) * Math.PI)) * 2)));
+            const direction = Vector3d.sum(baseDirection, new Vector3d((Math.sin((((this._shakeTick * 5) / 180) * Math.PI)) * 2), (Math.sin(((this._shakeTick / 180) * Math.PI)) * 5), (Math.sin((((this._shakeTick * 10) / 180) * Math.PI)) * 2)));
 
             geometry.direction = direction;
         }
         else
         {
-            this._SafeStr_795 = 0;
+            this._shakeTick = 0;
 
             geometry.direction = this._effectDirection;
         }
@@ -1353,9 +1353,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
     private changeShaking(): void
     {
-        this._SafeStr_4507 = !this._SafeStr_4507;
+        this._shaking = !this._shaking;
 
-        if(this._SafeStr_4507)
+        if(this._shaking)
         {
             const direction = this.geometry.direction;
 
@@ -1365,7 +1365,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
     private changeRotation(): void
     {
-        if(this._SafeStr_4507) return;
+        if(this._shaking) return;
 
         const geometry = (this.geometry as RoomGeometry);
 
