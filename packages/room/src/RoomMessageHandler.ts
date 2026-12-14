@@ -1594,7 +1594,7 @@ export class RoomMessageHandler
 
             this._roomEngine.addRoomObjectUser(this._currentRoomId, user.roomIndex, location, direction, user.dir, user.userType, user.figure);
 
-            if(user.webID === this._ownUserId)
+            if((RoomObjectUserType.getTypeString(user.userType) === RoomObjectUserType.USER) && (user.webID === this._ownUserId))
             {
                 this._ownRoomIndex = user.roomIndex;
                 this._roomEngine.setRoomSessionOwnUser(this._currentRoomId, user.roomIndex);
