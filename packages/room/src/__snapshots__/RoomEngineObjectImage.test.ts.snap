@@ -489,9 +489,9 @@ exports[`RoomEngine room object image > keeps the listener and the object while 
 
 exports[`RoomEngine room object image > keeps the listener and the object while the content is loading > no listener, not loaded 1`] = `
 {
-  "cached": 1,
+  "cached": 0,
   "data": "texture",
-  "id": 0,
+  "id": 5,
   "listeners": [],
   "log": [
     "create 5 chair 10",

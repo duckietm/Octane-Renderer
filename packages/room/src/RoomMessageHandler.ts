@@ -227,7 +227,10 @@ export class RoomMessageHandler
     {
         const parser = event.getParser();
 
-        if(this._currentRoomId !== parser.roomId)
+        // A room that already stands is being entered again (a reconnect the server did not resume): it sends the
+        // room whole, so the old one goes first. Otherwise players and furni that left meanwhile stayed as ghosts,
+        // and our own avatar stood twice under its old and new room index.
+        if((this._currentRoomId !== parser.roomId) || this._roomEngine?.getRoomInstance(parser.roomId))
         {
             this.setRoomId(parser.roomId);
         }

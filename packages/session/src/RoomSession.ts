@@ -73,6 +73,17 @@ export class RoomSession implements IRoomSession
         return true;
     }
 
+    /**
+     * The room is entered again (a reconnect the server did not resume): it sends every unit anew, with new room
+     * indexes, so the old ones are forgotten. Rights and the room itself stay.
+     */
+    public forgetUnits(): void
+    {
+        this._userData.clear();
+        this._ownRoomIndex = -1;
+        this.onSnapshotChange?.();
+    }
+
     public reset(roomId: number): void
     {
         if(roomId === this._roomId) return;

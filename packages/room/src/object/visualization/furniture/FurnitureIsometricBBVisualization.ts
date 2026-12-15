@@ -1,13 +1,44 @@
 import { IGraphicAsset } from '@octane/api';
 import { GetAssetManager } from '@octane/assets';
 import { TextureUtils } from '@octane/utils';
-import { Matrix, Sprite, Texture } from 'pixi.js';
+import { Matrix, Sprite, Texture, Ticker } from 'pixi.js';
 import { FurnitureBBVisualization } from './FurnitureBBVisualization';
 import { FurnitureBrandedImageVisualization } from './FurnitureBrandedImageVisualization';
 
 export class FurnitureIsometricBBVisualization extends FurnitureBBVisualization
 {
+    private static _nextInstance = 0;
+
     private _needsTransform: boolean = true;
+    /**
+     * The skewed copy is this furni's own: every zoom or state change made a new render texture and the old one was
+     * never destroyed (the collection only forgets textures added at runtime). It lives under a name of its own, as
+     * two billboards of the same type and image but facing other ways overwrote each other's skew.
+     */
+    private _transformedTexture: Texture = null;
+    private _transformedAssetName: string = null;
+    private readonly _instance = ++FurnitureIsometricBBVisualization._nextInstance;
+
+    public dispose(): void
+    {
+        const asset = this.asset;
+        const texture = this._transformedTexture;
+
+        if(asset && this._transformedAssetName) asset.disposeAsset(this._transformedAssetName);
+
+        this._transformedTexture = null;
+        this._transformedAssetName = null;
+
+        super.dispose();
+
+        // A frame later: the room canvas may still draw the sprite until its next update.
+        if(texture && !texture.destroyed) Ticker.shared.addOnce(() => !texture.destroyed && texture.destroy(true));
+    }
+
+    private getTransformedAssetName(): string
+    {
+        return `${this._imageUrl}_iso${this._instance}_0`;
+    }
 
     protected generateTransformedImage(texture: Texture, asset: IGraphicAsset): void
     {
@@ -46,8 +77,17 @@ export class FurnitureIsometricBBVisualization extends FurnitureBBVisualization
         const sprite = new Sprite(texture);
         const newTexture = TextureUtils.createAndWriteRenderTexture((asset.width + matrix.tx), (asset.height + matrix.ty), sprite, matrix);
 
-        this.asset.disposeAsset(`${this._imageUrl}_0`);
-        this.asset.addAsset(`${this._imageUrl}_0`, newTexture, true, sprite.x, sprite.y, asset.flipH, asset.flipV);
+        const name = this.getTransformedAssetName();
+        const previous = this._transformedTexture;
+
+        if(this._transformedAssetName) this.asset.disposeAsset(this._transformedAssetName);
+        this.asset.addAsset(name, newTexture, true, sprite.x, sprite.y, asset.flipH, asset.flipV);
+
+        this._transformedTexture = newTexture;
+        this._transformedAssetName = name;
+
+        // Replaced in the same update pass that draws the new one, so nothing still shows the old copy.
+        if(previous && (previous !== newTexture) && !previous.destroyed) previous.destroy(true);
 
         this._needsTransform = false;
     }
@@ -67,7 +107,11 @@ export class FurnitureIsometricBBVisualization extends FurnitureBBVisualization
         {
             if(this._needsTransform) this.generateTransformedImage(GetAssetManager().getTexture(this._imageUrl), this.getAsset(super.getSpriteAssetName(scale, layerId)));
 
-            return `${this._imageUrl}_${this.getFrameNumber(scale, layerId)}`;
+            const frame = this.getFrameNumber(scale, layerId);
+
+            if((frame === 0) && this._transformedAssetName) return this._transformedAssetName;
+
+            return `${this._imageUrl}_${frame}`;
         }
 
         return super.getSpriteAssetName(scale, layerId);

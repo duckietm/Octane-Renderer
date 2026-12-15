@@ -9,7 +9,7 @@ export interface GroupBadgeLayer
     tint: number | null;
 }
 
-type Canvas2D = HTMLCanvasElement | OffscreenCanvas;
+export type Canvas2D = HTMLCanvasElement | OffscreenCanvas;
 
 export type CanvasFactory = (width: number, height: number) => Canvas2D | null;
 

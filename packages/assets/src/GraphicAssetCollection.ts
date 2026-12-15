@@ -23,6 +23,8 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
     private _assets: Map<string, IGraphicAsset>;
     private _palettes: Map<string, IGraphicAssetPalette>;
     private _paletteAssetNames: string[];
+    /** Textures this collection made itself (palette recolours): the only runtime textures it may destroy. */
+    private _paletteTextures: Set<Texture> = new Set();
     private _masterPaletteName: string;
 
     constructor(data: IAssetData, spritesheet: Spritesheet)
@@ -295,6 +297,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
                 if(texture)
                 {
                     this._paletteAssetNames.push(saveName);
+                    this._paletteTextures.add(texture);
 
                     this.createAsset(saveName, (asset.source + '@' + resolvedPaletteName), texture, asset.flipH, asset.flipV, asset.x, asset.y, false);
 
@@ -340,6 +343,19 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
 
         if(!existingTexture)
         {
+            // An asset added at runtime is kept under its own name, so the library lookup above never finds it:
+            // override replaced nothing, and a branded image changed to another state kept the first state's flip
+            // and offset.
+            if(override && this._assets.has(name))
+            {
+                this._textures.set(name, texture);
+
+                return this.replaceAsset(name, name, texture, flipH, flipV, x, y, false);
+            }
+
+            // Without override an existing asset stays as it is, and so does the texture listed under its name.
+            if(this._assets.has(name)) return false;
+
             this._textures.set(name, texture);
 
             return this.createAsset(name, name, texture, flipH, flipV, x, y, false);
@@ -372,6 +388,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         this._assets.delete(name);
         this.onAssetChanged?.(name, false);
 
+        const ownTexture = existing.texture;
         const texture = this.getLibraryAsset(existing.source);
 
         if(texture)
@@ -380,6 +397,14 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
 
             texture.destroy(true);
         }
+        else if(this._textures.get(existing.source) === ownTexture)
+        {
+            // Added at runtime (addAsset keeps it under its own name): the caller owns the texture, the map entry goes.
+            this._textures.delete(existing.source);
+        }
+
+        // A palette recolour was made here and nobody else holds it: without this every one of them leaked.
+        if(ownTexture && this._paletteTextures.delete(ownTexture) && !ownTexture.destroyed) ownTexture.destroy(true);
 
         existing.recycle();
     }

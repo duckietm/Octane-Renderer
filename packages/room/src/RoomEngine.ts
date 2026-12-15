@@ -3595,7 +3595,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             return imageResult;
         }
 
-        if(cacheable) return new SharedImageResult(this._imageCache.set(imageKey, texture));
+        // Without its assets the render is a placeholder: storing it under the real key would hand that placeholder out
+        // for good once the type has loaded, so only a loaded type's image is cached.
+        if(cacheable && this.isRoomContentTypeLoaded(type)) return new SharedImageResult(this._imageCache.set(imageKey, texture));
 
         return imageResult;
     }

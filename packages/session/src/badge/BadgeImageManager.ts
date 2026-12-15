@@ -7,7 +7,7 @@ import { CanvasSource, Container, Sprite, Texture } from 'pixi.js';
 import { rememberFailedBadge, shouldRetryBadge } from './BadgeFailureCache';
 import { BadgeInfo } from './BadgeInfo';
 import { GroupBadge } from './GroupBadge';
-import { drawGroupBadge, GroupBadgeLayer } from './GroupBadgeCanvas';
+import { Canvas2D, drawGroupBadge, GroupBadgeLayer } from './GroupBadgeCanvas';
 import { GroupBadgeLayerPlan, GroupBadgePartImage, planGroupBadgeLayers } from './GroupBadgeLayerPlan';
 import { GroupBadgePart } from './GroupBadgePart';
 import { getBadgePartUrl } from './GroupBadgePartUrl';
@@ -33,6 +33,7 @@ export class BadgeImageManager
     private _groupBadgeImageUrls: Map<string, string> = new Map();
     private _remoteGroupBadges: Map<string, boolean> = new Map();
     private _drawnGroupBadges: Set<string> = new Set();
+    private _gpuDrawnGroupBadges: Set<string> = new Set();
     private _partsSignature: string = null;
     private _badgeParts: Map<string, 'loading' | 'loaded' | 'failed'> = new Map();
     private _badgePartLoadsInFlight: number = 0;
@@ -340,10 +341,13 @@ export class BadgeImageManager
         let texture: Texture = null;
         let imageUrl: string = null;
         const canvas = drawGroupBadge(layers, GroupBadgePart.IMAGE_WIDTH, GroupBadgePart.IMAGE_HEIGHT);
+        // A badge drawn again (new part tables) is drawn into the texture it already has: furni collections and sprites
+        // keep that object, so a new one left them on the old image, and the old one was never freed.
+        const previous = this._drawnGroupBadges.has(groupBadge.code) ? GetAssetManager().getTexture(groupBadge.code) : null;
 
         if(canvas)
         {
-            texture = new Texture({ source: new CanvasSource({ resource: canvas, scaleMode: 'nearest' }) });
+            texture = BadgeImageManager.redrawCanvasTexture(previous, canvas) ?? new Texture({ source: new CanvasSource({ resource: canvas, scaleMode: 'nearest' }) });
 
             try
             {
@@ -356,7 +360,11 @@ export class BadgeImageManager
         }
         else
         {
-            texture = this.renderGroupBadgeOnGpu(layers);
+            const target = (previous && !previous.destroyed && !(previous.source instanceof CanvasSource) && this._gpuDrawnGroupBadges.has(groupBadge.code)) ? previous : null;
+
+            texture = this.renderGroupBadgeOnGpu(layers, target);
+
+            if(texture) this._gpuDrawnGroupBadges.add(groupBadge.code);
         }
 
         if(!texture) return false;
@@ -372,8 +380,28 @@ export class BadgeImageManager
         return true;
     }
 
-    /** The old path, for part images the 2D canvas cannot draw. */
-    private renderGroupBadgeOnGpu(layers: GroupBadgeLayer[]): Texture
+    /** Copies a new drawing into the canvas texture of the same size this badge already has; null when there is none. */
+    private static redrawCanvasTexture(previous: Texture, canvas: Canvas2D): Texture
+    {
+        if(!previous || previous.destroyed || !(previous.source instanceof CanvasSource)) return null;
+
+        const target = previous.source.resource;
+
+        if(!target || (target.width !== canvas.width) || (target.height !== canvas.height)) return null;
+
+        const context = target.getContext('2d') as CanvasRenderingContext2D;
+
+        if(!context) return null;
+
+        context.clearRect(0, 0, target.width, target.height);
+        context.drawImage(canvas, 0, 0);
+        previous.source.update();
+
+        return previous;
+    }
+
+    /** The old path, for part images the 2D canvas cannot draw. With `target`, the badge is drawn into that texture. */
+    private renderGroupBadgeOnGpu(layers: GroupBadgeLayer[], target: Texture = null): Texture
     {
         const container = new Container();
         const tempSprite = new Sprite(Texture.EMPTY);
@@ -394,7 +422,7 @@ export class BadgeImageManager
             container.addChild(sprite);
         }
 
-        const texture = TextureUtils.generateTexture(container);
+        const texture = target ? TextureUtils.writeToTexture(container, target, true) : TextureUtils.generateTexture(container);
 
         container.destroy({ children: true });
 

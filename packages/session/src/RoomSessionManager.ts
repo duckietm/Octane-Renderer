@@ -637,7 +637,9 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
         this._sessions.delete(this.getRoomId(fromRoomId));
 
-        existing.reset(toRoomId);
+        // The same room again: its units come anew (a first entry has none yet, so nothing is lost).
+        if(fromRoomId === toRoomId) (existing as RoomSession).forgetUnits?.();
+        else existing.reset(toRoomId);
 
         this._sessions.set(this.getRoomId(toRoomId), existing);
 

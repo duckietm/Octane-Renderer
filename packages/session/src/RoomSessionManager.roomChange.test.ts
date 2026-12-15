@@ -87,3 +87,31 @@ describe('RoomSession.reset to another room', () =>
         expect(session.isRoomOwner).toBe(true);
     });
 });
+
+describe('RoomSessionManager entering the same room again', () =>
+{
+    afterEach(() => vi.restoreAllMocks());
+
+    it('forgets the units of the room but keeps its rights', () =>
+    {
+        vi.spyOn(RoomSession.prototype, 'start').mockReturnValue(true);
+
+        const manager = new RoomSessionManager();
+
+        manager.createSession(4);
+
+        const session = manager.getSession(4) as RoomSession;
+
+        session.setRoomOwner();
+        session.setOwnRoomIndex(3);
+        session.userDataManager.updateUserData({ roomIndex: 3, webID: 7, type: 1 } as never);
+
+        // A reconnect the server did not resume: the room is entered again and sends every unit anew.
+        manager.sessionReinitialize(4, 4);
+
+        expect(manager.getSession(4)).toBe(session);
+        expect(session.ownRoomIndex).toBe(-1);
+        expect(session.userDataManager.getRoomUserListSnapshot()).toHaveLength(0);
+        expect(session.isRoomOwner).toBe(true);
+    });
+});

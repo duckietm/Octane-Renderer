@@ -15,6 +15,7 @@ vi.mock('pixi.js', async importOriginal => ({
     Texture: { from: () => ({ source: { update: vi.fn() }, destroy: vi.fn() }) }
 }));
 
+import { Ticker } from 'pixi.js';
 import { FurnitureBadgeDisplayVisualization } from './FurnitureBadgeDisplayVisualization';
 
 // The badge display drew GIF frames into the badge texture shared through the session's image cache,
@@ -110,11 +111,34 @@ describe('FurnitureBadgeDisplayVisualization', () =>
         visualization.releaseBadge();
 
         expect(asset.disposeAsset).toHaveBeenCalledWith('GONE01_display_7');
+        expect((asset.addAsset.mock.calls[0] as unknown[])[1]).toHaveProperty('destroy');
+        expect(((asset.addAsset.mock.calls[0] as unknown[])[1] as { destroy: () => void }).destroy).toHaveBeenCalledWith(true);
 
         finish({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) });
         await pending;
 
         expect(visualization._decoded).toBeNull();
         expect(asset.addAsset).toHaveBeenCalledTimes(1);
+    });
+
+    // The collection only forgets a texture added at runtime: the display's own copy was never destroyed.
+    it('destroys its own copy a frame after the furni goes, not while the canvas may still draw it', () =>
+    {
+        badgeImage.current = sharedBadge();
+        vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)));
+        const { visualization, asset } = display();
+        const frames: (() => void)[] = [];
+        const addOnce = vi.spyOn(Ticker.shared, 'addOnce').mockImplementation(((fn: () => void) => frames.push(fn)) as never);
+
+        void visualization.addBadgeToAssetCollection('LEFT01');
+        const texture = (asset.addAsset.mock.calls[0] as unknown[])[1] as { destroy: ReturnType<typeof vi.fn> };
+
+        visualization.dispose();
+
+        expect(texture.destroy).not.toHaveBeenCalled();
+        for(const frame of frames) frame();
+        expect(texture.destroy).toHaveBeenCalledWith(true);
+
+        addOnce.mockRestore();
     });
 });

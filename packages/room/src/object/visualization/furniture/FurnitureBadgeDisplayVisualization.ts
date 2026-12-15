@@ -2,7 +2,7 @@ import { IGraphicAsset, IRoomObjectSprite, RoomObjectVariable } from '@octane/ap
 import { GetConfiguration } from '@octane/configuration';
 import { GetSessionDataManager } from '@octane/session';
 import { fillUrlTemplate } from '@octane/utils';
-import { Texture } from 'pixi.js';
+import { Texture, Ticker } from 'pixi.js';
 import { decompressFrames, parseGIF } from 'gifuct-js';
 import { FurnitureAnimatedVisualization } from './FurnitureAnimatedVisualization';
 
@@ -42,22 +42,30 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
     public dispose(): void
     {
         this._disposed = true;
-        this.releaseBadge();
+        this.releaseBadge(true);
         super.dispose();
     }
 
     /**
-     * Drops this display's badge. A badge copy it owns goes with it: disposing the asset destroys the
-     * private texture. A pending decode is abandoned through the request token.
+     * Drops this display's badge. A badge copy it owns goes with it: the collection only forgets a texture added at
+     * runtime, so the private texture is destroyed here (a frame later when the furni goes, as the room canvas may still
+     * draw its sprite until then). A pending decode is abandoned through the request token.
      */
-    private releaseBadge(): void
+    private releaseBadge(deferDestroy: boolean = false): void
     {
         this._request++;
 
         if(this._ownsBadgeAsset && this._badgeAssetNameNormalScale)
         {
+            const texture = this._badgeTexture;
+
             if(this.asset) this.asset.disposeAsset(this._badgeAssetNameNormalScale);
-            else this._badgeTexture?.destroy(true);
+
+            if(texture && !texture.destroyed)
+            {
+                if(deferDestroy) Ticker.shared.addOnce(() => !texture.destroyed && texture.destroy(true));
+                else texture.destroy(true);
+            }
         }
 
         this._ownsBadgeAsset = false;

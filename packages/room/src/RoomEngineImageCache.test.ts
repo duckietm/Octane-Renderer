@@ -144,6 +144,17 @@ describe('RoomEngine image cache wiring', () =>
         expect(result.id).toBe(1);
     });
 
+    it('does not cache a placeholder rendered without a listener before the type has loaded', () =>
+    {
+        const { engine, renders } = makeEngine(false);
+
+        engine.getGenericRoomObjectImage('chair', '1', direction, 64, null);
+        engine.getGenericRoomObjectImage('chair', '1', direction, 64, null);
+
+        expect(renders.length).toBe(2);
+        expect(engine['_imageCache'].get(buildRoomObjectImageKey('chair', '1', direction, 64, null, null, 0, -1, null))).toBeUndefined();
+    });
+
     it('stores the deferred delivery under the built key and hands the listener a shared result', () =>
     {
         const { engine } = makeEngine(false);
