@@ -100,6 +100,15 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
             sessionStorage.removeItem(STORAGE_KEY_ROOM_PASSWORD);
 
             this._isReconnecting = true;
+
+            // The client restores the room from its main view, which re-arms this; without it the guard stayed up for good.
+            this.clearGuardTimer();
+            this._reconnectGuardTimer = setTimeout(() =>
+            {
+                this._reconnectGuardTimer = null;
+
+                this.endReconnectGuard();
+            }, 10000);
         }
         catch (e)
         {}
