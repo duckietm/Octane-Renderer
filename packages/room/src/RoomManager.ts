@@ -220,7 +220,10 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
 
                         if(!visualizationData || !visualizationInstance.initialize(visualizationData))
                         {
-                            manager.removeObject(object.id);
+                            // The unused visualization is disposed, and the object goes through the room so it is torn
+                            // down and taken off the renderer too: removing it from the manager alone left its sprites.
+                            visualizationInstance.dispose();
+                            room.removeRoomObject(object.id, category);
                         }
                         else
                         {
@@ -242,7 +245,7 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
                     }
                     else
                     {
-                        manager.removeObject(object.id);
+                        room.removeRoomObject(object.id, category);
                     }
                 }
             }

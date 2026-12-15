@@ -335,6 +335,8 @@ exports[`RoomEngine room object image > gives up early when something is missing
   "listeners": [],
   "log": [
     "create 5 chair 10",
+    "remove 5 10",
+    "freeNumber 4",
   ],
   "returned": "result",
   "secondCallAddedToLog": null,
@@ -361,6 +363,8 @@ exports[`RoomEngine room object image > gives up early when something is missing
   "listeners": [],
   "log": [
     "create 5 chair 10",
+    "remove 5 10",
+    "freeNumber 4",
   ],
   "returned": "result",
   "secondCallAddedToLog": null,
@@ -375,6 +379,7 @@ exports[`RoomEngine room object image > gives up early when something is missing
   "listeners": [],
   "log": [
     "create 5 chair 10",
+    "freeNumber 4",
   ],
   "returned": "result",
   "secondCallAddedToLog": null,
@@ -405,6 +410,7 @@ exports[`RoomEngine room object image > gives up early when something is missing
     "model.setValue furniture_extras null",
     "setDirection {"x":2,"y":0,"z":0}",
     "remove 5 10",
+    "freeNumber 4",
   ],
   "returned": "result",
   "secondCallAddedToLog": null,

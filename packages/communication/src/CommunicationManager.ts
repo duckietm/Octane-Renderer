@@ -210,6 +210,15 @@ export class CommunicationManager implements ICommunicationManager
         this._socketClosedCallback = () =>
         {
             this.stopPong();
+
+            // The connection ended for good (refused, or every reconnect failed) before the login answered: the
+            // attempt fails, so the client falls back to the login screen instead of loading forever.
+            if(this._initResolved || !this._initAttempt) return;
+
+            const attempt = this._initAttempt;
+
+            this._initAttempt = null;
+            attempt.reject(new Error('Socket closed before init resolved'));
         };
         GetEventDispatcher().addEventListener(OctaneEventType.SOCKET_CLOSED, this._socketClosedCallback);
 

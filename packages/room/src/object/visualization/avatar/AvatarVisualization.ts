@@ -205,6 +205,10 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     {
         if(this._disposed) return;
 
+        // super.dispose() clears the object, so read its id and room first or the reflection entry is never removed.
+        const reflectedId = this.object?.id;
+        const reflectedRoomId = this.object?.model?.getValue<string>(RoomObjectVariable.OBJECT_ROOM_ID);
+
         super.dispose();
 
         this._wiredHighlightSilhouette?.dispose();
@@ -229,7 +233,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
         this.destroyMirrorTextures();
 
-        if(this.object) RoomWindowReflectionState.removeAvatar(this.object.id, this.object.model?.getValue<string>(RoomObjectVariable.OBJECT_ROOM_ID));
+        if(reflectedId !== undefined) RoomWindowReflectionState.removeAvatar(reflectedId, reflectedRoomId);
 
         if(this._additions)
         {

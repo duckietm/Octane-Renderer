@@ -20,7 +20,9 @@ export class MusicController implements IMusicController
     private _requestedSongs: Map<number, boolean> = new Map();
     private _availableSongs: Map<number, SongDataEntry> = new Map();
     private _songRequestsPerPriority: (SongStartRequestData | undefined)[] = [];
-    private _songRequestCountsPerPriority: number[] = [];
+    // Starts at 0 per priority: an empty slot made the first count NaN, and a NaN count never equals the count of
+    // the song playing, so the end of the first song at a priority was never matched to its request.
+    private _songRequestCountsPerPriority: number[] = new Array(MusicPriorities.PRIORITY_COUNT).fill(0);
     private _diskInventoryMissingData: Set<number> = new Set();
     private _songDiskInventory: IAdvancedMap<number, number> = new AdvancedMap();
     private _priorityPlaying: number = -1;
@@ -203,6 +205,16 @@ export class MusicController implements IMusicController
         // The player's one-second ticker kept running, and kept the song playing, after the controller was gone.
         this._musicPlayer?.dispose();
         this._musicPlayer = undefined;
+
+        // The jukebox playlist kept its packet listeners, and the requests of the old session stayed queued.
+        this.disposeRoomPlaylist();
+        this._songRequestList = [];
+        this._requestedSongs.clear();
+        this._songRequestsPerPriority = [];
+        this._songRequestCountsPerPriority = new Array(MusicPriorities.PRIORITY_COUNT).fill(0);
+        this._priorityPlaying = -1;
+        this._requestNumberPlaying = -1;
+        this._songIdPlaying = -1;
     }
 
     public get samplesIdsInUse(): number[]

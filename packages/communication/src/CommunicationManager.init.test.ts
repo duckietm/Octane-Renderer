@@ -94,4 +94,22 @@ describe('CommunicationManager.init', () =>
         // A fresh login, not a resume of the failed one.
         expect(connection.ready).not.toHaveBeenCalled();
     });
+
+    it('rejects the attempt when the connection closes for good before the login answered', async () =>
+    {
+        const { manager, login } = setup();
+        const first = manager.init();
+
+        GetEventDispatcher().dispatchEvent(new OctaneEvent(OctaneEventType.SOCKET_CLOSED));
+        await expect(first).rejects.toThrow('Socket closed before init resolved');
+
+        const second = manager.init();
+
+        login();
+
+        await expect(second).resolves.toBeUndefined();
+
+        // Closing after the login leaves the finished attempt alone.
+        GetEventDispatcher().dispatchEvent(new OctaneEvent(OctaneEventType.SOCKET_CLOSED));
+    });
 });

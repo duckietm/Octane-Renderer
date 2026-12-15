@@ -5,7 +5,7 @@ import { GetAvatarRenderManager } from '@octane/avatar';
 import { GetConfiguration } from '@octane/configuration';
 import { BadgeImageReadyEvent, GetEventDispatcher, OctaneToolbarAnimateIconEvent, RoomBackgroundColorEvent, RoomDragEvent, RoomEngineAreaHideStateEvent, RoomEngineEvent, RoomEngineObjectEvent, RoomObjectEvent, RoomObjectFurnitureActionEvent, RoomObjectMouseEvent, RoomSessionEvent, RoomToObjectOwnAvatarMoveEvent } from '@octane/events';
 import { GetRoomSessionManager, GetSessionDataManager } from '@octane/session';
-import { FurniId, GetRenderer, GetTexturePool, GetTickerTime, OctaneLogger, NumberBank, TextureUtils, Vector3d } from '@octane/utils';
+import { FurniId, GetRenderer, GetTexturePool, GetTickerTime, OctaneLogger, NumberBank, RoomId, TextureUtils, Vector3d } from '@octane/utils';
 import { Container, Matrix, Point, PointData, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from 'pixi.js';
 import { AvatarTurnTracker } from './utils/AvatarTurnTracker';
 import { DEFAULT_WIRED_CLICK_SETTINGS, normalizeWiredClickSettings, WiredClickSettings } from './utils/WiredClickSettings';
@@ -223,7 +223,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public removeRoomInstance(roomId: number): void
     {
-        this._roomObjectEventHandler?.cancelPendingSends?.();
+        // A pending walk or look change belongs to the real room: closing a shop or inventory preview must not drop it.
+        if(!RoomId.isRoomPreviewerId(roomId)) this._roomObjectEventHandler?.cancelPendingSends?.();
 
         const instance = this.getRoomInstance(roomId);
 
@@ -3529,7 +3530,15 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         const roomObject = (roomInstance.createRoomObjectAndInitalize(objectId, type, objectCategory) as IRoomObjectController);
 
-        if(!roomObject || !roomObject.model || !roomObject.logic) return imageResult;
+        // Every early return hands its id back to the bank: a type that cannot be drawn used to use one up for good.
+        if(!roomObject || !roomObject.model || !roomObject.logic)
+        {
+            if(roomObject) roomInstance.removeRoomObject(objectId, objectCategory);
+
+            this._imageObjectIdBank.freeNumber((objectId - 1));
+
+            return imageResult;
+        }
 
         const model = roomObject.model;
 
@@ -3542,6 +3551,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         if(!visualization)
         {
             roomInstance.removeRoomObject(objectId, objectCategory);
+
+            this._imageObjectIdBank.freeNumber((objectId - 1));
 
             return imageResult;
         }

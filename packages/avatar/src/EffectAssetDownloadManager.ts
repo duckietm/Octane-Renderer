@@ -119,6 +119,18 @@ export class EffectAssetDownloadManager
         await Promise.all(promises);
     }
 
+    /** Effects waiting for a library that failed are forgotten with their listeners; a later request tries again. */
+    private onLibraryFailed(library: EffectAssetDownloadLibrary): void
+    {
+        for(const [id, libraries] of [ ...this._incompleteEffects.entries() ])
+        {
+            if(libraries.indexOf(library) === -1) continue;
+
+            this._incompleteEffects.delete(id);
+            this._effectListeners.delete(id);
+        }
+    }
+
     private onLibraryLoaded(event: AvatarRenderEffectLibraryEvent): void
     {
         if(!event || !event.library) return;
@@ -228,7 +240,7 @@ export class EffectAssetDownloadManager
             {
                 if(!library) continue;
 
-                library.downloadAsset();
+                library.downloadAsset().catch(() => this.onLibraryFailed(library));
             }
         }
         else
