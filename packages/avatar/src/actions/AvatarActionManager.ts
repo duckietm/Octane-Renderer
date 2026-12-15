@@ -3,13 +3,11 @@ import { ActionDefinition } from './ActionDefinition';
 
 export class AvatarActionManager
 {
-    private _assets: IAssetManager;
     private _actions: Map<string, ActionDefinition>;
     private _defaultAction: ActionDefinition;
 
     constructor(assets: IAssetManager, data: any)
     {
-        this._assets = assets;
         this._actions = new Map();
         this._defaultAction = null;
 

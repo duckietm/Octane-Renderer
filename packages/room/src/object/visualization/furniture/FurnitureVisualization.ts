@@ -919,7 +919,6 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
     protected cacheSpriteAssetName(scale: number, layerId: number, cache: boolean): string
     {
-        const type = this._type;
         const size = (cache) ? this._cacheSize : this.getValidSize(scale);
         let layerCode = '';
         const isntIcon = (size !== 1);

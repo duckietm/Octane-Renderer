@@ -48,7 +48,6 @@ export class RoomContentLoader implements IRoomContentLoader
     private _pets: { [index: string]: number } = {};
     private _petColors: Map<number, Map<number, IPetColorResult>> = new Map();
     private _objectAliases: Map<string, string> = new Map();
-    private _objectOriginalNames: Map<string, string> = new Map();
 
     private _pendingContentTypes: string[] = [];
     private _mandatoryLoad: Promise<void> = null;
@@ -163,6 +162,12 @@ export class RoomContentLoader implements IRoomContentLoader
                 this._furniRevisions.set(name, revision);
             }
         }
+    }
+
+    /** The floor furni type id of a furnidata class name (with its "*colour" suffix), or -1 when unknown. */
+    public getFurnitureFloorTypeIdForName(name: string): number
+    {
+        return this._activeObjectTypeIds.get(name) ?? -1;
     }
 
     public getFurnitureFloorNameForTypeId(typeId: number): string
@@ -502,16 +507,6 @@ export class RoomContentLoader implements IRoomContentLoader
     public setAssetAliasName(name: string, originalName: string): void
     {
         this._objectAliases.set(name, originalName);
-        this._objectOriginalNames.set(originalName, name);
-    }
-
-    private getAssetOriginalName(name: string): string
-    {
-        const existing = this._objectOriginalNames.get(name);
-
-        if(!existing) return name;
-
-        return existing;
     }
 
     public getAssetUrls(type: string, param: string = null, icon: boolean = false): string[]

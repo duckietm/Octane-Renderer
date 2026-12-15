@@ -5,7 +5,6 @@ import { FurnitureMultiStateLogic } from './FurnitureMultiStateLogic';
 
 export class FurnitureFriendFurniLogic extends FurnitureMultiStateLogic
 {
-    private static readonly STATE_UNINITIALIZED: number = -1;
     private static readonly STATE_UNLOCKED: number = 0;
     private static readonly STATE_LOCKED: number = 1;
 

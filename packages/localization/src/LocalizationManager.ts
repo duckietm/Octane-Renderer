@@ -281,7 +281,6 @@ export class LocalizationManager implements ILocalizationManager
 
             let indexKey = -1;
             const replacementAsNumber = Number.parseInt(replacement);
-            let replace = false;
 
             switch(replacementAsNumber)
             {
@@ -294,7 +293,6 @@ export class LocalizationManager implements ILocalizationManager
                 default:
                 case 2:
                     indexKey = 3;
-                    replace = true;
                     break;
             }
 
@@ -340,7 +338,6 @@ export class LocalizationManager implements ILocalizationManager
                     const replacementAsNumber = parseInt(replacement);
 
                     let indexKey = -1;
-                    let replace = false;
 
                     switch(replacementAsNumber)
                     {
@@ -353,7 +350,6 @@ export class LocalizationManager implements ILocalizationManager
                         case 2:
                         default:
                             indexKey = 3;
-                            replace = true;
                             break;
                     }
 

@@ -19,7 +19,6 @@ export class ItemDataStructure implements IFurnitureItemData
     private _creationMonth: number;
     private _creationYear: number;
     private _isGroupable: boolean;
-    private _songId: number;
     private _flatId: number;
     private _rentable: boolean;
     private _hasRentPeriodStarted: boolean;

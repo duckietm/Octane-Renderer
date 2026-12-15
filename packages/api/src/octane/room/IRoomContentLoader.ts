@@ -21,6 +21,7 @@ export interface IRoomContentLoader
     getPlaceholderName(type: string): string;
     getCategoryForType(type: string): number;
     setRoomObjectRoomId(object: IRoomObject, roomId: string): void;
+    getFurnitureFloorTypeIdForName(name: string): number;
     getFurnitureFloorNameForTypeId(typeId: number): string;
     getFurnitureWallNameForTypeId(typeId: number, extra?: string): string;
     getFurnitureFloorColorIndex(typeId: number): number;

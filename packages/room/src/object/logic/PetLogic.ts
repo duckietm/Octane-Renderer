@@ -8,9 +8,6 @@ export class PetLogic extends MovingObjectLogic
 {
     private _selected: boolean;
     private _reportedLocation: IVector3D;
-    private _postureIndex: number;
-    private _gestureIndex: number;
-    private _headDirectionDelta: number;
     private _directions: number[];
 
     private _talkingEndTimestamp: number;
@@ -23,9 +20,6 @@ export class PetLogic extends MovingObjectLogic
 
         this._selected = false;
         this._reportedLocation = null;
-        this._postureIndex = 0;
-        this._gestureIndex = 0;
-        this._headDirectionDelta = 0;
         this._directions = [];
 
         this._talkingEndTimestamp = 0;

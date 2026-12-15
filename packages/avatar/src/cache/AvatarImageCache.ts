@@ -1,7 +1,7 @@
 import { AvatarDirectionAngle, AvatarFigurePartType, AvatarScaleType, GeometryType, IActiveActionData, IAvatarImage, IGraphicAsset, RoomObjectSpriteData } from '@octane/api';
 import { getHalfSizeTexture, GraphicAsset, halfSizePadding } from '@octane/assets';
 import { GetTickerTime } from '@octane/utils';
-import { Matrix, Point, Rectangle } from 'pixi.js';
+import { Point, Rectangle } from 'pixi.js';
 import { AvatarImageBodyPartContainer, AvatarPartLayer } from '../AvatarImageBodyPartContainer';
 import { AvatarImagePartContainer } from '../AvatarImagePartContainer';
 import { AvatarStructure } from '../AvatarStructure';
@@ -36,7 +36,6 @@ export class AvatarImageCache
         AvatarImageCache.RESOLVED_ASSETS_REVISION = -1;
     }
 
-    private static DEFAULT_MAX_CACHE_STORAGE_TIME_MS: number = 60000;
     // Shared read-only defaults for the per-frame hot path — never mutate.
     private static EMPTY_REMOVE_DATA: string[] = [];
     private static EMPTY_ITEMS: Map<string, string> = new Map();
@@ -52,7 +51,6 @@ export class AvatarImageCache
     private _hasAnimatedContent: boolean = false;
     private _defaultAction: string = 'std';
     private _unionImages: ImageData[];
-    private _matrix: Matrix;
     private _fallbackAssets: Map<string, IGraphicAsset>;
 
     constructor(structure: AvatarStructure, avatar: IAvatarImage, assets: AssetAliasCollection, scale: string)
@@ -65,7 +63,6 @@ export class AvatarImageCache
         this._canvas = null;
         this._disposed = false;
         this._unionImages = [];
-        this._matrix = new Matrix();
         this._fallbackAssets = new Map();
     }
 
@@ -756,16 +753,6 @@ export class AvatarImageCache
         this._fallbackAssets.set(largeName, fallback);
 
         return fallback;
-    }
-
-    private convertColorToHex(color: number): string
-    {
-        let hex: string = (color * 0xFF).toString(16);
-        if(hex.length < 2)
-        {
-            hex = ('0' + hex);
-        }
-        return hex;
     }
 
     // Lays the part's assets out in one rectangle and returns the layers in it. Same placement as the

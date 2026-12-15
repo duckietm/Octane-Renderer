@@ -7,7 +7,6 @@ import { FurnitureMultiStateLogic } from './FurnitureMultiStateLogic';
 export class FurniturePushableLogic extends FurnitureMultiStateLogic
 {
     private static ANIMATION_NOT_MOVING: number = 0;
-    private static ANIMATION_MOVING: number = 1;
     private static MAX_ANIMATION_COUNT: number = 10;
 
     private _oldLocation: Vector3d;

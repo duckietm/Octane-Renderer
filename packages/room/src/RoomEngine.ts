@@ -1186,13 +1186,10 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         }
 
         let type = data.type;
-        let didLoad = false;
 
         if(!type)
         {
             type = this.getFurnitureFloorName(data.typeId);
-            didLoad = true;
-
         }
 
         const object = this.createRoomObjectFloor(roomId, id, type);
@@ -1691,11 +1688,6 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         if(!roomInstance) return null;
 
         return roomInstance.tileObjectMap;
-    }
-
-    private getCurrentRoomCamera(): RoomCamera
-    {
-        return this.getRoomCamera(this._activeRoomId);
     }
 
     private getRoomCamera(roomId: number): RoomCamera

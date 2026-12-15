@@ -21,7 +21,6 @@ export type AvatarFigureShare = { count: number };
 // The atlas drawing path (cells, kept frames, figure shares) is ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatarAtlasOwner
 {
-    private static CHANNELS_EQUAL: string = 'CHANNELS_EQUAL';
     private static CHANNELS_UNIQUE: string = 'CHANNELS_UNIQUE';
     private static CHANNELS_RED: string = 'CHANNELS_RED';
     private static CHANNELS_GREEN: string = 'CHANNELS_GREEN';

@@ -275,10 +275,6 @@ export class RoomGeometry implements IRoomGeometry
 
     public setDepthVector(direction: IVector3D): void
     {
-        let cosZ: number;
-        let sinZ: number;
-        let xAxis3: IVector3D;
-        let yAxis3: IVector3D;
         let zAxis3: IVector3D;
         const unitY: IVector3D = new Vector3d(0, 1, 0);
         const unitZ: IVector3D = new Vector3d(0, 0, 1);
@@ -288,20 +284,13 @@ export class RoomGeometry implements IRoomGeometry
         const radiansZ: number = ((direction.z / 180) * Math.PI);
         const cosX: number = Math.cos(radiansX);
         const sinX: number = Math.sin(radiansX);
-        const xAxis1: IVector3D = Vector3d.sum(Vector3d.product(unitY, cosX), Vector3d.product(unitX, -(sinX)));
         const zAxis1: IVector3D = new Vector3d(unitZ.x, unitZ.y, unitZ.z);
         const yAxis1: IVector3D = Vector3d.sum(Vector3d.product(unitY, sinX), Vector3d.product(unitX, cosX));
         const cosY: number = Math.cos(radiansY);
         const sinY: number = Math.sin(radiansY);
-        const xAxis2: IVector3D = new Vector3d(xAxis1.x, xAxis1.y, xAxis1.z);
-        const yAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, cosY), Vector3d.product(yAxis1, sinY));
         const zAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, -(sinY)), Vector3d.product(yAxis1, cosY));
         if(radiansZ !== 0)
         {
-            cosZ = Math.cos(radiansZ);
-            sinZ = Math.sin(radiansZ);
-            xAxis3 = Vector3d.sum(Vector3d.product(xAxis2, cosZ), Vector3d.product(yAxis2, sinZ));
-            yAxis3 = Vector3d.sum(Vector3d.product(xAxis2, -(sinZ)), Vector3d.product(yAxis2, cosZ));
             zAxis3 = new Vector3d(zAxis2.x, zAxis2.y, zAxis2.z);
             this._depth.assign(zAxis3);
         }

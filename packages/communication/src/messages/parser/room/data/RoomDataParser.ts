@@ -30,13 +30,11 @@ export class RoomDataParser
     private _score: number;
     private _ranking: number;
     private _categoryId: number;
-    private _totalStars: number;
     private _groupId: number;
     private _groupName: string;
     private _groupBadge: string;
     private _tags: string[];
     private _bitMask: number;
-    private _thumbnail: any;
     private _allowPets: boolean;
     private _displayAd: boolean;
     private _adName: string;
@@ -69,13 +67,11 @@ export class RoomDataParser
         this._score = 0;
         this._ranking = 0;
         this._categoryId = 0;
-        this._totalStars = 0;
         this._groupId = 0;
         this._groupName = null;
         this._groupBadge = null;
         this._tags = [];
         this._bitMask = 0;
-        this._thumbnail = null;
         this._allowPets = false;
         this._showOwner = true;
         this._displayAd = false;
@@ -156,7 +152,6 @@ export class RoomDataParser
         this._showOwner = (this._bitMask & RoomDataParser.SHOWOWNER_BITMASK) > 0;
         this._allowPets = (this._bitMask & RoomDataParser.ALLOW_PETS_BITMASK) > 0;
         this._displayAd = (this._bitMask & RoomDataParser.DISPLAY_ROOMAD_BITMASK) > 0;
-        this._thumbnail = null;
 
         return true;
     }

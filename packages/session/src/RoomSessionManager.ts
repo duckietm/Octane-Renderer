@@ -20,7 +20,6 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
     private _sessions: Map<string, IRoomSession> = new Map();
     private _pendingSession: IRoomSession = null;
 
-    private _sessionStarting: boolean = false;
     private _viewerSession: IRoomSession = null;
     private _playTestMode: boolean = false;
 
@@ -135,7 +134,6 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
         // The rooms of the old login: a later init would otherwise still answer with its session and reconnect state.
         this._sessions.clear();
         this._pendingSession = null;
-        this._sessionStarting = false;
         this._viewerSession = null;
         this._lastRoomId = -1;
         this._lastRoomPassword = null;
@@ -507,8 +505,6 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
     private addSession(roomSession: IRoomSession): boolean
     {
-        this._sessionStarting = true;
-
         if(this._sessions.get(this.getRoomId(roomSession.roomId))) this.removeSession(roomSession.roomId, false);
 
         this._sessions.set(this.getRoomId(roomSession.roomId), roomSession);
@@ -532,8 +528,6 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
     public startSession(session: IRoomSession): boolean
     {
         if(session.state === RoomSessionEvent.STARTED) return false;
-
-        this._sessionStarting = false;
 
         if(!session.start())
         {

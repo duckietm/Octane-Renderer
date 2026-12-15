@@ -2,7 +2,6 @@ import { FurnitureAnimatedVisualization } from './FurnitureAnimatedVisualization
 
 export class FurnitureQueueTileVisualization extends FurnitureAnimatedVisualization
 {
-    private static ANIMATION_ID_ROLL: number = 3;
     private static ANIMATION_ID_ROLL_ONCE: number = 2;
     private static ANIMATION_ID_NORMAL: number = 1;
     private static ANIMATION_DURATION: number = 15;

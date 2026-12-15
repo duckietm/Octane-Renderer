@@ -89,8 +89,4 @@ export class AvatarImageBodyPartCache
         if(action.overridingAction) this._cache.set(action.overridingAction, actionCache);
         else this._cache.set(action.id, actionCache);
     }
-
-    private debugInfo(message: string): void
-    {
-    }
 }

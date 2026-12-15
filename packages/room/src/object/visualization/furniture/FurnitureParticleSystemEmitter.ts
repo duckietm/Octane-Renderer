@@ -9,7 +9,6 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
     public static PLANE: string = 'plane';
     public static SPHERE: string = 'sphere';
 
-    private _name: string;
     private _roomObjectSpriteId: number = -1;
     private _force: number;
     private _timeStep: number = 0.1;
@@ -32,7 +31,6 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
         super();
 
         this._particles = [];
-        this._name = name;
         this._roomObjectSpriteId = spriteId;
         this._particleConfigurations = [];
     }
@@ -247,10 +245,6 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
 
     private accumulateForces(): void
     {
-        for(const particle of this._particles)
-        {
-            //
-        }
     }
 
     public get particles(): FurnitureParticleSystemParticle[]

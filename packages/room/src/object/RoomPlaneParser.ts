@@ -748,20 +748,6 @@ export class RoomPlaneParser
         this._floorHolesInverted.clear();
     }
 
-    private getTileHeightOriginal(x: number, y: number): number
-    {
-        if(((((x < 0) || (x >= this._width)) || (y < 0)) || (y >= this._height)))
-        {
-            return RoomPlaneParser.TILE_BLOCKED;
-        }
-        if(this._floorHoleMatrix[y][x])
-        {
-            return RoomPlaneParser.TILE_HOLE;
-        }
-        const row = this._tileMatrixOriginal[y];
-        return row[x];
-    }
-
     private getTileHeightInternal(x: number, y: number): number
     {
         if(((((x < 0) || (x >= this._width)) || (y < 0)) || (y >= this._height)))
@@ -946,8 +932,6 @@ export class RoomPlaneParser
 
     private createWallPlanes(): boolean
     {
-        let innerCount: number;
-        let outerCount: number;
         const tileMatrix = this._tileMatrix;
         if(tileMatrix == null)
         {
@@ -1002,8 +986,6 @@ export class RoomPlaneParser
         const outerWallData: RoomWallData = this.generateWallData(startPoint, false);
         if(innerWallData != null)
         {
-            innerCount = innerWallData.count;
-            outerCount = outerWallData.count;
             this.checkWallHiding(innerWallData, outerWallData);
             this.addWalls(innerWallData, outerWallData);
         }
@@ -1205,11 +1187,6 @@ export class RoomPlaneParser
         let x: number;
         let y: number;
         let row: boolean[];
-        let floorHole: RoomFloorHole;
-        let startX: number;
-        let endX: number;
-        let startY: number;
-        let endY: number;
         y = 0;
         while(y < this._height)
         {

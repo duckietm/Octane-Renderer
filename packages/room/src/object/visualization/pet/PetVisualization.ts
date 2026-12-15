@@ -22,7 +22,6 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
     private _posture: string;
     private _gesture: string;
-    private _isSleeping: boolean;
     private _headDirection: number;
     private _headOnly: boolean;
     private _nonHeadSprites: boolean[];
@@ -49,7 +48,6 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
         this._posture = '';
         this._gesture = '';
-        this._isSleeping = false;
         this._headDirection = -1;
         this._headOnly = false;
         this._nonHeadSprites = [];
@@ -194,8 +192,6 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
             this._alphaChanged = true;
         }
-
-        this._isSleeping = (model.getValue<number>(RoomObjectVariable.FIGURE_SLEEP) > 0);
 
         const headDirection = model.getValue<number>(RoomObjectVariable.HEAD_DIRECTION);
 

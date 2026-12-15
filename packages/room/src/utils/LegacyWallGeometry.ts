@@ -115,7 +115,6 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
 
     public getLocation(width: number, height: number, localX: number, localY: number, direction: string): IVector3D
     {
-        let column: number;
         if(((width === 0) && (height === 0)))
         {
             width = this._width;

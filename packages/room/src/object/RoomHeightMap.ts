@@ -180,7 +180,6 @@ export function addTileTypes(heightMap: number[][]): void
     let s: number;
     let se: number;
     let higher: number;
-    let lower: number;
     let mask: number;
     const maxRow: number = (heightMap.length - 1);
     const maxCol: number = (heightMap[0].length - 1);
@@ -206,7 +205,6 @@ export function addTileTypes(heightMap: number[][]): void
                 s = (heightMap[(row + 1)][col] & 0xFF);
                 se = (heightMap[(row + 1)][(col + 1)] & 0xFF);
                 higher = (value + 1);
-                lower = (value - 1);
                 mask = (((((((nw === higher) || (n === higher)) || (w === higher)) ? 8 : 0) | ((((ne === higher) || (n === higher)) || (e === higher)) ? 4 : 0)) | ((((sw === higher) || (s === higher)) || (w === higher)) ? 2 : 0)) | ((((se === higher) || (s === higher)) || (e === higher)) ? 1 : 0));
                 if(mask === 15)
                 {
@@ -241,7 +239,7 @@ export function padHeightMap(heightMap: number[][]): void
         row.push(TILE_BLOCKED);
         row.unshift(TILE_BLOCKED);
     }
-    for(const column of heightMap[0])
+    for(const _column of heightMap[0])
     {
         topRow.push(TILE_BLOCKED);
         bottomRow.push(TILE_BLOCKED);

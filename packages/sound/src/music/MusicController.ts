@@ -244,9 +244,9 @@ export class MusicController implements IMusicController
         }
     }
 
-    public samplesUnloaded(sampleIds: number[]): void
+    public samplesUnloaded(_sampleIds: number[]): void
     {
-        throw new Error('Method not implemented.');
+        // Samples are loaded and kept per song by MusicPlayer, so there is no cache here to clear.
     }
 
     protected onTraxSongComplete(event: SoundManagerEvent): void
@@ -426,8 +426,6 @@ export class MusicController implements IMusicController
         this._musicPlayer?.setVolume(GetSoundManager().traxVolume);
         let startPos = MusicController.SKIP_POSITION_SET;
         let playLength = 0;
-        let fadeInSeconds = 2;
-        let fadeOutSeconds = 1;
 
         const songRequestData = this.getSongStartRequest(priority);
 
@@ -435,8 +433,6 @@ export class MusicController implements IMusicController
         {
             startPos = songRequestData.startPos;
             playLength = songRequestData.playLength;
-            fadeInSeconds = songRequestData.fadeInSeconds;
-            fadeOutSeconds = songRequestData.fadeOutSeconds;
         }
         if(startPos >= (songData.length / 1000))
         {
@@ -571,7 +567,6 @@ export class MusicController implements IMusicController
             const songIdAtPriority = this.getSongIdPlayingAtPriority(priority);
             if(songIdAtPriority >= 0)
             {
-                const songData = this.getSongDataEntry(songIdAtPriority);
                 //this.stopSongDataEntry(_local_3);
                 this._musicPlayer?.stop();
                 return true;

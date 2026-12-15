@@ -13,7 +13,6 @@ export class RoomSessionQueueEvent extends RoomSessionEvent
     private _target: number;
     private _queues: Map<string, number>;
     private _isActive: boolean;
-    private _activeQueue!: string;
 
     constructor(session: IRoomSession, name: string, target: number, isActive: boolean = false)
     {

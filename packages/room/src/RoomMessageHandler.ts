@@ -55,7 +55,6 @@ export class RoomMessageHandler
 
     private _currentRoomId: number = 0;
     private _ownUserId: number = 0;
-    private _ownRoomIndex: number = -1;
     private _initialConnection: boolean = true;
     private _guideId: number = -1;
     private _requesterId: number = -1;
@@ -928,8 +927,6 @@ export class RoomMessageHandler
     {
         if(!(event instanceof FurnitureAliasesEvent) || !event.connection || !this._roomEngine) return;
 
-        const alises = event.getParser().aliases;
-
         this._connection.send(new GetRoomEntryDataMessageComposer());
     }
 
@@ -1596,7 +1593,6 @@ export class RoomMessageHandler
 
             if((RoomObjectUserType.getTypeString(user.userType) === RoomObjectUserType.USER) && (user.webID === this._ownUserId))
             {
-                this._ownRoomIndex = user.roomIndex;
                 this._roomEngine.setRoomSessionOwnUser(this._currentRoomId, user.roomIndex);
                 this._roomEngine.updateRoomObjectUserOwn(this._currentRoomId, user.roomIndex);
             }

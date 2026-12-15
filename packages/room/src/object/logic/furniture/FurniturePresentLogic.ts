@@ -6,7 +6,6 @@ import { FurnitureLogic } from './FurnitureLogic';
 export class FurniturePresentLogic extends FurnitureLogic
 {
     private static MESSAGE: string = 'MESSAGE';
-    private static EXTRA_PARAM: string = 'EXTRA_PARAM';
     private static PURCHASER_NAME: string = 'PURCHASER_NAME';
     private static PURCHASER_FIGURE: string = 'PURCHASER_FIGURE';
     private static TRUSTED_SENDER: string = 'TRUSTED_SENDER';

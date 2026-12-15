@@ -114,8 +114,4 @@ export class AvatarImageDirectionCache
 
         return name;
     }
-
-    private debugInfo(message: string): void
-    {
-    }
 }

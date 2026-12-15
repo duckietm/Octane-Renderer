@@ -11,9 +11,6 @@ export class AvatarDataContainer implements IAvatarDataContainer
     private _r: number;
     private _g: number;
     private _b: number;
-    private _redMultiplier: number;
-    private _greenMultiplier: number;
-    private _blueMultiplier: number;
     private _alphaMultiplier: number;
     private _colorMap: Map<string, number[]>;
     private _paletteIsGrayscale: boolean;
@@ -35,9 +32,6 @@ export class AvatarDataContainer implements IAvatarDataContainer
         this._r = ((this._rgb >> 16) & 0xFF);
         this._g = ((this._rgb >> 8) & 0xFF);
         this._b = ((this._rgb >> 0) & 0xFF);
-        this._redMultiplier = ((this._r / 0xFF) * 1);
-        this._greenMultiplier = ((this._g / 0xFF) * 1);
-        this._blueMultiplier = ((this._b / 0xFF) * 1);
         this._alphaMultiplier = 1;
         this._paletteIsGrayscale = true;
 

@@ -21,7 +21,6 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     private _selectedAvatarId: number = -1;
     private _selectedObjectId: number = -1;
     private _selectedObjectCategory: number = -2;
-    private _whereYouClickIsWhereYouGo: boolean = true;
     private _objectPlacementSource: string = null;
     private _pendingAvatarLookTimeout: ReturnType<typeof setTimeout> = null;
 
@@ -2108,7 +2107,6 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                         const angle = ((roomObject.getDirection().x) % 360);
                         const location = roomObject.getLocation();
                         const direction = (angle / 45);
-                        const race = parseInt(roomObject.model.getValue<string>(RoomObjectVariable.RACE));
                         const roomSession = GetRoomSessionManager().getSession(roomId);
 
                         if(roomSession)

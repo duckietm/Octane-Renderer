@@ -24,7 +24,6 @@ export class HabbiconBubbleAddition implements IAvatarAddition
     private _startedAt: number = 0;
     private _sourceHideAt: number = 0;
     private _sourceFadeOutAt: number = 0;
-    private _backgroundHideAt: number = 0;
     private _backgroundFadeOutAt: number = 0;
     private _completeAt: number = 0;
     private _frameIndex: number = 0;
@@ -276,7 +275,6 @@ export class HabbiconBubbleAddition implements IAvatarAddition
 
         this._sourceHideAt = sourceHideAt;
         this._sourceFadeOutAt = sourceHideAt - HabbiconBubbleAddition.FADE_OUT_DURATION_MS;
-        this._backgroundHideAt = backgroundHideAt;
         this._backgroundFadeOutAt = backgroundHideAt - HabbiconBubbleAddition.BACKGROUND_FADE_OUT_DURATION_MS;
         this._completeAt = Math.max(sourceHideAt, backgroundHideAt);
     }

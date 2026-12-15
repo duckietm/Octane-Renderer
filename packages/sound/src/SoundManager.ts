@@ -268,22 +268,6 @@ export class SoundManager implements ISoundManager
         this.playSample(sample, this._volumeSystem);
     }
 
-    private stopInternalSample(code: string): void
-    {
-        const sample = this._internalSamples.getValue(code);
-
-        if(!sample) return;
-
-        try
-        {
-            sample.pause();
-        }
-        catch (e)
-        {
-            OctaneLogger.error(e);
-        }
-    }
-
     private stopAllFurniSamples(): void
     {
         for(const objectId of [ ...this._furniPlaying.keys() ]) this.stopFurniSample(objectId);
@@ -307,14 +291,6 @@ export class SoundManager implements ISoundManager
         {
             OctaneLogger.error(e);
         }
-    }
-
-    private updateInternalSamplesVolume(volume: number): void
-    {
-        this._internalSamples.getValues().forEach((sample: HTMLAudioElement) =>
-        {
-            sample.volume = volume;
-        });
     }
 
     private updateFurniSamplesVolume(volume: number): void

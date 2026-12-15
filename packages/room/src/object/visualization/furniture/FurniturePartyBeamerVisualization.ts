@@ -3,7 +3,6 @@ import { FurnitureAnimatedVisualization } from './FurnitureAnimatedVisualization
 
 export class FurniturePartyBeamerVisualization extends FurnitureAnimatedVisualization
 {
-    private static UPDATE_INTERVAL: number = 2;
     private static AREA_DIAMETER_SMALL: number = 15;
     private static AREA_DIAMETER_LARGE: number = 31;
     private static ANIM_SPEED_FAST: number = 2;

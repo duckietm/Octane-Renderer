@@ -21,10 +21,8 @@ export class FurnitureParticleSystem
     private _blackOverlay: Graphics;
     private _blackOverlayAlphaTransform: AlphaFilter;
     private _particleColorTransform: AlphaFilter;
-    private _identityMatrix: Matrix;
     private _translationMatrix: Matrix;
     private _blend: number = 1;
-    private _bgColor: number = 0xFF000000;
     private _emptySprite: Sprite;
     private _particleSprite: Sprite;
     private _isDone: boolean = false;
@@ -36,7 +34,6 @@ export class FurnitureParticleSystem
         this._blackOverlayAlphaTransform = new AlphaFilter();
         this._blackOverlayAlphaTransform.alpha = 1;
         this._particleColorTransform = new AlphaFilter();
-        this._identityMatrix = new Matrix();
         this._translationMatrix = new Matrix();
         this._particleSprite = new Sprite();
     }
@@ -82,7 +79,6 @@ export class FurnitureParticleSystem
             this._particleColorTransform.destroy();
             this._particleColorTransform = null;
         }
-        this._identityMatrix = null;
         this._translationMatrix = null;
     }
 
@@ -259,10 +255,6 @@ export class FurnitureParticleSystem
         this._blend = Math.min(this._blend, 1);
 
         this._blackOverlayAlphaTransform.alpha = this._blend;
-
-        const bgColor = ((particleSystem.bgColor !== undefined) ? particleSystem.bgColor : '0');
-
-        this._bgColor = (parseInt(bgColor, 16) || 0x000000);
 
         if(!particleSystem.emitters || !particleSystem.emitters.length) return;
 

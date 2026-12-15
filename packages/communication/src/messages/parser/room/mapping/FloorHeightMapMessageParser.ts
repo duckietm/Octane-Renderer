@@ -53,7 +53,6 @@ export class FloorHeightMapMessageParser implements IMessageParser
         const modelRows = model.length;
 
         let width = 0;
-        const height = 0;
 
         let iterator = 0;
 

@@ -52,7 +52,6 @@ export class ColorConverter
         const b = color & 0xFF;
         const g = (color & 0xFF00) >>> 8;
         const r = (color & 0xFF0000) >>> 16;
-        const a = ((color & 0xFF000000) >>> 24) / 255;
 
         return 'rgba(' + [r, g, b, 1].join(',') + ')';
     }

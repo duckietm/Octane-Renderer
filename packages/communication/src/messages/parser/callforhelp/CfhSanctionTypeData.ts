@@ -5,7 +5,6 @@ export class CfhSanctionTypeData implements INamed
 {
     private _name: string;
     private _sanctionLengthInHours: number;
-    private _probationDays: number;
     private _avatarOnly: boolean;
     private _tradeLockInfo: string = '';
     private _machineBanInfo: string = '';
@@ -14,7 +13,7 @@ export class CfhSanctionTypeData implements INamed
     {
         this._name = wrapper.readString();
         this._sanctionLengthInHours = wrapper.readInt();
-        this._probationDays = wrapper.readInt();
+        wrapper.readInt();
         this._avatarOnly = wrapper.readBoolean();
 
         if(wrapper.bytesAvailable) this._tradeLockInfo = wrapper.readString();

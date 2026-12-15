@@ -7,7 +7,6 @@ export * from './OctaneToolbarAnimateIconEvent';
 export * from './OctaneToolbarEvent';
 export * from './avatar';
 export * from './camera';
-export * from './communication';
 export * from './core';
 export * from './room';
 export * from './session';

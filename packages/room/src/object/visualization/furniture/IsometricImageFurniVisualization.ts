@@ -14,7 +14,6 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
     private _thumbnailChanged: boolean;
     private _thumbnailLayerId: number;
     private _thumbnailTexture: Texture;
-    private _uniqueId: string;
     private _photoUrl: string;
     protected _hasOutline: boolean;
 
@@ -28,7 +27,6 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
         this._thumbnailChanged = false;
         this._thumbnailLayerId = -1;
         this._thumbnailTexture = null;
-        this._uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
         this._photoUrl = null;
     }
 

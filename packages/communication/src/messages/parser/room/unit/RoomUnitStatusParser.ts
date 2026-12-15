@@ -63,7 +63,6 @@ export class RoomUnitStatusParser implements IMessageParser
         let height = 0;
         let canStandUp = false;
         let didMove = false;
-        const isSlide = false;
 
         if(actions)
         {

@@ -1,5 +1,5 @@
 // Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
-import { Renderer, Texture, TextureSource, WebGLRenderer } from 'pixi.js';
+import { Renderer, TextureSource, WebGLRenderer } from 'pixi.js';
 import { AvatarLayerQuad, AvatarPartLayer } from '../AvatarImageBodyPartContainer';
 
 const MAX_UNITS = 16;
