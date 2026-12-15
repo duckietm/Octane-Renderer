@@ -33,7 +33,8 @@ export class TileObjectMap implements ITileObjectMap
             row.clear();
         }
 
-        this._tileObjectMap.clear();
+        // The rows stay: setObjectInTile writes only into an existing row, so dropping them left the map empty
+        // for the rest of the room visit.
     }
 
     public populate(objects: IRoomObject[]): void
@@ -81,6 +82,34 @@ export class TileObjectMap implements ITileObjectMap
 
     public addRoomObject(object: IRoomObject): void
     {
+        const location = object?.getLocation();
+
+        this.forEachTile(object, (x, y) =>
+        {
+            const roomObject = this.getObjectIntTile(x, y);
+
+            if((!(roomObject)) || ((!(roomObject === object)) && (roomObject.getLocation().z <= location.z)))
+            {
+                this.setObjectInTile(x, y, object);
+            }
+        });
+    }
+
+    public holdsObject(object: IRoomObject): boolean
+    {
+        let held = false;
+
+        this.forEachTile(object, (x, y) =>
+        {
+            if(this.getObjectIntTile(x, y) === object) held = true;
+        });
+
+        return held;
+    }
+
+    /** Calls back for every tile the object covers at its current place and rotation. */
+    private forEachTile(object: IRoomObject, callback: (x: number, y: number) => void): void
+    {
         if(!object || !object.model || !object.isReady) return;
 
         const location = object.getLocation();
@@ -94,29 +123,14 @@ export class TileObjectMap implements ITileObjectMap
         if(sizeX < 1) sizeX = 1;
         if(sizeY < 1) sizeY = 1;
 
-        const directionNumber = ((Math.trunc((direction.x + 45)) % 360) / 90);
+        // Whole quarter turns (AIR rounds the quotient): 90 degrees is turn 1, so a turned furni swaps its sides.
+        const directionNumber = Math.trunc(((Math.trunc(direction.x + 45) % 360) + 360) % 360 / 90);
 
         if((directionNumber === 1) || (directionNumber === 3)) [sizeX, sizeY] = [sizeY, sizeX];
 
-        let y = location.y;
-
-        while(y < (location.y + sizeY))
+        for(let y = location.y; y < (location.y + sizeY); y++)
         {
-            let x = location.x;
-
-            while(x < (location.x + sizeX))
-            {
-                const roomObject = this.getObjectIntTile(x, y);
-
-                if((!(roomObject)) || ((!(roomObject === object)) && (roomObject.getLocation().z <= location.z)))
-                {
-                    this.setObjectInTile(x, y, object);
-                }
-
-                x++;
-            }
-
-            y++;
+            for(let x = location.x; x < (location.x + sizeX); x++) callback(x, y);
         }
     }
 }

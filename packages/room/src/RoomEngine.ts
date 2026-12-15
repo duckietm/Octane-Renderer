@@ -86,6 +86,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     private _roomSessionEventCallback: (event: RoomSessionEvent) => void = null;
     private _roomObjectEventCallback: (event: RoomObjectEvent) => void = null;
     private _disposed: boolean = false;
+    // Rooms whose tile object map is behind a moved furni: it is rebuilt once, when it is next read. Wired can move
+    // many furni per firing, each with its own update; rebuilding the whole map for every one of them was too much.
+    private _staleTileObjectMaps: Set<number> = new Set();
 
     public async init(): Promise<void>
     {
@@ -1687,6 +1690,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         if(!roomInstance) return null;
 
+        if(this._staleTileObjectMaps.has(roomId)) this.refreshTileObjectMap(roomId, 'RoomEngine.getRoomTileObjectMap()');
+
         return roomInstance.tileObjectMap;
     }
 
@@ -2042,6 +2047,12 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         if(!object) return false;
 
+        // A stale map is rebuilt from every floor object when it is read, so it needs nothing until then.
+        const tileObjectMap = this._staleTileObjectMaps.has(roomId) ? null : this.getRoomInstanceData(roomId)?.tileObjectMap;
+        // Copied: the object's vectors may be updated in place.
+        const oldPlace = RoomEngine.tilePlace(object);
+        const heldInTileMap = !!tileObjectMap && tileObjectMap.holdsObject(object);
+
         object.processUpdateMessage(new RoomObjectUpdateMessage(location, direction));
         object.processUpdateMessage(new ObjectDataUpdateMessage(state, data, extra));
 
@@ -2051,7 +2062,27 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             object.model.setValue(RoomObjectVariable.FURNITURE_IS_WALK_HEIGHT_HELPER, 1);
         }
 
+        // A moved or turned furni leaves the tile object map behind it: the tiles it held are worked out again
+        // (whatever lies under it shows through) the next time the map is read, and a furni nobody saw only claims
+        // its new tiles.
+        if(tileObjectMap && (oldPlace !== RoomEngine.tilePlace(object)))
+        {
+            if(heldInTileMap) this._staleTileObjectMaps.add(roomId);
+            else tileObjectMap.addRoomObject(object);
+        }
+
         return true;
+    }
+
+    /** The tile, rotation and size of a floor object as one comparable key. */
+    private static tilePlace(object: IRoomObject): string
+    {
+        const location = object.getLocation();
+        const direction = object.getDirection();
+
+        if(!location || !direction) return '';
+
+        return `${ Math.trunc(location.x) },${ Math.trunc(location.y) },${ Math.trunc(direction.x) }`;
     }
 
     public updateRoomObjectWall(roomId: number, objectId: number, location: IVector3D, direction: IVector3D, state: number, extra: string = null): boolean
@@ -3957,7 +3988,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public refreshTileObjectMap(roomId: number, reason: string): void
     {
-        const tileObjectMap = this.getRoomInstanceData(roomId).tileObjectMap;
+        this._staleTileObjectMaps.delete(roomId);
+
+        const tileObjectMap = this.getRoomInstanceData(roomId)?.tileObjectMap;
 
         if(tileObjectMap) tileObjectMap.populate(this.getRoomObjects(roomId, RoomObjectCategory.FLOOR));
     }

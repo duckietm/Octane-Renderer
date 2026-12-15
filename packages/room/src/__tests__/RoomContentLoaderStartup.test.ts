@@ -1,4 +1,5 @@
 import { FurnitureType } from '@octane/api';
+import { GetEventDispatcher, OctaneEvent, OctaneEventType } from '@octane/events';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const downloadAsset = vi.fn<(url: string) => Promise<boolean>>();
@@ -88,5 +89,20 @@ describe('RoomContentLoader start-up', () =>
         });
 
         await expect(new RoomContentLoader().preloadMandatoryLibraries()).resolves.toBeUndefined();
+    });
+
+    it('reads furniture types added by a furnidata reload while the client runs', async () =>
+    {
+        downloadAsset.mockResolvedValue(true);
+
+        const loader = new RoomContentLoader();
+
+        await loader.init();
+        expect(loader.getFurnitureFloorTypeIdForName('new_editor_chair')).toBe(-1);
+
+        getAllFurnitureData.mockImplementation(() => [ ...FURNITURE_DATA(), { type: FurnitureType.FLOOR, id: 77, className: 'new_editor_chair', revision: 1 } ]);
+        GetEventDispatcher().dispatchEvent(new OctaneEvent(OctaneEventType.FURNITURE_DATA_RELOADED));
+
+        expect(loader.getFurnitureFloorTypeIdForName('new_editor_chair')).toBe(77);
     });
 });

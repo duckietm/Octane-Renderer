@@ -1,7 +1,7 @@
 import { FurnitureType, IEventDispatcher, IFurnitureData, IGraphicAssetCollection, IPetColorResult, IRoomContentListener, IRoomContentLoader, IRoomObject, RoomObjectCategory, RoomObjectUserType, RoomObjectVariable, RoomObjectVisualizationType } from '@octane/api';
 import { GetAssetManager } from '@octane/assets';
 import { GetConfiguration } from '@octane/configuration';
-import { GetEventDispatcher, RoomContentLoadedEvent } from '@octane/events';
+import { GetEventDispatcher, OctaneEventType, RoomContentLoadedEvent } from '@octane/events';
 import { GetSessionDataManager } from '@octane/session';
 import { OctaneLogger } from '@octane/utils';
 import { Texture } from 'pixi.js';
@@ -73,6 +73,9 @@ export class RoomContentLoader implements IRoomContentLoader
         {
             this.processFurnitureData(GetSessionDataManager().getAllFurnitureData());
             this._furnitureDataProcessed = true;
+
+            // A furnidata reload while the client runs adds or renames types; read them in as well.
+            GetEventDispatcher().addEventListener(OctaneEventType.FURNITURE_DATA_RELOADED, () => this.processFurnitureData(GetSessionDataManager().getAllFurnitureData()));
         }
 
         if(this._landscapeLoad === null) this._landscapeLoad = this.loadLibraries([ RoomContentLoader.LANDSCAPE ]);

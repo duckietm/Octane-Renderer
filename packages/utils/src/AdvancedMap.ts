@@ -52,7 +52,7 @@ export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
 
     public unshift(key: T, value: U): boolean
     {
-        if(this._dictionary.get(key) !== null) return false;
+        if(this._dictionary.get(key) !== undefined) return false;
 
         this._dictionary.set(key, value);
 

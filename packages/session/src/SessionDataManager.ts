@@ -713,6 +713,9 @@ export class SessionDataManager implements ISessionDataManager
     public async applyFurnidataReloadHint(): Promise<void>
     {
         await this._furnitureData.init(this._lazyFurnitureLocalization);
+        // The room engine keeps its own furni type table: it reads the new data on this event, so a type the
+        // furni editor added or renamed is drawn without a page reload.
+        GetEventDispatcher().dispatchEvent(new OctaneEvent(OctaneEventType.FURNITURE_DATA_RELOADED));
         if(typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('octane-localization-updated'));
     }
 
