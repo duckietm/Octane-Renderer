@@ -58,7 +58,7 @@ export class RoomSessionHandler extends BaseHandler
     {
         if(!(event instanceof DesktopViewEvent)) return;
 
-        OctaneLogger.log('[RoomSessionHandler] DesktopViewEvent received (roomId=' + this.roomId + ')');
+        OctaneLogger.log(`[RoomSessionHandler] DesktopViewEvent received (roomId=${this.roomId})`);
 
         if(this.listener) this.listener.sessionUpdate(this.roomId, RoomSessionHandler.RS_DISCONNECTED);
     }
@@ -104,7 +104,7 @@ export class RoomSessionHandler extends BaseHandler
             // A late denial for a flat the user has since left must not end the room they are in now.
             if(flatId !== this.roomId) return;
 
-            OctaneLogger.log('[RoomSessionHandler] FlatAccessDenied (empty username) → RS_DISCONNECTED (roomId=' + flatId + ')');
+            OctaneLogger.log(`[RoomSessionHandler] FlatAccessDenied (empty username) → RS_DISCONNECTED (roomId=${flatId})`);
             this.listener.sessionUpdate(flatId, RoomSessionHandler.RS_DISCONNECTED);
         }
         else
