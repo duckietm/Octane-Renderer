@@ -72,4 +72,19 @@ describe('RoomSessionManager dispose', () =>
 
         expect(connection.events.size).toBe(packets);
     });
+
+    it('forgets the room session of the old login', async () =>
+    {
+        const manager = new RoomSessionManager();
+
+        await manager.init();
+        manager.createSession(12);
+
+        expect(manager.getSession(12)).not.toBeNull();
+
+        manager.dispose();
+
+        expect(manager.getSession(12)).toBeNull();
+        expect(manager.getActiveRoomSessionSnapshot()).toBeNull();
+    });
 });

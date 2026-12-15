@@ -122,6 +122,19 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
         this.clearGuardTimer();
         this.cancelRoomIdClear();
+
+        // The rooms of the old login: a later init would otherwise still answer with its session and reconnect state.
+        this._sessions.clear();
+        this._pendingSession = null;
+        this._sessionStarting = false;
+        this._viewerSession = null;
+        this._lastRoomId = -1;
+        this._lastRoomPassword = null;
+        this._isReconnecting = false;
+        this._pendingDisconnect = null;
+        this._savedPosX = -1;
+        this._savedPosY = -1;
+        this.invalidateRoomSessionSnapshot();
     }
 
     private listen<T extends IOctaneEvent>(type: string, callback: (event: T) => void): void
