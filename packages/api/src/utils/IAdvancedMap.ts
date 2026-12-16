@@ -1,6 +1,6 @@
-import { IDisposable } from '../common';
+import type { IDisposable } from '../common';
 
-export interface IAdvancedMap<T = any, U = any> extends IDisposable
+export interface IAdvancedMap<T = unknown, U = unknown> extends IDisposable
 {
     dispose(): void;
     reset(): void;
