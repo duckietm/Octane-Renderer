@@ -483,14 +483,14 @@ export class RoomUsersHandler extends BaseHandler
         const parser = event.getParser();
         const session = this.listener.getSession(this.roomId);
 
-        if(!session) return;
+        if(!parser || !session) return;
 
         const userData = session.userDataManager.getUserDataByIndex(parser.roomIndex);
 
         if(!userData) return;
 
-        userData.groupId = parser.groupId;
-        userData.groupName = parser.groupName;
+        // Through the manager: writing the fields here left the room user list snapshot (and the group status) stale.
+        session.userDataManager.updateFavoriteGroup(parser.roomIndex, parser.groupId, parser.groupName, parser.status);
 
         GetEventDispatcher().dispatchEvent(new RoomSessionFavoriteGroupUpdateEvent(session, parser.roomIndex, parser.groupId, parser.status, parser.groupName));
     }

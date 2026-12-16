@@ -331,7 +331,7 @@ export class RoomPreviewer
 
             this._currentPreviewObjectType = classId;
             this._currentPreviewObjectCategory = RoomObjectCategory.FLOOR;
-            this._currentPreviewObjectData = '';
+            this._currentPreviewObjectData = (extra || '');
 
             if(this._roomEngine.addFurnitureFloor(this._previewRoomId, RoomPreviewer.PREVIEW_OBJECT_ID, classId, new Vector3d(RoomPreviewer.PREVIEW_OBJECT_LOCATION_X, RoomPreviewer.PREVIEW_OBJECT_LOCATION_Y, 0), direction, 0, objectData, NaN, -1, 0, -1, '', true, false))
             {

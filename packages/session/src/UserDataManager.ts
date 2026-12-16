@@ -193,6 +193,20 @@ export class UserDataManager implements IUserDataManager
         this.invalidateRoomUserListSnapshot();
     }
 
+    /** The group a user in the room shows as favourite: the room user list is told, like every other change of a user. */
+    public updateFavoriteGroup(roomIndex: number, groupId: number, groupName: string, groupStatus: number): void
+    {
+        const userData = this.getUserDataByIndex(roomIndex);
+
+        if(!userData) return;
+
+        userData.groupId = groupId;
+        userData.groupName = groupName;
+        userData.groupStatus = groupStatus;
+
+        this.invalidateRoomUserListSnapshot();
+    }
+
     public updateNickIcon(roomIndex: number, nickIcon: string): void
     {
         const userData = this.getUserDataByIndex(roomIndex);

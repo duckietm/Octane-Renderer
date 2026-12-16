@@ -124,29 +124,41 @@ export class RoomCameraWidgetManager implements IRoomCameraWidgetManager
         const imagesUrl = GetConfiguration().getValue<string>('image.library.url') + 'Habbo-Stories/';
         const effects = GetConfiguration().getValue<CameraEffectConfiguration[]>('camera.available.effects');
 
-        // The effect textures download together; the effects keep their configured order.
+        // The effect textures download together; the effects keep their configured order. One texture that fails to
+        // download leaves out that effect only: before, it rejected the whole list, so no effect was offered and the
+        // camera never heard it was initialized.
         const loaded = await Promise.all((effects ?? []).filter(effect => effect.enabled).map(async effect =>
         {
-            const cameraEffect = new RoomCameraWidgetEffect(effect.name, effect.minLevel, resolveCameraEffectType(effect));
-
-            if(effect.colorMatrix?.length)
+            try
             {
-                cameraEffect.colorMatrix = normalizeCameraColorMatrix(effect.colorMatrix);
+                const cameraEffect = new RoomCameraWidgetEffect(effect.name, effect.minLevel, resolveCameraEffectType(effect));
+
+                if(effect.colorMatrix?.length)
+                {
+                    cameraEffect.colorMatrix = normalizeCameraColorMatrix(effect.colorMatrix);
+                }
+                else
+                {
+                    const url = `${ imagesUrl }${ effect.name }.png`;
+
+                    await GetAssetManager().downloadAsset(url);
+
+                    cameraEffect.texture = GetAssetManager().getTexture(url);
+
+                    if(!cameraEffect.texture) return null;
+
+                    cameraEffect.blendMode = normalizeCameraBlendMode(effect.blendMode);
+                }
+
+                return cameraEffect;
             }
-            else
+            catch
             {
-                const url = `${ imagesUrl }${ effect.name }.png`;
-
-                await GetAssetManager().downloadAsset(url);
-
-                cameraEffect.texture = GetAssetManager().getTexture(url);
-                cameraEffect.blendMode = normalizeCameraBlendMode(effect.blendMode);
+                return null;
             }
-
-            return cameraEffect;
         }));
 
-        for(const cameraEffect of loaded) this._effects.set(cameraEffect.name, cameraEffect);
+        for(const cameraEffect of loaded) if(cameraEffect) this._effects.set(cameraEffect.name, cameraEffect);
 
         GetEventDispatcher().dispatchEvent(new RoomCameraWidgetManagerEvent(RoomCameraWidgetManagerEvent.INITIALIZED));
     }

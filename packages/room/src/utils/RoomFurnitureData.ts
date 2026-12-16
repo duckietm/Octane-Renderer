@@ -56,6 +56,32 @@ export class RoomFurnitureData
         this._direction.assign(direction);
     }
 
+    /** A move, turn or roll that arrived before the object was built: it is built where the furni is now. */
+    public updatePlace(location: IVector3D, direction: IVector3D): void
+    {
+        if(location) this._location.assign(location);
+        if(direction) this._direction.assign(direction);
+    }
+
+    /** A state change that arrived before the object was built. An extra of null keeps the one it had. */
+    public updateState(state: number, data: IObjectData, extra: number = null): void
+    {
+        this._state = state;
+
+        if(data) this._data = data;
+        if((extra !== null) && (extra !== undefined)) this._extra = extra;
+    }
+
+    public set sizeZ(height: number)
+    {
+        this._sizeZ = height;
+    }
+
+    public set expiryTime(expires: number)
+    {
+        this._expiryTime = expires;
+    }
+
     public get id(): number
     {
         return this._id;

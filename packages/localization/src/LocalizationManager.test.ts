@@ -208,3 +208,23 @@ describe('LocalizationManager text references', () =>
         expect(localization.getValue('loop.one')).toMatch(/^x y x y/);
     });
 });
+
+describe('LocalizationManager badge limits and loading', () =>
+{
+    it('keeps a badge point limit of 0 and answers -1 only for an unknown badge', () =>
+    {
+        const localization = new LocalizationManager();
+
+        localization.setBadgePointLimit('ACH_Login1', 0);
+
+        expect(localization.getBadgePointLimit('ACH_Login1')).toBe(0);
+        expect(localization.getBadgePointLimit('ACH_Unknown1')).toBe(-1);
+    });
+
+    it('says which setting is missing when no text url is configured', async () =>
+    {
+        GetConfiguration().setValue('external.texts.url', undefined);
+
+        await expect(new LocalizationManager().init()).rejects.toThrow('Missing "external.texts.url"');
+    });
+});

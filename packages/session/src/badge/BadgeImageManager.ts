@@ -138,6 +138,9 @@ export class BadgeImageManager
 
                 catch (err)
                 {
+                    // The asset manager throws for a missing or broken image rather than answer false: without this
+                    // the backoff never started and every view of the badge downloaded it again.
+                    rememberFailedBadge(this._failedBadgeUrls, url, Date.now());
                     OctaneLogger.error(err);
                 }
 

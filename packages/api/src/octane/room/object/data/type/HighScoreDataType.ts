@@ -60,6 +60,8 @@ export class HighScoreDataType extends ObjectDataBase implements IObjectData
 
     public initializeFromRoomObjectModel(model: IRoomObjectModel): void
     {
+        // The state too: it was never written to the model, so a board rebuilt from its model lost it.
+        this._state = model.getValue<{ [index: string]: string }>(RoomObjectVariable.FURNITURE_DATA)?.['S'] ?? '';
         this._scoreType = model.getValue<number>(RoomObjectVariable.FURNITURE_HIGHSCORE_SCORE_TYPE);
         this._clearType = model.getValue<number>(RoomObjectVariable.FURNITURE_HIGHSCORE_CLEAR_TYPE);
         this._entries = [];
@@ -88,6 +90,7 @@ export class HighScoreDataType extends ObjectDataBase implements IObjectData
         super.writeRoomObjectModel(model);
 
         model.setValue(RoomObjectVariable.FURNITURE_DATA_FORMAT, HighScoreDataType.FORMAT_KEY);
+        model.setValue(RoomObjectVariable.FURNITURE_DATA, { S: this._state });
         model.setValue(RoomObjectVariable.FURNITURE_HIGHSCORE_SCORE_TYPE, this._scoreType);
         model.setValue(RoomObjectVariable.FURNITURE_HIGHSCORE_CLEAR_TYPE, this._clearType);
 

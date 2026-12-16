@@ -2336,13 +2336,12 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
         const object = this._roomEngine.getRoomObject(roomId, this._selectedObjectId, this._selectedObjectCategory);
 
-        if(object && object.logic)
-        {
-            object.logic.processUpdateMessage(new ObjectSelectedMessage(false));
+        if(object && object.logic) object.logic.processUpdateMessage(new ObjectSelectedMessage(false));
 
-            this._selectedObjectId = -1;
-            this._selectedObjectCategory = RoomObjectCategory.MINIMUM;
-        }
+        // Cleared even when the object is gone (picked up, removed, room left): a stale id kept a furni that came
+        // back with that id from ever being selected again.
+        this._selectedObjectId = -1;
+        this._selectedObjectCategory = RoomObjectCategory.MINIMUM;
     }
 
     public setSelectedAvatar(roomId: number, objectId: number, select: boolean): void

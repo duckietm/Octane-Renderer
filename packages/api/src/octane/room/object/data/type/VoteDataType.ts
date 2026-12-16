@@ -30,6 +30,18 @@ export class VoteDataType extends ObjectDataBase
         super.parseWrapper(wrapper);
     }
 
+    // Read back from the model, as the map type does: without it a counter rebuilt from its model (its furni library
+    // loaded after the room, a state change) came back with an empty state and a result of 0.
+    public initializeFromRoomObjectModel(model: IRoomObjectModel): void
+    {
+        super.initializeFromRoomObjectModel(model);
+
+        const data = model.getValue<{ [index: string]: string }>(RoomObjectVariable.FURNITURE_DATA);
+
+        this._state = data?.['S'] ?? '';
+        this._result = parseInt(data?.['R'] ?? '', 10) || 0;
+    }
+
     public writeRoomObjectModel(model: IRoomObjectModel): void
     {
         super.writeRoomObjectModel(model);

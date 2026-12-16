@@ -16,6 +16,7 @@ export interface IUserDataManager
     updateFigure(roomIndex: number, figure: string, sex: string, hasSaddle: boolean, isRiding: boolean): void;
     updateName(roomIndex: number, name: string): void;
     updateMotto(roomIndex: number, custom: string): void;
+    updateFavoriteGroup(roomIndex: number, groupId: number, groupName: string, groupStatus: number): void;
     updateNickIcon(roomIndex: number, nickIcon: string): void;
     updateCustomization(roomIndex: number, nickIcon: string, prefixText: string, prefixColor: string, prefixIcon: string, prefixEffect: string, prefixFont: string, displayOrder: string): void;
     updateBackground(roomIndex: number, background: number, stand: number, overlay: number, cardBackground?: number, borderId?: number): void;

@@ -91,13 +91,12 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
         if(this._animationStates)
         {
+            // Every state: the first one was disposed for each entry and the gesture state never was.
             while(this._animationStates.length)
             {
-                const animationState = this._animationStates[0];
+                const animationState = this._animationStates.pop();
 
                 if(animationState) animationState.dispose();
-
-                this._animationStates.pop();
             }
 
             this._animationStates = null;

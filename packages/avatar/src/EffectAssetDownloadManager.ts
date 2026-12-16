@@ -225,9 +225,8 @@ export class EffectAssetDownloadManager
         {
             if(listener && !listener.disposed)
             {
-                let listeners = this._effectListeners.get(id.toString());
-
-                if(!listeners) listeners = [];
+                // Disposed avatars are dropped here, or an effect whose library is slow kept every view that asked for it.
+                const listeners = (this._effectListeners.get(id.toString()) ?? []).filter(existing => existing && !existing.disposed);
 
                 if(listeners.indexOf(listener) === -1) listeners.push(listener);
 

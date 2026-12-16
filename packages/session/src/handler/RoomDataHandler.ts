@@ -20,13 +20,16 @@ export class RoomDataHandler extends BaseHandler
 
         if(!parser) return;
 
-        if(parser.roomForward) return;
-
         const roomSession = this.listener.getSession(this.roomId);
 
         if(!roomSession) return;
 
         const roomData = parser.data;
+
+        // Only the data of the room the session is in: the client also asks about other rooms (room links, the
+        // navigator), and their trade mode, group, door and pet rules used to land on the current session. A
+        // forward for the current room is the server refreshing it (a staff pick, a group created or deleted).
+        if(!roomData || (roomData.roomId !== roomSession.roomId)) return;
 
         roomSession.tradeMode = roomData.tradeMode;
         roomSession.groupId = roomData.habboGroupId;

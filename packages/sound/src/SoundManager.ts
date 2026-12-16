@@ -2,6 +2,7 @@ import { IAdvancedMap, IMusicController, IOctaneEvent, ISoundManager, ISoundVolu
 import { GetConfiguration } from '@octane/configuration';
 import { GetEventDispatcher, OctaneEvent, OctaneEventType, OctaneSettingsEvent, OctaneSoundEvent, RoomEngineEvent, RoomEngineObjectEvent, RoomEngineObjectPlaySoundEvent, RoomEngineSamplePlaybackEvent } from '@octane/events';
 import { AdvancedMap, OctaneLogger } from '@octane/utils';
+import { isPreviewRoomEvent } from './PreviewRoomEvent';
 import { MusicController } from './music/MusicController';
 import { ROOM_OBJECT_SOUND_REPEAT_MS, clampPlaybackRate, getRoomObjectSoundUrl } from './RoomObjectSounds';
 import { SoundboardChannel } from './SoundboardChannel';
@@ -79,6 +80,10 @@ export class SoundManager implements ISoundManager
 
     private onEvent(event: IOctaneEvent)
     {
+        // A preview (shop, inventory, avatar editor) is a room of its own: its furni played their samples, and its
+        // object ids and disposal stopped the real room's sounds and soundboard.
+        if(isPreviewRoomEvent(event)) return;
+
         switch(event.type)
         {
             case RoomEngineSamplePlaybackEvent.PLAY_SAMPLE: {

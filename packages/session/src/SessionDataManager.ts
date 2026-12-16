@@ -492,6 +492,11 @@ export class SessionDataManager implements ISessionDataManager
 
         if(parser.webId !== this.userId) return;
 
+        // The server also sends this packet around each chat line of a user with a rank prefix: once with the prefix
+        // before the name, once with the plain name again. Neither is a rename, and taking them for one took away
+        // "Change name" after the first line.
+        if(isDisplayOnlyNameChange(this._name, parser.newName)) return;
+
         this._name = parser.newName;
         this._canChangeName = false;
 
@@ -1115,3 +1120,18 @@ export class SessionDataManager implements ISessionDataManager
         return this._tags;
     }
 }
+
+/**
+ * Whether a name change packet only shows the user's name another way: the same name, or the same name after a
+ * chat prefix (`room.chat.prefix.format`). A prefix holds markup or a space, which no username can.
+ */
+export const isDisplayOnlyNameChange = (currentName: string, newName: string): boolean =>
+{
+    if(!currentName || !newName) return false;
+
+    if(newName === currentName) return true;
+
+    if(!newName.endsWith(currentName)) return false;
+
+    return /[\s<]/.test(newName.slice(0, newName.length - currentName.length));
+};

@@ -23,4 +23,29 @@ describe('MusicController request counts', () =>
 
         expect(counts[0]).toBe(1);
     });
+
+    it('asks again for a song whose info never came, but not while the first request may still be answered', () =>
+    {
+        const now = vi.spyOn(Date, 'now').mockReturnValue(1_000);
+        const controller = new MusicController();
+        const internals = controller as unknown as {
+            _songRequestList: number[];
+            scheduleSongRequestFlush: () => void;
+            requestSong: (songId: number, withSamples: boolean) => void;
+        };
+        internals.scheduleSongRequestFlush = () => undefined;
+
+        internals.requestSong(7, false);
+        internals._songRequestList = [];
+
+        now.mockReturnValue(1_000 + MusicController.SONG_REQUEST_RETRY_MS - 1);
+        internals.requestSong(7, false);
+        expect(internals._songRequestList).toEqual([]);
+
+        now.mockReturnValue(1_000 + MusicController.SONG_REQUEST_RETRY_MS);
+        internals.requestSong(7, false);
+        expect(internals._songRequestList).toEqual([ 7 ]);
+
+        now.mockRestore();
+    });
 });

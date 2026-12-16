@@ -148,6 +148,12 @@ export class RoomInstanceData
         return existing;
     }
 
+    /** The waiting entry of a floor item, left in the list (getPendingFurnitureFloor takes it out). */
+    public peekPendingFurnitureFloor(id: number): RoomFurnitureData
+    {
+        return this._floorStack.get(id) ?? null;
+    }
+
     public getNextPendingFurnitureFloor(): RoomFurnitureData
     {
         if(!this._floorStack.size) return null;
@@ -185,6 +191,12 @@ export class RoomInstanceData
         this._wallStack.delete(id);
 
         return existing;
+    }
+
+    /** The waiting entry of a wall item, left in the list (getPendingFurnitureWall takes it out). */
+    public peekPendingFurnitureWall(id: number): RoomFurnitureData
+    {
+        return this._wallStack.get(id) ?? null;
     }
 
     public getNextPendingFurnitureWall(): RoomFurnitureData

@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AdvancedMap } from '@octane/utils';
+import { RoomEngineEvent, RoomEngineObjectEvent, RoomEngineSamplePlaybackEvent, OctaneSoundEvent } from '@octane/events';
+import { AdvancedMap, RoomId } from '@octane/utils';
+import { isPreviewRoomEvent } from './PreviewRoomEvent';
 
 describe('SoundManager lifecycle', () =>
 {
@@ -25,5 +27,18 @@ describe('SoundManager lifecycle', () =>
         map.add('b', 2);
 
         expect(map.getValue('b')).toBe(2);
+    });
+
+    it('ignores what a room previewer does', () =>
+    {
+        const preview = RoomId.makeRoomPreviewerId(1);
+
+        expect(isPreviewRoomEvent(new RoomEngineSamplePlaybackEvent(RoomEngineSamplePlaybackEvent.PLAY_SAMPLE, preview, 5, 10, 1, 1))).toBe(true);
+        expect(isPreviewRoomEvent(new RoomEngineObjectEvent(RoomEngineObjectEvent.REMOVED, preview, 5, 10))).toBe(true);
+        expect(isPreviewRoomEvent(new RoomEngineEvent(RoomEngineEvent.DISPOSED, preview))).toBe(true);
+
+        expect(isPreviewRoomEvent(new RoomEngineEvent(RoomEngineEvent.DISPOSED, 42))).toBe(false);
+        expect(isPreviewRoomEvent(new OctaneSoundEvent(OctaneSoundEvent.PLAY_SOUND, 'credits'))).toBe(false);
+        expect(source.indexOf('if(isPreviewRoomEvent(event)) return;')).toBeLessThan(source.indexOf('switch(event.type)'));
     });
 });

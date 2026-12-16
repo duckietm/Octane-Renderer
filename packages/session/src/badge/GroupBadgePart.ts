@@ -34,7 +34,10 @@ export class GroupBadgePart
 
     public static getCode(type: string, key: number, color: number, position: number): string
     {
-        return (type === GroupBadgePart.BASE ? type : key >= 100 ? GroupBadgePart.SYMBOL_ALT : GroupBadgePart.SYMBOL) + (key < 10 ? '0' : '') + (type === GroupBadgePart.BASE ? key : key >= 100 ? key - 100 : key) + (color < 10 ? '0' : '') + color + position;
+        // The padding goes by the number written: an alternate symbol 103 is written as 3, so it needs the 0 as well.
+        const shown = (type === GroupBadgePart.BASE) ? key : (key >= 100) ? (key - 100) : key;
+
+        return (type === GroupBadgePart.BASE ? type : key >= 100 ? GroupBadgePart.SYMBOL_ALT : GroupBadgePart.SYMBOL) + (shown < 10 ? '0' : '') + shown + (color < 10 ? '0' : '') + color + position;
     }
 
     public calculatePosition(asset: Texture): Point

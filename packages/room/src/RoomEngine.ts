@@ -1973,6 +1973,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             }
         }
 
+        // A wall item removed before its object was built would still be built from the pending list afterwards.
+        this.getRoomInstanceData(roomId)?.removePendingFurnitureWall(objectId);
+
         this.removeRoomObject(roomId, objectId, RoomObjectCategory.WALL);
         this.updateRoomObjectMask(roomId, objectId, false);
         this.setMouseDefault(roomId, RoomObjectCategory.WALL, objectId);
@@ -2046,7 +2049,19 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectFloor(roomId, objectId);
 
-        if(!object) return false;
+        if(!object)
+        {
+            // Not built yet (furni are built a few per frame): the update goes into its waiting entry, or the
+            // furni appeared where and as it was when the room sent it.
+            const pending = this.getRoomInstanceData(roomId)?.peekPendingFurnitureFloor(objectId);
+
+            if(!pending) return false;
+
+            pending.updatePlace(location, direction);
+            pending.updateState(state, data, extra);
+
+            return true;
+        }
 
         // A stale map is rebuilt from every floor object when it is read, so it needs nothing until then.
         const tileObjectMap = this._staleTileObjectMaps.has(roomId) ? null : this.getRoomInstanceData(roomId)?.tileObjectMap;
@@ -2090,7 +2105,29 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectWall(roomId, objectId);
 
-        if(!object || !object.logic) return false;
+        if(!object)
+        {
+            const pending = this.getRoomInstanceData(roomId)?.peekPendingFurnitureWall(objectId);
+
+            if(!pending) return false;
+
+            let data: IObjectData = null;
+
+            if(extra !== null)
+            {
+                const legacy = new LegacyDataType();
+
+                legacy.setString(extra);
+                data = legacy;
+            }
+
+            pending.updatePlace(location, direction);
+            pending.updateState(state, data);
+
+            return true;
+        }
+
+        if(!object.logic) return false;
 
         const updateMessage = new RoomObjectUpdateMessage(location, direction);
         const data = new LegacyDataType();
@@ -2121,7 +2158,16 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectFloor(roomId, objectId);
 
-        if(!object) return false;
+        if(!object)
+        {
+            const pending = this.getRoomInstanceData(roomId)?.peekPendingFurnitureFloor(objectId);
+
+            if(!pending) return false;
+
+            pending.sizeZ = height;
+
+            return true;
+        }
 
         object.processUpdateMessage(new ObjectHeightUpdateMessage(null, null, height));
 
@@ -2132,7 +2178,16 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectFloor(roomId, objectId);
 
-        if(!object) return false;
+        if(!object)
+        {
+            const pending = this.getRoomInstanceData(roomId)?.peekPendingFurnitureFloor(objectId);
+
+            if(!pending) return false;
+
+            pending.expiryTime = expires;
+
+            return true;
+        }
 
         object.model.setValue(RoomObjectVariable.FURNITURE_EXPIRY_TIME, expires);
         object.model.setValue(RoomObjectVariable.FURNITURE_EXPIRTY_TIMESTAMP, GetTickerTime());
@@ -2184,7 +2239,13 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectFloor(roomId, objectId);
 
-        if(!object) return;
+        if(!object)
+        {
+            // Not built yet: no slide to show, it is built where the roll ends.
+            this.getRoomInstanceData(roomId)?.peekPendingFurnitureFloor(objectId)?.updatePlace(targetLocation ?? location, direction);
+
+            return;
+        }
 
         object.processUpdateMessage(new ObjectMoveUpdateMessage(location, targetLocation, direction, !!targetLocation, duration, elapsed, anchorObject, anchorOffset));
     }
