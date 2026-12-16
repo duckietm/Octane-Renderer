@@ -185,12 +185,8 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
         if(alphaMultiplier === null || isNaN(alphaMultiplier)) alphaMultiplier = 1;
 
-        if(this._alphaMultiplier !== alphaMultiplier)
-        {
-            this._alphaMultiplier = alphaMultiplier;
-
-            this._alphaChanged = true;
-        }
+        // Wired opacity, click-through and highlight on the pet, read as the furni does.
+        this.updateWiredAppearance(model, alphaMultiplier);
 
         const headDirection = model.getValue<number>(RoomObjectVariable.HEAD_DIRECTION);
 

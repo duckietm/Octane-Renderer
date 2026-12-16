@@ -244,6 +244,10 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             existing.dispose();
         }
 
+        // Paint or a stale tile map kept for a room left before its heightmap came would be reused on the next visit.
+        this._roomDatas.delete(roomId);
+        this._staleTileObjectMaps.delete(roomId);
+
         RoomWindowReflectionState.clearRoom(this.getRoomId(roomId));
 
         for(const key of Array.from(this._areaHideHoleCounts.keys()))

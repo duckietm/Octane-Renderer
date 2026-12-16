@@ -1,8 +1,9 @@
 import { IAssetData, IRoomGeometry, IRoomObjectModel, IVector3D, MouseEventType, PetFigureData, PetType, RoomObjectVariable } from '@octane/api';
 import { RoomObjectMouseEvent, RoomObjectMoveEvent, RoomSpriteMouseEvent } from '@octane/events';
-import { Vector3d } from '@octane/utils';
-import { ObjectAvatarChatUpdateMessage, ObjectAvatarExperienceUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarPetGestureUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarSelectedMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarUpdateMessage, RoomObjectUpdateMessage } from '../../messages';
+import { GetTickerTime, Vector3d } from '@octane/utils';
+import { ObjectAvatarChatUpdateMessage, ObjectAvatarExperienceUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarPetGestureUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarSelectedMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarUpdateMessage, ObjectFurnitureHighlightUpdateMessage, ObjectFurnitureTransparencyUpdateMessage, RoomObjectUpdateMessage } from '../../messages';
 import { MovingObjectLogic } from './MovingObjectLogic';
+import { WiredFurnitureEffectState } from './furniture/WiredFurnitureEffectState';
 
 export class PetLogic extends MovingObjectLogic
 {
@@ -69,11 +70,18 @@ export class PetLogic extends MovingObjectLogic
 
         this._directions = null;
         this._reportedLocation = null;
+        this._wiredEffectState = null;
+
+        super.dispose();
     }
 
     public update(totalTimeRunning: number): void
     {
         super.update(totalTimeRunning);
+
+        this._wiredEffectTime = totalTimeRunning;
+
+        if(this._wiredEffectState && this.object && this.object.model) this._wiredEffectState.update(totalTimeRunning, this.object.model);
 
         if(this._selected && this.object)
         {
@@ -122,9 +130,41 @@ export class PetLogic extends MovingObjectLogic
         }
     }
 
+    // Wired opacity and highlight reach pets as they reach users and bots (AvatarLogic): a "users by type" selector
+    // with the pet flag hands the pet's room index to the effect.
+    private _wiredEffectState: WiredFurnitureEffectState = null;
+    private _wiredEffectTime: number = 0;
+
+    private processWiredEffectMessage(message: RoomObjectUpdateMessage): boolean
+    {
+        const time = (this._wiredEffectTime > 0) ? this._wiredEffectTime : GetTickerTime();
+
+        if(message instanceof ObjectFurnitureTransparencyUpdateMessage)
+        {
+            if(!this._wiredEffectState) this._wiredEffectState = new WiredFurnitureEffectState();
+
+            this._wiredEffectState.setTransparency(message.transparency, message.allowClickThrough, message.easingMode, message.initialize, time, this.object.model);
+
+            return true;
+        }
+
+        if(message instanceof ObjectFurnitureHighlightUpdateMessage)
+        {
+            if(!this._wiredEffectState) this._wiredEffectState = new WiredFurnitureEffectState();
+
+            this._wiredEffectState.setHighlight(message.highlightType, message.strength, message.color, message.animationMode, message.easingMode, message.initialize, time, this.object.model);
+
+            return true;
+        }
+
+        return false;
+    }
+
     public processUpdateMessage(message: RoomObjectUpdateMessage): void
     {
         if(!message || !this.object) return;
+
+        if(this.processWiredEffectMessage(message)) return;
 
         super.processUpdateMessage(message);
 

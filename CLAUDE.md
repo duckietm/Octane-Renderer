@@ -168,8 +168,8 @@ unchanged.
 ### TS 5.7+ and Pixi v8 alignment
 
 - `ArrayBufferLike` drift handled with explicit casts in `BinaryReader`
-  / `BinaryWriter` / `WsSessionCrypto.randomNonce()` /
-  `ArrayBufferToBase64`. The renderer never uses SharedArrayBuffer, so
+  / `BinaryWriter` / `WsSessionCrypto.randomNonce()` (the unused
+  `ArrayBufferToBase64` helper was removed). The renderer never uses SharedArrayBuffer, so
   these are type-level narrowings only.
 - `Container.filters` in Pixi v8 is `Filter[] | readonly Filter[] | null`;
   the AvatarImage filter-stack mutation always goes through the

@@ -1,5 +1,5 @@
 import { getHalfSizeTexture, halfSizeOffset, halfSizePadding, isPixelArtTexture } from '@octane/assets';
-import { AlphaTolerance, IGraphicAsset, IObjectVisualizationData, IRoomGeometry, IRoomObjectSprite, IRoomObjectVariableFxEntry, IVector3D, RoomObjectVariable, RoomObjectVisualizationType } from '@octane/api';
+import { AlphaTolerance, IGraphicAsset, IObjectVisualizationData, IRoomGeometry, IRoomObjectModel, IRoomObjectSprite, IRoomObjectVariableFxEntry, IVector3D, RoomObjectVariable, RoomObjectVisualizationType } from '@octane/api';
 import { ChooserSelectionFilter, OctaneLogger, Vector3d, WiredFilter } from '@octane/utils';
 import { BLEND_MODES, Filter, Texture } from 'pixi.js';
 import { RoomObjectSprite } from '../RoomObjectSprite';
@@ -663,7 +663,19 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
         this._clickHandling = ((this._clickUrl && (this._clickUrl !== '') && (this._clickUrl.indexOf('http') === 0)) || false);
         this._furnitureLift = (model.getValue<number>(RoomObjectVariable.FURNITURE_LIFT_AMOUNT) || 0);
 
-        let alphaMultiplier = model.getValue<number>(RoomObjectVariable.FURNITURE_ALPHA_MULTIPLIER);
+        this.updateWiredAppearance(model, model.getValue<number>(RoomObjectVariable.FURNITURE_ALPHA_MULTIPLIER));
+
+        this.updateModelCounter = model.updateCounter;
+
+        return true;
+    }
+
+    /**
+     * The alpha (own multiplier, wired opacity and transparency, hiding controls), wired click-through and wired
+     * highlight read from the model. Pets share it: their visualization reads its own model fields first.
+     */
+    protected updateWiredAppearance(model: IRoomObjectModel, alphaMultiplier: number): void
+    {
         const wiredOpacity = model.getValue<number>(RoomObjectVariable.FURNITURE_WIRED_OPACITY);
         const wiredTransparency = model.getValue<number>(RoomObjectVariable.FURNITURE_WIRED_TRANSPARENCY);
         const wiredVisibility = isNaN(wiredTransparency) ? 1 : (1 - (Math.max(0, Math.min(100, wiredTransparency)) / 100));
@@ -695,10 +707,6 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
         // A changed highlight redraws the layers, like a changed alpha does.
         if(this._wiredHighlight.update(isNaN(highlightType) ? 0 : highlightType, highlightStrength, isNaN(highlightColor) ? 0xFFFFFF : highlightColor)) this._alphaChanged = true;
-
-        this.updateModelCounter = model.updateCounter;
-
-        return true;
     }
 
     protected updateSprites(scale: number, update: boolean, animation: number): void

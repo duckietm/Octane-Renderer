@@ -25,6 +25,8 @@ export interface IUserDataManager
     updatePetLevel(roomIndex: number, level: number): void;
     updatePetBreedingStatus(roomIndex: number, canBreed: boolean, canHarvest: boolean, canRevive: boolean, hasBreedingPermission: boolean): void;
     requestPetInfo(id: number): void;
+    /** Runs several updates and tells the room user list listeners once, after the last of them. */
+    batchUpdates(run: () => void): void;
 
     /**
      * Returns the current room's user list as a referentially-stable

@@ -20,7 +20,7 @@ describe('RoomEngine dispose', () =>
 
         Object.assign(engine, {
             _roomManager: rooms,
-            _roomInstanceDatas: new Map([ [ 5, instanceData ] ]), _roomDatas: new Map(), _areaHideHoleCounts: new Map(),
+            _roomInstanceDatas: new Map([ [ 5, instanceData ] ]), _roomDatas: new Map(), _staleTileObjectMaps: new Set(), _areaHideHoleCounts: new Map(),
             _badgeListenerObjects: new Map(), _badgeImageReadyCallback: null,
             _imageCallbacks: new Map(), _thumbnailCallbacks: new Map(), _thumbnailRequestIds: new Map(),
             clearRoomObjectImageCache: vi.fn()

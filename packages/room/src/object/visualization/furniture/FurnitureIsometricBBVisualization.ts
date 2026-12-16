@@ -111,7 +111,7 @@ export class FurnitureIsometricBBVisualization extends FurnitureBBVisualization
 
             if((frame === 0) && this._transformedAssetName) return this._transformedAssetName;
 
-            return `${this._imageUrl}_${frame}`;
+            return this.getBrandedAssetName(frame);
         }
 
         return super.getSpriteAssetName(scale, layerId);

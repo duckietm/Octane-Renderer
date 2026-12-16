@@ -14,7 +14,7 @@ const engineWith = (cancelPendingSends: () => void) =>
     Object.assign(engine, {
         _roomManager: new RoomManager(),
         _roomObjectEventHandler: { cancelPendingSends },
-        _roomInstanceDatas: new Map(), _roomDatas: new Map(), _areaHideHoleCounts: new Map(),
+        _roomInstanceDatas: new Map(), _roomDatas: new Map(), _staleTileObjectMaps: new Set(), _areaHideHoleCounts: new Map(),
         _badgeListenerObjects: new Map(), _badgeImageReadyCallback: null
     });
 
