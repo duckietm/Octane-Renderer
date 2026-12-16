@@ -160,25 +160,6 @@ export class AvatarModelGeometry
         return false;
     }
 
-    private getBodyPartIDs(geometryType: string): string[]
-    {
-        const parts = this.getBodyPartsOfType(geometryType);
-
-        const types = [];
-
-        if(parts)
-        {
-            for(const part of parts.values())
-            {
-                if(!part) continue;
-
-                types.push(part.id);
-            }
-        }
-
-        return types;
-    }
-
     private getBodyPartsOfType(geometryType: string): Map<string, GeometryBodyPart>
     {
         if(this.typeExists(geometryType)) return this._geometryTypes.get(geometryType);

@@ -1,5 +1,5 @@
 // Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
-import { GetRenderer, MarkRegionHitMapDirty, RegisterRegionHitMap, UnregisterRegionHitMap } from '@octane/utils';
+import { GetRenderer, MarkRegionHitMapDirty, OctaneLogger, RegisterRegionHitMap, UnregisterRegionHitMap } from '@octane/utils';
 import { Container, Rectangle, Renderer, RenderTexture, Texture, WebGLRenderer } from 'pixi.js';
 import { AvatarAtlasGl } from './AvatarAtlasGl';
 import { AvatarAtlasBatch, AvatarAtlasQuad, EnsureAvatarAtlasBatchPipe } from './AvatarAtlasBatch';
@@ -90,9 +90,10 @@ class AvatarAtlasPage
         return slot;
     }
 
-    public release(slot: AvatarAtlasSlot): void
+    /** False when the cell is no longer this slot's (released already): nothing changes then. */
+    public release(slot: AvatarAtlasSlot): boolean
     {
-        if(this.slots[slot.cell] !== slot) return;
+        if(this.slots[slot.cell] !== slot) return false;
 
         this.slots[slot.cell] = undefined;
         this._free.push(slot.cell);
@@ -101,6 +102,8 @@ class AvatarAtlasPage
         UnregisterRegionHitMap(slot.texture);
         slot.texture.destroy(false);
         slot.owner = null;
+
+        return true;
     }
 
     public destroy(): void
@@ -223,17 +226,18 @@ export class AvatarAtlasCompositor
 
         const page = slot.page;
 
-        page.release(slot);
-
-        if(!page.empty) return;
+        // A slot released twice must not drop its page again: by then the page may be gone, and
+        // splice(-1) would take the last page of the size, avatars and all.
+        if(!page.release(slot) || !page.empty) return;
 
         // Keep one page per size; drop the extra ones once their last avatar left.
         const key = `${ page.width }x${ page.height }`;
         const pages = this._pages.get(key);
+        const index = (pages ? pages.indexOf(page) : -1);
 
-        if(!pages || (this._keepEmptyPages && (pages.length < 2))) return;
+        if((index < 0) || (this._keepEmptyPages && (pages.length < 2))) return;
 
-        pages.splice(pages.indexOf(page), 1);
+        pages.splice(index, 1);
         this._dirtyPages.delete(page);
         page.destroy();
     }
@@ -329,7 +333,21 @@ export class AvatarAtlasCompositor
 
         try
         {
-            for(const page of this._dirtyPages) this.flushPage(renderer, page);
+            for(const page of this._dirtyPages)
+            {
+                // One page that fails (a lost context, a broken texture) must not leave the others undrawn.
+                const queued = page.pending.slice();
+
+                try
+                {
+                    this.flushPage(renderer, page);
+                }
+                catch (error)
+                {
+                    this.abandonPage(page, queued);
+                    OctaneLogger.warn('[AvatarAtlasCompositor] Failed to draw an atlas page', error);
+                }
+            }
         }
         finally
         {
@@ -338,6 +356,20 @@ export class AvatarAtlasCompositor
             this._lastFlushMs = (performance.now() - startedAt);
             this._lastFlushJobs = this._flushJobs;
         }
+    }
+
+    // The cells of a page that failed to draw are drawn again by their avatars on the next update.
+    private abandonPage(page: AvatarAtlasPage, queued: AvatarAtlasSlot[]): void
+    {
+        for(const slot of queued)
+        {
+            slot.pending = null;
+            slot.pendingCount = 0;
+
+            if(page.slots[slot.cell] === slot) slot.incomplete = true;
+        }
+
+        page.pending.length = 0;
     }
 
     private getGl(renderer: Renderer): AvatarAtlasGl
@@ -418,7 +450,12 @@ export class AvatarAtlasCompositor
 
         const gl = AvatarAtlasCompositor.USE_GL ? this.getGl(renderer) : null;
 
-        if(gl) return this.flushPageGl(renderer as WebGLRenderer, gl, page);
+        if(gl)
+        {
+            this.flushPageGl(renderer as WebGLRenderer, gl, page);
+
+            return;
+        }
 
         const gutter = AvatarAtlasCompositor.GUTTER;
 

@@ -42,6 +42,15 @@ describe('shouldAttemptRoomReEntry', () =>
             42)).toBe(false);
     });
 
+    it('does not send the player back into a room the resumed session is no longer in', () =>
+    {
+        // The player went to the hotel view (or was kicked) and the socket dropped within the 5 s the last room is kept.
+        expect(shouldAttemptRoomReEntry(
+            OctaneEventType.SOCKET_REAUTHENTICATED,
+            { sessionResumed: true, roomId: 0 },
+            42)).toBe(false);
+    });
+
     it('falls back to room re-entry for old emulators without resume metadata', () =>
     {
         expect(shouldAttemptRoomReEntry(

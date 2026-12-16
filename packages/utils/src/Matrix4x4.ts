@@ -4,7 +4,6 @@ import { Vector3d } from './Vector3d';
 export class Matrix4x4
 {
     public static IDENTITY:Matrix4x4 = new Matrix4x4(1, 0, 0, 0, 1, 0, 0, 0, 1);
-    private static TOLERANS: number = 1E-18;
 
     private _data: number[];
 

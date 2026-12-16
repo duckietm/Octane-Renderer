@@ -6,7 +6,6 @@ export * from './ClubGiftNotificationParser';
 export * from './ConnectionErrorMessageParser';
 export * from './ElementPointerMessageParser';
 export * from './HabboBroadcastMessageParser';
-export * from './HotelWillShutdownParser';
 export * from './InfoFeedEnableMessageParser';
 export * from './MOTDNotificationParser';
 export * from './NotificationDialogMessageParser';

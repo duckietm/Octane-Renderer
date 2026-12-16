@@ -24,6 +24,6 @@
 
     public equals(other: AvatarExpressionEnum): boolean
     {
-        return (other) && (other._ordinal == this._ordinal);
+        return (other) && (other._ordinal === this._ordinal);
     }
 }

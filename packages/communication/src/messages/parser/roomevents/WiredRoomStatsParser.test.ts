@@ -52,7 +52,7 @@ describe('WiredRoomStatsParser', () =>
         writeDouble(writer, 120);
         writeDouble(writer, 500);
         writer.writeByte(1);
-        [ 12, 4000, 3, 4000, 4, 23, 50, 93, 60, 70 ].forEach(value => writer.writeInt(value));
+        for(const value of [ 12, 4000, 3, 4000, 4, 23, 50, 93, 60, 70 ]) writer.writeInt(value);
 
         const reader = new BinaryReader(writer.getBuffer());
         const parser = new WiredRoomStatsParser();

@@ -1,5 +1,5 @@
 // Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
-import { Renderer, Texture, TextureSource, WebGLRenderer } from 'pixi.js';
+import { Renderer, TextureSource, WebGLRenderer } from 'pixi.js';
 import { AvatarLayerQuad, AvatarPartLayer } from '../AvatarImageBodyPartContainer';
 
 const MAX_UNITS = 16;
@@ -220,7 +220,9 @@ export class AvatarAtlasGl
     {
         if(this._quads >= MAX_QUADS) return false;
 
-        const quad = layer.quad ?? (layer.quad = AvatarAtlasGl.layerQuad(layer));
+        layer.quad ??= AvatarAtlasGl.layerQuad(layer);
+
+        const quad = layer.quad;
         const texture = layer.texture;
         const source = texture.source;
 

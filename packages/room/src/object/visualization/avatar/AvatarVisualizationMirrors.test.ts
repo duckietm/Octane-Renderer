@@ -15,4 +15,16 @@ describe('AvatarVisualization mirror textures', () =>
         expect(render.indexOf('this._reflectionMirrorTextures.delete(key);')).toBeGreaterThan(prune);
         expect(render.indexOf('this._reflectionMirrors = mirrors;')).toBeGreaterThan(prune);
     });
+
+    it('removes the window reflection entry on dispose with the id read before the object is cleared', () =>
+    {
+        const dispose = source.slice(source.indexOf('public dispose(): void'), source.indexOf('public update(geometry'));
+        const read = dispose.indexOf('const reflectedId = this.object?.id;');
+        const superDispose = dispose.indexOf('super.dispose();');
+
+        expect(read).toBeGreaterThan(-1);
+        expect(read).toBeLessThan(superDispose);
+        expect(dispose).toContain('RoomWindowReflectionState.removeAvatar(reflectedId, reflectedRoomId);');
+        expect(dispose).not.toContain('if(this.object) RoomWindowReflectionState.removeAvatar');
+    });
 });

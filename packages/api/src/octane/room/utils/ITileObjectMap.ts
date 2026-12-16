@@ -8,4 +8,6 @@ export interface ITileObjectMap
     getObjectIntTile(x: number, y: number): IRoomObject;
     setObjectInTile(x: number, y: number, object: IRoomObject): void;
     addRoomObject(object: IRoomObject): void;
+    /** Whether a tile under the object's current place points at it. */
+    holdsObject(object: IRoomObject): boolean;
 }

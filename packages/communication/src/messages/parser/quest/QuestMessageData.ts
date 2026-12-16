@@ -146,7 +146,7 @@ export class QuestMessageData
 
     public get isCompleted(): boolean
     {
-        return this._completedSteps == this._totalSteps;
+        return this._completedSteps === this._totalSteps;
     }
 
     public set waitPeriodSeconds(value: number)

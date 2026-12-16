@@ -18,6 +18,8 @@ export class OctaneEventType
     public static readonly AVATAR_EFFECT_DOWNLOADED = 'AVATAR_EFFECT_DOWNLOADED';
     public static readonly AVATAR_EFFECT_LOADED = 'AVATAR_EFFECT_LOADED';
     public static readonly FURNITURE_DATA_LOADED = 'FURNITURE_DATA_LOADED';
+    /** The furniture data was loaded again while the client runs (a furnidata reload hint from the server). */
+    public static readonly FURNITURE_DATA_RELOADED = 'FURNITURE_DATA_RELOADED';
     public static readonly SESSION_DATA_UPDATED = 'SESSION_DATA_UPDATED';
     public static readonly ROOM_SESSION_UPDATED = 'ROOM_SESSION_UPDATED';
     public static readonly IGNORED_USERS_UPDATED = 'IGNORED_USERS_UPDATED';

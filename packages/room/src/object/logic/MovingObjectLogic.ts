@@ -203,7 +203,9 @@ export class MovingObjectLogic extends RoomObjectLogicBase
             {
                 if(this.object && message.direction) this.object.setDirection(message.direction);
 
-                return this.processMoveMessage(message);
+                this.processMoveMessage(message);
+
+                return;
             }
 
             // A chained slide must be queued BEFORE the base handler runs:
@@ -240,7 +242,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
 
         if(message.location) this._location.assign(message.location);
 
-        if(message instanceof ObjectMoveUpdateMessage) return this.processMoveMessage(message);
+        if(message instanceof ObjectMoveUpdateMessage) this.processMoveMessage(message);
     }
 
     private getMovementEndLocation(): IVector3D
@@ -608,9 +610,24 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         const d1 = 2.75;
 
         if(t < (1 / d1)) return n1 * t * t;
-        if(t < (2 / d1)) return (n1 * (t -= (1.5 / d1)) * t) + 0.75;
-        if(t < (2.5 / d1)) return (n1 * (t -= (2.25 / d1)) * t) + 0.9375;
-        return (n1 * (t -= (2.625 / d1)) * t) + 0.984375;
+
+        if(t < (2 / d1))
+        {
+            t -= (1.5 / d1);
+
+            return (n1 * t * t) + 0.75;
+        }
+
+        if(t < (2.5 / d1))
+        {
+            t -= (2.25 / d1);
+
+            return (n1 * t * t) + 0.9375;
+        }
+
+        t -= (2.625 / d1);
+
+        return (n1 * t * t) + 0.984375;
     }
 
     protected getLocationOffset(): IVector3D

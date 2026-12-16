@@ -93,7 +93,7 @@ export class AvatarAction
         return AvatarAction.EXPRESSION_MAP.indexOf(expression);
     }
 
-    public static getExpression(expressionId: number): string
+    public static getExpression(expressionId: number): string | null
     {
         if(expressionId === AvatarAction.EXPRESSION_SIX_SEVEN_ID) return AvatarAction.DANCE;
 
@@ -107,7 +107,7 @@ export class AvatarAction
         return AvatarAction.GESTURE_MAP.indexOf(gesture);
     }
 
-    public static getGesture(gestureId: number): string
+    public static getGesture(gestureId: number): string | null
     {
         if(gestureId > AvatarAction.GESTURE_MAP.length) return null;
 

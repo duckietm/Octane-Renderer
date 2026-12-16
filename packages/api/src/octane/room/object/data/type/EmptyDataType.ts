@@ -9,7 +9,7 @@ export class EmptyDataType extends ObjectDataBase implements IObjectData
 {
     public static FORMAT_KEY = ObjectDataKey.EMPTY_KEY;
 
-    private _state: string;
+    private _state: string = '';
 
     public parseWrapper(wrapper: IMessageDataWrapper): void
     {

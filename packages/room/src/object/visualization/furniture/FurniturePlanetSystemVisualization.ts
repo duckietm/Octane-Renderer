@@ -32,6 +32,10 @@ export class FurniturePlanetSystemVisualization extends FurnitureAnimatedVisuali
 
         this._planetIndex = null;
         this._planetNameIndex = null;
+
+        // The furniture clean-up (window reflection, variable fx textures, wired highlight, animation data, sprites)
+        // was skipped: the only furniture visualization that left its parent's dispose out.
+        super.dispose();
     }
 
     protected updateAnimation(scale: number): number

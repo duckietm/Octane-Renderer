@@ -21,7 +21,6 @@ const fixture = () =>
     Object.assign(handler, {
         _roomEngine: engine,
         _currentRoomId: 1,
-        _ownRoomIndex: -1,
         _walkingUnitIds: new Set<number>(),
         _jumpingUnitIds: new Set<number>(),
         _activeRoomUserWalks: new Map(),

@@ -8,6 +8,6 @@
     getValue<T>(key: string, value?: T): T;
     registerDefaults(defaults: { [index: string]: unknown }): void;
     setValue<T>(key: string, value: T): void;
-    getDefaultConfig(): { [index: string]: any };
+    getDefaultConfig(): { [index: string]: any } | undefined;
     readonly definitions: Map<string, unknown>;
 }

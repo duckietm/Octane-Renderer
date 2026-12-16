@@ -17,7 +17,7 @@ export class TraxSongInfoMessageParser implements IMessageParser
         for(let i = 0; i < count; i++)
         {
             const id = wrapper.readInt();
-            const code = wrapper.readString();
+            wrapper.readString();
             const name = wrapper.readString();
             const data = wrapper.readString();
             const length = wrapper.readInt();

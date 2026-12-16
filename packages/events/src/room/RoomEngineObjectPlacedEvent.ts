@@ -10,7 +10,7 @@ export class RoomEngineObjectPlacedEvent extends RoomEngineObjectEvent
     private _placedInRoom: boolean = false;
     private _placedOnFloor: boolean = false;
     private _placedOnWall: boolean = false;
-    private _instanceData: string = null;
+    private _instanceData: string | null = null;
 
     constructor(type: string, roomId: number, objectId: number, category: number, wallLocation: string, x: number, y: number, z: number, direction: number, placedInRoom: boolean, placedOnFloor: boolean, placedOnWall: boolean, instanceData: string)
     {
@@ -67,7 +67,7 @@ export class RoomEngineObjectPlacedEvent extends RoomEngineObjectEvent
         return this._placedOnWall;
     }
 
-    public get instanceData(): string
+    public get instanceData(): string | null
     {
         return this._instanceData;
     }

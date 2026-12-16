@@ -5,14 +5,12 @@ import { FurnitureDynamicThumbnailVisualization } from './FurnitureDynamicThumbn
 export class FurnitureExternalImageVisualization extends FurnitureDynamicThumbnailVisualization
 {
     private _url: string;
-    private _typePrefix: string;
 
     constructor()
     {
         super();
 
         this._url = null;
-        this._typePrefix = null;
     }
 
     protected generateTransformedThumbnail(texture: Texture, asset: IGraphicAsset): Texture
@@ -67,11 +65,6 @@ export class FurnitureExternalImageVisualization extends FurnitureDynamicThumbna
         const jsonString = this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_DATA);
 
         if(!jsonString || jsonString === '') return null;
-
-        if(this.object.type.indexOf('') >= 0)
-        {
-            this._typePrefix = (this.object.type.indexOf('') >= 0) ? '' : 'postcards/selfie/';
-        }
 
         // A broken item must not take the room visualization down with it.
         let json: { w?: string } = null;

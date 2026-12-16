@@ -11,6 +11,8 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
     protected static STATE_2: number = 2;
     protected static STATE_3: number = 3;
 
+    private static _nextBrandedInstance = 0;
+
     protected _imageUrl: string;
     protected _shortUrl: string;
     protected _imageReady: boolean;
@@ -22,6 +24,13 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
     protected _imageAlpha: number;
     protected _currentFrame: number;
     protected _totalFrames: number;
+    /**
+     * The image's asset is this furni's own: the collection is shared by every furni of the type, so two of them
+     * showing the same image in other states overwrote each other's flip and offset under one name, and the asset
+     * was never removed (dispose removed the plain url, a name that was never added).
+     */
+    protected readonly _brandedInstance: number = ++FurnitureBrandedImageVisualization._nextBrandedInstance;
+    private _brandedAssetName: string = null;
 
     constructor()
     {
@@ -56,11 +65,19 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
     {
         super.dispose();
 
-        if(this._imageUrl)
-        {
-            (this.asset && this.asset.disposeAsset(this._imageUrl));
-            // dispose all
-        }
+        this.disposeBrandedAsset();
+    }
+
+    protected getBrandedAssetName(frame: number): string
+    {
+        return `${this._imageUrl}_b${this._brandedInstance}_${frame}`;
+    }
+
+    private disposeBrandedAsset(): void
+    {
+        if(this._brandedAssetName && this.asset) this.asset.disposeAsset(this._brandedAssetName);
+
+        this._brandedAssetName = null;
     }
 
     protected updateObject(scale: number, direction: number): boolean
@@ -118,7 +135,7 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
 
         if(imageUrl && (imageUrl === this._imageUrl)) return false;
 
-        (this.asset && this.asset.disposeAsset(this._imageUrl));
+        this.disposeBrandedAsset();
 
         return true;
     }
@@ -213,7 +230,12 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
                 break;
         }
 
-        this.asset.addAsset(`${this._imageUrl}_${frame}`, texture, true, x, y, flipH, flipV);
+        const name = this.getBrandedAssetName(frame);
+
+        if(this._brandedAssetName && (this._brandedAssetName !== name)) this.disposeBrandedAsset();
+
+        this.asset.addAsset(name, texture, true, x, y, flipH, flipV);
+        this._brandedAssetName = name;
     }
 
     protected getSpriteAssetName(scale: number, layerId: number): string
@@ -222,7 +244,7 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
 
         if((tag === FurnitureBrandedImageVisualization.BRANDED_IMAGE) && this._imageUrl)
         {
-            return `${this._imageUrl}_${this.getFrameNumber(scale, layerId)}`;
+            return this.getBrandedAssetName(this.getFrameNumber(scale, layerId));
         }
 
         return super.getSpriteAssetName(scale, layerId);

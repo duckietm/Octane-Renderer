@@ -8,12 +8,12 @@ export class RoomSessionPollEvent extends RoomSessionEvent
     public static CONTENT: string = 'RSPE_POLL_CONTENT';
 
     private _id: number = -1;
-    private _headline: string;
-    private _summary: string;
+    private _headline!: string;
+    private _summary!: string;
     private _numQuestions: number = 0;
     private _startMessage: string = '';
     private _endMessage: string = '';
-    private _questionArray: IPollQuestion[] = null;
+    private _questionArray: IPollQuestion[] | null = null;
     private _npsPoll: boolean = false;
 
     constructor(type: string, session: IRoomSession, id: number)
@@ -78,7 +78,7 @@ export class RoomSessionPollEvent extends RoomSessionEvent
         this._endMessage = value;
     }
 
-    public get questionArray(): IPollQuestion[]
+    public get questionArray(): IPollQuestion[] | null
     {
         return this._questionArray;
     }

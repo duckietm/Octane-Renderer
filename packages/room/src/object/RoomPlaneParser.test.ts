@@ -19,14 +19,17 @@ const build = (rows: string[], options: { wallHeight?: number; holes?: [number, 
 
     parser.initializeTileMap(rows[0].length, rows.length);
 
-    rows.forEach((row, y) => [ ...row ].forEach((cell, x) =>
+    for(const [ y, row ] of rows.entries())
     {
-        if(cell === BLOCKED) return;
+        for(const [ x, cell ] of [ ...row ].entries())
+        {
+            if(cell === BLOCKED) continue;
 
-        parser.setTileHeight(x, y, parseInt(cell, 36));
-    }));
+            parser.setTileHeight(x, y, parseInt(cell, 36));
+        }
+    }
 
-    (options.holes ?? []).forEach(([ x, y, width, height, invert ], index) => parser.addFloorHole(index + 1, x, y, width, height, !!invert));
+    for(const [ index, [ x, y, width, height, invert ] ] of (options.holes ?? []).entries()) parser.addFloorHole(index + 1, x, y, width, height, !!invert);
 
     const initialized = parser.initializeFromTileData(options.wallHeight ?? -1);
 

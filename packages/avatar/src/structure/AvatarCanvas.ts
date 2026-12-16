@@ -16,7 +16,7 @@ export class AvatarCanvas
         this._height = data.height;
         this._offset = new Point(data.dx, data.dy);
 
-        if(scale == AvatarScaleType.LARGE) this._regPoint = new Point(((this._width - 64) / 2), 0);
+        if(scale === AvatarScaleType.LARGE) this._regPoint = new Point(((this._width - 64) / 2), 0);
         else this._regPoint = new Point(((this._width - 32) / 2), 0);
     }
 

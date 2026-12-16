@@ -1,6 +1,6 @@
 import { AvatarAction, AvatarScaleType, AvatarSetType, IActiveActionData, IAnimationLayerData, IAvatarDataContainer, IAvatarEffectListener, IAvatarFigureContainer, IAvatarImage, IGraphicAsset, IPartColor, ISpriteDataContainer, RoomObjectSpriteData } from '@octane/api';
 import { GetRenderer, GetTexturePool, GetTickerTime, PaletteMapFilter, TextureUtils } from '@octane/utils';
-import { ColorMatrixFilter, Container, Filter, ICanvas, RenderTexture, Sprite, Texture } from 'pixi.js';
+import { ColorMatrixFilter, Container, Filter, ICanvas, Texture } from 'pixi.js';
 import { AvatarFigureContainer } from './AvatarFigureContainer';
 import { AvatarImageBodyPartContainer } from './AvatarImageBodyPartContainer';
 import { AvatarStructure } from './AvatarStructure';
@@ -21,7 +21,6 @@ export type AvatarFigureShare = { count: number };
 // The atlas drawing path (cells, kept frames, figure shares) is ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatarAtlasOwner
 {
-    private static CHANNELS_EQUAL: string = 'CHANNELS_EQUAL';
     private static CHANNELS_UNIQUE: string = 'CHANNELS_UNIQUE';
     private static CHANNELS_RED: string = 'CHANNELS_RED';
     private static CHANNELS_GREEN: string = 'CHANNELS_GREEN';
@@ -963,58 +962,6 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         return this.buildAvatarContainer(avatarCanvas, setType);
     }
 
-    // TODO this needs to be added still
-    public applyPalette(texture: RenderTexture, reds: number[] = [], greens: number[] = [], blues: number[] = []): RenderTexture
-    {
-        const textureCanvas = TextureUtils.generateCanvas(texture);
-        const textureCtx = textureCanvas.getContext('2d');
-        const textureImageData = textureCtx.getImageData(0, 0, textureCanvas.width, textureCanvas.height);
-        const pixelData = textureImageData.data;
-
-        for(let pixelIndex = 0; pixelIndex < pixelData.length; pixelIndex += 4)
-        {
-            if(reds.length == 256)
-            {
-                let paletteColor = reds[pixelData[pixelIndex]];
-                if(paletteColor === undefined) paletteColor = 0;
-
-                pixelData[pixelIndex] = ((paletteColor >> 16) & 0xFF);
-                pixelData[pixelIndex + 1] = ((paletteColor >> 8) & 0xFF);
-                pixelData[pixelIndex + 2] = (paletteColor & 0xFF);
-            }
-
-            if(greens.length == 256)
-            {
-                let paletteColor = greens[pixelData[pixelIndex + 1]];
-                if(paletteColor === undefined) paletteColor = 0;
-
-                pixelData[pixelIndex] = ((paletteColor >> 16) & 0xFF);
-                pixelData[pixelIndex + 1] = ((paletteColor >> 8) & 0xFF);
-                pixelData[pixelIndex + 2] = (paletteColor & 0xFF);
-            }
-            if(blues.length == 256)
-            {
-                let paletteColor = blues[pixelData[pixelIndex + 2]];
-                if(paletteColor === undefined) paletteColor = 0;
-
-                pixelData[pixelIndex] = ((paletteColor >> 16) & 0xFF);
-                pixelData[pixelIndex + 1] = ((paletteColor >> 8) & 0xFF);
-                pixelData[pixelIndex + 2] = (paletteColor & 0xFF);
-            }
-        }
-
-        textureCtx.putImageData(textureImageData, 0, 0);
-
-        const newTexture = new Sprite(Texture.from(textureCanvas, true));
-
-        TextureUtils.writeToTexture(newTexture, texture, true);
-
-        newTexture.destroy({ texture: true, textureSource: true });
-
-        return texture;
-    }
-
-
     public getAsset(name: string): IGraphicAsset
     {
         return this._assets.getAsset(name);
@@ -1083,7 +1030,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                         {
                             if(actionParameter === AvatarAction.POSTURE_LAY)
                             {
-                                if(this._mainDirection == 0)
+                                if(this._mainDirection === 0)
                                 {
                                     this.setDirection(AvatarSetType.FULL, 4);
                                 }
@@ -1261,7 +1208,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
             if(effectChanged) this._cache.disposeInactiveActions(0);
 
-            if(this._lastActionsString != this._currentActionsString)
+            if(this._lastActionsString !== this._currentActionsString)
             {
                 hasChanges = true;
 

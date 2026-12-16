@@ -12,7 +12,7 @@ export class RoomSessionVoteEvent extends RoomSessionEvent
     private _SafeStr_7651: string[];
     private _SafeStr_7654: number = 0;
 
-    constructor(type: string, session: IRoomSession, question: string, choices: string[], results: string[] = null, totalVotes: number = 0)
+    constructor(type: string, session: IRoomSession, question: string, choices: string[], results: string[] | null = null, totalVotes: number = 0)
     {
         super(type, session);
 
@@ -20,11 +20,7 @@ export class RoomSessionVoteEvent extends RoomSessionEvent
         this._SafeStr_7651 = [];
         this._question = question;
         this._choices = choices;
-        this._SafeStr_7651 = results;
-        if(this._SafeStr_7651 == null)
-        {
-            this._SafeStr_7651 = [];
-        }
+        this._SafeStr_7651 = results ?? [];
         this._SafeStr_7654 = totalVotes;
     }
 

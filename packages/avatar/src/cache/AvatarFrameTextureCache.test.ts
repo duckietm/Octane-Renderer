@@ -321,7 +321,7 @@ describe('AvatarImage shared output integration', () =>
         expect(build).not.toHaveBeenCalled();
         expect(acquire).not.toHaveBeenCalled();
         expect(rendering.passes).toBe(4);
-        expect(Array.from((cache as any)._frames.values()).map((frame: any) => frame.references).sort()).toEqual([0, 0, 0, 1]);
+        expect(Array.from((cache as any)._frames.values()).map((frame: any) => frame.references).sort((a, b) => a - b)).toEqual([0, 0, 0, 1]);
         avatar.dispose();
         cache.dispose();
     });

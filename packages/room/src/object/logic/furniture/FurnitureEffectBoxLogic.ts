@@ -4,8 +4,6 @@ import { FurnitureLogic } from './FurnitureLogic';
 
 export class FurnitureEffectBoxLogic extends FurnitureLogic
 {
-    private _timer: any;
-
     public getEventTypes(): string[]
     {
         const types = [RoomObjectWidgetRequestEvent.EFFECTBOX_OPEN_DIALOG];

@@ -1,7 +1,7 @@
 import { FurnitureType, IEventDispatcher, IFurnitureData, IGraphicAssetCollection, IPetColorResult, IRoomContentListener, IRoomContentLoader, IRoomObject, RoomObjectCategory, RoomObjectUserType, RoomObjectVariable, RoomObjectVisualizationType } from '@octane/api';
 import { GetAssetManager } from '@octane/assets';
 import { GetConfiguration } from '@octane/configuration';
-import { GetEventDispatcher, RoomContentLoadedEvent } from '@octane/events';
+import { GetEventDispatcher, OctaneEventType, RoomContentLoadedEvent } from '@octane/events';
 import { GetSessionDataManager } from '@octane/session';
 import { OctaneLogger } from '@octane/utils';
 import { Texture } from 'pixi.js';
@@ -48,7 +48,6 @@ export class RoomContentLoader implements IRoomContentLoader
     private _pets: { [index: string]: number } = {};
     private _petColors: Map<number, Map<number, IPetColorResult>> = new Map();
     private _objectAliases: Map<string, string> = new Map();
-    private _objectOriginalNames: Map<string, string> = new Map();
 
     private _pendingContentTypes: string[] = [];
     private _mandatoryLoad: Promise<void> = null;
@@ -74,6 +73,9 @@ export class RoomContentLoader implements IRoomContentLoader
         {
             this.processFurnitureData(GetSessionDataManager().getAllFurnitureData());
             this._furnitureDataProcessed = true;
+
+            // A furnidata reload while the client runs adds or renames types; read them in as well.
+            GetEventDispatcher().addEventListener(OctaneEventType.FURNITURE_DATA_RELOADED, () => this.processFurnitureData(GetSessionDataManager().getAllFurnitureData()));
         }
 
         if(this._landscapeLoad === null) this._landscapeLoad = this.loadLibraries([ RoomContentLoader.LANDSCAPE ]);
@@ -163,6 +165,12 @@ export class RoomContentLoader implements IRoomContentLoader
                 this._furniRevisions.set(name, revision);
             }
         }
+    }
+
+    /** The floor furni type id of a furnidata class name (with its "*colour" suffix), or -1 when unknown. */
+    public getFurnitureFloorTypeIdForName(name: string): number
+    {
+        return this._activeObjectTypeIds.get(name) ?? -1;
     }
 
     public getFurnitureFloorNameForTypeId(typeId: number): string
@@ -502,16 +510,6 @@ export class RoomContentLoader implements IRoomContentLoader
     public setAssetAliasName(name: string, originalName: string): void
     {
         this._objectAliases.set(name, originalName);
-        this._objectOriginalNames.set(originalName, name);
-    }
-
-    private getAssetOriginalName(name: string): string
-    {
-        const existing = this._objectOriginalNames.get(name);
-
-        if(!existing) return name;
-
-        return existing;
     }
 
     public getAssetUrls(type: string, param: string = null, icon: boolean = false): string[]

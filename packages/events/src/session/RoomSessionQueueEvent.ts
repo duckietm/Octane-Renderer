@@ -13,7 +13,6 @@ export class RoomSessionQueueEvent extends RoomSessionEvent
     private _target: number;
     private _queues: Map<string, number>;
     private _isActive: boolean;
-    private _activeQueue: string;
 
     constructor(session: IRoomSession, name: string, target: number, isActive: boolean = false)
     {
@@ -45,7 +44,7 @@ export class RoomSessionQueueEvent extends RoomSessionEvent
         return Array.from(this._queues.keys());
     }
 
-    public getQueueSize(queueType: string): number
+    public getQueueSize(queueType: string): number | undefined
     {
         return this._queues.get(queueType);
     }

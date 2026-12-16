@@ -14,11 +14,44 @@ export class UserDataManager implements IUserDataManager
     private _userBadges: Map<number, string[]> = new Map();
     private _roomUserListSnapshot: ReadonlyArray<IRoomUserData> | null = null;
 
+    private _batchDepth: number = 0;
+    private _batchChanged: boolean = false;
+
     private invalidateRoomUserListSnapshot(): void
     {
         this._roomUserListSnapshot = null;
 
+        // Inside a batch the listeners hear of it once, after the last change: mid-batch a refreshed user is missing.
+        if(this._batchDepth > 0)
+        {
+            this._batchChanged = true;
+
+            return;
+        }
+
         GetEventDispatcher().dispatchEvent(new OctaneEvent(OctaneEventType.ROOM_USER_LIST_UPDATED));
+    }
+
+    /** Runs several updates and sends ROOM_USER_LIST_UPDATED once, after the last of them (if anything changed). */
+    public batchUpdates(run: () => void): void
+    {
+        this._batchDepth++;
+
+        try
+        {
+            run();
+        }
+        finally
+        {
+            this._batchDepth--;
+
+            if((this._batchDepth === 0) && this._batchChanged)
+            {
+                this._batchChanged = false;
+
+                GetEventDispatcher().dispatchEvent(new OctaneEvent(OctaneEventType.ROOM_USER_LIST_UPDATED));
+            }
+        }
     }
 
     /** Forgets every unit of the room: the session moves on to another room. */
@@ -97,32 +130,35 @@ export class UserDataManager implements IUserDataManager
     {
         if(!data) return;
 
-        // A refresh of the same user keeps the badges a leave would drop.
-        const sameSlot = this.getUserDataByIndex(data.roomIndex);
-        const keptBadges = (sameSlot && (sameSlot.type === data.type) && (sameSlot.webID === data.webID)) ? this._userBadges.get(data.webID) : undefined;
-
-        this.removeUserData(data.roomIndex);
-
-        if(keptBadges) this._userBadges.set(data.webID, keptBadges);
-
-        let existingType = this._userDataByType.get(data.type);
-
-        if(!existingType)
+        this.batchUpdates(() =>
         {
-            existingType = new Map();
+            // A refresh of the same user keeps the badges a leave would drop.
+            const sameSlot = this.getUserDataByIndex(data.roomIndex);
+            const keptBadges = (sameSlot && (sameSlot.type === data.type) && (sameSlot.webID === data.webID)) ? this._userBadges.get(data.webID) : undefined;
 
-            this._userDataByType.set(data.type, existingType);
-        }
+            this.removeUserData(data.roomIndex);
 
-        const previous = existingType.get(data.webID);
+            if(keptBadges) this._userBadges.set(data.webID, keptBadges);
 
-        if(previous && (previous.roomIndex !== data.roomIndex)) this._userDataByRoomIndex.delete(previous.roomIndex);
+            let existingType = this._userDataByType.get(data.type);
 
-        existingType.set(data.webID, data);
+            if(!existingType)
+            {
+                existingType = new Map();
 
-        this._userDataByRoomIndex.set(data.roomIndex, data);
+                this._userDataByType.set(data.type, existingType);
+            }
 
-        this.invalidateRoomUserListSnapshot();
+            const previous = existingType.get(data.webID);
+
+            if(previous && (previous.roomIndex !== data.roomIndex)) this._userDataByRoomIndex.delete(previous.roomIndex);
+
+            existingType.set(data.webID, data);
+
+            this._userDataByRoomIndex.set(data.roomIndex, data);
+
+            this.invalidateRoomUserListSnapshot();
+        });
     }
 
     public removeUserData(roomIndex: number): void
@@ -189,6 +225,20 @@ export class UserDataManager implements IUserDataManager
         if(!userData) return;
 
         userData.custom = custom;
+
+        this.invalidateRoomUserListSnapshot();
+    }
+
+    /** The group a user in the room shows as favourite: the room user list is told, like every other change of a user. */
+    public updateFavoriteGroup(roomIndex: number, groupId: number, groupName: string, groupStatus: number): void
+    {
+        const userData = this.getUserDataByIndex(roomIndex);
+
+        if(!userData) return;
+
+        userData.groupId = groupId;
+        userData.groupName = groupName;
+        userData.groupStatus = groupStatus;
 
         this.invalidateRoomUserListSnapshot();
     }

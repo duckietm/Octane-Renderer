@@ -17,7 +17,7 @@ const fixture = () =>
     Object.assign(engine, {
         _roomManager: rooms,
         _roomObjectEventHandler: { setGameInputHandler: vi.fn() },
-        _roomInstanceDatas: new Map(), _roomDatas: new Map(), _areaHideHoleCounts: new Map(),
+        _roomInstanceDatas: new Map(), _roomDatas: new Map(), _staleTileObjectMaps: new Set(), _areaHideHoleCounts: new Map(),
         _roomsWithInitializedObjects: new Set(), _initializedRooms: new Set(),
         _badgeListenerObjects: new Map(), _badgeImageReadyCallback: null,
         _imageCallbacks: new Map(), _thumbnailCallbacks: new Map(),

@@ -2,6 +2,7 @@ import { IAdvancedMap, IMusicController, IOctaneEvent, ISoundManager, ISoundVolu
 import { GetConfiguration } from '@octane/configuration';
 import { GetEventDispatcher, OctaneEvent, OctaneEventType, OctaneSettingsEvent, OctaneSoundEvent, RoomEngineEvent, RoomEngineObjectEvent, RoomEngineObjectPlaySoundEvent, RoomEngineSamplePlaybackEvent } from '@octane/events';
 import { AdvancedMap, OctaneLogger } from '@octane/utils';
+import { isPreviewRoomEvent } from './PreviewRoomEvent';
 import { MusicController } from './music/MusicController';
 import { ROOM_OBJECT_SOUND_REPEAT_MS, clampPlaybackRate, getRoomObjectSoundUrl } from './RoomObjectSounds';
 import { SoundboardChannel } from './SoundboardChannel';
@@ -25,7 +26,7 @@ export class SoundManager implements ISoundManager
     private _musicController: IMusicController = new MusicController();
     private _soundboardChannel = new SoundboardChannel();
     private _soundboardPreviewChannel = new SoundboardChannel(undefined, 1);
-    private _eventCallback: (event: IOctaneEvent) => void = null;
+    private _eventCallback: ((event: IOctaneEvent) => void) | null = null;
 
     public async init(): Promise<void>
     {
@@ -70,7 +71,7 @@ export class SoundManager implements ISoundManager
         // a later init threw.
         this._internalSamples.reset();
         this._furniSamples.reset();
-        this._roomObjectSounds.forEach(sample => sample.pause());
+        for(const sample of this._roomObjectSounds.values()) sample.pause();
         this._roomObjectSounds.clear();
         this._roomObjectSoundPlayedAt.clear();
         this.stopSoundboard();
@@ -79,6 +80,10 @@ export class SoundManager implements ISoundManager
 
     private onEvent(event: IOctaneEvent)
     {
+        // A preview (shop, inventory, avatar editor) is a room of its own: its furni played their samples, and its
+        // object ids and disposal stopped the real room's sounds and soundboard.
+        if(isPreviewRoomEvent(event)) return;
+
         switch(event.type)
         {
             case RoomEngineSamplePlaybackEvent.PLAY_SAMPLE: {
@@ -268,22 +273,6 @@ export class SoundManager implements ISoundManager
         this.playSample(sample, this._volumeSystem);
     }
 
-    private stopInternalSample(code: string): void
-    {
-        const sample = this._internalSamples.getValue(code);
-
-        if(!sample) return;
-
-        try
-        {
-            sample.pause();
-        }
-        catch (e)
-        {
-            OctaneLogger.error(e);
-        }
-    }
-
     private stopAllFurniSamples(): void
     {
         for(const objectId of [ ...this._furniPlaying.keys() ]) this.stopFurniSample(objectId);
@@ -307,14 +296,6 @@ export class SoundManager implements ISoundManager
         {
             OctaneLogger.error(e);
         }
-    }
-
-    private updateInternalSamplesVolume(volume: number): void
-    {
-        this._internalSamples.getValues().forEach((sample: HTMLAudioElement) =>
-        {
-            sample.volume = volume;
-        });
     }
 
     private updateFurniSamplesVolume(volume: number): void

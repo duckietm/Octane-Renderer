@@ -2,12 +2,10 @@ import { TraxChannelItem } from './TraxChannelItem';
 
 export class TraxChannel
 {
-    private _id: number;
     private _items: TraxChannelItem[];
 
     constructor(id: number)
     {
-        this._id = id;
         this._items = [];
     }
 

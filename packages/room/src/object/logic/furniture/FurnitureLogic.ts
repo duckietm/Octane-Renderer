@@ -423,7 +423,9 @@ export class FurnitureLogic extends MovingObjectLogic
             {
                 if(this._storedRotateMessage)
                 {
-                    super.processUpdateMessage(this._storedRotateMessage);
+                    // Only the turn is replayed: the furni may have been moved during the first half of the bounce, and
+                    // replaying the stored location put it back on the tile it had left.
+                    if(this.object && this._storedRotateMessage.direction) this.object.setDirection(this._storedRotateMessage.direction);
 
                     this._storedRotateMessage = null;
                 }

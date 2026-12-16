@@ -8,7 +8,7 @@ import { MusicPriorities } from './MusicPriorities';
 export class JukeboxPlaylistController implements IPlaylistController
 {
     private _isPlaying = false;
-    private _entries: ISongInfo[];
+    private _entries: ISongInfo[] = [];
     private _currentSongId: number = -1;
     private _missingSongInfo: Set<number> = new Set();
     private _playPosition: number = -1;
@@ -28,7 +28,7 @@ export class JukeboxPlaylistController implements IPlaylistController
             new JukeboxPlayListFullMessageEvent(this.onJukeboxPlayListFullMessageEvent.bind(this))
         ];
 
-        this._messageEvents.forEach(event => GetCommunication().registerMessageEvent(event));
+        for(const event of this._messageEvents) GetCommunication().registerMessageEvent(event);
 
         GetEventDispatcher().addEventListener(SongInfoReceivedEvent.SIR_TRAX_SONG_INFO_RECEIVED, this.onSongInfoReceivedEvent);
     }
@@ -41,7 +41,7 @@ export class JukeboxPlaylistController implements IPlaylistController
 
         GetEventDispatcher().removeEventListener(SongInfoReceivedEvent.SIR_TRAX_SONG_INFO_RECEIVED, this.onSongInfoReceivedEvent);
 
-        this._messageEvents.forEach(event => GetCommunication().removeMessageEvent(event));
+        for(const event of this._messageEvents) GetCommunication().removeMessageEvent(event);
 
         this._disposed = true;
     }
@@ -97,11 +97,11 @@ export class JukeboxPlaylistController implements IPlaylistController
         GetEventDispatcher().dispatchEvent(new PlayListStatusEvent(PlayListStatusEvent.PLUE_PLAY_LIST_UPDATED));
     }
 
-    private createDiskEntry(songInfo: ISongInfo, songId: number, diskId: number): SongDataEntry
+    private createDiskEntry(songInfo: ISongInfo | undefined, songId: number, diskId: number): SongDataEntry
     {
         const entry = songInfo
             ? new SongDataEntry(songInfo.id, songInfo.length, songInfo.name, songInfo.creator, songInfo.songData)
-            : new SongDataEntry(songId, -1, null, null, null);
+            : new SongDataEntry(songId, -1, '', '', '');
 
         entry.diskId = diskId;
 
@@ -140,7 +140,7 @@ export class JukeboxPlaylistController implements IPlaylistController
         this._isPlaying = false;
     }
 
-    public getEntry(index: number): ISongInfo
+    public getEntry(index: number): ISongInfo | null
     {
         if((index < 0) || (index >= this._entries.length)) return null;
 

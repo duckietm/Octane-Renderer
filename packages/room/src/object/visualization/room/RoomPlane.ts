@@ -87,8 +87,6 @@ export class RoomPlane implements IRoomPlane
     private _bitmapMasks: RoomPlaneBitmapMask[] = [];
     private _rectangleMasks: RoomPlaneRectangleMask[] = [];
     private _maskChanged: boolean = false;
-    private _bitmapMasksOld: RoomPlaneBitmapMask[] = [];
-    private _rectangleMasksOld: RoomPlaneRectangleMask[] = [];
 
     private _planeSprite: TilingSprite = null;
     private _planeTexture: Texture = null;
@@ -626,7 +624,6 @@ export class RoomPlane implements IRoomPlane
                     }
 
                     const renderMaxX = Math.trunc(this._textureMaxX * Math.abs((screenOrigin.x - screenWidthPoint.x)));
-                    const renderMaxY = Math.trunc(this._textureMaxY * Math.abs((screenOrigin.y - screenDepthPoint.y)));
                     const renderOffsetX = Math.trunc(this._textureOffsetX * Math.abs((screenOrigin.x - screenWidthPoint.x)));
                     const renderOffsetY = Math.trunc(this._textureOffsetY * Math.abs((screenOrigin.y - screenDepthPoint.y)));
 

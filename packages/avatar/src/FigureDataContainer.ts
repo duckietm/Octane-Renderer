@@ -27,7 +27,6 @@
     private _colors: Map<string, number[]>;
     private _gender: string = 'M';
     private _isDisposed: boolean;
-    private _avatarEffectType: number = -1;
 
     public loadAvatarData(figure: string, gender: string): void
     {

@@ -42,13 +42,14 @@ export class LocalizationManager implements ILocalizationManager
     private _overrideDefinitions: Map<string, string> = new Map();
     private _parameters: Map<string, Map<string, string>> = new Map();
     private _badgePointLimits: Map<string, number> = new Map();
+    private _badgePointLimitsRegistered = false;
     private _romanNumerals: string[] = [ 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX' ];
 
     public async init(): Promise<void>
     {
         try
         {
-            const urls = GetConfiguration().getValue<string[]>('external.texts.url').slice();
+            const urls = (GetConfiguration().getValue<string[]>('external.texts.url') ?? []).slice();
 
             if(!urls || !urls.length) throw new Error('Missing "external.texts.url" in config — add the localization URL to your ui-config.json');
 
@@ -64,7 +65,7 @@ export class LocalizationManager implements ILocalizationManager
                 }
                 catch (err)
                 {
-                    throw new Error(`Could not load localization file "${ url }" — check "external.texts.url" in ui-config.json (${ err?.message || err })`);
+                    throw new Error(`Could not load localization file "${ url }" — check "external.texts.url" in ui-config.json (${ err instanceof Error ? err.message : String(err) })`);
                 }
             }));
 
@@ -74,12 +75,17 @@ export class LocalizationManager implements ILocalizationManager
 
             for(const data of documents) this.parseLocalization(data);
 
-            GetCommunication().registerMessageEvent(new BadgePointLimitsEvent(this.onBadgePointLimitsEvent.bind(this)));
+            // Once: a second load (a language switch) used to add another listener each time.
+            if(!this._badgePointLimitsRegistered)
+            {
+                GetCommunication().registerMessageEvent(new BadgePointLimitsEvent(this.onBadgePointLimitsEvent.bind(this)));
+                this._badgePointLimitsRegistered = true;
+            }
         }
 
         catch (err)
         {
-            throw new Error(err.message || String(err));
+            throw new Error(err instanceof Error ? err.message : String(err));
         }
     }
 
@@ -148,7 +154,8 @@ export class LocalizationManager implements ILocalizationManager
 
     public getBadgePointLimit(badge: string): number
     {
-        return (this._badgePointLimits.get(badge) || -1);
+        // A limit of 0 (the first level) is a real limit, not an unknown badge.
+        return (this._badgePointLimits.get(badge) ?? -1);
     }
 
     public setBadgePointLimit(badge: string, point: number): void
@@ -182,7 +189,7 @@ export class LocalizationManager implements ILocalizationManager
 
     private resolveValue(key: string, doParams: boolean, placeholder: boolean): string
     {
-        if(!key || !key.length) return null;
+        if(!key || !key.length) return '';
 
         const keys = key.match(/\$\{.[^}]*\}/g);
 
@@ -281,7 +288,6 @@ export class LocalizationManager implements ILocalizationManager
 
             let indexKey = -1;
             const replacementAsNumber = Number.parseInt(replacement);
-            let replace = false;
 
             switch(replacementAsNumber)
             {
@@ -294,12 +300,11 @@ export class LocalizationManager implements ILocalizationManager
                 default:
                 case 2:
                     indexKey = 3;
-                    replace = true;
                     break;
             }
 
 
-            if(indexKey == -1 || typeof result[indexKey] == 'undefined')
+            if(indexKey === -1 || typeof result[indexKey] === 'undefined')
             {
                 return replacedValue;
             }
@@ -340,7 +345,6 @@ export class LocalizationManager implements ILocalizationManager
                     const replacementAsNumber = parseInt(replacement);
 
                     let indexKey = -1;
-                    let replace = false;
 
                     switch(replacementAsNumber)
                     {
@@ -353,7 +357,6 @@ export class LocalizationManager implements ILocalizationManager
                         case 2:
                         default:
                             indexKey = 3;
-                            replace = true;
                             break;
                     }
 
@@ -437,7 +440,7 @@ export class LocalizationManager implements ILocalizationManager
         for(const entry of keys)
         {
             const item = this.getValue(entry);
-            if(item != entry) return item;
+            if(item !== entry) return item;
         }
 
         return '';

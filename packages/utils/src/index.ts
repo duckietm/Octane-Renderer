@@ -1,5 +1,4 @@
 export * from './AdvancedMap';
-export * from './ArrayBufferToBase64';
 export * from './BinaryReader';
 export * from './BinaryWriter';
 export * from './BootPrefetch';
@@ -27,7 +26,6 @@ export * from './OctaneLogger';
 export * from './OctaneVersion';
 export * from './Node3D';
 export * from './NumberBank';
-export * from './PointMath';
 export * from './RegionHitMap';
 export * from './RoomId';
 export * from './TextureContentVersion';

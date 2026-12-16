@@ -62,12 +62,6 @@ export class ExtendedForumData extends ForumData
         return (this._readPermissionError.length === 0);
     }
 
-    /** @deprecated Old name of canRead (true when reading is allowed). */
-    public get hasReadPermissionError(): boolean
-    {
-        return this.canRead;
-    }
-
     public get canReport(): boolean
     {
         return true;
@@ -79,22 +73,10 @@ export class ExtendedForumData extends ForumData
         return (this._postMessagePermissionError.length === 0);
     }
 
-    /** @deprecated Old name of canPostMessage (true when posting is allowed). */
-    public get hasPostMessagePermissionError(): boolean
-    {
-        return this.canPostMessage;
-    }
-
     /** AIR canPostThread: no post thread permission error. */
     public get canPostThread(): boolean
     {
         return (this._postThreadPermissionError.length === 0);
-    }
-
-    /** @deprecated Old name of canPostThread (true when starting a thread is allowed). */
-    public get hasPostThreadPermissionError(): boolean
-    {
-        return this.canPostThread;
     }
 
     /** AIR canModerate: no moderate permission error. */
@@ -103,24 +85,12 @@ export class ExtendedForumData extends ForumData
         return (this._moderatePermissionError.length === 0);
     }
 
-    /** @deprecated Old name of canModerate (true when moderating is allowed). */
-    public get hasModeratePermissionError(): boolean
-    {
-        return this.canModerate;
-    }
-
     public get canChangeSettings(): boolean
     {
         return this._canChangeSettings;
     }
 
     public get isStaff(): boolean
-    {
-        return this._isStaff;
-    }
-
-    /** @deprecated Misspelt old name of isStaff. */
-    public get isStaf(): boolean
     {
         return this._isStaff;
     }

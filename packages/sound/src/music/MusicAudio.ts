@@ -40,8 +40,8 @@ const UNLOCK_EVENTS = [ 'pointerdown', 'touchend', 'click', 'keydown' ];
  */
 export class WebAudioMusicAudio implements MusicAudio
 {
-    private _context: AudioContext = null;
-    private _master: GainNode = null;
+    private _context: AudioContext | null = null;
+    private _master: GainNode | null = null;
     private _volume: number = 1;
     private _voices: Set<AudioBufferSourceNode> = new Set();
 
@@ -70,7 +70,7 @@ export class WebAudioMusicAudio implements MusicAudio
     {
         this._volume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 1));
 
-        if(this._master) this._master.gain.setValueAtTime(this._volume, this._context.currentTime);
+        if(this._master && this._context) this._master.gain.setValueAtTime(this._volume, this._context.currentTime);
     }
 
     public getVolume(): number
@@ -127,7 +127,7 @@ export class WebAudioMusicAudio implements MusicAudio
     private createSample(buffer: AudioBuffer): MusicSample
     {
         const voices: Set<AudioBufferSourceNode> = new Set();
-        let decoded = buffer;
+        let decoded: AudioBuffer | null = buffer;
 
         return {
             duration: buffer.duration,
@@ -138,7 +138,7 @@ export class WebAudioMusicAudio implements MusicAudio
                 const voice = this.context.createBufferSource();
 
                 voice.buffer = decoded;
-                voice.connect(this._master);
+                if(this._master) voice.connect(this._master);
                 voice.onended = () =>
                 {
                     voices.delete(voice);

@@ -1,11 +1,9 @@
 export class ActivePartSet
 {
-    private _id: string;
     private _parts: string[];
 
     constructor(data: any)
     {
-        this._id = data.id;
         this._parts = [];
 
         if(data.activeParts && (data.activeParts.length > 0))

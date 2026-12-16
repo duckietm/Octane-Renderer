@@ -6,18 +6,14 @@ export class AssetAliasCollection
 {
     private _assets: IAssetManager;
     private _aliases: Map<string, AssetAlias>;
-    private _avatarRenderManager: AvatarRenderManager;
-    private _missingAssetNames: string[];
     private _processedCollections: WeakSet<object> = new WeakSet();
     // Bumped whenever an alias is added, so a cached name resolution can tell it may be out of date.
     private _aliasRevision: number = 0;
 
     constructor(avatarRenderManager: AvatarRenderManager, assets: IAssetManager)
     {
-        this._avatarRenderManager = avatarRenderManager;
         this._aliases = new Map();
         this._assets = assets;
-        this._missingAssetNames = [];
     }
 
     public dispose(): void

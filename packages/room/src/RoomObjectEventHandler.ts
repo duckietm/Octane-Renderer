@@ -21,7 +21,6 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     private _selectedAvatarId: number = -1;
     private _selectedObjectId: number = -1;
     private _selectedObjectCategory: number = -2;
-    private _whereYouClickIsWhereYouGo: boolean = true;
     private _objectPlacementSource: string = null;
     private _pendingAvatarLookTimeout: ReturnType<typeof setTimeout> = null;
 
@@ -1982,7 +1981,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                 {
                     let direction = 0;
 
-                    if(operation == RoomObjectOperationType.OBJECT_ROTATE_NEGATIVE)
+                    if(operation === RoomObjectOperationType.OBJECT_ROTATE_NEGATIVE)
                     {
                         direction = this.getValidRoomObjectDirection(roomObject, false);
                     }
@@ -2108,7 +2107,6 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                         const angle = ((roomObject.getDirection().x) % 360);
                         const location = roomObject.getLocation();
                         const direction = (angle / 45);
-                        const race = parseInt(roomObject.model.getValue<string>(RoomObjectVariable.RACE));
                         const roomSession = GetRoomSessionManager().getSession(roomId);
 
                         if(roomSession)
@@ -2338,13 +2336,12 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
         const object = this._roomEngine.getRoomObject(roomId, this._selectedObjectId, this._selectedObjectCategory);
 
-        if(object && object.logic)
-        {
-            object.logic.processUpdateMessage(new ObjectSelectedMessage(false));
+        if(object && object.logic) object.logic.processUpdateMessage(new ObjectSelectedMessage(false));
 
-            this._selectedObjectId = -1;
-            this._selectedObjectCategory = RoomObjectCategory.MINIMUM;
-        }
+        // Cleared even when the object is gone (picked up, removed, room left): a stale id kept a furni that came
+        // back with that id from ever being selected again.
+        this._selectedObjectId = -1;
+        this._selectedObjectCategory = RoomObjectCategory.MINIMUM;
     }
 
     public setSelectedAvatar(roomId: number, objectId: number, select: boolean): void
@@ -2530,7 +2527,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
     private updateSelectedObjectData(roomId: number, id: number, category: number, location: IVector3D, direction: IVector3D, operation: string, typeId: number = 0, instanceData: string = null, stuffData: IObjectData = null, state: number = -1, frameNumber: number = -1, posture: string = null): void
     {
-        if(!this._roomEngine) return null;
+        if(!this._roomEngine) return;
 
         const selectedData = new SelectedRoomObjectData(id, category, operation, location, direction, typeId, instanceData, stuffData, state, frameNumber, posture);
 

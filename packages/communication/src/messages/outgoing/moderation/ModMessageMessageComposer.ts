@@ -12,7 +12,7 @@ export class ModMessageMessageComposer implements IMessageComposer<any>
         this._data.push('');
         this._data.push('');
         this._data.push(categoryId);
-        if(issueId != ModBanMessageComposer.NO_ISSUE_ID)
+        if(issueId !== ModBanMessageComposer.NO_ISSUE_ID)
         {
             this._data.push(issueId);
         }

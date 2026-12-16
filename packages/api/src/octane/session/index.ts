@@ -1,7 +1,6 @@
 export * from './BreedingPetInfo';
 export * from './FurnitureType';
 export * from './IFurnitureData';
-export * from './IFurnitureDataListener';
 export * from './IGroupInformationManager';
 export * from './IBlockedUsersManager';
 export * from './IIgnoredUsersManager';
@@ -9,7 +8,6 @@ export * from './IPetCustomPart';
 export * from './IPollChoice';
 export * from './IPollQuestion';
 export * from './IProductData';
-export * from './IProductDataListener';
 export * from './IQuestion';
 export * from './IRoomHandlerListener';
 export * from './IRoomModerationSettings';

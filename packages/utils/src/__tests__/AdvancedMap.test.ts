@@ -63,14 +63,22 @@ describe('AdvancedMap', () =>
 
     describe('unshift', () =>
     {
-        it('should return false due to bug in implementation', () =>
+        it('puts a new key first', () =>
         {
-            // Note: unshift has a bug - it checks `!== null` instead of `!== undefined`
-            // Map.get() returns undefined for missing keys, so condition always fails
-            // This test documents the current broken behavior
-            const result = map.unshift('first', 0);
-            expect(result).toBe(false);
-            expect(map.length).toBe(0);
+            map.add('second', 2);
+
+            expect(map.unshift('first', 1)).toBe(true);
+            expect(map.length).toBe(2);
+            expect(map.getWithIndex(0)).toBe(1);
+            expect(map.getKey(0)).toBe('first');
+        });
+
+        it('refuses a key it already holds', () =>
+        {
+            map.add('first', 1);
+
+            expect(map.unshift('first', 5)).toBe(false);
+            expect(map.length).toBe(1);
         });
     });
 

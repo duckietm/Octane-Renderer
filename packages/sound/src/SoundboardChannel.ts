@@ -28,7 +28,7 @@ export class SoundboardChannel
 
         const group = options.group?.trim() ?? '';
 
-        if(group) this._voices.filter(voice => voice.group === group).forEach(voice => this.release(voice));
+        if(group) for(const voice of this._voices.filter(candidate => candidate.group === group)) this.release(voice);
 
         while(this._voices.length >= this._maxVoices) this.release(this._voices[0]);
 
@@ -63,7 +63,7 @@ export class SoundboardChannel
 
     public stop(): void
     {
-        [...this._voices].forEach(voice => this.release(voice));
+        for(const voice of [...this._voices]) this.release(voice);
     }
 
     private release(voice: SoundboardVoice): void
@@ -105,7 +105,7 @@ export class SoundboardChannel
 
     private static clampGain(gain: number | undefined): number
     {
-        return Math.max(0, Math.min(1, Number.isFinite(gain) ? gain : 1));
+        return Math.max(0, Math.min(1, ((typeof gain === 'number') && Number.isFinite(gain)) ? gain : 1));
     }
 
     private static isSafeUrl(url: string): boolean

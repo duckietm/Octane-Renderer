@@ -5,7 +5,6 @@ export * from './GetRoomManager';
 export * from './GetRoomMessageHandler';
 export * from './GetRoomObjectLogicFactory';
 export * from './GetRoomObjectVisualizationFactory';
-export * from './GetRoomPreviewerInstance';
 export * from './ImageResult';
 export * from './messages';
 export * from './object';

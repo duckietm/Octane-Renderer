@@ -3,7 +3,6 @@ import { FurnitureAnimatedVisualization } from './FurnitureAnimatedVisualization
 
 export class FurniturePartyBeamerVisualization extends FurnitureAnimatedVisualization
 {
-    private static UPDATE_INTERVAL: number = 2;
     private static AREA_DIAMETER_SMALL: number = 15;
     private static AREA_DIAMETER_LARGE: number = 31;
     private static ANIM_SPEED_FAST: number = 2;
@@ -49,7 +48,7 @@ export class FurniturePartyBeamerVisualization extends FurnitureAnimatedVisualiz
 
         let stepScale = 1;
 
-        if(scale == 32)
+        if(scale === 32)
         {
             diameter = FurniturePartyBeamerVisualization.AREA_DIAMETER_SMALL;
             stepScale = 0.5;
@@ -94,7 +93,7 @@ export class FurniturePartyBeamerVisualization extends FurnitureAnimatedVisualiz
 
         this._animPhaseIndex[layerId] = animationPhase;
 
-        if(Math.trunc(offsetY) == 0) this._animFactorIndex[layerId] = this.getRandomAmplitudeFactor();
+        if(Math.trunc(offsetY) === 0) this._animFactorIndex[layerId] = this.getRandomAmplitudeFactor();
 
         return new Point(animationPhase, offsetY);
     }
@@ -133,7 +132,7 @@ export class FurniturePartyBeamerVisualization extends FurnitureAnimatedVisualiz
     {
         if((layerId === 2) || (layerId === 3))
         {
-            if(this._animOffsetIndex.length == 2)
+            if(this._animOffsetIndex.length === 2)
             {
                 return this._animOffsetIndex[(layerId - 2)].x;
             }
@@ -145,7 +144,7 @@ export class FurniturePartyBeamerVisualization extends FurnitureAnimatedVisualiz
     {
         if((layerId === 2) || (layerId === 3))
         {
-            if(this._animOffsetIndex.length == 2)
+            if(this._animOffsetIndex.length === 2)
             {
                 return this._animOffsetIndex[(layerId - 2)].y;
             }

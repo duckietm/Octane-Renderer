@@ -1,7 +1,7 @@
 import { IRoomObjectController, IRoomObjectModel, IVector3D, RoomObjectVariable } from '@octane/api';
 import { Vector3d } from '@octane/utils';
 import { describe, expect, it } from 'vitest';
-import { ObjectAvatarFlatControlUpdateMessage } from '../../messages';
+import { ObjectAvatarFlatControlUpdateMessage, ObjectAvatarGuideStatusUpdateMessage } from '../../messages';
 import { AvatarLogic } from './AvatarLogic';
 
 const setup = () =>
@@ -39,5 +39,19 @@ describe('AvatarLogic flat control level', () =>
             logic.processUpdateMessage(new ObjectAvatarFlatControlUpdateMessage(sent));
             expect(store.get(RoomObjectVariable.FIGURE_FLAT_CONTROL)).toBe(stored);
         }
+    });
+});
+
+describe('AvatarLogic guide status', () =>
+{
+    it('stores the guide status the visualization draws the marker from', () =>
+    {
+        const { logic, store } = setup();
+
+        logic.processUpdateMessage(new ObjectAvatarGuideStatusUpdateMessage(2));
+        expect(store.get(RoomObjectVariable.FIGURE_GUIDE_STATUS)).toBe(2);
+
+        logic.processUpdateMessage(new ObjectAvatarGuideStatusUpdateMessage(0));
+        expect(store.get(RoomObjectVariable.FIGURE_GUIDE_STATUS)).toBe(0);
     });
 });

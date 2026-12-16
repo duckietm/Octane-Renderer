@@ -4,11 +4,11 @@ import { ISongInfo } from './ISongInfo';
 
 export interface IMusicController
 {
-    getRoomItemPlaylist(priority?: number): IPlaylistController;
+    getRoomItemPlaylist(priority?: number): IPlaylistController | undefined;
     getSongDiskInventorySize(): number;
     getSongDiskInventoryDiskId(index: number): number;
     getSongDiskInventorySongId(index: number): number;
-    getSongInfo(songId: number): ISongInfo;
+    getSongInfo(songId: number): ISongInfo | undefined;
     getSongIdPlayingAtPriority(priority: number): number;
     playSong(songId: number, priority: number, startPos?: number, playLength?: number, fadeInSeconds?: number, fadeOutSeconds?: number): boolean;
     stop(priority: number): void;

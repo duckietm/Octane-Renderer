@@ -5,7 +5,6 @@ export * from './IAvatarImage';
 export * from './IAvatarImageListener';
 export * from './IAvatarRenderManager';
 export * from './IEffectAssetDownloadLibrary';
-export * from './IOutfit';
 export * from './actions';
 export * from './animation';
 export * from './enum';

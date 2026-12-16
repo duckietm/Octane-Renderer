@@ -47,57 +47,61 @@ export class RoomUsersHandler extends BaseHandler
 
         if(users && users.length)
         {
-            for(const user of users)
+            // One list update for the whole roster, not one per user.
+            session.userDataManager.batchUpdates(() =>
             {
-                if(!user) continue;
+                for(const user of users)
+                {
+                    if(!user) continue;
 
-                const userData = new RoomUserData(user.roomIndex);
+                    const userData = new RoomUserData(user.roomIndex);
 
-                userData.name = user.name;
-                userData.custom = user.custom;
-                userData.nickIcon = user.nickIcon;
-                userData.prefixText = user.prefixText;
-                userData.prefixColor = user.prefixColor;
-                userData.prefixIcon = user.prefixIcon;
-                userData.prefixEffect = user.prefixEffect;
-                userData.prefixFont = user.prefixFont;
-                userData.displayOrder = user.displayOrder;
-                userData.background = user.background;
-                userData.stand = user.stand;
-                userData.overlay = user.overlay;
-                userData.cardBackground = user.cardBackground;
-                userData.borderId = user.borderId;
-                userData.avatarDirection = user.avatarDirection;
-                userData.avatarOffsetX = user.avatarOffsetX;
-                userData.avatarOffsetY = user.avatarOffsetY;
-                userData.activityPoints = user.activityPoints;
-                userData.badgesRank = user.badgesRank;
-                userData.figure = user.figure;
-                userData.type = user.userType;
-                userData.webID = user.webID;
-                userData.groupId = user.groupID;
-                userData.groupName = user.groupName;
-                userData.groupStatus = user.groupStatus;
-                userData.sex = user.sex;
-                userData.ownerId = user.ownerId;
-                userData.ownerName = user.ownerName;
-                userData.rarityLevel = user.rarityLevel;
-                userData.hasSaddle = user.hasSaddle;
-                userData.isRiding = user.isRiding;
-                userData.canBreed = user.canBreed;
-                userData.canHarvest = user.canHarvest;
-                userData.canRevive = user.canRevive;
-                userData.hasBreedingPermission = user.hasBreedingPermission;
-                userData.petLevel = user.petLevel;
-                userData.botSkills = user.botSkills;
-                userData.isModerator = user.isModerator;
-                userData.roomEntryMethod = user.roomEntryMethod;
-                userData.roomEntryTeleportId = user.roomEntryTeleportId;
+                    userData.name = user.name;
+                    userData.custom = user.custom;
+                    userData.nickIcon = user.nickIcon;
+                    userData.prefixText = user.prefixText;
+                    userData.prefixColor = user.prefixColor;
+                    userData.prefixIcon = user.prefixIcon;
+                    userData.prefixEffect = user.prefixEffect;
+                    userData.prefixFont = user.prefixFont;
+                    userData.displayOrder = user.displayOrder;
+                    userData.background = user.background;
+                    userData.stand = user.stand;
+                    userData.overlay = user.overlay;
+                    userData.cardBackground = user.cardBackground;
+                    userData.borderId = user.borderId;
+                    userData.avatarDirection = user.avatarDirection;
+                    userData.avatarOffsetX = user.avatarOffsetX;
+                    userData.avatarOffsetY = user.avatarOffsetY;
+                    userData.activityPoints = user.activityPoints;
+                    userData.badgesRank = user.badgesRank;
+                    userData.figure = user.figure;
+                    userData.type = user.userType;
+                    userData.webID = user.webID;
+                    userData.groupId = user.groupID;
+                    userData.groupName = user.groupName;
+                    userData.groupStatus = user.groupStatus;
+                    userData.sex = user.sex;
+                    userData.ownerId = user.ownerId;
+                    userData.ownerName = user.ownerName;
+                    userData.rarityLevel = user.rarityLevel;
+                    userData.hasSaddle = user.hasSaddle;
+                    userData.isRiding = user.isRiding;
+                    userData.canBreed = user.canBreed;
+                    userData.canHarvest = user.canHarvest;
+                    userData.canRevive = user.canRevive;
+                    userData.hasBreedingPermission = user.hasBreedingPermission;
+                    userData.petLevel = user.petLevel;
+                    userData.botSkills = user.botSkills;
+                    userData.isModerator = user.isModerator;
+                    userData.roomEntryMethod = user.roomEntryMethod;
+                    userData.roomEntryTeleportId = user.roomEntryTeleportId;
 
-                if(!session.userDataManager.getUserData(user.roomIndex)) usersToAdd.push(userData);
+                    if(!session.userDataManager.getUserDataByIndex(user.roomIndex)) usersToAdd.push(userData);
 
-                session.userDataManager.updateUserData(userData);
-            }
+                    session.userDataManager.updateUserData(userData);
+                }
+            });
         }
 
         GetEventDispatcher().dispatchEvent(new RoomSessionUserDataUpdateEvent(session, usersToAdd));
@@ -115,13 +119,17 @@ export class RoomUsersHandler extends BaseHandler
 
         if(!parser) return;
 
-        session.userDataManager.updateFigure(parser.unitId, parser.figure, parser.gender, false, false);
-        session.userDataManager.updateMotto(parser.unitId, parser.motto);
-        session.userDataManager.updateCustomization(parser.unitId, parser.nickIcon || '', parser.prefixText || '', parser.prefixColor || '', parser.prefixIcon || '', parser.prefixEffect || '', parser.prefixFont || '', parser.displayOrder || 'icon-prefix-name');
-        session.userDataManager.updateAchievementScore(parser.unitId, parser.achievementScore);
+        // One list update for the whole packet, not one per field.
+        session.userDataManager.batchUpdates(() =>
+        {
+            session.userDataManager.updateFigure(parser.unitId, parser.figure, parser.gender, false, false);
+            session.userDataManager.updateMotto(parser.unitId, parser.motto);
+            session.userDataManager.updateCustomization(parser.unitId, parser.nickIcon || '', parser.prefixText || '', parser.prefixColor || '', parser.prefixIcon || '', parser.prefixEffect || '', parser.prefixFont || '', parser.displayOrder || 'icon-prefix-name');
+            session.userDataManager.updateAchievementScore(parser.unitId, parser.achievementScore);
 
-        session.userDataManager.updateBackground(parser.unitId, parser.backgroundId, parser.standId, parser.overlayId, parser.cardBackgroundId, parser.borderId);
-        session.userDataManager.updateAvatarPose(parser.unitId, parser.avatarDirection, parser.avatarOffsetX, parser.avatarOffsetY);
+            session.userDataManager.updateBackground(parser.unitId, parser.backgroundId, parser.standId, parser.overlayId, parser.cardBackgroundId, parser.borderId);
+            session.userDataManager.updateAvatarPose(parser.unitId, parser.avatarDirection, parser.avatarOffsetX, parser.avatarOffsetY);
+        });
 
         GetEventDispatcher().dispatchEvent(new RoomSessionUserFigureUpdateEvent(session, parser.unitId, parser.figure, parser.gender, parser.motto, parser.achievementScore, parser.backgroundId, parser.standId, parser.overlayId, parser.cardBackgroundId, parser.nickIcon || '', parser.prefixText || '', parser.prefixColor || '', parser.prefixIcon || '', parser.prefixEffect || '', parser.prefixFont || '', parser.displayOrder || 'icon-prefix-name', parser.borderId, parser.avatarDirection, parser.avatarOffsetX, parser.avatarOffsetY));
 
@@ -431,7 +439,7 @@ export class RoomUsersHandler extends BaseHandler
                 break;
         }
 
-        if(!type || type.length == 0) return;
+        if(!type || type.length === 0) return;
 
         GetEventDispatcher().dispatchEvent(new RoomSessionErrorMessageEvent(type, session));
     }
@@ -471,7 +479,7 @@ export class RoomUsersHandler extends BaseHandler
                 break;
         }
 
-        if(!type || type.length == 0) return;
+        if(!type || type.length === 0) return;
 
         GetEventDispatcher().dispatchEvent(new RoomSessionErrorMessageEvent(type, session));
     }
@@ -483,14 +491,14 @@ export class RoomUsersHandler extends BaseHandler
         const parser = event.getParser();
         const session = this.listener.getSession(this.roomId);
 
-        if(!session) return;
+        if(!parser || !session) return;
 
         const userData = session.userDataManager.getUserDataByIndex(parser.roomIndex);
 
         if(!userData) return;
 
-        userData.groupId = parser.groupId;
-        userData.groupName = parser.groupName;
+        // Through the manager: writing the fields here left the room user list snapshot (and the group status) stale.
+        session.userDataManager.updateFavoriteGroup(parser.roomIndex, parser.groupId, parser.groupName, parser.status);
 
         GetEventDispatcher().dispatchEvent(new RoomSessionFavoriteGroupUpdateEvent(session, parser.roomIndex, parser.groupId, parser.status, parser.groupName));
     }

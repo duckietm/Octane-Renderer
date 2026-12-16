@@ -7,7 +7,7 @@
   "scripts": {
     "compile": "tsc --project ./tsconfig.json --noEmit false"
   },
-  "main": "./index",
+  "main": "./index.ts",
   "dependencies": {
     "@octane/utils": "1.0.0"
   },

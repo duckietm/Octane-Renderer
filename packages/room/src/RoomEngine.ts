@@ -5,7 +5,7 @@ import { GetAvatarRenderManager } from '@octane/avatar';
 import { GetConfiguration } from '@octane/configuration';
 import { BadgeImageReadyEvent, GetEventDispatcher, OctaneToolbarAnimateIconEvent, RoomBackgroundColorEvent, RoomDragEvent, RoomEngineAreaHideStateEvent, RoomEngineEvent, RoomEngineObjectEvent, RoomObjectEvent, RoomObjectFurnitureActionEvent, RoomObjectMouseEvent, RoomSessionEvent, RoomToObjectOwnAvatarMoveEvent } from '@octane/events';
 import { GetRoomSessionManager, GetSessionDataManager } from '@octane/session';
-import { FurniId, GetRenderer, GetTexturePool, GetTickerTime, OctaneLogger, NumberBank, TextureUtils, Vector3d } from '@octane/utils';
+import { FurniId, GetRenderer, GetTexturePool, GetTickerTime, OctaneLogger, NumberBank, RoomId, TextureUtils, Vector3d } from '@octane/utils';
 import { Container, Matrix, Point, PointData, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from 'pixi.js';
 import { AvatarTurnTracker } from './utils/AvatarTurnTracker';
 import { DEFAULT_WIRED_CLICK_SETTINGS, normalizeWiredClickSettings, WiredClickSettings } from './utils/WiredClickSettings';
@@ -86,6 +86,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     private _roomSessionEventCallback: (event: RoomSessionEvent) => void = null;
     private _roomObjectEventCallback: (event: RoomObjectEvent) => void = null;
     private _disposed: boolean = false;
+    // Rooms whose tile object map is behind a moved furni: it is rebuilt once, when it is next read. Wired can move
+    // many furni per firing, each with its own update; rebuilding the whole map for every one of them was too much.
+    private _staleTileObjectMaps: Set<number> = new Set();
 
     public async init(): Promise<void>
     {
@@ -167,7 +170,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         GetRoomMessageHandler().dispose();
 
-        for(const roomId of this._roomDatas.keys())
+        // _roomDatas only holds rooms waiting for their instance; an open room is in _roomInstanceDatas.
+        for(const roomId of new Set([ ...this._roomDatas.keys(), ...this._roomInstanceDatas.keys() ]))
         {
             this.removeRoomInstance(roomId);
         }
@@ -219,7 +223,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public removeRoomInstance(roomId: number): void
     {
-        this._roomObjectEventHandler?.cancelPendingSends?.();
+        // A pending walk or look change belongs to the real room: closing a shop or inventory preview must not drop it.
+        if(!RoomId.isRoomPreviewerId(roomId)) this._roomObjectEventHandler?.cancelPendingSends?.();
 
         const instance = this.getRoomInstance(roomId);
 
@@ -238,6 +243,10 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
             existing.dispose();
         }
+
+        // Paint or a stale tile map kept for a room left before its heightmap came would be reused on the next visit.
+        this._roomDatas.delete(roomId);
+        this._staleTileObjectMaps.delete(roomId);
 
         RoomWindowReflectionState.clearRoom(this.getRoomId(roomId));
 
@@ -1185,13 +1194,10 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         }
 
         let type = data.type;
-        let didLoad = false;
 
         if(!type)
         {
             type = this.getFurnitureFloorName(data.typeId);
-            didLoad = true;
-
         }
 
         const object = this.createRoomObjectFloor(roomId, id, type);
@@ -1689,12 +1695,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         if(!roomInstance) return null;
 
-        return roomInstance.tileObjectMap;
-    }
+        if(this._staleTileObjectMaps.has(roomId)) this.refreshTileObjectMap(roomId, 'RoomEngine.getRoomTileObjectMap()');
 
-    private getCurrentRoomCamera(): RoomCamera
-    {
-        return this.getRoomCamera(this._activeRoomId);
+        return roomInstance.tileObjectMap;
     }
 
     private getRoomCamera(roomId: number): RoomCamera
@@ -1719,7 +1722,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setSelectedObject(data);
 
@@ -1739,7 +1742,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setPlacedObject(data);
     }
@@ -1764,7 +1767,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instanceData = this.getRoomInstanceData(roomId);
 
-        if(!instanceData) return null;
+        if(!instanceData) return;
 
         instanceData.setFurnitureStackingHeightMap(heightMap);
     }
@@ -1871,7 +1874,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public removeRoomObjectUser(roomId: number, objectId: number): void
     {
-        return this.removeRoomObject(roomId, objectId, RoomObjectCategory.UNIT);
+        this.removeRoomObject(roomId, objectId, RoomObjectCategory.UNIT);
     }
 
     public createRoomObjectUser(roomId: number, objectId: number, type: string): IRoomObjectController
@@ -1974,6 +1977,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             }
         }
 
+        // A wall item removed before its object was built would still be built from the pending list afterwards.
+        this.getRoomInstanceData(roomId)?.removePendingFurnitureWall(objectId);
+
         this.removeRoomObject(roomId, objectId, RoomObjectCategory.WALL);
         this.updateRoomObjectMask(roomId, objectId, false);
         this.setMouseDefault(roomId, RoomObjectCategory.WALL, objectId);
@@ -1992,7 +1998,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const instance = this.getRoomInstance(roomId);
 
-        if(!instance) return null;
+        if(!instance) return;
 
         instance.removeRoomObject(objectId, category);
         this.pruneBadgeImageListeners();
@@ -2047,7 +2053,25 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectFloor(roomId, objectId);
 
-        if(!object) return false;
+        if(!object)
+        {
+            // Not built yet (furni are built a few per frame): the update goes into its waiting entry, or the
+            // furni appeared where and as it was when the room sent it.
+            const pending = this.getRoomInstanceData(roomId)?.peekPendingFurnitureFloor(objectId);
+
+            if(!pending) return false;
+
+            pending.updatePlace(location, direction);
+            pending.updateState(state, data, extra);
+
+            return true;
+        }
+
+        // A stale map is rebuilt from every floor object when it is read, so it needs nothing until then.
+        const tileObjectMap = this._staleTileObjectMaps.has(roomId) ? null : this.getRoomInstanceData(roomId)?.tileObjectMap;
+        // Copied: the object's vectors may be updated in place.
+        const oldPlace = RoomEngine.tilePlace(object);
+        const heldInTileMap = !!tileObjectMap && tileObjectMap.holdsObject(object);
 
         object.processUpdateMessage(new RoomObjectUpdateMessage(location, direction));
         object.processUpdateMessage(new ObjectDataUpdateMessage(state, data, extra));
@@ -2058,14 +2082,56 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             object.model.setValue(RoomObjectVariable.FURNITURE_IS_WALK_HEIGHT_HELPER, 1);
         }
 
+        // A moved or turned furni leaves the tile object map behind it: the tiles it held are worked out again
+        // (whatever lies under it shows through) the next time the map is read, and a furni nobody saw only claims
+        // its new tiles.
+        if(tileObjectMap && (oldPlace !== RoomEngine.tilePlace(object)))
+        {
+            if(heldInTileMap) this._staleTileObjectMaps.add(roomId);
+            else tileObjectMap.addRoomObject(object);
+        }
+
         return true;
+    }
+
+    /** The tile, rotation and size of a floor object as one comparable key. */
+    private static tilePlace(object: IRoomObject): string
+    {
+        const location = object.getLocation();
+        const direction = object.getDirection();
+
+        if(!location || !direction) return '';
+
+        return `${ Math.trunc(location.x) },${ Math.trunc(location.y) },${ Math.trunc(direction.x) }`;
     }
 
     public updateRoomObjectWall(roomId: number, objectId: number, location: IVector3D, direction: IVector3D, state: number, extra: string = null): boolean
     {
         const object = this.getRoomObjectWall(roomId, objectId);
 
-        if(!object || !object.logic) return false;
+        if(!object)
+        {
+            const pending = this.getRoomInstanceData(roomId)?.peekPendingFurnitureWall(objectId);
+
+            if(!pending) return false;
+
+            let data: IObjectData = null;
+
+            if(extra !== null)
+            {
+                const legacy = new LegacyDataType();
+
+                legacy.setString(extra);
+                data = legacy;
+            }
+
+            pending.updatePlace(location, direction);
+            pending.updateState(state, data);
+
+            return true;
+        }
+
+        if(!object.logic) return false;
 
         const updateMessage = new RoomObjectUpdateMessage(location, direction);
         const data = new LegacyDataType();
@@ -2096,7 +2162,16 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectFloor(roomId, objectId);
 
-        if(!object) return false;
+        if(!object)
+        {
+            const pending = this.getRoomInstanceData(roomId)?.peekPendingFurnitureFloor(objectId);
+
+            if(!pending) return false;
+
+            pending.sizeZ = height;
+
+            return true;
+        }
 
         object.processUpdateMessage(new ObjectHeightUpdateMessage(null, null, height));
 
@@ -2107,7 +2182,16 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectFloor(roomId, objectId);
 
-        if(!object) return false;
+        if(!object)
+        {
+            const pending = this.getRoomInstanceData(roomId)?.peekPendingFurnitureFloor(objectId);
+
+            if(!pending) return false;
+
+            pending.expiryTime = expires;
+
+            return true;
+        }
 
         object.model.setValue(RoomObjectVariable.FURNITURE_EXPIRY_TIME, expires);
         object.model.setValue(RoomObjectVariable.FURNITURE_EXPIRTY_TIMESTAMP, GetTickerTime());
@@ -2159,7 +2243,13 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const object = this.getRoomObjectFloor(roomId, objectId);
 
-        if(!object) return;
+        if(!object)
+        {
+            // Not built yet: no slide to show, it is built where the roll ends.
+            this.getRoomInstanceData(roomId)?.peekPendingFurnitureFloor(objectId)?.updatePlace(targetLocation ?? location, direction);
+
+            return;
+        }
 
         object.processUpdateMessage(new ObjectMoveUpdateMessage(location, targetLocation, direction, !!targetLocation, duration, elapsed, anchorObject, anchorOffset));
     }
@@ -2985,7 +3075,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
                 offsetY = 0;
             }
 
-            if(((!(offsetX == 0)) || (!(offsetY == 0))))
+            if(((!(offsetX === 0)) || (!(offsetY === 0))))
             {
                 this._activeRoomDragX += offsetX;
                 this._activeRoomDragY += offsetY;
@@ -3117,7 +3207,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public getRoomObjectScreenLocation(roomId: number, objectId: number, objectType: number, canvasId: number = -1): Point
     {
-        if(canvasId == -1) canvasId = this._activeRoomActiveCanvas;
+        if(canvasId === -1) canvasId = this._activeRoomActiveCanvas;
 
         const geometry = this.getRoomInstanceGeometry(roomId, canvasId);
 
@@ -3505,7 +3595,15 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         const roomObject = (roomInstance.createRoomObjectAndInitalize(objectId, type, objectCategory) as IRoomObjectController);
 
-        if(!roomObject || !roomObject.model || !roomObject.logic) return imageResult;
+        // Every early return hands its id back to the bank: a type that cannot be drawn used to use one up for good.
+        if(!roomObject || !roomObject.model || !roomObject.logic)
+        {
+            if(roomObject) roomInstance.removeRoomObject(objectId, objectCategory);
+
+            this._imageObjectIdBank.freeNumber((objectId - 1));
+
+            return imageResult;
+        }
 
         const model = roomObject.model;
 
@@ -3518,6 +3616,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         if(!visualization)
         {
             roomInstance.removeRoomObject(objectId, objectCategory);
+
+            this._imageObjectIdBank.freeNumber((objectId - 1));
 
             return imageResult;
         }
@@ -3560,7 +3660,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             return imageResult;
         }
 
-        if(cacheable) return new SharedImageResult(this._imageCache.set(imageKey, texture));
+        // Without its assets the render is a placeholder: storing it under the real key would hand that placeholder out
+        // for good once the type has loaded, so only a loaded type's image is cached.
+        if(cacheable && this.isRoomContentTypeLoaded(type)) return new SharedImageResult(this._imageCache.set(imageKey, texture));
 
         return imageResult;
     }
@@ -3964,7 +4066,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public refreshTileObjectMap(roomId: number, reason: string): void
     {
-        const tileObjectMap = this.getRoomInstanceData(roomId).tileObjectMap;
+        this._staleTileObjectMaps.delete(roomId);
+
+        const tileObjectMap = this.getRoomInstanceData(roomId)?.tileObjectMap;
 
         if(tileObjectMap) tileObjectMap.populate(this.getRoomObjects(roomId, RoomObjectCategory.FLOOR));
     }

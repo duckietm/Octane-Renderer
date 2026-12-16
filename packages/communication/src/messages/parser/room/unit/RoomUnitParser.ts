@@ -225,7 +225,6 @@ export class RoomUnitParser implements IMessageParser
         if(swimParts.length > 1)
         {
             const colorValues = swimParts[1].split('/');
-            const firstColor = colorValues[0];
             const colorValue = colorValues[1];
 
             if(sex === 'F') swimSetId = 10010;

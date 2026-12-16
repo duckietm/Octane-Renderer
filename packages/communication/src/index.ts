@@ -205,7 +205,6 @@ export * from './messages/parser/inventory/clothing';
 export * from './messages/parser/inventory/furniture';
 export * from './messages/parser/inventory/pets';
 export * from './messages/parser/inventory/prefixes';
-export * from './messages/parser/inventory/purse';
 export * from './messages/parser/inventory/trading';
 export * from './messages/parser/landingview';
 export * from './messages/parser/landingview/votes';

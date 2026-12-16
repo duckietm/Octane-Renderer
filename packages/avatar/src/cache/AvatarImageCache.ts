@@ -1,7 +1,7 @@
 import { AvatarDirectionAngle, AvatarFigurePartType, AvatarScaleType, GeometryType, IActiveActionData, IAvatarImage, IGraphicAsset, RoomObjectSpriteData } from '@octane/api';
 import { getHalfSizeTexture, GraphicAsset, halfSizePadding } from '@octane/assets';
 import { GetTickerTime } from '@octane/utils';
-import { Matrix, Point, Rectangle } from 'pixi.js';
+import { Point, Rectangle } from 'pixi.js';
 import { AvatarImageBodyPartContainer, AvatarPartLayer } from '../AvatarImageBodyPartContainer';
 import { AvatarImagePartContainer } from '../AvatarImagePartContainer';
 import { AvatarStructure } from '../AvatarStructure';
@@ -36,7 +36,6 @@ export class AvatarImageCache
         AvatarImageCache.RESOLVED_ASSETS_REVISION = -1;
     }
 
-    private static DEFAULT_MAX_CACHE_STORAGE_TIME_MS: number = 60000;
     // Shared read-only defaults for the per-frame hot path — never mutate.
     private static EMPTY_REMOVE_DATA: string[] = [];
     private static EMPTY_ITEMS: Map<string, string> = new Map();
@@ -52,7 +51,6 @@ export class AvatarImageCache
     private _hasAnimatedContent: boolean = false;
     private _defaultAction: string = 'std';
     private _unionImages: ImageData[];
-    private _matrix: Matrix;
     private _fallbackAssets: Map<string, IGraphicAsset>;
 
     constructor(structure: AvatarStructure, avatar: IAvatarImage, assets: AssetAliasCollection, scale: string)
@@ -65,7 +63,6 @@ export class AvatarImageCache
         this._canvas = null;
         this._disposed = false;
         this._unionImages = [];
-        this._matrix = new Matrix();
         this._fallbackAssets = new Map();
     }
 
@@ -405,7 +402,7 @@ export class AvatarImageCache
 
             containerIndex--;
 
-            if((direction == 7) && ((container.partType === 'fc') || (container.partType === 'ey'))) continue;
+            if((direction === 7) && ((container.partType === 'fc') || (container.partType === 'ey'))) continue;
 
             if((container.partType === 'ri') && !container.partId) continue;
 
@@ -540,7 +537,7 @@ export class AvatarImageCache
 
             let color = 16777215;
 
-            if(!((direction == 7) && ((container.partType === 'fc') || (container.partType === 'ey'))))
+            if(!((direction === 7) && ((container.partType === 'fc') || (container.partType === 'ey'))))
             {
                 if(!((container.partType === 'ri') && !container.partId))
                 {
@@ -649,15 +646,30 @@ export class AvatarImageCache
 
         let byId = AvatarImageCache.RESOLVED_ASSETS.get(partType);
 
-        if(!byId) AvatarImageCache.RESOLVED_ASSETS.set(partType, (byId = new Map()));
+        if(!byId)
+        {
+            byId = new Map();
+
+            AvatarImageCache.RESOLVED_ASSETS.set(partType, byId);
+        }
 
         let byAction = byId.get(partId);
 
-        if(!byAction) byId.set(partId, (byAction = new Map()));
+        if(!byAction)
+        {
+            byAction = new Map();
+
+            byId.set(partId, byAction);
+        }
 
         let byFrame = byAction.get(assetPartDefinition);
 
-        if(!byFrame) byAction.set(assetPartDefinition, (byFrame = new Map()));
+        if(!byFrame)
+        {
+            byFrame = new Map();
+
+            byAction.set(assetPartDefinition, byFrame);
+        }
 
         // Frame, direction, the scale and the default action, in one number.
         const key = ((((frameNumber * 16) + direction) * 4) + ((this._scale === AvatarScaleType.LARGE) ? 0 : 2) + ((this._defaultAction === 'std') ? 0 : 1));
@@ -743,16 +755,6 @@ export class AvatarImageCache
         return fallback;
     }
 
-    private convertColorToHex(color: number): string
-    {
-        let hex: string = (color * 0xFF).toString(16);
-        if(hex.length < 2)
-        {
-            hex = ('0' + hex);
-        }
-        return hex;
-    }
-
     // Lays the part's assets out in one rectangle and returns the layers in it. Same placement as the
     // container it used to build: a sizing sprite over the union, then one sprite per asset.
     private createUnionImage(images: ImageData[], isFlipped: boolean, layers: AvatarPartLayer[]): { rect: Rectangle, regPoint: Point, width: number, height: number }
@@ -784,7 +786,7 @@ export class AvatarImageCache
 
             if(isFlipped) regX = (containerWidth - (regX + data.rect.width));
 
-            const flipped = (isFlipped != data.flipH);
+            const flipped = (isFlipped !== data.flipH);
             const x = flipped ? ((data.rect.x + data.rect.width) + regX) : (regX - data.rect.x);
             const y = (regY - data.rect.y);
             // Pixi's quad bounds: the trimmed rectangle when there is one.

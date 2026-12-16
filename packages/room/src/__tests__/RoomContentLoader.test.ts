@@ -21,6 +21,20 @@ describe('RoomContentLoader', () =>
         expect(loader.getCategoryForType('wall_flag')).toBe(RoomObjectCategory.WALL);
     });
 
+    it('looks up the floor type id of a furni name', () =>
+    {
+        const loader = new RoomContentLoader();
+
+        loader.processFurnitureData([
+            { type: FurnitureType.FLOOR, id: 12, className: 'chair_basic', revision: 1 } as any,
+            { type: FurnitureType.FLOOR, id: 13, className: 'chair_color', hasIndexedColor: true, colorIndex: 3, revision: 1 } as any
+        ]);
+
+        expect(loader.getFurnitureFloorTypeIdForName('chair_basic')).toBe(12);
+        expect(loader.getFurnitureFloorTypeIdForName('chair_color*3')).toBe(13);
+        expect(loader.getFurnitureFloorTypeIdForName('missing')).toBe(-1);
+    });
+
     it('prefers wall category when furnidata has duplicate floor and wall class names', () =>
     {
         const loader = new RoomContentLoader();

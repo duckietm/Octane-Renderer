@@ -8,7 +8,7 @@ const MAX_CACHED_SAMPLES = 64;
 export class MusicPlayer
 {
     private _currentSong: TraxData | undefined;
-    private _currentSongId: number;
+    private _currentSongId: number = -1;
     private _startPos: number;
     private _playLength: number;
     private _isPlaying: boolean;
@@ -22,6 +22,7 @@ export class MusicPlayer
     private _sequence: ISequenceEntry[][];
     private _auditionSample: MusicSample | null = null;
     private _auditionVoice: MusicVoice | null = null;
+    private _auditionGeneration: number = 0;
 
     constructor(sampleUrl: string, private readonly _audio: MusicAudio = new WebAudioMusicAudio())
     {
@@ -66,7 +67,13 @@ export class MusicPlayer
     /** Loads the samples of a song, then plays it, unless a newer request, a play or a stop came in meanwhile. */
     public async preloadAndPlay(song: string, currentSongId: number, startPos: number = 0, playLength: number = -1): Promise<void>
     {
-        const generation = ++this._playGeneration;
+        // The new song replaces the old one now, not once its samples are in: the old song's ticker ending meanwhile
+        // cancelled the load and reported the old id, and a stop meanwhile reported the old id (or none), so the
+        // controller, waiting on the new id, never heard the song end and the jukebox stayed silent.
+        this.reset(new Set(new TraxData(song).getSampleIds()));
+        this._currentSongId = currentSongId;
+
+        const generation = this._playGeneration;
 
         await this.preloadSamplesForSong(song);
 
@@ -134,18 +141,28 @@ export class MusicPlayer
         if(sample) return sample;
 
         // Requests for a sample already loading share that load: a second copy would never be unloaded.
-        if(!this._loading.has(id)) this._loading.set(id, this.loadSong(id).finally(() => this._loading.delete(id)));
+        let loading = this._loading.get(id);
 
-        return this._loading.get(id);
+        if(loading === undefined)
+        {
+            loading = this.loadSong(id).finally(() => this._loading.delete(id));
+            this._loading.set(id, loading);
+        }
+
+        return loading;
     }
 
     public async playSampleOnce(sampleId: number): Promise<void>
     {
         this.stopSampleOnce();
 
+        // A newer sample or a stop while this one loads wins: two quick clicks played both samples over each other.
+        const generation = this._auditionGeneration;
         const sample = await this.getSample(sampleId);
 
         await this.unlockAudio();
+
+        if(generation !== this._auditionGeneration) return;
 
         this._auditionSample = sample;
         this._auditionVoice = sample.play();
@@ -153,6 +170,7 @@ export class MusicPlayer
 
     public stopSampleOnce(): void
     {
+        this._auditionGeneration++;
         this._auditionVoice?.stop();
 
         this._auditionSample = null;

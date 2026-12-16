@@ -78,6 +78,8 @@ export class EventDispatcher implements IEventDispatcher
         {
             const callback = callbacks.shift();
 
+            if(!callback) break;
+
             // A listener removed by an earlier one in this same dispatch is not called: it may already be disposed.
             if(!this._listeners.get(event.type)?.includes(callback)) continue;
 

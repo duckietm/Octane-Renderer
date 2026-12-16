@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AvatarImageBodyPartContainer } from '../AvatarImageBodyPartContainer';
 import type { AvatarImagePartContainer } from '../AvatarImagePartContainer';
+import { AvatarImageActionCache } from './AvatarImageActionCache';
 import { AvatarImageDirectionCache } from './AvatarImageDirectionCache';
 
 const part = (count: number) => ({ frameCount: count, getCacheableKey: vi.fn((frame: number) => `${ frame % count }`) });
@@ -54,10 +55,8 @@ describe('avatar action cache directions', () =>
 {
     const direction = () => ({ dispose: vi.fn() }) as unknown as AvatarImageDirectionCache;
 
-    it('without the atlas keeps the three most recently used directions and disposes the evicted one', async () =>
+    it('without the atlas keeps the three most recently used directions and disposes the evicted one', () =>
     {
-        const { AvatarImageActionCache } = await import('./AvatarImageActionCache');
-
         AvatarImageActionCache.MAX_DIRECTIONS = AvatarImageActionCache.DEFAULT_MAX_DIRECTIONS;
 
         try
@@ -82,24 +81,21 @@ describe('avatar action cache directions', () =>
         }
     });
 
-    it('with the atlas (on from the start) keeps all eight directions', async () =>
+    it('with the atlas (on from the start) keeps all eight directions', () =>
     {
-        const { AvatarImageActionCache } = await import('./AvatarImageActionCache');
-
         expect(AvatarImageActionCache.MAX_DIRECTIONS).toBe(8);
 
         const cache = new AvatarImageActionCache();
         const directions = Array.from({ length: 8 }, () => direction());
 
-        directions.forEach((entry, index) => cache.updateDirectionCache(index, entry));
-        directions.forEach((entry, index) => expect(cache.getDirectionCache(index)).toBe(entry));
+        for(const [ index, entry ] of directions.entries()) cache.updateDirectionCache(index, entry);
+        for(const [ index, entry ] of directions.entries()) expect(cache.getDirectionCache(index)).toBe(entry);
 
         expect(directions.every(entry => !(entry.dispose as unknown as { mock: { calls: unknown[] } }).mock.calls.length)).toBe(true);
     });
 
-    it('disposes a direction that is replaced by a fresh one', async () =>
+    it('disposes a direction that is replaced by a fresh one', () =>
     {
-        const { AvatarImageActionCache } = await import('./AvatarImageActionCache');
         const cache = new AvatarImageActionCache();
         const [ old, fresh ] = [ direction(), direction() ];
 

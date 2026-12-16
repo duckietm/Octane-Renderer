@@ -47,17 +47,3 @@ describe('ExtendedForumData', () =>
         expect(data.isStaff).toBe(false);
     });
 });
-
-describe('ExtendedForumData old getter names', () =>
-{
-    it('keep answering like the AIR-named getters', () =>
-    {
-        const data = forum([ '', 'not_member', '', 'not_admin', '' ], true);
-
-        expect(data.hasReadPermissionError).toBe(data.canRead);
-        expect(data.hasPostMessagePermissionError).toBe(data.canPostMessage);
-        expect(data.hasPostThreadPermissionError).toBe(data.canPostThread);
-        expect(data.hasModeratePermissionError).toBe(data.canModerate);
-        expect(data.isStaf).toBe(data.isStaff);
-    });
-});

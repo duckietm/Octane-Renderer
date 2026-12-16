@@ -9,7 +9,6 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
     public static PLANE: string = 'plane';
     public static SPHERE: string = 'sphere';
 
-    private _name: string;
     private _roomObjectSpriteId: number = -1;
     private _force: number;
     private _timeStep: number = 0.1;
@@ -32,7 +31,6 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
         super();
 
         this._particles = [];
-        this._name = name;
         this._roomObjectSpriteId = spriteId;
         this._particleConfigurations = [];
     }
@@ -211,7 +209,8 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
             this.lastZ = z;
         }
 
-        const particles: FurnitureParticleSystemParticle[] = [];
+        // A burst ends in one tick: the living particles move up in place instead of one splice per dead one.
+        let alive = 0;
 
         for(const particle of this._particles)
         {
@@ -227,20 +226,17 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
             particle.lastY = y;
             particle.lastZ = z;
 
-            if((particle.y > 10) || !particle.isAlive) particles.push(particle);
-        }
-
-        for(const particle of particles)
-        {
-            if(particle.isEmitter)
+            if((particle.y > 10) || !particle.isAlive)
             {
-                //
+                particle.dispose();
+
+                continue;
             }
 
-            this._particles.splice(this._particles.indexOf(particle), 1);
-
-            particle.dispose();
+            this._particles[alive++] = particle;
         }
+
+        this._particles.length = alive;
     }
 
     private satisfyConstraints(): void
@@ -249,10 +245,6 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
 
     private accumulateForces(): void
     {
-        for(const particle of this._particles)
-        {
-            //
-        }
     }
 
     public get particles(): FurnitureParticleSystemParticle[]

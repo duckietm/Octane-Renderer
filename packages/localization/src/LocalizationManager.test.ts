@@ -116,6 +116,15 @@ describe('LocalizationManager text files and furniture texts', () =>
         expect(localization.getValue('missing')).toBe('missing');
     });
 
+    it('gives an empty key an empty text, with or without parameters', () =>
+    {
+        const localization = withTexts({ 'a': 'first' });
+
+        expect(localization.getValue('')).toBe('');
+        expect(localization.getValueWithParameter('', 'name', 'x')).toBe('');
+        expect(localization.getValueWithParameters('', [ 'name' ], [ 'x' ])).toBe('');
+    });
+
     it('turns a written \\n of a text file into a line break', () =>
     {
         expect(withTexts({ 'lines': 'one\\ntwo' }).getValue('lines')).toBe('one\ntwo');
@@ -197,5 +206,25 @@ describe('LocalizationManager text references', () =>
         expect(localization.getValue('a.missing')).toBe('Go ${not.there}');
         expect(localization.getValue('a.config')).toBe('At ${socket.url}');
         expect(localization.getValue('loop.one')).toMatch(/^x y x y/);
+    });
+});
+
+describe('LocalizationManager badge limits and loading', () =>
+{
+    it('keeps a badge point limit of 0 and answers -1 only for an unknown badge', () =>
+    {
+        const localization = new LocalizationManager();
+
+        localization.setBadgePointLimit('ACH_Login1', 0);
+
+        expect(localization.getBadgePointLimit('ACH_Login1')).toBe(0);
+        expect(localization.getBadgePointLimit('ACH_Unknown1')).toBe(-1);
+    });
+
+    it('says which setting is missing when no text url is configured', async () =>
+    {
+        GetConfiguration().setValue('external.texts.url', undefined);
+
+        await expect(new LocalizationManager().init()).rejects.toThrow('Missing "external.texts.url"');
     });
 });

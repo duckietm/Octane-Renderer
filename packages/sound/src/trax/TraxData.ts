@@ -35,6 +35,9 @@ export class TraxData
 
         for(let i = 0; i < channelLines.length / 2; i++)
         {
+            // A song string with an odd number of parts has a channel id without items: it ends the song.
+            if(channelLines[(i * 2) + 1] === undefined) break;
+
             if(channelLines[i * 2].length > 0)
             {
                 const channelId: number = parseInt(channelLines[i * 2]);
@@ -46,7 +49,8 @@ export class TraxData
                 {
                     const channelItemData: string[] = channelItemSet.split(',');
 
-                    if(channelItemData.length !== 2) return;
+                    // Only this item is skipped: leaving the song here dropped the rest of the channel and every later one.
+                    if(channelItemData.length !== 2) continue;
 
                     channel.addChannelItem(new TraxChannelItem(parseInt(channelItemData[0]), parseInt(channelItemData[1])));
                 }

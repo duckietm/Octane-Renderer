@@ -55,7 +55,6 @@ export class RoomMessageHandler
 
     private _currentRoomId: number = 0;
     private _ownUserId: number = 0;
-    private _ownRoomIndex: number = -1;
     private _initialConnection: boolean = true;
     private _guideId: number = -1;
     private _requesterId: number = -1;
@@ -228,7 +227,10 @@ export class RoomMessageHandler
     {
         const parser = event.getParser();
 
-        if(this._currentRoomId !== parser.roomId)
+        // A room that already stands is being entered again (a reconnect the server did not resume): it sends the
+        // room whole, so the old one goes first. Otherwise players and furni that left meanwhile stayed as ghosts,
+        // and our own avatar stood twice under its old and new room index.
+        if((this._currentRoomId !== parser.roomId) || this._roomEngine?.getRoomInstance(parser.roomId))
         {
             this.setRoomId(parser.roomId);
         }
@@ -382,9 +384,9 @@ export class RoomMessageHandler
             {
                 const tileHeight = parser.getHeight(x, y);
 
-                if(((((y > 0) && (y < (height - 1))) || ((x > 0) && (x < (width - 1)))) && (!(tileHeight == RoomPlaneParser.TILE_BLOCKED))) && ((entryTile == null) || ((x == entryTile.x) && (y == entryTile.y))))
+                if(((((y > 0) && (y < (height - 1))) || ((x > 0) && (x < (width - 1)))) && (!(tileHeight === RoomPlaneParser.TILE_BLOCKED))) && ((entryTile == null) || ((x === entryTile.x) && (y === entryTile.y))))
                 {
-                    if(((parser.getHeight(x, (y - 1)) == RoomPlaneParser.TILE_BLOCKED) && (parser.getHeight((x - 1), y) == RoomPlaneParser.TILE_BLOCKED)) && (parser.getHeight(x, (y + 1)) == RoomPlaneParser.TILE_BLOCKED))
+                    if(((parser.getHeight(x, (y - 1)) === RoomPlaneParser.TILE_BLOCKED) && (parser.getHeight((x - 1), y) === RoomPlaneParser.TILE_BLOCKED)) && (parser.getHeight(x, (y + 1)) === RoomPlaneParser.TILE_BLOCKED))
                     {
                         doorX = (x + 0.5);
                         doorY = y;
@@ -392,7 +394,7 @@ export class RoomMessageHandler
                         doorDirection = 90;
                     }
 
-                    if(((parser.getHeight(x, (y - 1)) == RoomPlaneParser.TILE_BLOCKED) && (parser.getHeight((x - 1), y) == RoomPlaneParser.TILE_BLOCKED)) && (parser.getHeight((x + 1), y) == RoomPlaneParser.TILE_BLOCKED))
+                    if(((parser.getHeight(x, (y - 1)) === RoomPlaneParser.TILE_BLOCKED) && (parser.getHeight((x - 1), y) === RoomPlaneParser.TILE_BLOCKED)) && (parser.getHeight((x + 1), y) === RoomPlaneParser.TILE_BLOCKED))
                     {
                         doorX = x;
                         doorY = (y + 0.5);
@@ -928,8 +930,6 @@ export class RoomMessageHandler
     {
         if(!(event instanceof FurnitureAliasesEvent) || !event.connection || !this._roomEngine) return;
 
-        const alises = event.getParser().aliases;
-
         this._connection.send(new GetRoomEntryDataMessageComposer());
     }
 
@@ -1025,7 +1025,7 @@ export class RoomMessageHandler
         {
             this._activeConfInvisHiddenItemIds.delete(itemId);
             this.removeAreaHideController(itemId);
-            this._roomEngine.removeRoomObjectFloor(this._currentRoomId, itemId, parser.pickerId, true);
+            this._roomEngine.removeRoomObjectFloor(this._currentRoomId, itemId, parser.pickerId, false);
         }
 
         this._roomEngine.refreshTileObjectMap(this._currentRoomId, 'RoomMessageHandler.onObjectRemoveMultipleEvent()');
@@ -1594,9 +1594,8 @@ export class RoomMessageHandler
 
             this._roomEngine.addRoomObjectUser(this._currentRoomId, user.roomIndex, location, direction, user.dir, user.userType, user.figure);
 
-            if(user.webID === this._ownUserId)
+            if((RoomObjectUserType.getTypeString(user.userType) === RoomObjectUserType.USER) && (user.webID === this._ownUserId))
             {
-                this._ownRoomIndex = user.roomIndex;
                 this._roomEngine.setRoomSessionOwnUser(this._currentRoomId, user.roomIndex);
                 this._roomEngine.updateRoomObjectUserOwn(this._currentRoomId, user.roomIndex);
             }

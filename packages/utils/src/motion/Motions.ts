@@ -1,6 +1,6 @@
 ﻿import { GetTickerFPS } from '../GetTickerFPS';
 import { GetTickerTime } from '../GetTickerTime';
-import { Motion } from './Motion';
+import type { Motion } from './Motion';
 
 export class Motions
 {
@@ -47,7 +47,7 @@ export class Motions
             {
                 index = Motions._REMOVED_MOTIONS.indexOf(motion);
 
-                if(index == -1) Motions._REMOVED_MOTIONS.push(motion);
+                if(index === -1) Motions._REMOVED_MOTIONS.push(motion);
             }
             else
             {
@@ -70,12 +70,12 @@ export class Motions
     {
         for(const motion of Motions._RUNNING_MOTIONS)
         {
-            if(motion.tag == tag) return motion;
+            if(motion.tag === tag) return motion;
         }
 
         for(const motion of Motions._QUEUED_MOTIONS)
         {
-            if(motion.tag == tag) return motion;
+            if(motion.tag === tag) return motion;
         }
 
         return null;
@@ -85,12 +85,12 @@ export class Motions
     {
         for(const motion of Motions._RUNNING_MOTIONS)
         {
-            if(motion.target == target) return motion;
+            if(motion.target === target) return motion;
         }
 
         for(const motion of Motions._QUEUED_MOTIONS)
         {
-            if(motion.target == target) return motion;
+            if(motion.target === target) return motion;
         }
 
         return null;
@@ -100,12 +100,12 @@ export class Motions
     {
         for(const motion of Motions._RUNNING_MOTIONS)
         {
-            if(((motion.tag == tag) && (motion.target == target))) return motion;
+            if(((motion.tag === tag) && (motion.target === target))) return motion;
         }
 
         for(const motion of Motions._QUEUED_MOTIONS)
         {
-            if(((motion.tag == tag) && (motion.target == target))) return motion;
+            if(((motion.tag === tag) && (motion.target === target))) return motion;
         }
 
         return null;

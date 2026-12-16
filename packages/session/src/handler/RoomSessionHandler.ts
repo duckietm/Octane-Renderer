@@ -1,4 +1,4 @@
-import { IConnection, IRoomHandlerListener } from '@octane/api';
+import type { IConnection, IRoomHandlerListener, IRoomSession } from '@octane/api';
 import { DesktopViewEvent, FlatAccessDeniedMessageEvent, GoToFlatMessageComposer, RoomDoorbellAcceptedEvent, RoomEnterErrorEvent, RoomEnterEvent, RoomReadyMessageEvent, YouAreSpectatorMessageEvent } from '@octane/communication';
 import { GetEventDispatcher, RoomSessionDoorbellEvent, RoomSessionSpectatorModeEvent } from '@octane/events';
 import { OctaneLogger } from '@octane/utils';
@@ -58,7 +58,7 @@ export class RoomSessionHandler extends BaseHandler
     {
         if(!(event instanceof DesktopViewEvent)) return;
 
-        OctaneLogger.log('[RoomSessionHandler] DesktopViewEvent received (roomId=' + this.roomId + ')');
+        OctaneLogger.log(`[RoomSessionHandler] DesktopViewEvent received (roomId=${this.roomId})`);
 
         if(this.listener) this.listener.sessionUpdate(this.roomId, RoomSessionHandler.RS_DISCONNECTED);
     }
@@ -74,13 +74,13 @@ export class RoomSessionHandler extends BaseHandler
         const username = parser.userName;
         const flatId = this.flatIdOf(parser.flatId);
 
-        if(!username || !username.length)
+        if(!username?.length)
         {
             this.connection.send(new GoToFlatMessageComposer(flatId));
         }
         else
         {
-            const session = this.listener.getSession(flatId);
+            const session = this.sessionOf(flatId);
 
             if(!session) return;
 
@@ -99,14 +99,17 @@ export class RoomSessionHandler extends BaseHandler
         const username = parser.userName;
         const flatId = this.flatIdOf(parser.flatId);
 
-        if(!username || !username.length)
+        if(!username?.length)
         {
-            OctaneLogger.log('[RoomSessionHandler] FlatAccessDenied (empty username) → RS_DISCONNECTED (roomId=' + flatId + ')');
+            // A late denial for a flat the user has since left must not end the room they are in now.
+            if(flatId !== this.roomId) return;
+
+            OctaneLogger.log(`[RoomSessionHandler] FlatAccessDenied (empty username) → RS_DISCONNECTED (roomId=${flatId})`);
             this.listener.sessionUpdate(flatId, RoomSessionHandler.RS_DISCONNECTED);
         }
         else
         {
-            const session = this.listener.getSession(flatId);
+            const session = this.sessionOf(flatId);
 
             if(!session) return;
 
@@ -118,7 +121,7 @@ export class RoomSessionHandler extends BaseHandler
     {
         if(this.listener)
         {
-            const session = this.listener.getSession(this.flatIdOf(event.getParser()?.flatId));
+            const session = this.sessionOf(this.flatIdOf(event.getParser()?.flatId));
 
             if(!session) return;
 
@@ -132,5 +135,14 @@ export class RoomSessionHandler extends BaseHandler
     private flatIdOf(flatId: number): number
     {
         return (flatId > 0) ? flatId : this.roomId;
+    }
+
+    /**
+     * The session a packet for this flat belongs to. The session manager keeps one session under a single key, so it
+     * answers any room id with the current room: a packet naming another flat belongs to no session here.
+     */
+    private sessionOf(flatId: number): IRoomSession | null
+    {
+        return (flatId === this.roomId) ? this.listener.getSession(flatId) : null;
     }
 }

@@ -4,18 +4,18 @@ export class OctaneSettingsEvent extends OctaneEvent
 {
     public static SETTINGS_UPDATED: string = 'NSE_SETTINGS_UPDATED';
 
-    private _volumeSystem: number;
-    private _volumeFurni: number;
-    private _volumeTrax: number;
+    private _volumeSystem!: number;
+    private _volumeFurni!: number;
+    private _volumeTrax!: number;
     private _volumeSoundboard: number = 80;
-    private _oldChat: boolean;
-    private _roomInvites: boolean;
-    private _cameraFollow: boolean;
-    private _flags: number;
-    private _chatType: number;
-    private _onlineStatusVisible: boolean;
-    private _friendsCanFollow: boolean;
-    private _friendRequestsAllowed: boolean;
+    private _oldChat!: boolean;
+    private _roomInvites!: boolean;
+    private _cameraFollow!: boolean;
+    private _flags!: number;
+    private _chatType!: number;
+    private _onlineStatusVisible!: boolean;
+    private _friendsCanFollow!: boolean;
+    private _friendRequestsAllowed!: boolean;
     private _profileVisible: boolean = true;
     private _wiredWhisperDisabled: boolean = false;
     private _chatMode: number = 0;

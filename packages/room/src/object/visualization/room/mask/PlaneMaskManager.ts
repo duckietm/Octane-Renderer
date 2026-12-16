@@ -7,13 +7,11 @@ import { PlaneMaskVisualization } from './PlaneMaskVisualization';
 
 export class PlaneMaskManager
 {
-    private _assetCollection: IGraphicAssetCollection;
     private _masks: Map<string, PlaneMask>;
     private _data: IAssetPlaneMaskData;
 
     constructor()
     {
-        this._assetCollection = null;
         this._masks = new Map();
         this._data = null;
     }
@@ -25,7 +23,6 @@ export class PlaneMaskManager
 
     public dispose(): void
     {
-        this._assetCollection = null;
         this._data = null;
 
         if(this._masks && this._masks.size)
@@ -49,8 +46,6 @@ export class PlaneMaskManager
     public initializeAssetCollection(assetCollection: IGraphicAssetCollection): void
     {
         if(!this.data) return;
-
-        this._assetCollection = assetCollection;
 
         this.parseMasks(this.data, assetCollection);
     }

@@ -24,7 +24,6 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     private static GUIDE_BUBBLE_ID: number = 7;
     private static HABBICON_BUBBLE_ID: number = 8;
     private static VARIABLE_FX_STACK_ID: number = 9;
-    private static OWN_USER_ID: number = 4;
     private static UPDATE_TIME_INCREASER: number = 41;
     // Like Habbo: purge cached actions unused for 60 s every 500 updates; the first purge is staggered.
     private static INACTIVE_PURGE_INTERVAL: number = 500;
@@ -110,8 +109,6 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     private _forcedAnimFrames: number;
     private _updatesUntilFrameUpdate: number;
 
-    private _isAvatarReady: boolean;
-    private _needsUpdate: boolean;
     private _geometryUpdateCounter: number;
     private _reflectionVerticalOffset: number;
     private _reflectionMirrorTextures: Map<number, RenderTexture>;
@@ -178,8 +175,6 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         this._forcedAnimFrames = 0;
         this._updatesUntilFrameUpdate = 0;
 
-        this._isAvatarReady = false;
-        this._needsUpdate = false;
         this._geometryUpdateCounter = -1;
         this._reflectionVerticalOffset = 0;
         this._reflectionMirrorTextures = new Map();
@@ -210,6 +205,10 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     {
         if(this._disposed) return;
 
+        // super.dispose() clears the object, so read its id and room first or the reflection entry is never removed.
+        const reflectedId = this.object?.id;
+        const reflectedRoomId = this.object?.model?.getValue<string>(RoomObjectVariable.OBJECT_ROOM_ID);
+
         super.dispose();
 
         this._wiredHighlightSilhouette?.dispose();
@@ -234,7 +233,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
         this.destroyMirrorTextures();
 
-        if(this.object) RoomWindowReflectionState.removeAvatar(this.object.id, this.object.model?.getValue<string>(RoomObjectVariable.OBJECT_ROOM_ID));
+        if(reflectedId !== undefined) RoomWindowReflectionState.removeAvatar(reflectedId, reflectedRoomId);
 
         if(this._additions)
         {
@@ -1294,8 +1293,6 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         if(this._direction === direction) return;
 
         this._direction = direction;
-
-        this._needsUpdate = true;
     }
 
     public static isLayInside(postureParameter: string): boolean
@@ -1389,7 +1386,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
         if(this._additions)
         {
-            for(const addition of this._additions.values()) this.createSprite();
+            for(const _addition of this._additions.values()) this.createSprite();
         }
     }
 

@@ -23,8 +23,6 @@ export class FurnitureWallDataParser
     private _height: number;
     private _localX: number;
     private _localY: number;
-    private _y: number;
-    private _z: number;
     private _direction: string;
     private _isOldFormat: boolean;
 
@@ -59,8 +57,6 @@ export class FurnitureWallDataParser
         this._height = 0;
         this._localX = 0;
         this._localY = 0;
-        this._y = 0;
-        this._z = 0;
         this._direction = null;
         this._isOldFormat = false;
 

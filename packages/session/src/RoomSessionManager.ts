@@ -20,7 +20,6 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
     private _sessions: Map<string, IRoomSession> = new Map();
     private _pendingSession: IRoomSession = null;
 
-    private _sessionStarting: boolean = false;
     private _viewerSession: IRoomSession = null;
     private _playTestMode: boolean = false;
 
@@ -100,6 +99,15 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
             sessionStorage.removeItem(STORAGE_KEY_ROOM_PASSWORD);
 
             this._isReconnecting = true;
+
+            // The client restores the room from its main view, which re-arms this; without it the guard stayed up for good.
+            this.clearGuardTimer();
+            this._reconnectGuardTimer = setTimeout(() =>
+            {
+                this._reconnectGuardTimer = null;
+
+                this.endReconnectGuard();
+            }, 10000);
         }
         catch (e)
         {}
@@ -122,6 +130,18 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
         this.clearGuardTimer();
         this.cancelRoomIdClear();
+
+        // The rooms of the old login: a later init would otherwise still answer with its session and reconnect state.
+        this._sessions.clear();
+        this._pendingSession = null;
+        this._viewerSession = null;
+        this._lastRoomId = -1;
+        this._lastRoomPassword = null;
+        this._isReconnecting = false;
+        this._pendingDisconnect = null;
+        this._savedPosX = -1;
+        this._savedPosY = -1;
+        this.invalidateRoomSessionSnapshot();
     }
 
     private listen<T extends IOctaneEvent>(type: string, callback: (event: T) => void): void
@@ -227,6 +247,10 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
             this._lastRoomPassword = null;
             this.clearPersistedRoom();
             this.clearPersistedPosition();
+
+            // The close is final (a reconnect that gave up ends here too): the room is gone, so its session ends and the
+            // engine lets go of the room instead of keeping it frozen under the client's connection overlay.
+            if(this._viewerSession) this.removeSession(this._viewerSession.roomId);
         });
     }
 
@@ -481,8 +505,6 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
     private addSession(roomSession: IRoomSession): boolean
     {
-        this._sessionStarting = true;
-
         if(this._sessions.get(this.getRoomId(roomSession.roomId))) this.removeSession(roomSession.roomId, false);
 
         this._sessions.set(this.getRoomId(roomSession.roomId), roomSession);
@@ -506,8 +528,6 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
     public startSession(session: IRoomSession): boolean
     {
         if(session.state === RoomSessionEvent.STARTED) return false;
-
-        this._sessionStarting = false;
 
         if(!session.start())
         {
@@ -617,7 +637,9 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
         this._sessions.delete(this.getRoomId(fromRoomId));
 
-        existing.reset(toRoomId);
+        // The same room again: its units come anew (a first entry has none yet, so nothing is lost).
+        if(fromRoomId === toRoomId) (existing as RoomSession).forgetUnits?.();
+        else existing.reset(toRoomId);
 
         this._sessions.set(this.getRoomId(toRoomId), existing);
 

@@ -23,7 +23,7 @@ const soundNameFromPath = (path: string): string =>
 const BUNDLED_SOUND_URLS: Map<string, string> = new Map(Object.keys(BUNDLED_SOUNDS ?? {}).map(path => [ soundNameFromPath(path), String(BUNDLED_SOUNDS[path]) ]));
 
 /** The url of a bundled room object sound, or `null` when the official sound manager has no such asset. */
-export const getRoomObjectSoundUrl = (soundId: string): string =>
+export const getRoomObjectSoundUrl = (soundId: string | null): string | null =>
 {
     if(!soundId) return null;
 

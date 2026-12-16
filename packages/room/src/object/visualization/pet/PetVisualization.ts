@@ -22,7 +22,6 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
     private _posture: string;
     private _gesture: string;
-    private _isSleeping: boolean;
     private _headDirection: number;
     private _headOnly: boolean;
     private _nonHeadSprites: boolean[];
@@ -49,7 +48,6 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
         this._posture = '';
         this._gesture = '';
-        this._isSleeping = false;
         this._headDirection = -1;
         this._headOnly = false;
         this._nonHeadSprites = [];
@@ -93,13 +91,12 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
         if(this._animationStates)
         {
+            // Every state: the first one was disposed for each entry and the gesture state never was.
             while(this._animationStates.length)
             {
-                const animationState = this._animationStates[0];
+                const animationState = this._animationStates.pop();
 
                 if(animationState) animationState.dispose();
-
-                this._animationStates.pop();
             }
 
             this._animationStates = null;
@@ -188,14 +185,8 @@ export class PetVisualization extends FurnitureAnimatedVisualization
 
         if(alphaMultiplier === null || isNaN(alphaMultiplier)) alphaMultiplier = 1;
 
-        if(this._alphaMultiplier !== alphaMultiplier)
-        {
-            this._alphaMultiplier = alphaMultiplier;
-
-            this._alphaChanged = true;
-        }
-
-        this._isSleeping = (model.getValue<number>(RoomObjectVariable.FIGURE_SLEEP) > 0);
+        // Wired opacity, click-through and highlight on the pet, read as the furni does.
+        this.updateWiredAppearance(model, alphaMultiplier);
 
         const headDirection = model.getValue<number>(RoomObjectVariable.HEAD_DIRECTION);
 

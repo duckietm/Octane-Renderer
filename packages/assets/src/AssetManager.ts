@@ -120,7 +120,12 @@ export class AssetManager implements IAssetManager
 
         if(added)
         {
-            if(!candidates) this._assetIndex.set(name, candidates = new Set());
+            if(!candidates)
+            {
+                candidates = new Set();
+
+                this._assetIndex.set(name, candidates);
+            }
 
             candidates.add(collection);
         }

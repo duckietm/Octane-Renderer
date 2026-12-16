@@ -115,13 +115,12 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
 
     public getLocation(width: number, height: number, localX: number, localY: number, direction: string): IVector3D
     {
-        let column: number;
-        if(((width == 0) && (height == 0)))
+        if(((width === 0) && (height === 0)))
         {
             width = this._width;
             height = this._height;
             const offset = Math.round((this.scale / 10));
-            if(direction == LegacyWallGeometry.R)
+            if(direction === LegacyWallGeometry.R)
             {
                 let column = (this._width - 1);
                 while(column >= 0)
@@ -173,7 +172,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         let locationX: number = width;
         let locationY: number = height;
         let altitude: number = this.getHeight(width, height);
-        if(direction == LegacyWallGeometry.R)
+        if(direction === LegacyWallGeometry.R)
         {
             locationX = (locationX + ((localX / (this._scale / 2)) - 0.5));
             locationY = (locationY + 0.5);
@@ -231,7 +230,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         verticalOffset = (verticalOffset + ((((-(offset) * 18) / 32) * this.scale) / 2));
         altitude = this.getHeight(tileX, tileY);
         localY = (((altitude * this.scale) / 2) + verticalOffset);
-        if(direction == LegacyWallGeometry.R)
+        if(direction === LegacyWallGeometry.R)
         {
             localY = (localY + ((fraction * this.scale) / 4));
         }
@@ -254,7 +253,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         let localY = 0;
         let side = '';
         let altitude = 0;
-        if(direction == 90)
+        if(direction === 90)
         {
             tileX = Math.floor((location.x - 0.5));
             tileY = Math.floor((location.y + 0.5));
@@ -265,7 +264,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         }
         else
         {
-            if(direction == 180)
+            if(direction === 180)
             {
                 tileX = Math.floor((location.x + 0.5));
                 tileY = Math.floor((location.y - 0.5));
@@ -300,7 +299,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
 
     public getDirection(direction: string): number
     {
-        if(direction == LegacyWallGeometry.R)
+        if(direction === LegacyWallGeometry.R)
         {
             return 180;
         }
@@ -313,14 +312,14 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         const altitude = this.getHeight(x, y) | 0;
         const stepUp = (altitude + 1) | 0;
 
-        const nextToStep = (this.getHeight(x - 1, y - 1) == stepUp)
-            || (this.getHeight(x, y - 1) == stepUp)
-            || (this.getHeight(x + 1, y - 1) == stepUp)
-            || (this.getHeight(x - 1, y) == stepUp)
-            || (this.getHeight(x + 1, y) == stepUp)
-            || (this.getHeight(x - 1, y + 1) == stepUp)
-            || (this.getHeight(x, y + 1) == stepUp)
-            || (this.getHeight(x + 1, y + 1) == stepUp);
+        const nextToStep = (this.getHeight(x - 1, y - 1) === stepUp)
+            || (this.getHeight(x, y - 1) === stepUp)
+            || (this.getHeight(x + 1, y - 1) === stepUp)
+            || (this.getHeight(x - 1, y) === stepUp)
+            || (this.getHeight(x + 1, y) === stepUp)
+            || (this.getHeight(x - 1, y + 1) === stepUp)
+            || (this.getHeight(x, y + 1) === stepUp)
+            || (this.getHeight(x + 1, y + 1) === stepUp);
 
         return altitude + (nextToStep ? 0.5 : 0);
     }

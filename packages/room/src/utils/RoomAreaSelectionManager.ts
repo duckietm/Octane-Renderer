@@ -116,9 +116,9 @@ export class RoomAreaSelectionManager implements IRoomAreaSelectionManager
 
     public handleTileMouseEvent(event: RoomObjectTileMouseEvent): void
     {
-        let isWaitingForMouseDown = ((this._state === RoomAreaSelectionManager.AWAITING_MOUSE_DOWN) && (event.type == RoomObjectMouseEvent.MOUSE_DOWN));
+        let isWaitingForMouseDown = ((this._state === RoomAreaSelectionManager.AWAITING_MOUSE_DOWN) && (event.type === RoomObjectMouseEvent.MOUSE_DOWN));
 
-        if(event.shiftKey && (this._state === RoomAreaSelectionManager.NOT_SELECTING_AREA) && (event.type == RoomObjectMouseEvent.MOUSE_DOWN))
+        if(event.shiftKey && (this._state === RoomAreaSelectionManager.NOT_SELECTING_AREA) && (event.type === RoomObjectMouseEvent.MOUSE_DOWN))
         {
             this.startSelecting();
 

@@ -12,7 +12,7 @@ export class RoomObjectUserType
         return RoomObjectUserType.AVATAR_TYPES[type];
     }
 
-    public static getTypeString(type: number): string
+    public static getTypeString(type: number): string | null
     {
         for(const key in RoomObjectUserType.AVATAR_TYPES)
         {

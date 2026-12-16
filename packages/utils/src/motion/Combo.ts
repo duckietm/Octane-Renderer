@@ -26,11 +26,12 @@ export class Combo extends Motion
     {
         super.tick(time);
 
-        let motion: Motion = null;
-
-        while(((motion = this._removedMotions.pop()) !== null))
+        while(this._removedMotions.length)
         {
-            this._runningMotions.splice(this._removedMotions.indexOf(motion), 1);
+            const motion = this._removedMotions.pop();
+            const index = this._runningMotions.indexOf(motion);
+
+            if(index > -1) this._runningMotions.splice(index, 1);
 
             if(motion.running) motion.stop();
         }

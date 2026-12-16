@@ -42,7 +42,6 @@ export * from './inventory/badges';
 export * from './inventory/clothing';
 export * from './inventory/furniture';
 export * from './inventory/pets';
-export * from './inventory/purse';
 export * from './inventory/trading';
 export * from './landingview';
 export * from './landingview/votes';

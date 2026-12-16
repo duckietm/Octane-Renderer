@@ -52,8 +52,8 @@ const write = (cameraUrl: string, limits: number[], aliases: string[]): HotelSet
     const writer = new BinaryWriter();
     writer.writeInt(1);
     writer.writeString(cameraUrl);
-    limits.forEach(limit => writer.writeInt(limit));
-    aliases.forEach(list => writer.writeString(list));
+    for(const limit of limits) writer.writeInt(limit);
+    for(const list of aliases) writer.writeString(list);
 
     const parser = new HotelSettingsParser();
 

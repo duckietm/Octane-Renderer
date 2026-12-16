@@ -33,10 +33,6 @@ export class AvatarAnimationLayerData implements IAnimationLayerData
 
         if(framePart.items) for(const item of framePart.items) this._items.set(item.id, item.base);
 
-        let baseAsString = '';
-
-        if(this._base !== '') baseAsString = this.baseAsInt().toString();
-
         if(action)
         {
             this._action = new ActiveActionData(action.state, this.base);
@@ -47,21 +43,6 @@ export class AvatarAnimationLayerData implements IAnimationLayerData
     public get items(): Map<string, string>
     {
         return this._items;
-    }
-
-    private baseAsInt(): number
-    {
-        let base = 0;
-        let index = 0;
-
-        while(index < this._base.length)
-        {
-            base = (base + this._base.charCodeAt(index));
-
-            index++;
-        }
-
-        return base;
     }
 
     public get id(): string
