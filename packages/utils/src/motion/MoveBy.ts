@@ -9,8 +9,11 @@ export class MoveBy extends MoveTo
 
     public start(): void
     {
-        this._endX = (this.target.offsetLeft + this._endX);
-        this._endY = (this.target.offsetTop + this._endY);
+        if(this.target)
+        {
+            this._endX = (this.target.offsetLeft + this._endX);
+            this._endY = (this.target.offsetTop + this._endY);
+        }
 
         super.start();
     }

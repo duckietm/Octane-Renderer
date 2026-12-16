@@ -29,6 +29,9 @@ export class Combo extends Motion
         while(this._removedMotions.length)
         {
             const motion = this._removedMotions.pop();
+
+            if(!motion) continue;
+
             const index = this._runningMotions.indexOf(motion);
 
             if(index > -1) this._runningMotions.splice(index, 1);

@@ -78,8 +78,9 @@ export class JukeboxPlaylistController implements IPlaylistController
 
         for(let i = 0; i < parser.songDisks.length; i++)
         {
-            const songId = parser.songDisks.getWithIndex(i);
-            const diskId = parser.songDisks.getKey(i);
+            // The loop is bounded by the map's own length, so neither read is ever absent.
+            const songId = (parser.songDisks.getWithIndex(i) ?? -1);
+            const diskId = (parser.songDisks.getKey(i) ?? -1);
             const songInfo = GetSoundManager().musicController.getSongInfo(songId);
 
             if(!songInfo)

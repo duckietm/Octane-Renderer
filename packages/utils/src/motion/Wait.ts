@@ -3,7 +3,7 @@ import { Motion } from './Motion';
 
 export class Wait extends Motion
 {
-    private _startTimeMs: number;
+    private _startTimeMs: number = 0;
     private _waitTimeMs: number;
 
     constructor(waitTime: number)

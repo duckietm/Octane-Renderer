@@ -30,6 +30,10 @@ describe('Vector3d', () =>
             const v2 = new Vector3d(4, 5, 6);
             const result = Vector3d.sum(v1, v2);
 
+            expect(result).not.toBeNull();
+
+            if(!result) return;
+
             expect(result.x).toBe(5);
             expect(result.y).toBe(7);
             expect(result.z).toBe(9);
@@ -51,6 +55,10 @@ describe('Vector3d', () =>
             const v2 = new Vector3d(1, 2, 3);
             const result = Vector3d.dif(v1, v2);
 
+            expect(result).not.toBeNull();
+
+            if(!result) return;
+
             expect(result.x).toBe(4);
             expect(result.y).toBe(5);
             expect(result.z).toBe(6);
@@ -70,6 +78,10 @@ describe('Vector3d', () =>
         {
             const v = new Vector3d(1, 2, 3);
             const result = Vector3d.product(v, 2);
+
+            expect(result).not.toBeNull();
+
+            if(!result) return;
 
             expect(result.x).toBe(2);
             expect(result.y).toBe(4);
@@ -109,6 +121,10 @@ describe('Vector3d', () =>
             const v1 = new Vector3d(1, 0, 0);
             const v2 = new Vector3d(0, 1, 0);
             const result = Vector3d.crossProduct(v1, v2);
+
+            expect(result).not.toBeNull();
+
+            if(!result) return;
 
             expect(result.x).toBe(0);
             expect(result.y).toBe(0);

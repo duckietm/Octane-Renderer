@@ -3,10 +3,10 @@ import { GetRenderer } from './GetRenderer';
 
 export class TextureUtils
 {
-    private static _clearSprite: Sprite = null;
-    private static _fillSprite: Sprite = null;
-    private static _flipSprite: Sprite = null;
-    private static _flipMatrix: Matrix = null;
+    private static _clearSprite: Sprite | null = null;
+    private static _fillSprite: Sprite | null = null;
+    private static _flipSprite: Sprite | null = null;
+    private static _flipMatrix: Matrix | null = null;
 
     public static generateTexture(options: GenerateTextureOptions | Container): Texture
     {
@@ -18,7 +18,7 @@ export class TextureUtils
         return Texture.from(image);
     }
 
-    public static async generateImage(options: ExtractImageOptions | Container | Texture): Promise<HTMLImageElement>
+    public static async generateImage(options: ExtractImageOptions | Container | Texture): Promise<HTMLImageElement | null>
     {
         if(!options) return null;
 
@@ -41,7 +41,7 @@ export class TextureUtils
         }
     }
 
-    public static async generateImageUrl(options: ExtractImageOptions | Container | Texture): Promise<string>
+    public static async generateImageUrl(options: ExtractImageOptions | Container | Texture): Promise<string | null>
     {
         if(!options) return null;
 
@@ -69,35 +69,35 @@ export class TextureUtils
         return this.getExtractor().canvas(options);
     }
 
-    public static clearRenderTexture(texture: Texture): Texture
+    public static clearRenderTexture(texture: Texture): Texture | null
     {
         if(!this._clearSprite) this._clearSprite = new Sprite(Texture.EMPTY);
 
         return this.writeToTexture(this._clearSprite, texture);
     }
 
-    public static createRenderTexture(width: number, height: number): Texture
+    public static createRenderTexture(width: number, height: number): Texture | null
     {
         if((width < 0) || (height < 0)) return null;
 
         return RenderTexture.create({ width, height });
     }
 
-    public static createAndFillRenderTexture(width: number, height: number, color: number = 16777215): Texture
+    public static createAndFillRenderTexture(width: number, height: number, color: number = 16777215): Texture | null
     {
         if((width < 0) || (height < 0)) return null;
 
         return this.clearAndFillRenderTexture(this.createRenderTexture(width, height), color);
     }
 
-    public static createAndWriteRenderTexture(width: number, height: number, container: Container, transform: Matrix = null): Texture
+    public static createAndWriteRenderTexture(width: number, height: number, container: Container, transform: Matrix | null = null): Texture | null
     {
         if((width < 0) || (height < 0)) return null;
 
         return this.writeToTexture(container, this.createRenderTexture(width, height), true, transform);
     }
 
-    public static clearAndFillRenderTexture(texture: Texture, color: number = 16777215): Texture
+    public static clearAndFillRenderTexture(texture: Texture | null, color: number = 16777215): Texture | null
     {
         if(!texture) return null;
 
@@ -113,7 +113,7 @@ export class TextureUtils
         return this.writeToTexture(sprite, texture);
     }
 
-    public static writeToTexture(container: Container, target: Texture, clear: boolean = true, transform: Matrix = null): Texture
+    public static writeToTexture(container: Container | null, target: Texture | null, clear: boolean = true, transform: Matrix | null = null): Texture | null
     {
         if(!container || !target) return null;
 
@@ -121,28 +121,28 @@ export class TextureUtils
             container,
             target,
             clear,
-            transform
+            transform: (transform ?? undefined)
         });
 
         return target;
     }
 
-    public static flipTextureHorizontal(texture: Texture): Texture
+    public static flipTextureHorizontal(texture: Texture): Texture | null
     {
         return this.flipTexture(texture, -1, 1);
     }
 
-    public static flipTextureVertical(texture: Texture): Texture
+    public static flipTextureVertical(texture: Texture): Texture | null
     {
         return this.flipTexture(texture, 1, -1);
     }
 
-    public static flipTextureHorizontalAndVertical(texture: Texture): Texture
+    public static flipTextureHorizontalAndVertical(texture: Texture): Texture | null
     {
         return this.flipTexture(texture, -1, -1);
     }
 
-    private static flipTexture(texture: Texture, scaleX: number, scaleY: number): Texture
+    private static flipTexture(texture: Texture, scaleX: number, scaleY: number): Texture | null
     {
         if(!texture) return null;
 
@@ -172,7 +172,12 @@ export class TextureUtils
 
     public static getRenderer(): Renderer
     {
-        return GetRenderer();
+        const renderer = GetRenderer();
+
+        // Null only before PrepareRenderer has run. Reading `.extract` off it used to throw here anyway.
+        if(!renderer) throw new Error('The renderer has not been prepared yet');
+
+        return renderer;
     }
 
     public static getExtractor(): ExtractSystem

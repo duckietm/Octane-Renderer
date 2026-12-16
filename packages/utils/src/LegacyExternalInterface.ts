@@ -1,39 +1,42 @@
+interface FlashExternalInterfaceApi
+{
+	legacyTrack?: (
+		category: string,
+		action: string,
+		data: unknown[]
+	) => void;
+	logDebug?: (...params: string[]) => void;
+	disconnect?: (reasonCode: number, reasonString: string) => void;
+	logout?: () => void;
+	openWebPageAndMinimizeClient?: (pageUrl: string) => void;
+	heartBeat?: () => void;
+	logEventLog?: (log: string) => void;
+	openPage?: (pageUrl: string) => void;
+	closeWebPageAndRestoreClient?: () => void;
+	openHabblet?: (name: string, param: string) => void;
+	closeHabblet?: (name: string, param: string) => void;
+	openExternalLink?: (link: string) => void;
+	roomVisited?: (roomId: number) => void;
+	openMinimail?: (target: string) => void;
+	openNews?: () => void;
+	closeNews?: () => void;
+	openAvatars?: () => void;
+	openRoomEnterAd?: () => void;
+	updateFigure?: (figure: string) => void;
+}
+
+interface FlashExternalGameInterfaceApi
+{
+	showGame?: (url: string) => void;
+	hideGame?: () => void;
+}
+
 declare global
 {
 	interface Window
 	{
-		FlashExternalInterface?:
-		{
-			legacyTrack?: (
-				category: string,
-				action: string,
-				data: unknown[]
-			) => void;
-			logDebug?: (...params: string[]) => void;
-			disconnect?: (reasonCode: number, reasonString: string) => void;
-			logout?: () => void;
-			openWebPageAndMinimizeClient?: (pageUrl: string) => void;
-			heartBeat?: () => void;
-			logEventLog?: (log: string) => void;
-			openPage?: (pageUrl: string) => void;
-			closeWebPageAndRestoreClient?: () => void;
-			openHabblet?: (name: string, param: string) => void;
-			closeHabblet?: (name: string, param: string) => void;
-			openExternalLink?: (link: string) => void;
-			roomVisited?: (roomId: number) => void;
-			openMinimail?: (target: string) => void;
-			openNews?: () => void;
-			closeNews?: () => void;
-			openAvatars?: () => void;
-			openRoomEnterAd?: () => void;
-			updateFigure?: (figure: string) => void;
-		};
-
-		FlashExternalGameInterface?:
-		{
-			showGame?: (url: string) => void;
-			hideGame?: () => void;
-		};
+		FlashExternalInterface?: FlashExternalInterfaceApi;
+		FlashExternalGameInterface?: FlashExternalGameInterfaceApi;
 	}
 }
 
@@ -42,7 +45,7 @@ export class LegacyExternalInterface
     private static readonly MESSAGE_KEY = 'Octane_LegacyExternalInterface';
     private static readonly GAME_MESSAGE_KEY = 'Octane_LegacyExternalGameInterface';
     private static _isListeningForPostMessages = false;
-    private static _messageListener: (ev: MessageEvent) => void = null;
+    private static _messageListener: ((ev: MessageEvent) => void) | null = null;
 
     // Whitelist of allowed methods that can be called via postMessage
     // This prevents arbitrary code execution from malicious postMessage calls
@@ -237,14 +240,14 @@ export class LegacyExternalInterface
         return (origin && origin !== 'null') ? origin : null;
     }
 
-    public static call<K extends keyof typeof window.FlashExternalInterface>(
+    public static call<K extends keyof FlashExternalInterfaceApi>(
         method: K,
-        ...params: Parameters<typeof window.FlashExternalInterface[K]>
-    ): ReturnType<typeof window.FlashExternalInterface[K]> | undefined
+        ...params: Parameters<NonNullable<FlashExternalInterfaceApi[K]>>
+    ): ReturnType<NonNullable<FlashExternalInterfaceApi[K]>> | undefined
     {
         const parentOrigin = (window.top !== window) ? LegacyExternalInterface.getParentOrigin() : null;
 
-        if(parentOrigin)
+        if(parentOrigin && window.top)
         {
             window.top.postMessage(LegacyExternalInterface.MESSAGE_KEY + JSON.stringify({
                 method,
@@ -252,21 +255,23 @@ export class LegacyExternalInterface
             }), parentOrigin);
         }
 
-        if(!('FlashExternalInterface' in window)) return undefined;
+        const api = window.FlashExternalInterface;
 
-        const fn = window.FlashExternalInterface[method] as Function;
+        if(!api) return undefined;
+
+        const fn = api[method] as Function | undefined;
 
         return typeof fn !== 'undefined' ? fn(...params) : undefined;
     }
 
-    public static callGame<K extends keyof typeof window.FlashExternalGameInterface>(
+    public static callGame<K extends keyof FlashExternalGameInterfaceApi>(
         method: K,
-        ...params: Parameters<typeof window.FlashExternalGameInterface[K]>
-    ): ReturnType<typeof window.FlashExternalGameInterface[K]> | undefined
+        ...params: Parameters<NonNullable<FlashExternalGameInterfaceApi[K]>>
+    ): ReturnType<NonNullable<FlashExternalGameInterfaceApi[K]>> | undefined
     {
         const parentOrigin = (window.top !== window) ? LegacyExternalInterface.getParentOrigin() : null;
 
-        if(parentOrigin)
+        if(parentOrigin && window.top)
         {
             window.top.postMessage(LegacyExternalInterface.GAME_MESSAGE_KEY + JSON.stringify({
                 method,
@@ -274,9 +279,11 @@ export class LegacyExternalInterface
             }), parentOrigin);
         }
 
-        if(!('FlashExternalGameInterface' in window)) return undefined;
+        const api = window.FlashExternalGameInterface;
 
-        const fn = window.FlashExternalGameInterface[method] as Function;
+        if(!api) return undefined;
+
+        const fn = api[method] as Function | undefined;
 
         return typeof fn !== 'undefined' ? fn(...params) : undefined;
     }

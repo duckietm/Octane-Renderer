@@ -280,7 +280,13 @@ export class RoomCameraWidgetManager implements IRoomCameraWidgetManager
             applyEffects(nonFrameEffects);
             applyEffects(frameEffects);
 
-            return await TextureUtils.generateImage(currentTexture);
+            const image = await TextureUtils.generateImage(currentTexture);
+
+            // The extractor answers null for a destroyed texture or a failed read: the callers
+            // read `.src` straight away, so a rejection is what they already handle.
+            if(!image) throw new Error('Camera effects could not be rendered to an image');
+
+            return image;
         }
         finally
         {
