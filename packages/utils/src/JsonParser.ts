@@ -183,7 +183,7 @@ const readPrefetchedJson = async <T>(url: string): Promise<{ value: T } | undefi
 
     if(pending === null) return undefined;
 
-    let entry: PrefetchedDataEntry = null;
+    let entry: PrefetchedDataEntry | null = null;
 
     try
     {

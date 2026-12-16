@@ -38,6 +38,9 @@ export class ColorConverter
     {
         const extracted = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
 
+        // A string that is not an rgb() triplet has no channels to convert; it used to throw here.
+        if(!extracted) return '#000000';
+
         return '#' + ColorConverter.getHex(extracted[1]) + ColorConverter.getHex(extracted[2]) + ColorConverter.getHex(extracted[3]);
     }
 

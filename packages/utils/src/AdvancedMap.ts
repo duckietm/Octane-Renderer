@@ -3,11 +3,11 @@
 export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
 {
     private _length: number;
-    private _dictionary: Map<T, U>;
+    private _dictionary: Map<T, U> | null;
     private _array: U[];
     private _keys: T[];
 
-    constructor(map: Map<T, U> = null)
+    constructor(map: Map<T, U> | null = null)
     {
         this._length = 0;
         this._dictionary = new Map();
@@ -37,13 +37,13 @@ export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
         }
 
         this._length = 0;
-        this._array = null;
-        this._keys = null;
+        this._array = [];
+        this._keys = [];
     }
 
     public reset(): void
     {
-        for(const key of this._dictionary.keys()) this._dictionary.delete(key);
+        if(this._dictionary) for(const key of [ ...this._dictionary.keys() ]) this._dictionary.delete(key);
 
         this._length = 0;
         this._array = [];
@@ -52,7 +52,7 @@ export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
 
     public unshift(key: T, value: U): boolean
     {
-        if(this._dictionary.get(key) !== undefined) return false;
+        if(!this._dictionary || (this._dictionary.get(key) !== undefined)) return false;
 
         this._dictionary.set(key, value);
 
@@ -66,7 +66,7 @@ export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
 
     public add(key: T, value: U): boolean
     {
-        if(this._dictionary.get(key) !== undefined) return false;
+        if(!this._dictionary || (this._dictionary.get(key) !== undefined)) return false;
 
         this._dictionary.set(key, value);
 
@@ -78,9 +78,9 @@ export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
         return true;
     }
 
-    public remove(key: T): U
+    public remove(key: T): U | null
     {
-        const value = this._dictionary.get(key);
+        const value = this._dictionary?.get(key);
 
         if(!value) return null;
 
@@ -94,19 +94,19 @@ export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
             this._length--;
         }
 
-        this._dictionary.delete(key);
+        this._dictionary?.delete(key);
 
         return value;
     }
 
-    public getWithIndex(index: number): U
+    public getWithIndex(index: number): U | null
     {
         if((index < 0) || (index >= this._length)) return null;
 
         return this._array[index];
     }
 
-    public getKey(index: number): T
+    public getKey(index: number): T | null
     {
         if((index < 0) || (index >= this._length)) return null;
 
@@ -123,9 +123,9 @@ export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
         return (this._keys.indexOf(key) > -1);
     }
 
-    public getValue(key: T): U
+    public getValue(key: T): U | undefined
     {
-        return this._dictionary.get(key);
+        return this._dictionary?.get(key);
     }
 
     public getValues(): U[]
@@ -145,7 +145,11 @@ export class AdvancedMap<T, U> implements IAdvancedMap<T, U>
 
     public concatenate(newValues: IAdvancedMap<T, U>): void
     {
-        for(const key of (newValues as AdvancedMap<T, U>)._keys) this.add(key, newValues.getValue(key));
+        const source = (newValues as AdvancedMap<T, U>);
+
+        // Taken by index on both sides: a key looked up in the source would read as absent for a
+        // value that is itself null or undefined.
+        for(let i = 0; i < source._keys.length; i++) this.add(source._keys[i], source._array[i]);
     }
 
     public clone(): IAdvancedMap<T, U>

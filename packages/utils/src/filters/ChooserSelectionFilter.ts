@@ -68,7 +68,7 @@ export class ChooserSelectionFilter extends Filter
         });
 
         super({
-            gpuProgram: null,
+            gpuProgram: undefined,
             glProgram,
             resources: {
                 chooserUniforms: {
@@ -98,7 +98,7 @@ export class ChooserSelectionFilter extends Filter
         filterManager.applyFilter(this, input, output, clearMode);
     }
 
-    public get lineColor(): ColorSource
+    public get lineColor(): ColorSource | null
     {
         return this._lineColor.value;
     }
@@ -114,7 +114,7 @@ export class ChooserSelectionFilter extends Filter
         this.uniforms.uLineColor[2] = b;
     }
 
-    public get color(): ColorSource
+    public get color(): ColorSource | null
     {
         return this._color.value;
     }

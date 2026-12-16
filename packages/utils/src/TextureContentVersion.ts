@@ -5,7 +5,9 @@ import { Texture, TextureSource } from 'pixi.js';
 // every render into a texture bumps this version (RoomPlane bumps it after drawing a patch).
 const CONTENT_VERSION = '__octaneContentVersion';
 
-const getSource = (target: unknown): TextureSource =>
+type VersionedSource = TextureSource & { [CONTENT_VERSION]?: number };
+
+const getSource = (target: unknown): VersionedSource | null =>
 {
     if(!target) return null;
 
@@ -29,5 +31,5 @@ export const GetTextureContentVersion = (source: TextureSource): number =>
 {
     if(!source) return 0;
 
-    return (source[CONTENT_VERSION] ?? 0);
+    return ((source as VersionedSource)[CONTENT_VERSION] ?? 0);
 };

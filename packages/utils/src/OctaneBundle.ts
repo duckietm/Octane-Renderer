@@ -9,9 +9,9 @@ export class OctaneBundle
 {
     private static TEXT_DECODER: TextDecoder = new TextDecoder('utf-8');
 
-    private _jsonFile: object = null;
-    private _atlasFile: string = null;
-    private _texture: Texture = null;
+    private _jsonFile: object | null = null;
+    private _atlasFile: string | null = null;
+    private _texture: Texture | null = null;
 
     public static async from(buffer: ArrayBuffer, textureDecoder: OctaneBundleTextureDecoder = decodePngTexture): Promise<OctaneBundle>
     {
@@ -83,18 +83,18 @@ export class OctaneBundle
         if(images.length) this._texture = await textureDecoder(exactBuffer(images[0].bytes), images[0].name);
     }
 
-    public get jsonFile(): object
+    public get jsonFile(): object | null
     {
         return this._jsonFile;
     }
 
     /** The text atlas describing the sheet, when the bundle carries one; the json stays the source of the frames. */
-    public get atlasFile(): string
+    public get atlasFile(): string | null
     {
         return this._atlasFile;
     }
 
-    public get texture(): Texture
+    public get texture(): Texture | null
     {
         return this._texture;
     }

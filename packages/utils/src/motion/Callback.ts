@@ -2,7 +2,7 @@
 
 export class Callback extends Motion
 {
-    protected _callback: Function;
+    protected _callback: Function | null;
 
     constructor(callback: Function)
     {

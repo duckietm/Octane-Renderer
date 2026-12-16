@@ -1,11 +1,11 @@
 ﻿export class Motion
 {
-    protected _target: HTMLElement;
-    protected _running: boolean;
+    protected _target: HTMLElement | null;
+    protected _running: boolean = false;
     protected _complete: boolean = true;
-    protected _tag: string;
+    protected _tag: string = '';
 
-    constructor(target: HTMLElement)
+    constructor(target: HTMLElement | null)
     {
         this._target = target;
     }
@@ -20,12 +20,12 @@
         return this._complete;
     }
 
-    public set target(value: HTMLElement)
+    public set target(value: HTMLElement | null)
     {
         this._target = value;
     }
 
-    public get target(): HTMLElement
+    public get target(): HTMLElement | null
     {
         return this._target;
     }

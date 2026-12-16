@@ -67,7 +67,7 @@ export class PlaneMaskFilter extends Filter
         // empty ShaderOverrides it creates at load (createIdFromString shares one hash across groups),
         // so an empty group could pick up another group's sync function and throw when bound.
         super({
-            gpuProgram: null,
+            gpuProgram: undefined,
             glProgram,
             resources: {},
         });

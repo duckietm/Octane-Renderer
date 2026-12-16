@@ -10,35 +10,35 @@ export class Vector3d implements IVector3D
         private _z: number = 0)
     {}
 
-    public static sum(vector1: IVector3D, vector2: IVector3D): Vector3d
+    public static sum(vector1: IVector3D | null, vector2: IVector3D | null): Vector3d | null
     {
         if(!vector1 || !vector2) return null;
 
         return new Vector3d((vector1.x + vector2.x), (vector1.y + vector2.y), (vector1.z + vector2.z));
     }
 
-    public static dif(vector1: IVector3D, vector2: IVector3D): Vector3d
+    public static dif(vector1: IVector3D | null, vector2: IVector3D | null): Vector3d | null
     {
         if(!vector1 || !vector2) return null;
 
         return new Vector3d((vector1.x - vector2.x), (vector1.y - vector2.y), (vector1.z - vector2.z));
     }
 
-    public static product(vector: IVector3D, value: number): Vector3d
+    public static product(vector: IVector3D | null, value: number): Vector3d | null
     {
         if(!vector) return null;
 
         return new Vector3d((vector.x * value), (vector.y * value), (vector.z * value));
     }
 
-    public static dotProduct(vector1: IVector3D, vector2: IVector3D): number
+    public static dotProduct(vector1: IVector3D | null, vector2: IVector3D | null): number
     {
         if(!vector1 || !vector2) return 0;
 
         return (vector1.x * vector2.x) + (vector1.y * vector2.y) + (vector1.z * vector2.z);
     }
 
-    public static crossProduct(vector1: IVector3D, vector2: IVector3D): Vector3d
+    public static crossProduct(vector1: IVector3D | null, vector2: IVector3D | null): Vector3d | null
     {
         if(!vector1 || !vector2) return null;
 
@@ -76,7 +76,7 @@ export class Vector3d implements IVector3D
         return (Vector3d.dotProduct(vector1, vector2) / totalLength);
     }
 
-    public static isEqual(vector1: IVector3D, vector2: IVector3D): boolean
+    public static isEqual(vector1: IVector3D | null, vector2: IVector3D | null): boolean
     {
         if(!vector1 || !vector2) return false;
 
@@ -85,7 +85,7 @@ export class Vector3d implements IVector3D
         return true;
     }
 
-    public assign(vector: IVector3D): void
+    public assign(vector: IVector3D | null): void
     {
         if(!vector) return;
 

@@ -4,7 +4,7 @@ import { Vector3d } from './Vector3d';
 
 export class Node3D
 {
-    private _location: IVector3D = null;
+    private _location: IVector3D;
     private _transformedLocation: IVector3D = new Vector3d();
     private _needsTransformation: boolean = false;
 

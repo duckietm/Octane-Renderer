@@ -23,7 +23,7 @@ export class PaletteMapFilter extends Filter
         uChannel: Float32Array
     };
 
-    private _lutTexture: Texture = null;
+    private _lutTexture: Texture | null = null;
 
     constructor(options: PaletteMapFilterOptions)
     {
@@ -100,7 +100,7 @@ export class PaletteMapFilter extends Filter
         });
 
         super({
-            gpuProgram: null,
+            gpuProgram: undefined,
             glProgram,
             resources: {
                 paletteMapUniforms: {
