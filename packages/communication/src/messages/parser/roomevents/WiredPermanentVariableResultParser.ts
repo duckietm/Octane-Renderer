@@ -3,7 +3,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** Official result (2425) of a permanent-variable change in the holder detail window. */
 export class WiredPermanentVariableResultParser implements IMessageParser
 {
-    private _success: boolean;
+    private _success: boolean = false;
 
     public flush(): boolean
     {

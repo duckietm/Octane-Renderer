@@ -57,19 +57,8 @@ export class RoomLogic extends RoomObjectLogicBase
     {
         super.dispose();
 
-        if(this._planeParser)
-        {
-            this._planeParser.dispose();
-
-            this._planeParser = null;
-        }
-
-        if(this._planeBitmapMaskParser)
-        {
-            this._planeBitmapMaskParser.dispose();
-
-            this._planeBitmapMaskParser = null;
-        }
+        this._planeParser.dispose();
+        this._planeBitmapMaskParser.dispose();
     }
 
     public initialize(roomMap: RoomMapData): void
@@ -235,7 +224,7 @@ export class RoomLogic extends RoomObjectLogicBase
 
     private onObjectRoomMaskUpdateMessage(message: ObjectRoomMaskUpdateMessage, model: IRoomObjectModel): void
     {
-        let maskType: string = null;
+        let maskType: string = RoomPlaneBitmapMaskData.WINDOW;
         let update = false;
 
         switch(message.type)
@@ -326,7 +315,7 @@ export class RoomLogic extends RoomObjectLogicBase
 
     private onObjectRoomMapUpdateMessage(message: ObjectRoomMapUpdateMessage): void
     {
-        if(!message || !message.mapData) return;
+        if(!message || !message.mapData || !this.object) return;
 
         this.object.model.setValue(RoomObjectVariable.ROOM_MAP_DATA, message.mapData);
         this.object.model.setValue(RoomObjectVariable.ROOM_FLOOR_HOLE_UPDATE_TIME, this.time);
@@ -359,7 +348,7 @@ export class RoomLogic extends RoomObjectLogicBase
 
         planeId--;
 
-        let planePosition: Point = null;
+        let planePosition: Point | null = null;
 
         const planeLocation = this._planeParser.getPlaneLocation(planeId);
         const planeLeftSide = this._planeParser.getPlaneLeftSide(planeId);
@@ -410,7 +399,7 @@ export class RoomLogic extends RoomObjectLogicBase
             return;
         }
 
-        let eventType: string = null;
+        let eventType: string | null = null;
 
         if((event.type === MouseEventType.MOUSE_MOVE) || (event.type === MouseEventType.ROLL_OVER)) eventType = RoomObjectMouseEvent.MOUSE_MOVE;
         else if(event.type === MouseEventType.MOUSE_CLICK) eventType = RoomObjectMouseEvent.CLICK;
@@ -422,7 +411,9 @@ export class RoomLogic extends RoomObjectLogicBase
             case MouseEventType.ROLL_OVER:
             case MouseEventType.MOUSE_DOWN:
             case MouseEventType.MOUSE_CLICK: {
-                let newEvent: RoomObjectEvent = null;
+                if(!eventType) return;
+
+                let newEvent: RoomObjectEvent | null = null;
 
                 if(planeType === RoomPlaneData.PLANE_FLOOR)
                 {
@@ -446,7 +437,7 @@ export class RoomLogic extends RoomObjectLogicBase
                     newEvent = new RoomObjectWallMouseEvent(eventType, this.object, event.eventId, planeLocation, planeLeftSide, planeRightSide, wallX, wallY, direction, event.altKey, event.ctrlKey, event.shiftKey, event.buttonDown);
                 }
 
-                if(this.eventDispatcher) this.eventDispatcher.dispatchEvent(newEvent);
+                if(this.eventDispatcher && newEvent) this.eventDispatcher.dispatchEvent(newEvent);
 
                 return;
             }

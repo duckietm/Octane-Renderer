@@ -14,7 +14,10 @@ const wrapperOf = (values: Value[]): IMessageDataWrapper =>
 
     return {
         readByte: () => next() as number,
-        readBytes: () => null,
+        readBytes: () =>
+        {
+            throw new Error('readBytes is not used');
+        },
         readBoolean: () => next() as boolean,
         readShort: () => next() as number,
         readInt: () => next() as number,

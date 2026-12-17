@@ -3,7 +3,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** Fx configs whose box is gone; every status drawn for them goes with them. */
 export class WiredVariableFxConfigsRemovedParser implements IMessageParser
 {
-    private _configIds: number[];
+    private _configIds: number[] = [];
 
     public flush(): boolean
     {

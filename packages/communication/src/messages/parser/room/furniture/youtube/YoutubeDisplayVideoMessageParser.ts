@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class YoutubeDisplayVideoMessageParser implements IMessageParser
 {
-    private _furniId: number;
-    private _videoId: string;
-    private _startAtSeconds: number;
-    private _endAtSeconds: number;
-    private _state: number;
+    private _furniId: number = 0;
+    private _videoId: string = '';
+    private _startAtSeconds: number = 0;
+    private _endAtSeconds: number = 0;
+    private _state: number = 0;
 
     flush(): boolean
     {

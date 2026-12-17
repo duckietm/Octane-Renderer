@@ -2,28 +2,28 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class SanctionStatusMessageParser implements IMessageParser
 {
-    private _isSanctionNew: boolean;
-    private _isSanctionActive: boolean;
-    private _sanctionName: string;
-    private _sanctionLengthHours: number;
-    private _sanctionReason: string;
-    private _sanctionCreationTime: string;
-    private _probationHoursLeft: number;
-    private _nextSanctionName: string;
-    private _nextSanctionLengthHours: number;
-    private _hasCustomMute: boolean;
-    private _tradeLockExpiryTime: string;
+    private _isSanctionNew: boolean = false;
+    private _isSanctionActive: boolean = false;
+    private _sanctionName: string = '';
+    private _sanctionLengthHours: number = 0;
+    private _sanctionReason: string = '';
+    private _sanctionCreationTime: string = '';
+    private _probationHoursLeft: number = 0;
+    private _nextSanctionName: string = '';
+    private _nextSanctionLengthHours: number = 0;
+    private _hasCustomMute: boolean = false;
+    private _tradeLockExpiryTime: string | null = null;
 
     public flush(): boolean
     {
         this._isSanctionNew = false;
         this._isSanctionActive = false;
-        this._sanctionName = null;
+        this._sanctionName = '';
         this._sanctionLengthHours = 0;
-        this._sanctionReason = null;
-        this._sanctionCreationTime = null;
+        this._sanctionReason = '';
+        this._sanctionCreationTime = '';
         this._probationHoursLeft = 0;
-        this._nextSanctionName = null;
+        this._nextSanctionName = '';
         this._nextSanctionLengthHours = 0;
         this._hasCustomMute = false;
         this._tradeLockExpiryTime = null;
@@ -107,7 +107,7 @@ export class SanctionStatusMessageParser implements IMessageParser
         return this._hasCustomMute;
     }
 
-    public get tradeLockExpiryTime(): string
+    public get tradeLockExpiryTime(): string | null
     {
         return this._tradeLockExpiryTime;
     }

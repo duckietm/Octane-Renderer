@@ -9,7 +9,7 @@ export class RoomObjectSprite implements IRoomObjectSprite
     private _name: string = '';
     private _type: string = '';
     private _spriteType: number = RoomObjectSpriteType.DEFAULT;
-    private _texture: Texture = null;
+    private _texture: Texture | null = null;
 
     private _width: number = 0;
     private _height: number = 0;
@@ -30,10 +30,10 @@ export class RoomObjectSprite implements IRoomObjectSprite
     private _skipMouseHandling: boolean = false;
     private _visible: boolean = true;
     private _tag: string = '';
-    private _posture: string = null;
+    private _posture: string | null = null;
     private _alphaTolerance: number = AlphaTolerance.MATCH_OPAQUE_PIXELS;
-    private _filters: Filter[] = [];
-    private _planeDrawData: IRoomPlaneDrawData = null;
+    private _filters: Filter[] | null = [];
+    private _planeDrawData: IRoomPlaneDrawData | null = null;
     private _planeDrawDataVersion: number = -1;
 
     private _updateCounter: number = 0;
@@ -95,12 +95,12 @@ export class RoomObjectSprite implements IRoomObjectSprite
         this._spriteType = type;
     }
 
-    public get texture(): Texture
+    public get texture(): Texture | null
     {
         return this._texture;
     }
 
-    public set texture(texture: Texture)
+    public set texture(texture: Texture | null)
     {
         if(this._texture === texture) return;
 
@@ -116,13 +116,13 @@ export class RoomObjectSprite implements IRoomObjectSprite
         this._updateCounter++;
     }
 
-    public get planeDrawData(): IRoomPlaneDrawData
+    public get planeDrawData(): IRoomPlaneDrawData | null
     {
         return this._planeDrawData;
     }
 
     // Set again after every plane update: the same draw data object changes size and version in place.
-    public set planeDrawData(data: IRoomPlaneDrawData)
+    public set planeDrawData(data: IRoomPlaneDrawData | null)
     {
         if(data)
         {
@@ -357,12 +357,12 @@ export class RoomObjectSprite implements IRoomObjectSprite
         this._updateCounter++;
     }
 
-    public get posture(): string
+    public get posture(): string | null
     {
         return this._posture;
     }
 
-    public set posture(posture: string)
+    public set posture(posture: string | null)
     {
         if(this._posture === posture) return;
 
@@ -385,12 +385,12 @@ export class RoomObjectSprite implements IRoomObjectSprite
         this._updateCounter++;
     }
 
-    public get filters(): Filter[]
+    public get filters(): Filter[] | null
     {
         return this._filters;
     }
 
-    public set filters(filters: Filter[])
+    public set filters(filters: Filter[] | null)
     {
         if(this._filters === filters) return;
 

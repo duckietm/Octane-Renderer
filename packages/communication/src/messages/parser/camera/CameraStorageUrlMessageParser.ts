@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CameraStorageUrlMessageParser implements IMessageParser
 {
-    private _url: string;
+    private _url: string = '';
 
     public flush(): boolean
     {

@@ -3,8 +3,8 @@ import { CatalogPageMessageOfferData } from './CatalogPageMessageOfferData';
 
 export class SeasonalCalendarDailyOfferMessageParser implements IMessageParser
 {
-    private _pageId: number;
-    private _data: CatalogPageMessageOfferData;
+    private _pageId: number = -1;
+    private _data: CatalogPageMessageOfferData | null = null;
 
     public flush(): boolean
     {
@@ -29,7 +29,7 @@ export class SeasonalCalendarDailyOfferMessageParser implements IMessageParser
         return this._pageId;
     }
 
-    public get data(): CatalogPageMessageOfferData
+    public get data(): CatalogPageMessageOfferData | null
     {
         return this._data;
     }

@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class WiredOpenParser implements IMessageParser
 {
-    private _stuffId: number;
+    private _stuffId: number = 0;
 
     public flush(): boolean
     {

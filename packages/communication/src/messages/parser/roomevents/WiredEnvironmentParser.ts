@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class WiredEnvironmentParser implements IMessageParser
 {
-    private _hasClickUserWired: boolean;
-    private _enabledAchievements: string[];
+    private _hasClickUserWired: boolean = false;
+    private _enabledAchievements: string[] = [];
 
     public flush(): boolean
     {

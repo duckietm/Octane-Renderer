@@ -3,7 +3,7 @@ import { FurnitureWallDataParser } from './FurnitureWallDataParser';
 
 export class FurnitureWallUpdateParser implements IMessageParser
 {
-    private _item: FurnitureWallDataParser;
+    private _item: FurnitureWallDataParser | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class FurnitureWallUpdateParser implements IMessageParser
         return true;
     }
 
-    public get item(): FurnitureWallDataParser
+    public get item(): FurnitureWallDataParser | null
     {
         return this._item;
     }

@@ -4,10 +4,10 @@ import { IWiredLinkConnection, readWiredLinkConnection, WIRED_LINK_MAX_LIST, WIR
 /** WIRED Link connections (AIR 3962): the Links of one network, in every room. */
 export class WiredLinkConnectionsParser implements IMessageParser
 {
-    private _roomId: number;
-    private _furniId: number;
-    private _networkId: string;
-    private _connections: IWiredLinkConnection[];
+    private _roomId: number = 0;
+    private _furniId: number = 0;
+    private _networkId: string = WIRED_LINK_NO_NETWORK;
+    private _connections: IWiredLinkConnection[] = [];
 
     public flush(): boolean
     {

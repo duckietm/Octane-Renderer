@@ -9,16 +9,16 @@ export class MarketplaceOfferData
     private _furniId: number;
     private _furniType: number;
     private _extraData: string;
-    private _stuffData: IObjectData;
+    private _stuffData: IObjectData | null;
     private _price: number;
     private _averagePrice: number;
-    private _imageCallback: number;
+    private _imageCallback: number | null = null;
     private _status: number;
     private _timeLeftMinutes: number = -1;
     private _offerCount: number;
-    private _image: string;
+    private _image: string | null = null;
 
-    constructor(offerId: number, furniId: number, furniType: number, extraData: string, stuffData: IObjectData, price: number, status: number, averagePrice: number, offerCount: number = -1)
+    constructor(offerId: number, furniId: number, furniType: number, extraData: string, stuffData: IObjectData | null, price: number, status: number, averagePrice: number, offerCount: number = -1)
     {
         this._offerId = offerId;
         this._furniId = furniId;
@@ -56,7 +56,7 @@ export class MarketplaceOfferData
         return this._extraData;
     }
 
-    public get stuffData(): IObjectData
+    public get stuffData(): IObjectData | null
     {
         return this._stuffData;
     }
@@ -76,7 +76,7 @@ export class MarketplaceOfferData
         return this._averagePrice;
     }
 
-    public get image(): string
+    public get image(): string | null
     {
         return this._image;
     }
@@ -86,7 +86,7 @@ export class MarketplaceOfferData
         this._image = image;
     }
 
-    public get imageCallback(): number
+    public get imageCallback(): number | null
     {
         return this._imageCallback;
     }
@@ -123,6 +123,6 @@ export class MarketplaceOfferData
 
     public get isUniqueLimitedItem(): boolean
     {
-        return (this.stuffData && (this.stuffData.uniqueSeries > 0));
+        return (!!this.stuffData && (this.stuffData.uniqueSeries > 0));
     }
 }

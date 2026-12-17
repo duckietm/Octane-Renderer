@@ -2,10 +2,10 @@
 
 export class AvatarEffectAddedParser implements IMessageParser
 {
-    private _type: number;
-    private _subType: number;
-    private _duration: number;
-    private _permanent: boolean;
+    private _type: number = 0;
+    private _subType: number = 0;
+    private _duration: number = 0;
+    private _permanent: boolean = false;
 
     public flush(): boolean
     {

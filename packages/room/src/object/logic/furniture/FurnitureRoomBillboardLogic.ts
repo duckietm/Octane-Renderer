@@ -12,7 +12,7 @@ export class FurnitureRoomBillboardLogic extends FurnitureRoomBrandingLogic
         this._hasClickUrl = true;
     }
 
-    protected getAdClickUrl(model: IRoomObjectModel): string
+    protected getAdClickUrl(model: IRoomObjectModel): string | null
     {
         return model.getValue<string>(RoomObjectVariable.FURNITURE_BRANDING_URL);
     }
@@ -26,6 +26,6 @@ export class FurnitureRoomBillboardLogic extends FurnitureRoomBrandingLogic
             return;
         }
 
-        if(this.eventDispatcher) this.eventDispatcher.dispatchEvent(new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_CLICK, this.object, '', clickUrl));
+        if(this.eventDispatcher && this.object) this.eventDispatcher.dispatchEvent(new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_CLICK, this.object, '', clickUrl));
     }
 }

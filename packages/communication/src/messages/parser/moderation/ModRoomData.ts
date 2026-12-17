@@ -3,10 +3,10 @@ import { IDisposable, IMessageDataWrapper } from '@octane/api';
 export class ModRoomData implements IDisposable
 {
     private _exists: boolean;
-    private _name: string;
-    private _desc: string;
-    private _tags: string[];
-    private _disposed: boolean;
+    private _name: string | null = null;
+    private _desc: string | null = null;
+    private _tags: string[] | null;
+    private _disposed: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -27,18 +27,20 @@ export class ModRoomData implements IDisposable
         }
     }
 
-    public get name(): string
+    public get name(): string | null
     {
         return this._name;
     }
 
-    public get desc(): string
+    public get desc(): string | null
     {
         return this._desc;
     }
 
     public get tags(): string[]
     {
+        if(!this._tags) throw new Error('ModRoomData is disposed');
+
         return this._tags;
     }
 

@@ -13,19 +13,19 @@ export class RentableSpaceStatusMessageParser implements IMessageParser
     public static readonly CANT_RENT = 300;
     public static readonly CANT_RENT_GENERIC = 400;
 
-    private _rented: boolean;
-    private _renterId: number;
-    private _renterName: string;
-    private _canRent: boolean;
-    private _canRentErrorCode: number;
-    private _timeRemaining: number;
-    private _price: number;
+    private _rented: boolean = false;
+    private _renterId: number = -1;
+    private _renterName: string = '';
+    private _canRent: boolean = false;
+    private _canRentErrorCode: number = -1;
+    private _timeRemaining: number = -1;
+    private _price: number = -1;
 
     public flush(): boolean
     {
         this._rented = false;
         this._renterId = -1;
-        this._renterName = null;
+        this._renterName = '';
         this._canRent = false;
         this._canRentErrorCode = -1;
         this._timeRemaining = -1;

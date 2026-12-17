@@ -15,7 +15,7 @@ const CHOOSE_HEX = 'fffffff9' + '01020304' + '00000001';
 const OPEN_HEX = 'fffffff9';
 const bytes = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], part => parseInt(part, 16)).buffer;
 const hex = (buffer: ArrayBuffer) => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
-const encode = (header: number, data: unknown[]) => hex(new EvaWireFormat().encode(header, data as never).getBuffer().slice(6));
+const encode = (header: number, data: unknown[]) => hex(new EvaWireFormat().encode(header, data as never)?.getBuffer().slice(6) ?? new ArrayBuffer(0));
 
 describe('bot dialogue protocol', () =>
 {

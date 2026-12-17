@@ -7,9 +7,9 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
     private static AVATAR_IMAGE_SPRITE_TAG: string = 'avatar_image';
 
     private _mannequinScale: number = -1;
-    private _figure: string = null;
-    private _gender: string = null;
-    private _avatarImage: IAvatarImage = null;
+    private _figure: string | null = null;
+    private _gender: string | null = null;
+    private _avatarImage: IAvatarImage | null = null;
     private _avatarWidth: number = 90;
     private _avatarHeight: number = 130;
     private _needsUpdate: boolean = false;
@@ -60,7 +60,7 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
     {
         let updateModel = super.updateModel(scale);
 
-        if(updateModel)
+        if(updateModel && this.object)
         {
             const figure = (this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_MANNEQUIN_FIGURE) || null);
 
@@ -89,7 +89,12 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
             this._avatarImage = null;
         }
 
-        this._avatarImage = this.data.createAvatarImage(this._figure, this._mannequinScale, this._gender, this);
+        const data = this.data;
+
+        if(!data) return;
+
+        // No figure yet: the empty figure, as the avatar package reads a missing one.
+        this._avatarImage = data.createAvatarImage((this._figure ?? ''), this._mannequinScale, this._gender, this);
     }
 
     public resetFigure(figure: string): void
@@ -117,7 +122,7 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
         return super.getLayerYOffset(scale, direction, layerId);
     }
 
-    public getTexture(scale: number, layerId: number, asset: IGraphicAsset): Texture
+    public getTexture(scale: number, layerId: number, asset: IGraphicAsset | null): Texture | null
     {
         const tag = this.getLayerTag(scale, this.direction, layerId);
 
@@ -143,7 +148,7 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
     }
 
     // Behaviour from the AIR client (FurnitureMannequinVisualization.getSpriteList): the dressed figure's parts.
-    public getSpriteList(): RoomObjectSpriteData[]
+    public getSpriteList(): RoomObjectSpriteData[] | null
     {
         if(!this._avatarImage) return super.getSpriteList();
 
@@ -157,8 +162,8 @@ export class FurnitureMannequinVisualization extends FurnitureVisualization impl
         return this._disposed;
     }
 
-    protected get data(): FurnitureMannequinVisualizationData
+    protected get data(): FurnitureMannequinVisualizationData | null
     {
-        return this._data as FurnitureMannequinVisualizationData;
+        return this._data as FurnitureMannequinVisualizationData | null;
     }
 }

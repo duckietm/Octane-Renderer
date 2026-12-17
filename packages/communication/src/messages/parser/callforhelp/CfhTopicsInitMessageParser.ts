@@ -3,11 +3,11 @@ import { CallForHelpCategoryData } from './CallForHelpCategoryData';
 
 export class CfhTopicsInitMessageParser implements IMessageParser
 {
-    private _callForHelpCategories: CallForHelpCategoryData[];
+    private _callForHelpCategories: CallForHelpCategoryData[] = [];
 
     public flush(): boolean
     {
-        this._callForHelpCategories = null;
+        this._callForHelpCategories = [];
 
         return true;
     }

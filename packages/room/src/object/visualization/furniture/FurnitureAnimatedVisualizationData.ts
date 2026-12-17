@@ -44,61 +44,61 @@ export class FurnitureAnimatedVisualizationData extends FurnitureVisualizationDa
 
     public hasAnimation(scale: number, animationId: number): boolean
     {
-        const size = this.getSizeData(scale) as AnimationSizeData;
+        const size = (this.getSizeData(scale) as AnimationSizeData | null);
 
-        if(!size) return null;
+        if(!size) return false;
 
         return size.hasAnimation(animationId);
     }
 
     public getAnimationCount(scale: number): number
     {
-        const size = this.getSizeData(scale) as AnimationSizeData;
+        const size = (this.getSizeData(scale) as AnimationSizeData | null);
 
-        if(!size) return null;
+        if(!size) return 0;
 
         return size.getAnimationCount();
     }
 
     public getAnimationId(scale: number, animationId: number): number
     {
-        const size = this.getSizeData(scale) as AnimationSizeData;
+        const size = (this.getSizeData(scale) as AnimationSizeData | null);
 
-        if(!size) return null;
+        if(!size) return 0;
 
         return size.getAnimationId(animationId);
     }
 
     public isImmediateChange(scale: number, animationId: number, state: number): boolean
     {
-        const size = this.getSizeData(scale) as AnimationSizeData;
+        const size = (this.getSizeData(scale) as AnimationSizeData | null);
 
-        if(!size) return null;
+        if(!size) return false;
 
         return size.isImmediateChange(animationId, state);
     }
 
     public getStartFrame(scale: number, animationId: number, direction: number): number
     {
-        const size = this.getSizeData(scale) as AnimationSizeData;
+        const size = (this.getSizeData(scale) as AnimationSizeData | null);
 
-        if(!size) return null;
+        if(!size) return 0;
 
         return size.getStartFrame(animationId, direction);
     }
 
-    public getFrame(scale: number, animationId: number, direction: number, layerId: number, frameCount: number): AnimationFrame
+    public getFrame(scale: number, animationId: number, direction: number, layerId: number, frameCount: number): AnimationFrame | null
     {
-        const size = this.getSizeData(scale) as AnimationSizeData;
+        const size = (this.getSizeData(scale) as AnimationSizeData | null);
 
         if(!size) return null;
 
         return size.getFrame(animationId, direction, layerId, frameCount);
     }
 
-    public getFrameFromSequence(scale: number, animationId: number, direction: number, layerId: number, sequenceId: number, offset: number, frameCount: number): AnimationFrame
+    public getFrameFromSequence(scale: number, animationId: number, direction: number, layerId: number, sequenceId: number, offset: number, frameCount: number): AnimationFrame | null
     {
-        const size = this.getSizeData(scale) as AnimationSizeData;
+        const size = (this.getSizeData(scale) as AnimationSizeData | null);
 
         if(!size) return null;
 

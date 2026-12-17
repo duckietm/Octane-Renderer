@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FurnitureListRemovedParser implements IMessageParser
 {
-    private _itemId: number;
+    private _itemId: number = 0;
 
     public flush(): boolean
     {

@@ -66,7 +66,7 @@ export class RoomDimmerPresetsMessageParser implements IMessageParser
         return true;
     }
 
-    public getPreset(id: number): RoomDimmerPresetsMessageData
+    public getPreset(id: number): RoomDimmerPresetsMessageData | null
     {
         if((id < 0) || (id >= this.presetCount)) return null;
 

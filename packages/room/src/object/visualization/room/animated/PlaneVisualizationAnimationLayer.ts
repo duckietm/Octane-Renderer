@@ -13,7 +13,7 @@ export class PlaneVisualizationAnimationLayer
     private _sanitizedTextures: Map<object, Texture> = new Map();
     private _ownedTextures: Set<Texture> = new Set();
 
-    constructor(items: IAssetPlaneVisualizationAnimatedLayerItem[], assets: IGraphicAssetCollection)
+    constructor(items: IAssetPlaneVisualizationAnimatedLayerItem[], assets: IGraphicAssetCollection | null)
     {
         this._randomState = PlaneVisualizationAnimationLayer.RANDOM_SEED;
 
@@ -48,7 +48,7 @@ export class PlaneVisualizationAnimationLayer
         return (this._randomState % 10000) / 10000;
     }
 
-    private parseCoordinate(value: string, randomValue: string): number
+    private parseCoordinate(value: string | undefined, randomValue: string | undefined): number
     {
         let result = 0;
 
@@ -164,17 +164,24 @@ export class PlaneVisualizationAnimationLayer
     // content — the clouds' 1px outlines — gets erased on planes that carry
     // window masks. Shift pure black to rgb(1,1,1) once per asset: visually
     // identical, but no longer matches the mask key.
-    private getRenderTexture(item: AnimationItem): Texture
+    private getRenderTexture(item: AnimationItem): Texture | null
     {
-        let texture = this._sanitizedTextures.get(item.bitmapData);
+        const asset = item.bitmapData;
+
+        if(!asset) return null;
+
+        let texture: Texture | null | undefined = this._sanitizedTextures.get(asset);
 
         if(texture) return texture;
 
-        texture = item.bitmapData.texture;
+        texture = asset.texture;
+
+        // An asset without a texture has nothing to draw (a Sprite cannot be made from null).
+        if(!texture) return null;
 
         try
         {
-            const source = TextureUtils.generateCanvas(item.bitmapData.texture) as HTMLCanvasElement;
+            const source = TextureUtils.generateCanvas(texture) as HTMLCanvasElement;
             const context = source?.getContext && source.getContext('2d');
 
             if(context)
@@ -203,14 +210,18 @@ export class PlaneVisualizationAnimationLayer
             // original texture instead.
         }
 
-        this._sanitizedTextures.set(item.bitmapData, texture);
+        this._sanitizedTextures.set(asset, texture);
 
         return texture;
     }
 
     private renderSprite(item: AnimationItem, x: number, y: number, canvas: RenderTexture): void
     {
-        const sprite = new Sprite(this.getRenderTexture(item));
+        const texture = this.getRenderTexture(item);
+
+        if(!texture) return;
+
+        const sprite = new Sprite(texture);
         sprite.position.set(x, y);
         TextureUtils.writeToTexture(sprite, canvas, false);
         sprite.destroy();

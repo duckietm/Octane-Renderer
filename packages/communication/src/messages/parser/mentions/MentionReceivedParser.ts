@@ -3,7 +3,7 @@ import { MentionListItem } from './MentionListItem';
 
 export class MentionReceivedParser implements IMessageParser
 {
-    private _mention: MentionListItem;
+    private _mention: MentionListItem | null = null;
 
     public flush(): boolean
     {
@@ -18,7 +18,7 @@ export class MentionReceivedParser implements IMessageParser
         return true;
     }
 
-    public get mention(): MentionListItem
+    public get mention(): MentionListItem | null
     {
         return this._mention;
     }

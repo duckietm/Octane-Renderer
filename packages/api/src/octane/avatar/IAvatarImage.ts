@@ -16,26 +16,27 @@ export interface IAvatarImage
     updateAnimationByFrames(frameCount?: number): void;
     getScale(): string;
     /** An avatar or effect asset by name, following the avatar's asset aliases. */
-    getAsset(name: string): IGraphicAsset;
+    getAsset(name: string): IGraphicAsset | null;
     getSprites(): ISpriteDataContainer[];
-    getLayerData(sprite: ISpriteDataContainer): IAnimationLayerData;
+    getLayerData(sprite: ISpriteDataContainer): IAnimationLayerData | null;
     /**
      * deferred: the caller shows the texture in the room this frame, so it may be an atlas cell whose
      * pixels are only drawn when the room engine flushes the atlas, just before the stage renders.
      */
-    processAsTexture(setType: string, hightlight: boolean, deferred?: boolean): Texture;
+    processAsTexture(setType: string, hightlight: boolean, deferred?: boolean): Texture | null;
     /** Gives the atlas cells of kept frames back; the image draws again when it is shown later. */
     releaseCachedFrames?(): void;
     /** Grows each time processAsTexture may have drawn a new frame; the same value means the same picture. */
     readonly textureRevision?: number;
-    processAsImageUrl(setType: string): string;
-    processAsCroppedImageUrl(setType: string, trimTransparentPixels?: boolean): string;
-    processAsContainer(setType: string): Container;
+    processAsImageUrl(setType: string): string | null;
+    processAsCroppedImageUrl(setType: string, trimTransparentPixels?: boolean): string | null;
+    processAsContainer(setType: string): Container | null;
     getDirection(): number;
     getDirectionOffset(): number;
-    getFigure(): IAvatarFigureContainer;
-    getPartColor(partType: string): IPartColor;
-    getMainAction(): IActiveActionData;
+    /** Null once disposed. */
+    getFigure(): IAvatarFigureContainer | null;
+    getPartColor(partType: string): IPartColor | null;
+    getMainAction(): IActiveActionData | null;
     getEffectId(): number;
     isAnimating(): boolean;
     getCanvasOffsets(): number[];

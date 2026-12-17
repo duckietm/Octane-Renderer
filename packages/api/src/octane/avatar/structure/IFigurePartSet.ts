@@ -2,7 +2,7 @@ import { IFigurePart } from './IFigurePart';
 
 export interface IFigurePartSet
 {
-    getPart(type: string, id: number): IFigurePart;
+    getPart(type: string, id: number): IFigurePart | null;
     id: number;
     type: string;
     gender: string;

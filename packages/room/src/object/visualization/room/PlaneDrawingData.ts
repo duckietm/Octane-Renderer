@@ -3,8 +3,9 @@ import { Point } from 'pixi.js';
 
 export class PlaneDrawingData implements IPlaneDrawingData
 {
-    private _z: number;
-    private _points: Point[];
+    // Both are set by RoomRenderScene before the data is read.
+    private _z: number = 0;
+    private _points: Point[] = [];
     private _color: number;
     private _maskAssetNames: string[];
     private _maskAssetLocations: Point[];
@@ -13,7 +14,7 @@ export class PlaneDrawingData implements IPlaneDrawingData
     private _alignBottom: boolean;
     private _assetNames: string[][];
 
-    constructor(source: PlaneDrawingData = null, color: number = 0, alignBottom: boolean = false)
+    constructor(source: PlaneDrawingData | null = null, color: number = 0, alignBottom: boolean = false)
     {
         this._assetNames = [];
         this._maskAssetNames = [];

@@ -7,12 +7,12 @@ import { IWiredLeaderboardRow, readWiredLeaderboardLong } from './WiredLeaderboa
  */
 export class WiredLeaderboardChunkParser implements IMessageParser
 {
-    private _overlayId: number;
-    private _revision: number;
-    private _variableId: string;
-    private _chunkIndex: number;
-    private _totalCount: number;
-    private _rows: IWiredLeaderboardRow[];
+    private _overlayId: number = 0;
+    private _revision: number = 0;
+    private _variableId: string = '';
+    private _chunkIndex: number = 0;
+    private _totalCount: number = 0;
+    private _rows: IWiredLeaderboardRow[] = [];
 
     public flush(): boolean
     {

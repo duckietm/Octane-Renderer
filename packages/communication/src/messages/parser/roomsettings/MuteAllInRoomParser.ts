@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class MuteAllInRoomParser implements IMessageParser
 {
-    private _isMuted: boolean;
+    private _isMuted: boolean = false;
 
     public flush(): boolean
     {

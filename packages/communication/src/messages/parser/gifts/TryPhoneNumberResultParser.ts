@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class TryPhoneNumberResultParser implements IMessageParser
 {
-    private _resultCode: number;
-    private _millisToAllowProcessReset: number;
+    private _resultCode: number = -1;
+    private _millisToAllowProcessReset: number = 0;
 
     public flush(): boolean
     {

@@ -13,8 +13,8 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
 
     private static _nextBrandedInstance = 0;
 
-    protected _imageUrl: string;
-    protected _shortUrl: string;
+    protected _imageUrl: string | null = null;
+    protected _shortUrl: string | null = null;
     protected _imageReady: boolean;
 
     protected _offsetX: number;
@@ -30,14 +30,12 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
      * was never removed (dispose removed the plain url, a name that was never added).
      */
     protected readonly _brandedInstance: number = ++FurnitureBrandedImageVisualization._nextBrandedInstance;
-    private _brandedAssetName: string = null;
+    private _brandedAssetName: string | null = null;
 
     constructor()
     {
         super();
 
-        this._imageUrl = null;
-        this._shortUrl = null;
         this._imageReady = false;
 
         this._offsetX = 0;
@@ -93,7 +91,7 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
     {
         const flag = super.updateModel(scale);
 
-        if(flag)
+        if(flag && this.object)
         {
             this._offsetX = (this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_BRANDING_OFFSET_X) || 0);
             this._offsetY = (this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_BRANDING_OFFSET_Y) || 0);
@@ -131,7 +129,7 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
 
     private checkIfImageChanged(): boolean
     {
-        const imageUrl = this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_BRANDING_IMAGE_URL);
+        const imageUrl = this.object?.model.getValue<string>(RoomObjectVariable.FURNITURE_BRANDING_IMAGE_URL);
 
         if(imageUrl && (imageUrl === this._imageUrl)) return false;
 
@@ -146,19 +144,17 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
 
         if(!model) return false;
 
-        const imageUrl = this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_BRANDING_IMAGE_URL);
+        const imageUrl = model.getValue<string>(RoomObjectVariable.FURNITURE_BRANDING_IMAGE_URL);
 
         if(!imageUrl) return false;
 
         if(this._imageUrl && (this._imageUrl === imageUrl)) return false;
 
-        const imageStatus = this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_BRANDING_IMAGE_STATUS);
+        const imageStatus = model.getValue<number>(RoomObjectVariable.FURNITURE_BRANDING_IMAGE_STATUS);
 
         if(imageStatus === 1)
         {
-            let texture: Texture = null;
-
-            texture = GetAssetManager().getTexture(imageUrl);
+            const texture = GetAssetManager().getTexture(imageUrl);
 
             if(!texture) return false;
 
@@ -170,7 +166,7 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
         return false;
     }
 
-    protected imageReady(texture: Texture, imageUrl: string): void
+    protected imageReady(texture: Texture | null, imageUrl: string): void
     {
         if(!texture)
         {
@@ -184,7 +180,7 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
 
     protected checkAndCreateImageForCurrentState(): void
     {
-        if(!this._imageUrl) return;
+        if(!this._imageUrl || !this.object) return;
 
         const texture = GetAssetManager().getTexture(this._imageUrl);
 
@@ -233,6 +229,8 @@ export class FurnitureBrandedImageVisualization extends FurnitureVisualization
         const name = this.getBrandedAssetName(frame);
 
         if(this._brandedAssetName && (this._brandedAssetName !== name)) this.disposeBrandedAsset();
+
+        if(!this.asset) return;
 
         this.asset.addAsset(name, texture, true, x, y, flipH, flipV);
         this._brandedAssetName = name;

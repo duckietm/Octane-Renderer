@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class MiniMailUnreadCountParser implements IMessageParser
 {
-    private _count: number;
+    private _count: number = 0;
 
     public flush(): boolean
     {

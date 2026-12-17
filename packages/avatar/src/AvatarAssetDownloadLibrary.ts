@@ -16,12 +16,12 @@ export class AvatarAssetDownloadLibrary implements IAvatarAssetDownloadLibrary
     private _libraryName: string;
     private _revision: string;
     private _downloadUrl: string;
-    private _assetManager: IAssetManager;
+    private _assetManager: IAssetManager | null;
     private _failures: number = 0;
     private _retryAt: number = 0;
     private _now: () => number;
 
-    constructor(libraryName: string, revision: string, downloadUrl: string, assetManager: IAssetManager, now: () => number = () => Date.now())
+    constructor(libraryName: string, revision: string, downloadUrl: string, assetManager: IAssetManager | null, now: () => number = () => Date.now())
     {
         this._libraryName = libraryName;
         this._revision = revision;
@@ -75,6 +75,8 @@ export class AvatarAssetDownloadLibrary implements IAvatarAssetDownloadLibrary
 
     private checkIsLoaded(): boolean
     {
+        if(!this._assetManager) return false;
+
         const asset = this._assetManager.getCollection(this._libraryName);
 
         if(!asset) return false;

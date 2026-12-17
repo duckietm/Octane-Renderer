@@ -48,7 +48,7 @@
         this._allBodyParts = bodyParts;
     }
 
-    public findAvatarSet(avatarSetId: string): AvatarSet
+    public findAvatarSet(avatarSetId: string): AvatarSet | null
     {
         if(avatarSetId === this._id) return this;
 

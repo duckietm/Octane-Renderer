@@ -15,7 +15,7 @@ export interface IFirstLoginSetupTemplate
  */
 export class FirstLoginSetupParser implements IMessageParser
 {
-    private _templates: IFirstLoginSetupTemplate[];
+    private _templates: IFirstLoginSetupTemplate[] = [];
 
     public flush(): boolean
     {

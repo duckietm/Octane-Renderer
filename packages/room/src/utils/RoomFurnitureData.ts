@@ -5,11 +5,11 @@ export class RoomFurnitureData
 {
     private _id: number;
     private _typeId: number;
-    private _type: string;
+    private _type: string | null;
     private _location: IVector3D;
     private _direction: IVector3D;
     private _state: number;
-    private _data: IObjectData;
+    private _data: IObjectData | null;
     private _extra: number;
     private _expiryTime: number;
     private _usagePolicy: number;
@@ -26,7 +26,7 @@ export class RoomFurnitureData
     private _dimensionsY: number;
     private _teleportTargetId: number;
 
-    constructor(id: number, typeId: number, type: string, location: IVector3D, direction: IVector3D, state: number, objectData: IObjectData, extra: number = NaN, expires: number = -1, usagePolicy: number = 0, ownerId: number = 0, ownerName: string = '', synchronized: boolean = true, realRoomObject: boolean = true, sizeZ: number = -1, allowStack: boolean = false, allowSit: boolean = false, allowLay: boolean = false, allowWalk: boolean = false, dimensionsX: number = 0, dimensionsY: number = 0, teleportTargetId: number = 0)
+    constructor(id: number, typeId: number, type: string | null, location: IVector3D | null, direction: IVector3D | null, state: number, objectData: IObjectData | null, extra: number = NaN, expires: number = -1, usagePolicy: number = 0, ownerId: number = 0, ownerName: string = '', synchronized: boolean = true, realRoomObject: boolean = true, sizeZ: number = -1, allowStack: boolean = false, allowSit: boolean = false, allowLay: boolean = false, allowWalk: boolean = false, dimensionsX: number = 0, dimensionsY: number = 0, teleportTargetId: number = 0)
     {
         this._id = id;
         this._typeId = typeId;
@@ -57,14 +57,14 @@ export class RoomFurnitureData
     }
 
     /** A move, turn or roll that arrived before the object was built: it is built where the furni is now. */
-    public updatePlace(location: IVector3D, direction: IVector3D): void
+    public updatePlace(location: IVector3D | null, direction: IVector3D | null): void
     {
         if(location) this._location.assign(location);
         if(direction) this._direction.assign(direction);
     }
 
     /** A state change that arrived before the object was built. An extra of null keeps the one it had. */
-    public updateState(state: number, data: IObjectData, extra: number = null): void
+    public updateState(state: number, data: IObjectData | null, extra: number | null = null): void
     {
         this._state = state;
 
@@ -92,7 +92,7 @@ export class RoomFurnitureData
         return this._typeId;
     }
 
-    public get type(): string
+    public get type(): string | null
     {
         return this._type;
     }
@@ -112,7 +112,7 @@ export class RoomFurnitureData
         return this._state;
     }
 
-    public get data(): IObjectData
+    public get data(): IObjectData | null
     {
         return this._data;
     }

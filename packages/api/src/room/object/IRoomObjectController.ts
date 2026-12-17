@@ -6,13 +6,13 @@ import { IRoomObjectGraphicVisualization } from './visualization';
 
 export interface IRoomObjectController extends IRoomObject
 {
-    setLocation(vector: IVector3D): void;
-    setDirection(vector: IVector3D): void;
+    setLocation(vector: IVector3D | null): void;
+    setDirection(vector: IVector3D | null): void;
     setState(state: number, index?: number): boolean;
-    setVisualization(visualization: IRoomObjectGraphicVisualization): void;
-    setLogic(logic: IRoomObjectEventHandler): void;
+    setVisualization(visualization: IRoomObjectGraphicVisualization | null): void;
+    setLogic(logic: IRoomObjectEventHandler | null): void;
     processUpdateMessage(message: IRoomObjectUpdateMessage): void;
     tearDown(): void;
     isReady: boolean;
-    logic: IRoomObjectEventHandler;
+    logic: IRoomObjectEventHandler | null;
 }

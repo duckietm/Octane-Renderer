@@ -4,7 +4,7 @@ export class ChangeEmailResultParser implements IMessageParser
 {
     public static readonly EMAIL_STATUS_OK: number = 0;
 
-    private _result: number;
+    private _result: number = -1;
 
     public flush(): boolean
     {

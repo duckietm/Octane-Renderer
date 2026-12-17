@@ -11,7 +11,7 @@ export class CommunityGoalData implements IDisposable
     private _percentCompletionTowardsNextLevel: number;
     private _goalCode: string;
     private _timeRemainingInSeconds: number;
-    private _rewardUserLimits: number[];
+    private _rewardUserLimits: number[] | null;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -85,6 +85,8 @@ export class CommunityGoalData implements IDisposable
 
     public get rewardUserLimits(): number[]
     {
+        if(!this._rewardUserLimits) throw new Error('CommunityGoalData is disposed');
+
         return this._rewardUserLimits;
     }
 

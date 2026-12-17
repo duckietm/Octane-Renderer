@@ -5,7 +5,7 @@ export class ClientHelloMessageComposer implements IMessageComposer<ConstructorP
 {
     private _data: ConstructorParameters<typeof ClientHelloMessageComposer>;
 
-    constructor(releaseVersion: string, type: string, platform: number, category: number)
+    constructor(releaseVersion: string | null, type: string | null, platform: number | null, category: number | null)
     {
         this._data = [`NITRO-${OctaneVersion.RENDERER_VERSION.replaceAll('.', '-')}`, 'HTML5', ClientPlatformEnum.HTML5, ClientDeviceCategoryEnum.BROWSER];
     }

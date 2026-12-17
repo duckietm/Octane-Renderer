@@ -11,7 +11,7 @@ export class AvatarAtlasQuad
     public readonly indexSize: number = 6;
     public readonly packAsQuad: boolean = true;
     public roundPixels: 0 | 1 = 0;
-    public texture: Texture = null;
+    public texture: Texture | null = null;
     public readonly transform: Matrix = new Matrix();
     public readonly bounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
     public color: number = 0xFFFFFFFF;
@@ -120,11 +120,17 @@ export class AvatarAtlasBatchPipe
         name: AvatarAtlasBatch.PIPE_ID
     } as const;
 
-    constructor(private _renderer: Renderer)
-    {}
+    private _renderer: Renderer | null;
+
+    constructor(renderer: Renderer)
+    {
+        this._renderer = renderer;
+    }
 
     public addRenderable(batch: AvatarAtlasBatch, instructionSet: InstructionSet): void
     {
+        if(!this._renderer) return;
+
         const pipe = (this._renderer.renderPipes as unknown as { batch: BatchPipe }).batch;
         const quads = batch.quads;
 

@@ -6,7 +6,7 @@ export class AnimationStateData
     private _animationAfterTransitionId: number;
     private _animationOver: boolean;
     private _frameCounter: number;
-    private _frames: AnimationFrame[];
+    private _frames: (AnimationFrame | null)[];
     private _lastFramePlayed: boolean[];
     private _animationPlayed: boolean[];
     private _layerCount: number;
@@ -71,9 +71,9 @@ export class AnimationStateData
     {
         this.recycleFrames();
 
-        this._frames = null;
-        this._lastFramePlayed = null;
-        this._animationPlayed = null;
+        this._frames = [];
+        this._lastFramePlayed = [];
+        this._animationPlayed = [];
     }
 
     public setLayerCount(layerCount: number): void
@@ -85,7 +85,7 @@ export class AnimationStateData
 
     public resetAnimationFrames(reset: boolean = true): void
     {
-        if(reset || (!this._frames))
+        if(reset)
         {
             this.recycleFrames();
 
@@ -131,7 +131,7 @@ export class AnimationStateData
 
     private recycleFrames(): void
     {
-        if(!this._frames || !this._frames.length) return;
+        if(!this._frames.length) return;
 
         for(const frame of this._frames)
         {
@@ -141,14 +141,14 @@ export class AnimationStateData
         }
     }
 
-    public getFrame(layerId: number): AnimationFrame
+    public getFrame(layerId: number): AnimationFrame | null
     {
         if((layerId < 0) || (layerId >= this._layerCount)) return null;
 
-        return this._frames[layerId];
+        return (this._frames[layerId] ?? null);
     }
 
-    public setFrame(layerId: number, frame: AnimationFrame): void
+    public setFrame(layerId: number, frame: AnimationFrame | null): void
     {
         if((layerId < 0) || (layerId >= this._layerCount)) return;
 

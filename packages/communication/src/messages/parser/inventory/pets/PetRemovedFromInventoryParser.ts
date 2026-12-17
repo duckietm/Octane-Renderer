@@ -2,7 +2,7 @@
 
 export class PetRemovedFromInventoryParser implements IMessageParser
 {
-    private _petId: number;
+    private _petId: number = 0;
 
     public flush(): boolean
     {

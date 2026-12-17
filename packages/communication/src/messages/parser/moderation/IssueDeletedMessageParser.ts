@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class IssueDeletedMessageParser implements IMessageParser
 {
-    private _issueId: number;
+    private _issueId: number = 0;
 
     public flush(): boolean
     {

@@ -2,17 +2,17 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FurniRentOrBuyoutOfferMessageParser implements IMessageParser
 {
-    private _isWallItem: boolean;
-    private _furniTypeName: string;
-    private _buyout: boolean;
-    private _priceInCredits: number;
-    private _priceInActivityPoints: number;
-    private _activityPointType: number;
+    private _isWallItem: boolean = false;
+    private _furniTypeName: string = '';
+    private _buyout: boolean = false;
+    private _priceInCredits: number = -1;
+    private _priceInActivityPoints: number = -1;
+    private _activityPointType: number = -1;
 
     public flush(): boolean
     {
         this._isWallItem = false;
-        this._furniTypeName = null;
+        this._furniTypeName = '';
         this._buyout = false;
         this._priceInCredits = -1;
         this._priceInActivityPoints = -1;

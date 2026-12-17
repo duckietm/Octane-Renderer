@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class NotificationDialogMessageParser implements IMessageParser
 {
-    private _type: string;
-    private _parameters: Map<string, string>;
+    private _type: string = '';
+    private _parameters: Map<string, string> = new Map();
 
     public flush(): boolean
     {
-        this._type = null;
+        this._type = '';
         this._parameters = new Map();
 
         return true;

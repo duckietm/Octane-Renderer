@@ -147,7 +147,7 @@ exports[`RoomEngine room instance setup > returns early without a manager or an 
 exports[`RoomEngine room instance setup > returns early without a manager or an instance > no manager 1`] = `
 {
   "log": [],
-  "returned": undefined,
+  "returned": null,
 }
 `;
 

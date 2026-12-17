@@ -16,12 +16,12 @@ export class LtdRaffleResultMessageParser implements IMessageParser
     /** The raffle could not be resolved. */
     public static readonly RESULT_ERROR: number = 3;
 
-    private _className: string;
-    private _resultCode: number;
+    private _className: string = '';
+    private _resultCode: number = 0;
 
     public flush(): boolean
     {
-        this._className = null;
+        this._className = '';
         this._resultCode = 0;
 
         return true;

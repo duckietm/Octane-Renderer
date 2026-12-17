@@ -87,7 +87,7 @@ export class RoomChatHandler extends BaseHandler
 
         const parser = event.getParser();
 
-        if(!parser) return;
+        if(!parser || !parser.petData) return;
 
         const petData = session.userDataManager.getPetData(parser.petData.id);
 

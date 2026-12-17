@@ -2,14 +2,14 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class NodeData
 {
-    private _visible: boolean;
-    private _icon: number;
-    private _pageId: number;
-    private _parentId: number;
-    private _pageName: string;
-    private _localization: string;
-    private _children: NodeData[];
-    private _offerIds: number[];
+    private _visible: boolean = false;
+    private _icon: number = 0;
+    private _pageId: number = -1;
+    private _parentId: number = -1;
+    private _pageName: string = '';
+    private _localization: string = '';
+    private _children: NodeData[] = [];
+    private _offerIds: number[] = [];
 
     constructor(wrapper: IMessageDataWrapper, depth: number = 0)
     {
@@ -25,8 +25,8 @@ export class NodeData
         this._icon = 0;
         this._pageId = -1;
         this._parentId = -1;
-        this._pageName = null;
-        this._localization = null;
+        this._pageName = '';
+        this._localization = '';
         this._children = [];
         this._offerIds = [];
 

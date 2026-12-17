@@ -4,8 +4,8 @@ export interface IGraphicAsset
 {
     recycle(): void;
     readonly name: string;
-    readonly source: string;
-    readonly texture: Texture;
+    readonly source: string | null;
+    readonly texture: Texture | null;
     readonly usesPalette: boolean;
     readonly x: number;
     readonly y: number;

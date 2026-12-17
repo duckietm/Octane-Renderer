@@ -35,7 +35,7 @@ export class MusicController implements IMusicController
     private _roomItemPlaylist: IPlaylistController | undefined;
     private _musicPlayer: MusicPlayer | undefined;
 
-    private _songIdPlaying: number = 1;
+    private _songIdPlaying: number = -1;
     private _previousNotifiedSongId: number = -1;
     private _previousNotificationTime: number = -1;
     private _messageEvents: IMessageEvent[] = [];

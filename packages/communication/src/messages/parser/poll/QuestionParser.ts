@@ -2,15 +2,15 @@ import { IMessageDataWrapper, IMessageParser, IQuestion } from '@octane/api';
 
 export class QuestionParser implements IMessageParser
 {
-    private _pollType: string = null;
+    private _pollType: string = '';
     private _pollId = -1;
     private _questionId = -1;
     private _duration = -1;
-    private _question: IQuestion = null;
+    private _question: IQuestion | null = null;
 
     flush(): boolean
     {
-        this._pollType = null;
+        this._pollType = '';
         this._pollId = -1;
         this._questionId = -1;
         this._duration = -1;
@@ -70,7 +70,7 @@ export class QuestionParser implements IMessageParser
         return this._duration;
     }
 
-    public get question(): IQuestion
+    public get question(): IQuestion | null
     {
         return this._question;
     }

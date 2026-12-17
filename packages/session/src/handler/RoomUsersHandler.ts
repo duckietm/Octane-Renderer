@@ -226,6 +226,8 @@ export class RoomUsersHandler extends BaseHandler
 
         const request = parser.request;
 
+        if(!request) return;
+
         GetEventDispatcher().dispatchEvent(new RoomSessionFriendRequestEvent(session, request.requestId, request.requesterUserId, request.requesterName));
     }
 
@@ -364,6 +366,8 @@ export class RoomUsersHandler extends BaseHandler
 
         if(!session) return;
 
+        if(!parser.pet1 || !parser.pet2) return;
+
         GetEventDispatcher().dispatchEvent(new RoomSessionConfirmPetBreedingEvent(session, parser.nestId, parser.pet1, parser.pet2, parser.rarityCategories, parser.resultPetType));
     }
 
@@ -378,6 +382,8 @@ export class RoomUsersHandler extends BaseHandler
         const session = this.listener.getSession(this.roomId);
 
         if(!session) return;
+
+        if(!parser.figureData) return;
 
         const figure = parser.figureData.figuredata;
 
@@ -397,6 +403,8 @@ export class RoomUsersHandler extends BaseHandler
         const session = this.listener.getSession(this.roomId);
 
         if(!session) return;
+
+        if(!parser.resultData || !parser.otherResultData) return;
 
         GetEventDispatcher().dispatchEvent(new RoomSessionPetBreedingResultEvent(session, parser.resultData, parser.otherResultData));
     }

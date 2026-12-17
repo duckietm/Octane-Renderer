@@ -17,6 +17,8 @@ export class FurnitureVoteCounterVisualization extends FurnitureAnimatedVisualiz
 
     protected getFrameNumber(scale: number, layerId: number): number
     {
+        if(!this.object) return super.getFrameNumber(scale, layerId);
+
         const result = this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_VOTE_COUNTER_COUNT);
         const tag = this.getLayerTag(scale, this.direction, layerId);
 
@@ -32,6 +34,8 @@ export class FurnitureVoteCounterVisualization extends FurnitureAnimatedVisualiz
 
     protected getLayerAlpha(scale: number, direction: number, layerId: number): number
     {
+        if(!this.object) return super.getLayerAlpha(scale, direction, layerId);
+
         const result = this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_VOTE_COUNTER_COUNT);
 
         if(result === FurnitureVoteCounterVisualization.HIDE_COUNTER_SCORE)

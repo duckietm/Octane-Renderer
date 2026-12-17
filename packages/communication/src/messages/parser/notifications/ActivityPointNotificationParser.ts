@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ActivityPointNotificationParser implements IMessageParser
 {
-    private _amount: number;
-    private _amountChanged: number;
-    private _type: number;
+    private _amount: number = 0;
+    private _amountChanged: number = 0;
+    private _type: number = -1;
 
     public flush(): boolean
     {

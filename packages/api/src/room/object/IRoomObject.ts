@@ -13,8 +13,8 @@ export interface IRoomObject
     instanceId: number;
     type: string;
     model: IRoomObjectModel;
-    visualization: IRoomObjectVisualization;
-    mouseHandler: IRoomObjectMouseHandler;
+    visualization: IRoomObjectVisualization | null;
+    mouseHandler: IRoomObjectMouseHandler | null;
     location: IVector3D;
     direction: IVector3D;
     updateCounter: number;

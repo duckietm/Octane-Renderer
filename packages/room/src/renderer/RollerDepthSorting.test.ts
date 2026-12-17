@@ -34,7 +34,7 @@ const sortDepth = (geometry: RoomGeometry, location: Vector3d, relativeDepth: nu
 {
     const screen = geometry.getScreenPosition(location);
 
-    expect(screen).not.toBeNull();
+    if(!screen) throw new Error('the location is off screen');
 
     return (screen.z - (location.z * altitudeWeight)) + relativeDepth;
 };

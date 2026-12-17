@@ -3,9 +3,9 @@ import { PetData } from '../inventory';
 
 export class PetRespectNotificationParser implements IMessageParser
 {
-    private _respect: number;
-    private _petOwnerId: number;
-    private _petData: PetData;
+    private _respect: number = 0;
+    private _petOwnerId: number = 0;
+    private _petData: PetData | null = null;
 
     public flush(): boolean
     {
@@ -37,13 +37,13 @@ export class PetRespectNotificationParser implements IMessageParser
         return this._petOwnerId;
     }
 
-    public get petData(): PetData
+    public get petData(): PetData | null
     {
         return this._petData;
     }
 
     public get isTreat(): boolean
     {
-        return (this._petData.typeId === PetType.MONSTERPLANT);
+        return (!!this._petData && (this._petData.typeId === PetType.MONSTERPLANT));
     }
 }

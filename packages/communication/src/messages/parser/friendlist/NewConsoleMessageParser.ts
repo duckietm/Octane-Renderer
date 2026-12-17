@@ -2,15 +2,15 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class NewConsoleMessageParser implements IMessageParser
 {
-    private _senderId: number;
-    private _messageText: string;
-    private _secondsSinceSent: number;
-    private _extraData: string;
+    private _senderId: number = 0;
+    private _messageText: string = '';
+    private _secondsSinceSent: number = 0;
+    private _extraData: string | null = null;
 
     public flush(): boolean
     {
         this._senderId = 0;
-        this._messageText = null;
+        this._messageText = '';
         this._secondsSinceSent = 0;
         this._extraData = null;
 
@@ -48,7 +48,7 @@ export class NewConsoleMessageParser implements IMessageParser
         return this._secondsSinceSent;
     }
 
-    public get extraData(): string
+    public get extraData(): string | null
     {
         return this._extraData;
     }

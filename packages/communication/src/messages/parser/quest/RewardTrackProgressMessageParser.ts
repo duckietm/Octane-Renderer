@@ -3,10 +3,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** RewardTrackProgress (9452): a task moved and the track points it yielded. */
 export class RewardTrackProgressMessageParser implements IMessageParser
 {
-    private _trackId: string;
-    private _taskId: string;
-    private _progressCount: number;
-    private _points: number;
+    private _trackId: string = '';
+    private _taskId: string = '';
+    private _progressCount: number = 0;
+    private _points: number = 0;
 
     public flush(): boolean
     {

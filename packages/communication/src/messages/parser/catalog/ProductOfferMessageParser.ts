@@ -3,7 +3,7 @@ import { CatalogPageMessageOfferData } from './CatalogPageMessageOfferData';
 
 export class ProductOfferMessageParser implements IMessageParser
 {
-    private _offer: CatalogPageMessageOfferData;
+    private _offer: CatalogPageMessageOfferData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class ProductOfferMessageParser implements IMessageParser
         return true;
     }
 
-    public get offer(): CatalogPageMessageOfferData
+    public get offer(): CatalogPageMessageOfferData | null
     {
         return this._offer;
     }

@@ -40,8 +40,8 @@ describe('avatar data follows AIR', () =>
         expect(frames('Sign', 'mcl')).toEqual([ 'wav' ]);
         expect(frames('Respect', 'mcl')).toEqual([ 'wav', 'wav' ]);
         // Blow and Laugh leave the pet and the body item alone.
-        expect(animation('Blow').parts.map(part => part.setType)).not.toContain('pt');
-        expect(animation('Laugh').parts.map(part => part.setType)).not.toContain('mc');
+        expect(animation('Blow')?.parts.map(part => part.setType)).not.toContain('pt');
+        expect(animation('Laugh')?.parts.map(part => part.setType)).not.toContain('mc');
     });
 
     it('uses the sit frames of sleeves and hats, and has a Sleep action', () =>
@@ -71,9 +71,9 @@ describe('avatar data follows AIR', () =>
             }
         }
 
-        expect(geometry.getBodyPartOfItem('vertical', 'mco', null).id).toBe('top');
-        expect(geometry.getBodyPartOfItem('vertical', 'mcu', null).id).toBe('bottom');
-        expect(geometry.getBodyPartOfItem('vertical', 'ptl', null).id).toBe('petl');
-        expect(geometry.getBodyPartOfItem('vertical', 'mcr', null).id).toBe('rightarm');
+        expect(geometry.getBodyPartOfItem('vertical', 'mco', null)?.id).toBe('top');
+        expect(geometry.getBodyPartOfItem('vertical', 'mcu', null)?.id).toBe('bottom');
+        expect(geometry.getBodyPartOfItem('vertical', 'ptl', null)?.id).toBe('petl');
+        expect(geometry.getBodyPartOfItem('vertical', 'mcr', null)?.id).toBe('rightarm');
     });
 });

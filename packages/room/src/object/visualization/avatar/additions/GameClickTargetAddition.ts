@@ -10,7 +10,7 @@ export class GameClickTargetAddition implements IAvatarAddition
     private static OFFSET_X: number = -23;
     private static OFFSET_Y: number = -48;
 
-    private _asset: Texture = null;
+    private _asset: Texture | null = null;
 
     constructor(
         private _id: number)
@@ -26,7 +26,7 @@ export class GameClickTargetAddition implements IAvatarAddition
         }
     }
 
-    public update(sprite: IRoomObjectSprite, scale: number): void
+    public update(sprite: IRoomObjectSprite | null, scale: number): void
     {
         if(!sprite) return;
 
@@ -39,7 +39,7 @@ export class GameClickTargetAddition implements IAvatarAddition
         sprite.alphaTolerance = AlphaTolerance.MATCH_ALL_PIXELS;
     }
 
-    public animate(sprite: IRoomObjectSprite): boolean
+    public animate(sprite: IRoomObjectSprite | null): boolean
     {
         return false;
     }

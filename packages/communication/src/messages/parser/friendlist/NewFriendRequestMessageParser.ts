@@ -3,7 +3,7 @@ import { FriendRequestData } from './FriendRequestData';
 
 export class NewFriendRequestParser implements IMessageParser
 {
-    private _request: FriendRequestData;
+    private _request: FriendRequestData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class NewFriendRequestParser implements IMessageParser
         return true;
     }
 
-    public get request(): FriendRequestData
+    public get request(): FriendRequestData | null
     {
         return this._request;
     }

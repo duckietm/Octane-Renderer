@@ -3,18 +3,18 @@ import { GuildForumThread } from './GuildForumThread';
 
 export class ForumData
 {
-    private _groupId: number;
-    private _name: string;
-    private _description: string;
-    private _icon: string;
-    private _totalThreads: number;
-    private _leaderboardScore: number;
-    private _totalMessages: number;
-    private _unreadMessages: number;
-    private _lastMessageId: number;
-    private _lastMessageAuthorId: number;
-    private _lastMessageAuthorName: string;
-    private _lastMessageTimeAsSecondsAgo: number;
+    private _groupId: number = 0;
+    private _name: string = '';
+    private _description: string = '';
+    private _icon: string = '';
+    private _totalThreads: number = 0;
+    private _leaderboardScore: number = 0;
+    private _totalMessages: number = 0;
+    private _unreadMessages: number = 0;
+    private _lastMessageId: number = 0;
+    private _lastMessageAuthorId: number = 0;
+    private _lastMessageAuthorName: string = '';
+    private _lastMessageTimeAsSecondsAgo: number = 0;
 
     public static parse(wrapper: IMessageDataWrapper): ForumData
     {

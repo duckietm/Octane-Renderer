@@ -3,7 +3,7 @@ import { HanditemBlockStateMessageData } from '../engine';
 
 export class HanditemBlockStateMessageParser implements IMessageParser
 {
-    private _stateData: HanditemBlockStateMessageData;
+    private _stateData: HanditemBlockStateMessageData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class HanditemBlockStateMessageParser implements IMessageParser
         return true;
     }
 
-    public get stateData(): HanditemBlockStateMessageData
+    public get stateData(): HanditemBlockStateMessageData | null
     {
         return this._stateData;
     }

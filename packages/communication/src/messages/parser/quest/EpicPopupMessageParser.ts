@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class EpicPopupMessageParser implements IMessageParser
 {
-    private _imageUri: string;
+    private _imageUri: string = '';
 
     public flush(): boolean
     {

@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomOccupiedTilesMessageParser implements IMessageParser
 {
-    private _blockedTilesMap: boolean[][];
+    private _blockedTilesMap: boolean[][] = [];
 
     public flush(): boolean
     {

@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class AvailabilityStatusMessageParser implements IMessageParser
 {
-    private _isOpen: boolean;
-    private _onShutdown: boolean;
-    private _isAuthenticUser: boolean;
+    private _isOpen: boolean = false;
+    private _onShutdown: boolean = false;
+    private _isAuthenticUser: boolean = false;
 
     public flush(): boolean
     {

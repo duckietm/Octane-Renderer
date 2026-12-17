@@ -122,14 +122,16 @@ describe('AssetManager local room library', () =>
         const eagerCount = loadedSources(dependencies).length;
 
         expect(collection).not.toBeNull();
+        if(!collection) return;
+
         expect(eagerCount).toBeGreaterThan(0);
-        expect(collection.getTexture('landscape_64_1_foreground_1')).toBeUndefined();
+        expect(collection.getTexture('landscape_64_1_foreground_1')).toBeNull();
         expect(collection.getAsset('landscape_64_1_foreground_1')).toBeNull();
 
         await manager.whenRoomAssetsReady();
 
         expect(loadedSources(dependencies).length).toBe(eagerCount + 40);
-        expect(collection.getTexture('landscape_64_1_foreground_1')).toBeDefined();
+        expect(collection.getTexture('landscape_64_1_foreground_1')).not.toBeNull();
         expect(collection.getAsset('landscape_64_1_foreground_1')).not.toBeNull();
         expect(collection.getAsset('landscape_64_1_foreground_1_flipH')?.flipH).toBe(true);
         expect(manager.getAsset('landscape_64_1_foreground_1')).not.toBeNull();
@@ -141,7 +143,11 @@ describe('AssetManager local room library', () =>
 
         await manager.downloadAsset('local://room');
 
-        const collection = manager.getCollection('room') as unknown as GraphicAssetCollection;
+        const collection = manager.getCollection('room');
+
+        expect(collection).toBeInstanceOf(GraphicAssetCollection);
+        if(!(collection instanceof GraphicAssetCollection)) return;
+
         const before = new Map([ ...collection.assetNames ].map(name => [ name, collection.getAsset(name) ]));
 
         expect(before.size).toBeGreaterThan(0);
@@ -165,6 +171,9 @@ describe('AssetManager local room library', () =>
         await expect(manager.whenRoomAssetsReady()).resolves.toBeUndefined();
 
         const collection = manager.getCollection('room');
+
+        expect(collection).not.toBeNull();
+        if(!collection) return;
 
         expect(collection.getAsset('landscape_64_1_foreground_1')).toBeNull();
         expect(collection.getAsset('landscape_64_2_foreground_1')).not.toBeNull();

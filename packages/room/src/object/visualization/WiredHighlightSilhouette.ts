@@ -9,7 +9,7 @@ export const WIRED_HIGHLIGHT_DEPTH_STEP = 0.0005;
 export const WIRED_HIGHLIGHT_TAG = 'wired_highlight';
 
 /** A sprite that may feed the silhouette: visible, drawn, not see-through and not additive (AIR's sources). */
-export const isWiredHighlightSource = (sprite: IRoomObjectSprite): boolean =>
+export const isWiredHighlightSource = (sprite: IRoomObjectSprite | null): boolean =>
 {
     if(!sprite || !sprite.visible || (sprite.alpha <= 0) || (sprite.blendMode === 'add')) return false;
 
@@ -21,7 +21,7 @@ export const isWiredHighlightSource = (sprite: IRoomObjectSprite): boolean =>
 interface SourceState
 {
     sprite: IRoomObjectSprite;
-    texture: Texture;
+    texture: Texture | null;
     offsetX: number;
     offsetY: number;
     flipH: boolean;
@@ -51,12 +51,12 @@ const createSilhouetteFilter = (): ColorMatrixFilter =>
 export class WiredHighlightSilhouette
 {
     private _sprite: RoomObjectSprite = new RoomObjectSprite();
-    private _silhouette: RenderTexture = null;
-    private _glow: RenderTexture = null;
+    private _silhouette: RenderTexture | null = null;
+    private _glow: RenderTexture | null = null;
     private _sources: SourceState[] = [];
-    private _filters: Filter[] = null;
-    private _silhouetteFilter: ColorMatrixFilter = null;
-    private _renderer: Renderer = null;
+    private _filters: Filter[] | null = null;
+    private _silhouetteFilter: ColorMatrixFilter | null = null;
+    private _renderer: Renderer | null = null;
     private _contextLost: boolean = false;
     private _contextListener = {
         contextChange: (): void =>
@@ -76,7 +76,7 @@ export class WiredHighlightSilhouette
     }
 
     /** Draws the glow of `sources` with `filters` (null clears it). True when the sprite changed. */
-    public update(sources: IRoomObjectSprite[], filters: Filter[], alpha: number, force: boolean = false): boolean
+    public update(sources: IRoomObjectSprite[] | null, filters: Filter[] | null, alpha: number, force: boolean = false): boolean
     {
         if(!filters || !filters.length)
         {
@@ -102,9 +102,13 @@ export class WiredHighlightSilhouette
 
         for(const sprite of drawn)
         {
+            const texture = sprite.texture;
+
+            if(!texture) continue;
+
             const scale = (sprite.scale > 0) ? sprite.scale : 1;
-            const width = sprite.texture.width * scale;
-            const height = sprite.texture.height * scale;
+            const width = texture.width * scale;
+            const height = texture.height * scale;
             const x = sprite.flipH ? (sprite.offsetX - width) : sprite.offsetX;
             const y = sprite.flipV ? (sprite.offsetY - height) : sprite.offsetY;
 
@@ -126,8 +130,10 @@ export class WiredHighlightSilhouette
             const width = Math.ceil(right - left) + (WIRED_HIGHLIGHT_PADDING * 2);
             const height = Math.ceil(bottom - top) + (WIRED_HIGHLIGHT_PADDING * 2);
 
-            this._silhouette = this.fit(this._silhouette, width, height);
-            this.drawSilhouette(renderer, drawn, left, top);
+            const silhouette = this.fit(this._silhouette, width, height);
+
+            this._silhouette = silhouette;
+            this.drawSilhouette(renderer, drawn, left, top, silhouette);
             this._sources = drawn.map(sprite => ({
                 sprite,
                 texture: sprite.texture,
@@ -140,12 +146,18 @@ export class WiredHighlightSilhouette
             this._contextLost = false;
         }
 
+        const silhouette = this._silhouette;
+
+        // A drawn silhouette is kept until the sources change, and a change rebuilds it above.
+        if(!silhouette) return this.hide();
+
         if(redraw)
         {
-            const resized = !this._glow || (this._glow.width !== this._silhouette.width) || (this._glow.height !== this._silhouette.height);
+            const resized = !this._glow || (this._glow.width !== silhouette.width) || (this._glow.height !== silhouette.height);
+            const glow = this.fit(this._glow, silhouette.width, silhouette.height);
 
-            this._glow = this.fit(this._glow, this._silhouette.width, this._silhouette.height);
-            this.drawGlow(renderer, filters);
+            this._glow = glow;
+            this.drawGlow(renderer, filters, silhouette, glow);
             this._filters = filters;
 
             // A texture resized in place: set it again so the sprite takes its new size.
@@ -235,7 +247,7 @@ export class WiredHighlightSilhouette
     }
 
     // The textures only grow, in steps of 32 px, so a moving or animating object does not reallocate every frame.
-    private fit(texture: RenderTexture, width: number, height: number): RenderTexture
+    private fit(texture: RenderTexture | null, width: number, height: number): RenderTexture
     {
         const fitWidth = roundUp(width);
         const fitHeight = roundUp(height);
@@ -247,25 +259,27 @@ export class WiredHighlightSilhouette
         return texture;
     }
 
-    private drawSilhouette(renderer: Renderer, sources: IRoomObjectSprite[], left: number, top: number): void
+    private drawSilhouette(renderer: Renderer, sources: IRoomObjectSprite[], left: number, top: number, target: RenderTexture): void
     {
-        if(!this._silhouetteFilter) this._silhouetteFilter = createSilhouetteFilter();
+        const silhouetteFilter = this._silhouetteFilter ?? createSilhouetteFilter();
+
+        this._silhouetteFilter = silhouetteFilter;
 
         const container = new Container();
 
         for(const source of sources)
         {
             const scale = (source.scale > 0) ? source.scale : 1;
-            const child = new Sprite(source.texture);
+            const child = new Sprite(source.texture ?? Texture.EMPTY);
 
             child.scale.set(source.flipH ? -scale : scale, source.flipV ? -scale : scale);
             child.position.set(source.offsetX - left + WIRED_HIGHLIGHT_PADDING, source.offsetY - top + WIRED_HIGHLIGHT_PADDING);
             container.addChild(child);
         }
 
-        container.filters = [ this._silhouetteFilter ];
+        container.filters = [ silhouetteFilter ];
 
-        renderer.render({ container, target: this._silhouette, clear: true });
+        renderer.render({ container, target, clear: true });
 
         // Leave the object's textures alone: only the throwaway sprites go.
         for(const child of container.children) (child as Sprite).texture = Texture.EMPTY;
@@ -274,14 +288,14 @@ export class WiredHighlightSilhouette
         container.destroy({ children: true });
     }
 
-    private drawGlow(renderer: Renderer, filters: Filter[]): void
+    private drawGlow(renderer: Renderer, filters: Filter[], silhouette: RenderTexture, glow: RenderTexture): void
     {
-        const sprite = new Sprite(this._silhouette);
+        const sprite = new Sprite(silhouette);
 
         filters.forEach((filter, index) =>
         {
             sprite.filters = [ filter ];
-            renderer.render({ container: sprite, target: this._glow, clear: (index === 0) });
+            renderer.render({ container: sprite, target: glow, clear: (index === 0) });
         });
 
         sprite.filters = null;

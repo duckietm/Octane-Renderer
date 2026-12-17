@@ -77,7 +77,7 @@ export class ActionDefinition implements IActionDefinition
         existing.set(direction, offsets);
     }
 
-    public getOffsets(size: string, direction: number): number[]
+    public getOffsets(size: string, direction: number): number[] | null
     {
         if(!this._canvasOffsets) return null;
 
@@ -85,10 +85,10 @@ export class ActionDefinition implements IActionDefinition
 
         if(!existing) return null;
 
-        return existing.get(direction);
+        return (existing.get(direction) ?? null);
     }
 
-    public getType(id: string): ActionType
+    public getType(id: string): ActionType | null
     {
         if(!id) return null;
 

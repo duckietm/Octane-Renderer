@@ -38,6 +38,6 @@ describe('RoomAreaSelectionManager furni added during a selection', () =>
         expect(() => GetEventDispatcher().dispatchEvent(added(99))).not.toThrow();
 
         manager.deactivate();
-        expect(remove).toHaveBeenCalledWith(RoomEngineObjectEvent.ADDED, add.mock.calls.at(-1)[1]);
+        expect(remove).toHaveBeenCalledWith(RoomEngineObjectEvent.ADDED, add.mock.calls.at(-1)?.[1]);
     });
 });

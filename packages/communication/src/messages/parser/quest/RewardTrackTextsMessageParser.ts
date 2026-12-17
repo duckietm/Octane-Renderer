@@ -3,7 +3,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** RewardTrackTexts (10109): full localization keys with their values. */
 export class RewardTrackTextsMessageParser implements IMessageParser
 {
-    private _texts: Map<string, string>;
+    private _texts: Map<string, string> = new Map();
 
     public flush(): boolean
     {

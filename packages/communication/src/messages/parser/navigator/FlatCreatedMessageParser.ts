@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FlatCreatedMessageParser implements IMessageParser
 {
-    private _roomId: number;
-    private _roomName: string;
+    private _roomId: number = -1;
+    private _roomName: string = '';
 
     public flush(): boolean
     {
         this._roomId = -1;
-        this._roomName = null;
+        this._roomName = '';
 
         return true;
     }

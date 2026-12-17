@@ -9,7 +9,7 @@ export class CollectibleRewardBoxOpenedParser implements IMessageParser
 
     private _state: number = -1;
     private _openerId: number = -1;
-    private _reward: CollectibleProductData = null;
+    private _reward: CollectibleProductData | null = null;
 
     public flush(): boolean
     {
@@ -41,7 +41,7 @@ export class CollectibleRewardBoxOpenedParser implements IMessageParser
         return this._openerId;
     }
 
-    public get reward(): CollectibleProductData
+    public get reward(): CollectibleProductData | null
     {
         return this._reward;
     }

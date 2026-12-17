@@ -3,12 +3,12 @@ import { CatalogPageMessageProductData } from './CatalogPageMessageProductData';
 
 export class ClubGiftSelectedParser implements IMessageParser
 {
-    private _productCode: string;
-    private _products: CatalogPageMessageProductData[];
+    private _productCode: string = '';
+    private _products: CatalogPageMessageProductData[] = [];
 
     public flush(): boolean
     {
-        this._productCode = null;
+        this._productCode = '';
         this._products = [];
 
         return true;

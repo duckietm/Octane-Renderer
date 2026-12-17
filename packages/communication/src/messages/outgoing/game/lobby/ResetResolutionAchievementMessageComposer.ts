@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class ResetResolutionAchievementMessageComposer implements IMessageComposer<ConstructorParameters<typeof ResetResolutionAchievementMessageComposer>>
 {
-    private _data: ConstructorParameters<typeof ResetResolutionAchievementMessageComposer>;
+    private _data: ConstructorParameters<typeof ResetResolutionAchievementMessageComposer> | null;
 
     constructor(achievementId: number)
     {
@@ -16,6 +16,8 @@ export class ResetResolutionAchievementMessageComposer implements IMessageCompos
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('ResetResolutionAchievementMessageComposer is disposed');
+
         return this._data;
     }
 }

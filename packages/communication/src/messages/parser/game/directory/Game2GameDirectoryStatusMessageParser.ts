@@ -7,10 +7,10 @@ export class Game2GameDirectoryStatusMessageParser implements IMessageParser
     public static readonly STATUS_FAILED_REASON_GAME_DIRECTORY_IS_NOT_AVAILABLE: number = 2;
     public static readonly STATUS_FAILED_REASON_HOTEL_IS_CLOSED: number = 3;
 
-    private _status: number;
-    private _blockLength: number;
-    private _gamesPlayed: number;
-    private _freeGamesLeft: number;
+    private _status: number = -1;
+    private _blockLength: number = -1;
+    private _gamesPlayed: number = -1;
+    private _freeGamesLeft: number = -1;
 
     public flush(): boolean
     {

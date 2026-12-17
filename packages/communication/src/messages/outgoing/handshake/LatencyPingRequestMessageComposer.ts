@@ -6,7 +6,7 @@ import { IMessageComposer } from '@octane/api';
  */
 export class LatencyPingRequestMessageComposer implements IMessageComposer<ConstructorParameters<typeof LatencyPingRequestMessageComposer>>
 {
-    private _data: ConstructorParameters<typeof LatencyPingRequestMessageComposer>;
+    private _data: ConstructorParameters<typeof LatencyPingRequestMessageComposer> | null;
 
     constructor(requestId: number)
     {
@@ -15,6 +15,8 @@ export class LatencyPingRequestMessageComposer implements IMessageComposer<Const
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('LatencyPingRequestMessageComposer is disposed');
+
         return this._data;
     }
 

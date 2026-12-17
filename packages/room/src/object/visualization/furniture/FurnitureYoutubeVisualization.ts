@@ -12,7 +12,7 @@ export class FurnitureYoutubeVisualization extends FurnitureDynamicThumbnailVisu
         this._hasOutline = false;
     }
 
-    protected getThumbnailURL(): string
+    protected getThumbnailURL(): string | null
     {
         if(!this.object) return null;
 

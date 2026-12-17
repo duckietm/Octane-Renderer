@@ -33,7 +33,7 @@ const user = (roomIndex: number) =>
 
 describe('UserDataManager room user list updates', () =>
 {
-    let stop: () => void = null;
+    let stop: (() => void) | null = null;
 
     afterEach(() => stop?.());
 
@@ -45,7 +45,7 @@ describe('UserDataManager room user list updates', () =>
 
         const listening = listen();
         stop = listening.stop;
-        let seenUser: boolean = null;
+        let seenUser: boolean | null = null;
 
         GetEventDispatcher().addEventListener(OctaneEventType.ROOM_USER_LIST_UPDATED, () => (seenUser = manager.getRoomUserListSnapshot().some((entry) => entry.roomIndex === 1)));
         manager.updateUserData(user(1));

@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GameInviteMessageParser implements IMessageParser
 {
-    private _gameTypeId:number;
-    private _inviterId:number;
+    private _gameTypeId: number = 0;
+    private _inviterId: number = 0;
 
     public flush(): boolean
     {

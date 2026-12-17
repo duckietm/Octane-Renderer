@@ -3,8 +3,8 @@ import { NavigatorSavedSearch } from './NavigatorSavedSearch';
 
 export class NavigatorTopLevelContext
 {
-    private _code: string;
-    private _savedSearches: NavigatorSavedSearch[];
+    private _code: string = '';
+    private _savedSearches: NavigatorSavedSearch[] = [];
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -16,7 +16,7 @@ export class NavigatorTopLevelContext
 
     public flush(): boolean
     {
-        this._code = null;
+        this._code = '';
         this._savedSearches = [];
 
         return true;

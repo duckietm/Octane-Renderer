@@ -10,9 +10,9 @@ function parseLocaleFloat(value: string): number
 
 export class ObjectsRollingParser implements IMessageParser
 {
-    private _rollerId: number;
-    private _itemsRolling: ObjectRolling[];
-    private _unitRolling: ObjectRolling;
+    private _rollerId: number = 0;
+    private _itemsRolling: ObjectRolling[] = [];
+    private _unitRolling: ObjectRolling | null = null;
 
     public flush(): boolean
     {
@@ -80,7 +80,7 @@ export class ObjectsRollingParser implements IMessageParser
         return this._itemsRolling;
     }
 
-    public get unitRolling(): ObjectRolling
+    public get unitRolling(): ObjectRolling | null
     {
         return this._unitRolling;
     }

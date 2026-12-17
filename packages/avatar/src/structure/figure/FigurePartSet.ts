@@ -18,18 +18,18 @@ export class FigurePartSet implements IFigurePartSet
     {
         if(!type || !data) throw new Error('invalid_data');
 
-        this._id = data.id;
+        this._id = (data.id ?? 0);
         this._type = type;
-        this._gender = data.gender;
-        this._clubLevel = data.club;
-        this._isColorable = data.colorable;
-        this._isSelectable = data.selectable;
+        this._gender = (data.gender ?? '');
+        this._clubLevel = (data.club ?? 0);
+        this._isColorable = (data.colorable ?? false);
+        this._isSelectable = (data.selectable ?? false);
         this._parts = [];
         this._hiddenLayers = [];
-        this._isPreSelectable = data.preselectable;
-        this._isSellable = data.sellable;
+        this._isPreSelectable = (data.preselectable ?? false);
+        this._isSellable = (data.sellable ?? false);
 
-        for(const part of data.parts)
+        for(const part of (data.parts ?? []))
         {
             const newPart = new FigurePart(part);
             const partIndex = this.getPartIndex(newPart);
@@ -40,14 +40,17 @@ export class FigurePartSet implements IFigurePartSet
 
         if(data.hiddenLayers)
         {
-            for(const hiddenLayer of data.hiddenLayers) this._hiddenLayers.push(hiddenLayer.partType);
+            for(const hiddenLayer of data.hiddenLayers)
+            {
+                if(hiddenLayer.partType) this._hiddenLayers.push(hiddenLayer.partType);
+            }
         }
     }
 
     public dispose(): void
     {
-        this._parts = null;
-        this._hiddenLayers = null;
+        this._parts = [];
+        this._hiddenLayers = [];
     }
 
     private getPartIndex(part: FigurePart): number
@@ -70,7 +73,7 @@ export class FigurePartSet implements IFigurePartSet
         return -1;
     }
 
-    public getPart(type: string, id: number): IFigurePart
+    public getPart(type: string, id: number): IFigurePart | null
     {
         for(const part of this._parts)
         {

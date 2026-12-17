@@ -1,4 +1,4 @@
-import { IMessageDataWrapper, IMessageParser, IObjectData, LegacyDataType, ObjectDataFactory } from '@octane/api';
+import { IMessageDataWrapper, IMessageParser, IObjectData, LegacyDataType } from '@octane/api';
 import { FurnitureDataParser } from '../room';
 import { MarketplaceOffer } from './MarketplaceOffer';
 
@@ -11,8 +11,8 @@ export class MarketplaceOffersParser implements IMessageParser
 
     private readonly MAX_LIST_LENGTH = 500;
 
-    private _offers: MarketplaceOffer[];
-    private _totalItemsFound: number;
+    private _offers: MarketplaceOffer[] = [];
+    private _totalItemsFound: number = 0;
 
     public flush(): boolean
     {
@@ -38,8 +38,8 @@ export class MarketplaceOffersParser implements IMessageParser
 
             let furniId = -1;
             let extraData = '';
-            let stuffData: IObjectData = null;
-            let productCode: string = null;
+            let stuffData: IObjectData | null = null;
+            let productCode: string | null = null;
             let nftFurniType = 0;
 
             if(furniType === MarketplaceOffersParser.FURNITYPE_STUFF)
@@ -57,9 +57,11 @@ export class MarketplaceOffersParser implements IMessageParser
             else if(furniType === MarketplaceOffersParser.FAKE_FURNITYPE_UNIQUE)
             {
                 furniId = wrapper.readInt();
-                stuffData = ObjectDataFactory.getData(LegacyDataType.FORMAT_KEY);
-                stuffData.uniqueNumber = wrapper.readInt();
-                stuffData.uniqueSeries = wrapper.readInt();
+                const keyData = new LegacyDataType();
+
+                keyData.uniqueNumber = wrapper.readInt();
+                keyData.uniqueSeries = wrapper.readInt();
+                stuffData = keyData;
                 furniType = MarketplaceOffersParser.FURNITYPE_STUFF;
             }
 

@@ -3,7 +3,7 @@ import { AvatarEffect } from './AvatarEffect';
 
 export class AvatarEffectsParser implements IMessageParser
 {
-    private _effects: AvatarEffect[];
+    private _effects: AvatarEffect[] = [];
 
     public flush(): boolean
     {

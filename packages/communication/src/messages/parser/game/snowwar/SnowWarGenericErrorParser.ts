@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class SnowWarGenericErrorParser implements IMessageParser
 {
-    private _errorCode: number;
+    private _errorCode: number = -1;
 
     public flush(): boolean
     {

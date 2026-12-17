@@ -2,16 +2,16 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class DirectSMSClubBuyAvailableMessageParser implements IMessageParser
 {
-    private _available: boolean;
-    private _pricePointUrl: string;
-    private _market: string;
-    private _lengthInDays: number;
+    private _available: boolean = false;
+    private _pricePointUrl: string = '';
+    private _market: string = '';
+    private _lengthInDays: number = 0;
 
     public flush(): boolean
     {
         this._available = false;
-        this._pricePointUrl = null;
-        this._market = null;
+        this._pricePointUrl = '';
+        this._market = '';
         this._lengthInDays = 0;
 
         return true;

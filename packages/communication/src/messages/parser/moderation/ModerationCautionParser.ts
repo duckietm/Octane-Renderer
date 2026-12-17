@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ModerationCautionParser implements IMessageParser
 {
-    private _message: string;
-    private _url: string;
+    private _message: string = '';
+    private _url: string = '';
 
     public flush(): boolean
     {
         this._message = '';
-        this._url = null;
+        this._url = '';
 
         return true;
     }

@@ -7,8 +7,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class ChatStyleNotificationMessageParser implements IMessageParser
 {
-    private _added: boolean;
-    private _styleId: number;
+    private _added: boolean = false;
+    private _styleId: number = 0;
 
     public flush(): boolean
     {

@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomUnitHandItemReceivedParser implements IMessageParser
 {
-    private _giverUserId: number;
-    private _handItemType: number;
+    private _giverUserId: number = -1;
+    private _handItemType: number = -1;
 
     public flush(): boolean
     {

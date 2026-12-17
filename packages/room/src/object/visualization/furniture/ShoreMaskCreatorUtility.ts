@@ -35,7 +35,7 @@ export class ShoreMaskCreatorUtility
     }
 
     /** The instance's own shore asset, made empty at the shore's size and offset the first time. */
-    public static getInstanceMask(instanceId: number, size: number, collection: IGraphicAssetCollection, shore: IGraphicAsset): IGraphicAsset
+    public static getInstanceMask(instanceId: number, size: number, collection: IGraphicAssetCollection, shore: IGraphicAsset): IGraphicAsset | null
     {
         const name = ShoreMaskCreatorUtility.getInstanceMaskName(instanceId, size);
         let asset = collection.getAsset(name);
@@ -187,7 +187,7 @@ export class ShoreMaskCreatorUtility
     }
 
     /** The shore's full bitmap (trim included), read back from the GPU once per texture. */
-    private static getShorePixels(source: Texture): Uint8ClampedArray
+    private static getShorePixels(source: Texture): Uint8ClampedArray | null
     {
         let pixels = ShoreMaskCreatorUtility._shorePixels.get(source);
 

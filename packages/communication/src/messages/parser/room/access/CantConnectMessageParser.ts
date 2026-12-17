@@ -9,8 +9,8 @@ export class CantConnectMessageParser implements IMessageParser
     // AIR onCantConnect case 4 of (reason - 1): the room owner blocked this user.
     public static REASON_BLOCKED: number = 5;
 
-    private _reason: number;
-    private _parameter: string;
+    private _reason: number = 0;
+    private _parameter: string = '';
 
     public flush(): boolean
     {

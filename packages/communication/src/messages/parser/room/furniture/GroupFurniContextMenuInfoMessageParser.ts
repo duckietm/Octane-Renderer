@@ -2,18 +2,18 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GroupFurniContextMenuInfoMessageParser implements IMessageParser
 {
-    private _objectId: number;
-    private _guildId: number;
-    private _guildName: string;
-    private _guildHomeRoomId: number;
-    private _userIsMember: boolean;
-    private _guildHasReadableForum: boolean;
+    private _objectId: number = 0;
+    private _guildId: number = 0;
+    private _guildName: string = '';
+    private _guildHomeRoomId: number = 0;
+    private _userIsMember: boolean = false;
+    private _guildHasReadableForum: boolean = false;
 
     public flush(): boolean
     {
         this._objectId = 0;
         this._guildId = 0;
-        this._guildName = null;
+        this._guildName = '';
         this._guildHomeRoomId = 0;
         this._userIsMember = false;
         this._guildHasReadableForum = false;

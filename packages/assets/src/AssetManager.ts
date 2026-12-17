@@ -18,6 +18,13 @@ const isBundleExtension = (extension: string): boolean => extension === 'nitro' 
 /** Waits before each retry of a failed download; a 4xx other than 408/429 is not retried. */
 const FETCH_RETRY_DELAYS_MS = [ 500, 1500 ];
 
+/**
+ * A bundled asset json as asset data. TypeScript types a json array of differing objects as a union in which each
+ * object lacks the others' keys as `?: undefined`, which no index signature of IAssetData accepts; as a plain object
+ * it is accepted, since every IAssetData field is optional.
+ */
+const localAssetData = (json: object): IAssetData => json;
+
 const isRetryableStatus = (status: number): boolean => (status === 408) || (status === 429) || (status >= 500);
 
 export interface AssetManagerDependencies
@@ -59,14 +66,14 @@ export class AssetManager implements IAssetManager
     {
     }
 
-    public getTexture(name: string): Texture
+    public getTexture(name: string): Texture | null
     {
         if(!name) return null;
 
-        return this._textures.get(name);
+        return (this._textures.get(name) ?? null);
     }
 
-    public setTexture(name: string, texture: Texture): void
+    public setTexture(name: string, texture: Texture | null): void
     {
         if(!name || !texture) return;
 
@@ -75,7 +82,7 @@ export class AssetManager implements IAssetManager
         this._textures.set(name, texture);
     }
 
-    public getAsset(name: string): IGraphicAsset
+    public getAsset(name: string): IGraphicAsset | null
     {
         if(!name) return null;
 
@@ -83,7 +90,7 @@ export class AssetManager implements IAssetManager
 
         if(!candidates) return null;
 
-        let first: GraphicAssetCollection = null;
+        let first: GraphicAssetCollection | null = null;
         let firstOrder = Infinity;
 
         for(const collection of candidates)
@@ -92,7 +99,7 @@ export class AssetManager implements IAssetManager
 
             const order = this._collectionOrder.get(collection);
 
-            if(order >= firstOrder) continue;
+            if((order === undefined) || (order >= firstOrder)) continue;
 
             first = collection;
             firstOrder = order;
@@ -146,14 +153,14 @@ export class AssetManager implements IAssetManager
         return collection.addAsset(assetName, texture, override, 0, 0, false, false);
     }
 
-    public getCollection(name: string): IGraphicAssetCollection
+    public getCollection(name: string): IGraphicAssetCollection | null
     {
         if(!name) return null;
 
         return this._collections.get(name) ?? null;
     }
 
-    public createCollection(data: IAssetData, spritesheet: Spritesheet): IGraphicAssetCollection
+    public createCollection(data: IAssetData, spritesheet: Spritesheet | null): IGraphicAssetCollection | null
     {
         if(!data) return null;
 
@@ -162,9 +169,11 @@ export class AssetManager implements IAssetManager
         for(const [name, texture] of collection.textures.entries()) this.setTexture(name, texture);
 
         // A collection replacing one of the same name keeps its place in the order, like a Map key.
-        const replaced = this._collections.get(collection.name) as GraphicAssetCollection;
+        const previous = this._collections.get(collection.name);
+        const replaced = (previous instanceof GraphicAssetCollection) ? previous : null;
+        const replacedOrder = replaced ? this._collectionOrder.get(replaced) : undefined;
 
-        this._collectionOrder.set(collection, replaced ? this._collectionOrder.get(replaced) : this._nextCollectionOrder++);
+        this._collectionOrder.set(collection, (replacedOrder ?? this._nextCollectionOrder++));
 
         if(replaced)
         {
@@ -385,7 +394,7 @@ export class AssetManager implements IAssetManager
         for(let attempt = 0; ; attempt++)
         {
             const canRetry = (attempt < FETCH_RETRY_DELAYS_MS.length);
-            let response: Response;
+            let response: Response | undefined;
 
             try
             {
@@ -424,16 +433,16 @@ export class AssetManager implements IAssetManager
         this.setTexture(key, resource.texture);
     }
 
-    private setCollectionSource(collection: IGraphicAssetCollection, key: string): void
+    private setCollectionSource(collection: IGraphicAssetCollection | null, key: string): void
     {
         if(collection instanceof GraphicAssetCollection) this._collectionSources.set(collection, key);
     }
 
     private async loadLocalRoom(): Promise<void>
     {
-        const roomData = roomAssetData as unknown as IAssetData;
-        const collection = this.createCollection(roomData, null) as GraphicAssetCollection;
-        if(!collection) return;
+        const roomData = localAssetData(roomAssetData);
+        const collection = this.createCollection(roomData, null);
+        if(!(collection instanceof GraphicAssetCollection)) return;
 
         const roomImages = import.meta.glob('./assets/room/*.{png,jpg,jpeg,gif,webp,avif,svg,bmp}', { eager: true });
         const roomImagesSub = import.meta.glob('./assets/room/images/*.{png,jpg,jpeg,gif,webp,avif,svg,bmp}', { eager: true });
@@ -519,10 +528,10 @@ export class AssetManager implements IAssetManager
                 dataModule = placeHolderAssetData;
                 break;
             case 'place_holder_wall':
-                dataModule = placeHolderWallAssetData;
+                dataModule = localAssetData(placeHolderWallAssetData);
                 break;
             case 'place_holder_pet':
-                dataModule = placeHolderPetAssetData;
+                dataModule = localAssetData(placeHolderPetAssetData);
                 break;
             case 'tile_cursor':
                 dataModule = tileCursorAssetData;
@@ -544,8 +553,8 @@ export class AssetManager implements IAssetManager
         }
 
         const data = ('default' in dataModule ? dataModule.default : dataModule) as IAssetData;
-        const collection = this.createCollection(data, null) as GraphicAssetCollection;
-        if(!collection) return;
+        const collection = this.createCollection(data, null);
+        if(!(collection instanceof GraphicAssetCollection)) return;
 
         const allImages = import.meta.glob('./assets/*/images/*.{png,jpg,jpeg,gif,webp,avif,svg,bmp}', { eager: true });
         const prefix = `./assets/${ name }/images/`;
@@ -573,18 +582,20 @@ export class AssetManager implements IAssetManager
         collection.define(data);
     }
 
-    private async processAsset(texture: Texture, data: IAssetData): Promise<IGraphicAssetCollection>
+    private async processAsset(texture: Texture | null, data: IAssetData | null): Promise<IGraphicAssetCollection | null>
     {
-        let spritesheet: Spritesheet<SpritesheetData> = null;
+        if(!data) return null;
 
-        if(texture && data?.spritesheet && Object.keys(data.spritesheet).length)
+        let spritesheet: Spritesheet<SpritesheetData> | null = null;
+
+        if(texture && data.spritesheet && Object.keys(data.spritesheet).length)
         {
             spritesheet = new Spritesheet(texture, data.spritesheet);
 
             // All frames at once: parse() splits a sheet of over 1000 frames into timer-separated batches.
             spritesheet.parseSync();
 
-            spritesheet.textureSource.label = data.name ?? null;
+            if(data.name) spritesheet.textureSource.label = data.name;
         }
 
         return this.createCollection(data, spritesheet);

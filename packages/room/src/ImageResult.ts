@@ -6,11 +6,11 @@ export class ImageResult implements IImageResult
 {
     constructor(
         public id: number = 0,
-        public data: Texture = null,
-        public image: HTMLImageElement = null)
+        public data: Texture | null = null,
+        public image: HTMLImageElement | null = null)
     {}
 
-    public async getImage(): Promise<HTMLImageElement>
+    public async getImage(): Promise<HTMLImageElement | null>
     {
         if(this.image) return this.image;
 

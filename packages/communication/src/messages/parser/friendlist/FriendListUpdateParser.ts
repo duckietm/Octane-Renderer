@@ -4,10 +4,10 @@ import { FriendParser } from './FriendParser';
 
 export class FriendListUpdateParser implements IMessageParser
 {
-    private _categories: FriendCategoryData[];
-    private _removedFriendIds: number[];
-    private _addedFriends: FriendParser[];
-    private _updatedFriends: FriendParser[];
+    private _categories: FriendCategoryData[] = [];
+    private _removedFriendIds: number[] = [];
+    private _addedFriends: FriendParser[] = [];
+    private _updatedFriends: FriendParser[] = [];
 
     public flush(): boolean
     {

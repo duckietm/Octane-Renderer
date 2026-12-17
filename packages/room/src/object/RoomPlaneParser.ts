@@ -25,7 +25,7 @@ export class RoomPlaneParser
     private _floorHoles: Map<number, RoomFloorHole>;
     private _floorHolesInverted: Map<number, RoomFloorHole>;
     private _floorHoleMatrix: boolean[][];
-    private floorTiles: number[][];
+    private floorTiles: number[][] = [];
 
     constructor()
     {
@@ -132,7 +132,7 @@ export class RoomPlaneParser
         return this._floorHeight;
     }
 
-    private _restrictsDragging: boolean;
+    private _restrictsDragging: boolean = false;
 
     public get restrictsDragging(): boolean
     {
@@ -185,20 +185,12 @@ export class RoomPlaneParser
 
     public dispose(): void
     {
-        this._planes = null;
-        this._tileMatrix = null;
-        this._tileMatrixOriginal = null;
-        this._floorHoleMatrix = null;
-        if(this._floorHoles != null)
-        {
-            this._floorHoles.clear();
-            this._floorHoles = null;
-        }
-        if(this._floorHolesInverted != null)
-        {
-            this._floorHolesInverted.clear();
-            this._floorHolesInverted = null;
-        }
+        this._planes = [];
+        this._tileMatrix = [];
+        this._tileMatrixOriginal = [];
+        this._floorHoleMatrix = [];
+        this._floorHoles.clear();
+        this._floorHolesInverted.clear();
     }
 
     public reset(): void
@@ -382,7 +374,7 @@ export class RoomPlaneParser
             }
             y++;
         }
-        const entranceTile: Point = (() =>
+        const entranceTile: Point | null = (() =>
         {
             const matrixWithFloorHoles = this._tileMatrix.map((row, rowIndex) =>
             {
@@ -577,7 +569,7 @@ export class RoomPlaneParser
         return data;
     }
 
-    public getPlaneLocation(planeIndex: number): IVector3D
+    public getPlaneLocation(planeIndex: number): IVector3D | null
     {
         if(((planeIndex < 0) || (planeIndex >= this.planeCount))) return null;
 
@@ -588,7 +580,7 @@ export class RoomPlaneParser
         return planeData.loc;
     }
 
-    public getPlaneNormal(planeIndex: number): IVector3D
+    public getPlaneNormal(planeIndex: number): IVector3D | null
     {
         if(((planeIndex < 0) || (planeIndex >= this.planeCount))) return null;
 
@@ -599,7 +591,7 @@ export class RoomPlaneParser
         return planeData.normal;
     }
 
-    public getPlaneLeftSide(planeIndex: number): IVector3D
+    public getPlaneLeftSide(planeIndex: number): IVector3D | null
     {
         if(((planeIndex < 0) || (planeIndex >= this.planeCount))) return null;
 
@@ -610,7 +602,7 @@ export class RoomPlaneParser
         return planeData.leftSide;
     }
 
-    public getPlaneRightSide(planeIndex: number): IVector3D
+    public getPlaneRightSide(planeIndex: number): IVector3D | null
     {
         if(((planeIndex < 0) || (planeIndex >= this.planeCount))) return null;
 
@@ -621,7 +613,7 @@ export class RoomPlaneParser
         return planeData.rightSide;
     }
 
-    public getPlaneNormalDirection(planeIndex: number): IVector3D
+    public getPlaneNormalDirection(planeIndex: number): IVector3D | null
     {
         if(((planeIndex < 0) || (planeIndex >= this.planeCount))) return null;
 
@@ -632,7 +624,7 @@ export class RoomPlaneParser
         return planeData.normalDirection;
     }
 
-    public getPlaneSecondaryNormals(planeIndex: number): IVector3D[]
+    public getPlaneSecondaryNormals(planeIndex: number): IVector3D[] | null
     {
         let normals: IVector3D[];
         let i: number;
@@ -647,7 +639,8 @@ export class RoomPlaneParser
             i = 0;
             while(i < planeData.secondaryNormalCount)
             {
-                normals.push(planeData.getSecondaryNormal(i));
+                const normal = planeData.getSecondaryNormal(i);
+                if(normal) normals.push(normal);
                 i++;
             }
             return normals;
@@ -758,7 +751,7 @@ export class RoomPlaneParser
         return row[x];
     }
 
-    private initialize(entranceTile: Point): boolean
+    private initialize(entranceTile: Point | null): boolean
     {
         let entranceHeight = 0;
         if(entranceTile != null)
@@ -786,15 +779,15 @@ export class RoomPlaneParser
         return true;
     }
 
-    private generateWallData(startCorner: Point, useHoles: boolean): RoomWallData
+    private generateWallData(startCorner: Point, useHoles: boolean): RoomWallData | null
     {
         let isBorder: boolean;
         let isLeftTurn: boolean;
         let startDirection: number;
-        let next: Point;
+        let next: Point | null;
         let length: number;
         const wallData: RoomWallData = new RoomWallData();
-        const extractors: Function[] = [ this.extractTopWall.bind(this), this.extractRightWall.bind(this), this.extractBottomWall.bind(this), this.extractLeftWall.bind(this) ];
+        const extractors: ((corner: Point, useHoles: boolean) => Point | null)[] = [ this.extractTopWall.bind(this), this.extractRightWall.bind(this), this.extractBottomWall.bind(this), this.extractLeftWall.bind(this) ];
         let direction = 0;
         let current: Point = new Point(startCorner.x, startCorner.y);
         let iterations = 0;
@@ -903,7 +896,7 @@ export class RoomPlaneParser
                     prevDirection = wallData.getDirection((((index - 1) + count) % count));
                 }
 
-                let cornerNormal = null;
+                let cornerNormal: IVector3D | null = null;
 
                 if((((nextDirection - direction) + 4) % 4) === 3)
                 {
@@ -982,9 +975,9 @@ export class RoomPlaneParser
             return false;
         }
         const startPoint: Point = new Point(startX, startY);
-        const innerWallData: RoomWallData = this.generateWallData(startPoint, true);
-        const outerWallData: RoomWallData = this.generateWallData(startPoint, false);
-        if(innerWallData != null)
+        const innerWallData = this.generateWallData(startPoint, true);
+        const outerWallData = this.generateWallData(startPoint, false);
+        if((innerWallData != null) && (outerWallData != null))
         {
             this.checkWallHiding(innerWallData, outerWallData);
             this.addWalls(innerWallData, outerWallData);
@@ -1006,7 +999,7 @@ export class RoomPlaneParser
         return true;
     }
 
-    private extractTopWall(corner: Point, useHoles: boolean): Point
+    private extractTopWall(corner: Point, useHoles: boolean): Point | null
     {
         if(corner == null)
         {
@@ -1033,7 +1026,7 @@ export class RoomPlaneParser
         return null;
     }
 
-    private extractRightWall(corner: Point, useHoles: boolean): Point
+    private extractRightWall(corner: Point, useHoles: boolean): Point | null
     {
         if(corner == null)
         {
@@ -1060,7 +1053,7 @@ export class RoomPlaneParser
         return null;
     }
 
-    private extractBottomWall(corner: Point, useHoles: boolean): Point
+    private extractBottomWall(corner: Point, useHoles: boolean): Point | null
     {
         if(corner == null)
         {
@@ -1087,7 +1080,7 @@ export class RoomPlaneParser
         return null;
     }
 
-    private extractLeftWall(corner: Point, useHoles: boolean): Point
+    private extractLeftWall(corner: Point, useHoles: boolean): Point | null
     {
         if(corner == null)
         {
@@ -1114,7 +1107,7 @@ export class RoomPlaneParser
         return null;
     }
 
-    private addWall(location: IVector3D, lengthVector: IVector3D, heightVector: IVector3D, cornerNormal: IVector3D, extendStart: boolean, extendEnd: boolean, addCorner: boolean): void
+    private addWall(location: IVector3D, lengthVector: IVector3D, heightVector: IVector3D, cornerNormal: IVector3D | null, extendStart: boolean, extendEnd: boolean, addCorner: boolean): void
     {
         this.addPlane(RoomPlaneData.PLANE_WALL, location, lengthVector, heightVector, [ cornerNormal ]);
         this.addPlane(RoomPlaneData.PLANE_LANDSCAPE, location, lengthVector, heightVector, [ cornerNormal ]);
@@ -1143,7 +1136,7 @@ export class RoomPlaneParser
         let floorThickness: number;
         let thicknessVector: Vector3d;
         let bottomLocation: Vector3d;
-        const plane: RoomPlaneData = this.addPlane(RoomPlaneData.PLANE_FLOOR, location, leftSide, rightSide, null, highlight);
+        const plane = this.addPlane(RoomPlaneData.PLANE_FLOOR, location, leftSide, rightSide, null, highlight);
         if(plane != null)
         {
             floorThickness = (RoomPlaneParser.FLOOR_THICKNESS * this._floorThicknessMultiplier);
@@ -1168,7 +1161,7 @@ export class RoomPlaneParser
         }
     }
 
-    private addPlane(type: number, location: IVector3D, leftSide: IVector3D, rightSide: IVector3D, secondaryNormals: IVector3D[] = null, highlight: boolean = false): RoomPlaneData
+    private addPlane(type: number, location: IVector3D, leftSide: IVector3D, rightSide: IVector3D, secondaryNormals: (IVector3D | null)[] | null = null, highlight: boolean = false): RoomPlaneData | null
     {
         if(((leftSide.length === 0) || (rightSide.length === 0)))
         {

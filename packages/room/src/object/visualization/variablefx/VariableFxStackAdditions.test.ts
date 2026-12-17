@@ -30,7 +30,7 @@ const habbicon = (width = 54, height = 54): IVariableFxStackedAdditionVisualizer
     return visualizer;
 };
 
-const fakeTexture = () => ({ width: 1, height: 1, destroyed: false, source: { update: () => undefined }, destroy()
+const fakeTexture = () => ({ width: 1, height: 1, destroyed: false, source: { update: () => undefined }, destroy(this: { destroyed: boolean })
 {
     this.destroyed = true;
 } }) as unknown as Texture;
@@ -64,12 +64,12 @@ describe('the habbicon in the stacked additions (AIR layer 100)', () =>
         expect(keys[keys.length - 1]).toBe('habbicon');
         // Bottom up: 10 px fx at 0, 13 px fx at -14, the habbicon's bottom at -14 - 13 - 4; it was
         // alone while the fx faded in, so it slides up there with the stack motion.
-        expect(top.entry.y.target).toBe(-31);
-        expect(top.alpha).toBe(255);
+        expect(top?.entry.y.target).toBe(-31);
+        expect(top?.alpha).toBe(255);
 
         stack.setEntries([], 1000);
 
-        expect(stack.entries.find(entry => entry.key === 'habbicon').takesSlot).toBe(true);
+        expect(stack.entries.find(entry => entry.key === 'habbicon')?.takesSlot).toBe(true);
         expect(stack.hasClientEntries).toBe(true);
 
         stack.apply(new RoomObjectSprite(), 0, -86, 2000);

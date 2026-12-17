@@ -14,7 +14,7 @@ export class FurnitureHighScoreLogic extends FurnitureLogic
 
     public tearDown(): void
     {
-        if(this.object.model.getValue(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) === 1)
+        if(this.object && this.eventDispatcher && (this.object.model.getValue(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) === 1))
         {
             this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.HIDE_HIGH_SCORE_DISPLAY, this.object));
         }
@@ -25,6 +25,8 @@ export class FurnitureHighScoreLogic extends FurnitureLogic
     public processUpdateMessage(message: RoomObjectUpdateMessage): void
     {
         super.processUpdateMessage(message);
+
+        if(!this.object || !this.eventDispatcher) return;
 
         if(this.object.model.getValue(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) !== 1) return;
 

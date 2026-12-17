@@ -4,7 +4,7 @@ import { DailyTaskData } from './DailyTaskData';
 /** ActiveDailyTasks (2900) and DailyTasksAdded (670): a list of daily tasks. */
 export class ActiveDailyTasksMessageParser implements IMessageParser
 {
-    private _tasks: DailyTaskData[];
+    private _tasks: DailyTaskData[] = [];
 
     public flush(): boolean
     {

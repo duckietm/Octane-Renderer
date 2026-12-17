@@ -2,10 +2,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GuideOnDutyStatusMessageParser implements IMessageParser
 {
-    private _onDuty: boolean;
-    private _guidesOnDuty: number;
-    private _helpersOnDuty: number;
-    private _guardiansOnDuty: number;
+    private _onDuty: boolean = false;
+    private _guidesOnDuty: number = 0;
+    private _helpersOnDuty: number = 0;
+    private _guardiansOnDuty: number = 0;
 
     public flush(): boolean
     {

@@ -2,15 +2,15 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class LoadGameUrlParser implements IMessageParser
 {
-    private _gameTypeId: number;
-    private _url: string;
-    private _gameClientId: string;
+    private _gameTypeId: number = 0;
+    private _url: string = '';
+    private _gameClientId: string = '';
 
     public flush(): boolean
     {
         this._gameTypeId = 0;
-        this._url = null;
-        this._gameClientId = null;
+        this._url = '';
+        this._gameClientId = '';
 
         return true;
     }

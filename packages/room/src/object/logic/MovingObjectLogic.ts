@@ -25,40 +25,20 @@ export class MovingObjectLogic extends RoomObjectLogicBase
     private static SLIDE_PERIOD_SMOOTHING: number = 0.25;
     private static SLIDE_BACKLOG_PACE: number = 0.2;
 
-    private _liftAmount: number;
+    private _liftAmount: number = 0;
 
-    private _location: Vector3d;
-    private _locationDelta: Vector3d;
-    private _followObject: IRoomObjectController;
-    private _followOffset: Vector3d;
-    private _lastUpdateTime: number;
-    private _changeTime: number;
-    private _updateInterval: number;
-    private _queuedMoveMessages: ObjectMoveUpdateMessage[];
-    private _lastSlideArrivalTime: number;
-    private _estimatedSlidePeriod: number;
-    private _hopping: boolean;
-    private _landing: Vector3d;
-
-    constructor()
-    {
-        super();
-
-        this._liftAmount = 0;
-
-        this._location = new Vector3d();
-        this._locationDelta = new Vector3d();
-        this._followObject = null;
-        this._followOffset = new Vector3d();
-        this._lastUpdateTime = 0;
-        this._changeTime = 0;
-        this._updateInterval = MovingObjectLogic.DEFAULT_UPDATE_INTERVAL;
-        this._queuedMoveMessages = [];
-        this._lastSlideArrivalTime = 0;
-        this._estimatedSlidePeriod = 0;
-        this._hopping = false;
-        this._landing = null;
-    }
+    private _location: Vector3d = new Vector3d();
+    private _locationDelta: Vector3d = new Vector3d();
+    private _followObject: IRoomObjectController | null = null;
+    private _followOffset: Vector3d = new Vector3d();
+    private _lastUpdateTime: number = 0;
+    private _changeTime: number = 0;
+    private _updateInterval: number = MovingObjectLogic.DEFAULT_UPDATE_INTERVAL;
+    private _queuedMoveMessages: ObjectMoveUpdateMessage[] = [];
+    private _lastSlideArrivalTime: number = 0;
+    private _estimatedSlidePeriod: number = 0;
+    private _hopping: boolean = false;
+    private _landing: Vector3d | null = null;
 
     public dispose(): void
     {
@@ -75,7 +55,8 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         super.update(time);
 
         const locationOffset = this.getLocationOffset();
-        const model = this.object && this.object.model;
+        const object = this.object;
+        const model = object && object.model;
         let completedInterpolation = false;
 
         if(model)
@@ -100,7 +81,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
             }
         }
 
-        if(this.isAnimating() || locationOffset)
+        if(object && (this.isAnimating() || locationOffset))
         {
             const vector = MovingObjectLogic.TEMP_VECTOR;
 
@@ -131,13 +112,13 @@ export class MovingObjectLogic extends RoomObjectLogicBase
 
             if(locationOffset) vector.add(locationOffset);
 
-            this.object.setLocation(vector);
+            object.setLocation(vector);
 
             if(difference === this._updateInterval)
             {
                 if(this._followObject)
                 {
-                    this._location.assign(this.object.getLocation());
+                    this._location.assign(object.getLocation());
                     this._followObject = null;
                     this._followOffset.assign(new Vector3d());
                 }
@@ -158,7 +139,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
 
                     if(locationOffset) vector.add(locationOffset);
 
-                    this.object.setLocation(vector);
+                    object.setLocation(vector);
                 }
 
                 // A chained hop still to come was sent with the same hint; it keeps it.
@@ -171,14 +152,14 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         if(completedInterpolation) this.processQueuedMoveMessage();
     }
 
-    public setObject(object: IRoomObjectController): void
+    public setObject(object: IRoomObjectController | null): void
     {
         super.setObject(object);
 
         if(object) this._location.assign(object.getLocation());
     }
 
-    public processUpdateMessage(message: IRoomObjectUpdateMessage): void
+    public processUpdateMessage(message: IRoomObjectUpdateMessage | null): void
     {
         if(!message) return;
 
@@ -245,7 +226,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         if(message instanceof ObjectMoveUpdateMessage) this.processMoveMessage(message);
     }
 
-    private getMovementEndLocation(): IVector3D
+    private getMovementEndLocation(): IVector3D | null
     {
         if(this._queuedMoveMessages.length) return this._queuedMoveMessages[this._queuedMoveMessages.length - 1].targetLocation;
 
@@ -394,7 +375,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
      * The projectile hint's overshoot stretches the flight past its target (or cuts it short) at the
      * same speed, landing on the target when it ends; a jump with nowhere to go hops on the spot.
      */
-    private applyTrajectory(targetLocation: IVector3D): void
+    private applyTrajectory(targetLocation: IVector3D | null): void
     {
         this._hopping = false;
         this._landing = null;
@@ -405,7 +386,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
 
         const factor = MovingObjectLogic.overshootFactor(this._locationDelta.x, this._locationDelta.y, model.getValue<number>(RoomObjectVariable.FURNITURE_MOVE_OVERSHOOT) ?? 0);
 
-        if(factor !== 1)
+        if((factor !== 1) && targetLocation)
         {
             this._landing = new Vector3d(targetLocation.x, targetLocation.y, targetLocation.z);
             this._locationDelta.x *= factor;
@@ -523,7 +504,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         this.processMoveMessage(nextMoveMessage, true);
     }
 
-    private getQueuedMovementTailLocation(): IVector3D
+    private getQueuedMovementTailLocation(): IVector3D | null
     {
         if(this._queuedMoveMessages.length)
         {
@@ -542,7 +523,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         return targetLocation;
     }
 
-    private matchesLocation(first: IVector3D, second: IVector3D): boolean
+    private matchesLocation(first: IVector3D | null, second: IVector3D | null): boolean
     {
         if(!first || !second) return false;
 
@@ -551,7 +532,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
             && (Math.abs(first.z - second.z) <= MovingObjectLogic.LOCATION_EPSILON);
     }
 
-    private easeProgress(progress: number, model: IRoomObjectModel): number
+    private easeProgress(progress: number, model: IRoomObjectModel | null): number
     {
         if(!model) return progress;
 
@@ -570,7 +551,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
      * Habbo's jump strength (style 7): the object hops to its tile in a parabola that peaks halfway,
      * a strength of 100 lifting it one tile height; a negative strength dips it instead.
      */
-    public static jumpLift(progress: number, model: IRoomObjectModel): number
+    public static jumpLift(progress: number, model: IRoomObjectModel | null): number
     {
         if(!model || (model.getValue<number>(RoomObjectVariable.FURNITURE_MOVE_STYLE) !== MovingObjectLogic.STYLE_JUMP)) return 0;
 
@@ -630,7 +611,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         return (n1 * t * t) + 0.984375;
     }
 
-    protected getLocationOffset(): IVector3D
+    protected getLocationOffset(): IVector3D | null
     {
         return null;
     }

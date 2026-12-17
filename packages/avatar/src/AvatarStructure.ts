@@ -9,18 +9,18 @@ import { AnimationAction, AvatarAnimationData, AvatarAnimationFrame, AvatarCanva
 
 export class AvatarStructure
 {
-    private _renderManager: AvatarRenderManager;
-    private _geometry: AvatarModelGeometry;
+    private _renderManager: AvatarRenderManager | null;
+    private _geometry: AvatarModelGeometry | null;
     private _figureData: FigureSetData;
     private _partSetsData: PartSetsData;
     private _animationData: AvatarAnimationData;
     private _animationManager: AnimationManager;
     private _mandatorySetTypeIds: { [index: string]: { [index: number]: string[] } };
-    private _actionManager: AvatarActionManager;
-    private _defaultAction: IActionDefinition;
+    private _actionManager: AvatarActionManager | null;
+    private _defaultAction: IActionDefinition | null;
     private _figurePartFrameCounts: Map<string, number> = new Map();
 
-    constructor(renderManager: AvatarRenderManager)
+    constructor(renderManager: AvatarRenderManager | null)
     {
         this._renderManager = renderManager;
         this._geometry = null;
@@ -38,6 +38,20 @@ export class AvatarStructure
 
     }
 
+    private get geometry(): AvatarModelGeometry
+    {
+        if(!this._geometry) throw new Error('AvatarStructure has no geometry');
+
+        return this._geometry;
+    }
+
+    private get actionManager(): AvatarActionManager
+    {
+        if(!this._actionManager) throw new Error('AvatarStructure has no actions');
+
+        return this._actionManager;
+    }
+
     public initGeometry(data: any): void
     {
         if(!data) return;
@@ -45,7 +59,7 @@ export class AvatarStructure
         this._geometry = new AvatarModelGeometry(data);
     }
 
-    public initActions(assets: IAssetManager, data: any): void
+    public initActions(assets: IAssetManager | null, data: any): void
     {
         if(!data) return;
 
@@ -55,9 +69,11 @@ export class AvatarStructure
 
     public updateActions(data: any): void
     {
-        this._actionManager.updateActions(data);
+        const actionManager = this.actionManager;
 
-        this._defaultAction = this._actionManager.getDefaultAction();
+        actionManager.updateActions(data);
+
+        this._defaultAction = actionManager.getDefaultAction();
     }
 
     public initPartSets(data: any): boolean
@@ -66,8 +82,13 @@ export class AvatarStructure
 
         if(this._partSetsData.parse(data))
         {
-            this._partSetsData.getPartDefinition('ri').appendToFigure = true;
-            this._partSetsData.getPartDefinition('li').appendToFigure = true;
+            // Part sets without a right or left hand item used to throw here.
+            for(const type of [ 'ri', 'li' ])
+            {
+                const definition = this._partSetsData.getPartDefinition(type);
+
+                if(definition) definition.appendToFigure = true;
+            }
 
             return true;
         }
@@ -106,19 +127,21 @@ export class AvatarStructure
             {
                 const animationData = collection.data;
 
-                this._animationManager.registerAnimation(this, animationData.animations);
+                if(animationData.animations) this._animationManager.registerAnimation(this, animationData.animations);
             }
 
             index++;
         }
     }
 
-    public registerAnimation(data: { [index: string]: IAssetAnimation }): void
+    public registerAnimation(data: { [index: string]: IAssetAnimation } | null): void
     {
+        if(!data) return;
+
         this._animationManager.registerAnimation(this, data);
     }
 
-    public getPartColor(figureContainer: IAvatarFigureContainer, partType: string, colorIndex: number = 0): IPartColor
+    public getPartColor(figureContainer: IAvatarFigureContainer, partType: string, colorIndex: number = 0): IPartColor | null
     {
         const colorIds = figureContainer.getPartColorIds(partType);
 
@@ -135,42 +158,48 @@ export class AvatarStructure
         return palette.getColor(colorIds[colorIndex]);
     }
 
-    public getBodyPartData(animation: string, frameCount: number, spriteId: string): AvatarAnimationLayerData
+    public getBodyPartData(animation: string, frameCount: number, spriteId: string): AvatarAnimationLayerData | null
     {
-        return this._animationManager.getLayerData(animation, frameCount, spriteId) as AvatarAnimationLayerData;
+        const existing = this._animationManager.getAnimation(animation);
+
+        if(!existing) return null;
+
+        return existing.getLayerData(frameCount, spriteId);
     }
 
-    public getAnimation(name: string): Animation
+    public getAnimation(name: string): Animation | null
     {
         return this._animationManager.getAnimation(name);
     }
 
-    public getActionDefinition(id: string): ActionDefinition
+    public getActionDefinition(id: string): ActionDefinition | null
     {
-        return this._actionManager.getActionDefinition(id);
+        return this.actionManager.getActionDefinition(id);
     }
 
-    public getActionDefinitionWithState(state: string): ActionDefinition
+    public getActionDefinitionWithState(state: string): ActionDefinition | null
     {
-        return this._actionManager.getActionDefinitionWithState(state);
+        return this.actionManager.getActionDefinitionWithState(state);
     }
 
     public isMainAvatarSet(setType: string): boolean
     {
-        return this._geometry.isMainAvatarSet(setType);
+        return this.geometry.isMainAvatarSet(setType);
     }
 
-    public sortActions(actions: IActiveActionData[]): IActiveActionData[]
+    public sortActions(actions: IActiveActionData[]): IActiveActionData[] | null
     {
-        return this._actionManager.sortActions(actions);
+        return this.actionManager.sortActions(actions);
     }
 
-    public maxFrames(actions: IActiveActionData[]): number
+    public maxFrames(actions: IActiveActionData[] | null): number
     {
         let maxFrameCount = 0;
 
-        for(const action of actions)
+        for(const action of (actions ?? []))
         {
+            if(!action.definition) continue;
+
             maxFrameCount = Math.max(maxFrameCount, this._animationData.getFrameCount(action.definition));
         }
 
@@ -194,35 +223,39 @@ export class AvatarStructure
         return this._mandatorySetTypeIds[gender][clubLevel];
     }
 
-    public getDefaultPartSet(partType: string, gender: string): IFigurePartSet
+    public getDefaultPartSet(partType: string, gender: string): IFigurePartSet | null
     {
         return this._figureData.getDefaultPartSet(partType, gender);
     }
 
     public getCanvasOffsets(actions: IActiveActionData[], scale: string, direction: number): number[]
     {
-        return this._actionManager.getCanvasOffsets(actions, scale, direction);
+        return this.actionManager.getCanvasOffsets(actions, scale, direction);
     }
 
-    public getCanvas(scale: string, geometryType: string): AvatarCanvas
+    public getCanvas(scale: string, geometryType: string): AvatarCanvas | null
     {
-        return this._geometry.getCanvas(scale, geometryType);
+        return this.geometry.getCanvas(scale, geometryType);
     }
 
     public removeDynamicItems(avatar: IAvatarImage): void
     {
-        this._geometry.removeDynamicItems(avatar);
+        this.geometry.removeDynamicItems(avatar);
     }
 
     public getActiveBodyPartIds(action: IActiveActionData, avatar: IAvatarImage): string[]
     {
         let partTypeIds: string[] = [];
         const bodyPartIds: string[] = [];
-        const geometryType = action.definition.geometryType;
+        const definition = action.definition;
 
-        if(action.definition.isAnimation)
+        if(!definition) return bodyPartIds;
+
+        const geometryType = definition.geometryType;
+
+        if(definition.isAnimation)
         {
-            const animationKey = ((action.definition.state + '.') + action.actionParameter);
+            const animationKey = ((definition.state + '.') + action.actionParameter);
             const animation = this._animationManager.getAnimation(animationKey);
 
             if(animation)
@@ -249,7 +282,7 @@ export class AvatarStructure
 
                     for(const addData of animation.addData)
                     {
-                        const bodyPart = this._geometry.getBodyPart(geometryType, addData.align);
+                        const bodyPart = this.geometry.getBodyPart(geometryType, addData.align);
 
                         if(bodyPart)
                         {
@@ -271,18 +304,18 @@ export class AvatarStructure
 
             for(const partTypeId of partTypeIds)
             {
-                const bodyPart = this._geometry.getBodyPart(geometryType, partTypeId);
+                const bodyPart = this.geometry.getBodyPart(geometryType, partTypeId);
 
                 if(bodyPart && (bodyPartIds.indexOf(bodyPart.id) === -1)) bodyPartIds.push(bodyPart.id);
             }
 
             if(bodyPartIds.length === 0)
             {
-                partTypeIds = this._partSetsData.getActiveParts(action.definition);
+                partTypeIds = this._partSetsData.getActiveParts(definition);
 
                 for(const partType of partTypeIds)
                 {
-                    const bodyPart = this._geometry.getBodyPartOfItem(geometryType, partType, avatar);
+                    const bodyPart = this.geometry.getBodyPartOfItem(geometryType, partType, avatar);
 
                     if(bodyPart && (bodyPartIds.indexOf(bodyPart.id) === -1)) bodyPartIds.push(bodyPart.id);
                 }
@@ -290,11 +323,11 @@ export class AvatarStructure
         }
         else
         {
-            partTypeIds = this._partSetsData.getActiveParts(action.definition);
+            partTypeIds = this._partSetsData.getActiveParts(definition);
 
             for(const partType of partTypeIds)
             {
-                const bodyPart = this._geometry.getBodyPartOfItem(geometryType, partType, avatar);
+                const bodyPart = this.geometry.getBodyPartOfItem(geometryType, partType, avatar);
 
                 if(bodyPart && (bodyPartIds.indexOf(bodyPart.id) === -1)) bodyPartIds.push(bodyPart.id);
             }
@@ -305,43 +338,44 @@ export class AvatarStructure
 
     public getBodyPartsUnordered(avatarSet: string): string[]
     {
-        return this._geometry.getBodyPartIdsInAvatarSet(avatarSet);
+        return this.geometry.getBodyPartIdsInAvatarSet(avatarSet);
     }
 
     public getBodyParts(avatarSet: string, geometryType: string, direction: number): string[]
     {
         const angle = AvatarDirectionAngle.DIRECTION_TO_ANGLE[direction];
 
-        return this._geometry.getBodyPartsAtAngle(avatarSet, angle, geometryType);
+        return this.geometry.getBodyPartsAtAngle(avatarSet, angle, geometryType);
     }
 
     public getFrameBodyPartOffset(action: IActiveActionData, direction: number, frameCount: number, bodyPartId: string): Point
     {
-        const animationAction = this._animationData.getAction(action.definition);
+        const animationAction = (action.definition ? this._animationData.getAction(action.definition) : null);
 
         if(animationAction) return animationAction.getFrameBodyPartOffset(direction, frameCount, bodyPartId);
 
         return AnimationAction.DEFAULT_OFFSET;
     }
 
-    public getParts(bodyPartId: string, figureContainer: IAvatarFigureContainer, action: IActiveActionData, geometryType: string, direction: number, removes: string[], avatar: IAvatarImage, itemOverrides: Map<string, string> = null): AvatarImagePartContainer[]
+    public getParts(bodyPartId: string, figureContainer: IAvatarFigureContainer, action: IActiveActionData, geometryType: string, direction: number, removes: string[], avatar: IAvatarImage, itemOverrides: Map<string, string> | null = null): AvatarImagePartContainer[]
     {
-        const effectAnimation: Animation = null;
-        let actionDefinition: IActionDefinition = null;
+        let actionDefinition: IActionDefinition | null = null;
         let animationFrames: AvatarAnimationFrame[] = [];
-        let partColor: IPartColor = null;
+        let partColor: IPartColor | null = null;
 
-        if(!action) return [];
+        const definition = action?.definition;
 
-        let activePartTypes = this._partSetsData.getActiveParts(action.definition);
+        if(!action || !definition) return [];
+
+        let activePartTypes = this._partSetsData.getActiveParts(definition);
         let activePartTypesCopied = false;
         const partContainers: AvatarImagePartContainer[] = [];
         let defaultFrames: any[] = [0];
-        const animationAction = this._animationData.getAction(action.definition);
+        const animationAction = this._animationData.getAction(definition);
 
-        if(action.definition.isAnimation)
+        if(definition.isAnimation)
         {
-            const animationKey = ((action.definition.state + '.') + action.actionParameter);
+            const animationKey = ((definition.state + '.') + action.actionParameter);
             const spriteAnimation = this._animationManager.getAnimation(animationKey);
 
             if(spriteAnimation)
@@ -352,7 +386,7 @@ export class AvatarStructure
                 {
                     if(animatedPartId === bodyPartId)
                     {
-                        const geometryBodyPart = this._geometry.getBodyPart(geometryType, animatedPartId);
+                        const geometryBodyPart = this.geometry.getBodyPart(geometryType, animatedPartId);
 
                         if(geometryBodyPart)
                         {
@@ -372,11 +406,11 @@ export class AvatarStructure
             }
         }
 
-        const visiblePartTypes = this._geometry.getParts(geometryType, bodyPartId, direction, activePartTypes, avatar);
+        const visiblePartTypes = this.geometry.getParts(geometryType, bodyPartId, direction, activePartTypes, avatar);
         const figurePartTypeIds = figureContainer.getPartTypeIds();
         const mainAction = avatar?.getMainAction?.();
         const isSittingPosture = (mainAction?.definition?.assetPartDefinition === 'sit')
-            || (action.definition.assetPartDefinition === 'sit');
+            || (definition.assetPartDefinition === 'sit');
         const isRidingPosture = (avatar?.getEffectId?.() === 77);
         const hidePetPart = isSittingPosture || isRidingPosture;
 
@@ -414,12 +448,12 @@ export class AvatarStructure
                                     for(const dir of ['0', '2'])
                                     {
                                         const assetName = 'h_sit_pt_' + fp.id + '_' + dir + '_0';
-                                        const testAsset = this._renderManager.getAssetByName(assetName);
+                                        const testAsset = (this._renderManager?.getAssetByName(assetName) ?? null);
 
                                         if(testAsset && testAsset.width > 1 && testAsset.height > 1 && testAsset.source === assetName)
                                         {
                                             const stdName = 'h_std_pt_' + fp.id + '_' + dir + '_0';
-                                            const stdAsset = this._renderManager.getAssetByName(stdName);
+                                            const stdAsset = (this._renderManager?.getAssetByName(stdName) ?? null);
 
                                             if(!stdAsset || stdAsset.source !== assetName)
                                             {
@@ -453,15 +487,15 @@ export class AvatarStructure
                                     }
                                     else
                                     {
-                                        animationFrames = this.getFigurePartFrames(action.definition.assetPartDefinition, figurePart.type, figurePart.id, direction, defaultFrames);
+                                        animationFrames = this.getFigurePartFrames(definition.assetPartDefinition, figurePart.type, figurePart.id, direction, defaultFrames);
                                     }
                                 }
                                 else
                                 {
-                                    animationFrames = this.getFigurePartFrames(action.definition.assetPartDefinition, figurePart.type, figurePart.id, direction, defaultFrames);
+                                    animationFrames = this.getFigurePartFrames(definition.assetPartDefinition, figurePart.type, figurePart.id, direction, defaultFrames);
                                 }
 
-                                actionDefinition = action.definition;
+                                actionDefinition = definition;
 
                                 if(activePartTypes.indexOf(figurePart.type) === -1) actionDefinition = this._defaultAction;
 
@@ -491,7 +525,7 @@ export class AvatarStructure
 
         for(const visiblePartType of visiblePartTypes)
         {
-            let overrideColor: IPartColor = null;
+            let overrideColor: IPartColor | null = null;
             let partFound = false;
 
             const hasItemOverride = ((itemOverrides) && (itemOverrides.get(visiblePartType)));
@@ -517,7 +551,7 @@ export class AvatarStructure
             {
                 if(hasItemOverride)
                 {
-                    const itemId = itemOverrides.get(visiblePartType);
+                    const itemId = (itemOverrides?.get(visiblePartType) ?? '');
 
                     let charCodeSum = 0;
                     let charIndex = 0;
@@ -546,7 +580,7 @@ export class AvatarStructure
                         animationFrames = defaultFrames;
                     }
 
-                    const container = new AvatarImagePartContainer(bodyPartId, visiblePartType, itemId, overrideColor, animationFrames, action.definition, (!(overrideColor == null)), -1, visiblePartType, false, 1);
+                    const container = new AvatarImagePartContainer(bodyPartId, visiblePartType, itemId, overrideColor, animationFrames, definition, (!(overrideColor == null)), -1, visiblePartType, false, 1);
 
                     sortedContainers.push(container);
                 }
@@ -554,9 +588,10 @@ export class AvatarStructure
                 {
                     if(activePartTypes.indexOf(visiblePartType) > -1)
                     {
-                        const ownerBodyPart = this._geometry.getBodyPartOfItem(geometryType, visiblePartType, avatar);
+                        const ownerBodyPart = this.geometry.getBodyPartOfItem(geometryType, visiblePartType, avatar);
 
-                        if(bodyPartId !== ownerBodyPart.id)
+                        // A part no body part owns, or one without a part definition, used to throw here.
+                        if(!ownerBodyPart || (bodyPartId !== ownerBodyPart.id))
                         {
                             //
                         }
@@ -564,10 +599,10 @@ export class AvatarStructure
                         {
                             const partDefinition = this._partSetsData.getPartDefinition(visiblePartType);
 
-                            let isBlended = false;
-                            let blendFactor = 1;
+                            const isBlended = false;
+                            const blendFactor = 1;
 
-                            if(partDefinition.appendToFigure)
+                            if(partDefinition && partDefinition.appendToFigure)
                             {
                                 let partId = '1';
 
@@ -579,17 +614,6 @@ export class AvatarStructure
                                 if(partDefinition.hasStaticId())
                                 {
                                     partId = partDefinition.staticId.toString();
-                                }
-
-                                if(effectAnimation != null)
-                                {
-                                    const addData = effectAnimation.getAddData(visiblePartType);
-
-                                    if(addData)
-                                    {
-                                        isBlended = addData.isBlended;
-                                        blendFactor = addData.blend;
-                                    }
                                 }
 
                                 if(animationAction)
@@ -610,7 +634,7 @@ export class AvatarStructure
                                     animationFrames = defaultFrames;
                                 }
 
-                                const container = new AvatarImagePartContainer(bodyPartId, visiblePartType, partId, null, animationFrames, action.definition, false, -1, visiblePartType, isBlended, blendFactor);
+                                const container = new AvatarImagePartContainer(bodyPartId, visiblePartType, partId, null, animationFrames, definition, false, -1, visiblePartType, isBlended, blendFactor);
 
                                 sortedContainers.push(container);
                             }
@@ -636,11 +660,13 @@ export class AvatarStructure
         {
             const baseName = `h_${ assetPartDefinition }_${ partType }_${ partId }_${ assetDirection }_`;
 
-            if(!this._renderManager.getAssetByName(`${ baseName }0`)) return defaultFrames;
+            const renderManager = this._renderManager;
+
+            if(!renderManager || !renderManager.getAssetByName(`${ baseName }0`)) return defaultFrames;
 
             count = 1;
 
-            while((count < 24) && this._renderManager.getAssetByName(`${ baseName }${ count }`)) count++;
+            while((count < 24) && renderManager.getAssetByName(`${ baseName }${ count }`)) count++;
 
             this._figurePartFrameCounts.set(key, count);
         }
@@ -668,11 +694,14 @@ export class AvatarStructure
     {
         if(this._actionManager)
         {
-            const params = this._actionManager.getActionDefinition('CarryItem').params;
+            const carryItem = this._actionManager.getActionDefinition('CarryItem');
 
-            const itemIds = [];
+            // Actions without CarryItem used to throw here.
+            if(!carryItem) return [];
 
-            for(const value of params.values()) itemIds.push(value);
+            const itemIds: string[] = [];
+
+            for(const value of carryItem.params.values()) itemIds.push(value);
 
             return itemIds;
         }
@@ -680,7 +709,7 @@ export class AvatarStructure
         return [];
     }
 
-    public get renderManager(): IAvatarRenderManager
+    public get renderManager(): IAvatarRenderManager | null
     {
         return this._renderManager;
     }

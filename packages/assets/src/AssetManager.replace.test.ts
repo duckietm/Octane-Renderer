@@ -38,7 +38,7 @@ describe('AssetManager collection replacement', () =>
         expect(resources).toHaveLength(2);
         expect(resources[0].dispose).toHaveBeenCalledOnce();
         expect(resources[1].dispose).not.toHaveBeenCalled();
-        expect(manager.getTexture('https://cdn.example/chair.json?v=1')).toBeUndefined();
+        expect(manager.getTexture('https://cdn.example/chair.json?v=1')).toBeNull();
         expect(manager.getTexture('https://cdn.example/chair.json?v=2')).toBe(resources[1].texture);
     });
 
@@ -72,7 +72,7 @@ describe('AssetManager collection replacement', () =>
         replacement.textures.set('chair_shared', fresh);
         manager.setTexture('chair_shared', fresh);
 
-        expect(manager.getTexture('chair_old_only')).toBeUndefined();
+        expect(manager.getTexture('chair_old_only')).toBeNull();
         expect(manager.getTexture('chair_shared')).toBe(fresh);
     });
 });

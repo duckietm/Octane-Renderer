@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class AvailableCommandsParser implements IMessageParser
 {
-    private _commands: { key: string; description: string }[];
+    private _commands: { key: string; description: string }[] = [];
 
     public flush(): boolean
     {

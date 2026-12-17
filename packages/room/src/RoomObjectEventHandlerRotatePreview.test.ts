@@ -6,7 +6,7 @@ vi.mock('./GetRoomEngine', () => ({
     GetRoomEngine: () => null
 }));
 
-const createHandler = (selectedData: Record<string, unknown>, options: { currentDirection?: number; nextDirection?: number; validLocation?: boolean } = {}) =>
+const createHandler = (selectedData: Record<string, unknown> | null, options: { currentDirection?: number; nextDirection?: number; validLocation?: boolean } = {}) =>
 {
     const { currentDirection = 0, nextDirection = 2, validLocation = true } = options;
     const direction = { x: currentDirection, y: 0, z: 0 };

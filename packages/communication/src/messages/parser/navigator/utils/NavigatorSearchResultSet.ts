@@ -3,9 +3,9 @@ import { NavigatorSearchResultList } from './NavigatorSearchResultList';
 
 export class NavigatorSearchResultSet
 {
-    private _code: string;
-    private _data: string;
-    private _results: NavigatorSearchResultList[];
+    private _code: string = '';
+    private _data: string = '';
+    private _results: NavigatorSearchResultList[] = [];
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -17,8 +17,8 @@ export class NavigatorSearchResultSet
 
     public flush(): boolean
     {
-        this._code = null;
-        this._data = null;
+        this._code = '';
+        this._data = '';
         this._results = [];
 
         return true;

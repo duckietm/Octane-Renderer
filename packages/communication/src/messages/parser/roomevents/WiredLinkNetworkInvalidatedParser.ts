@@ -4,9 +4,9 @@ import { WIRED_LINK_NO_NETWORK } from './WiredLinkData';
 /** WIRED Link network invalidated (AIR 999): a network of the open Link window was deleted elsewhere. */
 export class WiredLinkNetworkInvalidatedParser implements IMessageParser
 {
-    private _roomId: number;
-    private _furniId: number;
-    private _deletedNetworkId: string;
+    private _roomId: number = 0;
+    private _furniId: number = 0;
+    private _deletedNetworkId: string = WIRED_LINK_NO_NETWORK;
 
     public flush(): boolean
     {

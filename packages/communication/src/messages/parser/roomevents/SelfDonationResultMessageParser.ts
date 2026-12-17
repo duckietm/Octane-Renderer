@@ -12,7 +12,7 @@ export class SelfDonationResultMessageParser implements IMessageParser
     public static readonly NOT_ALLOWED: number = 1;
     public static readonly FAILED: number = 2;
 
-    private _resultCode: number;
+    private _resultCode: number = -1;
 
     public flush(): boolean
     {

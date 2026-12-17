@@ -13,11 +13,11 @@ export class GroupRank
 
 export class GroupMemberParser
 {
-    private _rank: number;
-    private _id: number;
-    private _name: string;
-    private _figure: string;
-    private _joinedAt: string;
+    private _rank: number = -1;
+    private _id: number = 0;
+    private _name: string = '';
+    private _figure: string = '';
+    private _joinedAt: string = '';
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -31,9 +31,9 @@ export class GroupMemberParser
     {
         this._rank = -1;
         this._id = 0;
-        this._name = null;
-        this._figure = null;
-        this._joinedAt = null;
+        this._name = '';
+        this._figure = '';
+        this._joinedAt = '';
 
         return true;
     }

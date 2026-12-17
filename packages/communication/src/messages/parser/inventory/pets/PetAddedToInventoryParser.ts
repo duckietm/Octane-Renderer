@@ -3,8 +3,8 @@ import { PetData } from './PetData';
 
 export class PetAddedToInventoryParser implements IMessageParser
 {
-    private _pet: PetData;
-    private _boughtAsGift: boolean;
+    private _pet: PetData | null = null;
+    private _boughtAsGift: boolean = false;
 
     public flush(): boolean
     {
@@ -22,7 +22,7 @@ export class PetAddedToInventoryParser implements IMessageParser
         return true;
     }
 
-    public get pet(): PetData
+    public get pet(): PetData | null
     {
         return this._pet;
     }

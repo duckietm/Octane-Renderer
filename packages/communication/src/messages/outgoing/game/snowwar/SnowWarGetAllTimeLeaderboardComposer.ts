@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class SnowWarGetAllTimeLeaderboardComposer implements IMessageComposer<ConstructorParameters<typeof SnowWarGetAllTimeLeaderboardComposer>>
 {
-    private _data: ConstructorParameters<typeof SnowWarGetAllTimeLeaderboardComposer>;
+    private _data: ConstructorParameters<typeof SnowWarGetAllTimeLeaderboardComposer> | null;
 
     constructor(gameTypeId: number, startRank: number, direction: number, viewSize: number, windowSize: number)
     {
@@ -11,6 +11,8 @@ export class SnowWarGetAllTimeLeaderboardComposer implements IMessageComposer<Co
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('SnowWarGetAllTimeLeaderboardComposer is disposed');
+
         return this._data;
     }
     public dispose(): void

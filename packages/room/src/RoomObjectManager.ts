@@ -18,7 +18,7 @@ export class RoomObjectManager implements IRoomObjectManager
         this.removeAllObjects();
     }
 
-    public getObject(id: number): IRoomObjectController
+    public getObject(id: number): IRoomObjectController | null
     {
         const object = this._objects.getValue(id);
 
@@ -27,7 +27,7 @@ export class RoomObjectManager implements IRoomObjectManager
         return object;
     }
 
-    public getObjectByIndex(index: number): IRoomObjectController
+    public getObjectByIndex(index: number): IRoomObjectController | null
     {
         const object = this._objects.getWithIndex(index);
 
@@ -36,14 +36,14 @@ export class RoomObjectManager implements IRoomObjectManager
         return object;
     }
 
-    public createObject(id: number, stateCount: number, type: string): IRoomObjectController
+    public createObject(id: number, stateCount: number, type: string): IRoomObjectController | null
     {
         const object = new RoomObject(id, stateCount, type);
 
         return this.addObject(id, type, object);
     }
 
-    private addObject(id: number, type: string, object: IRoomObjectController): IRoomObjectController
+    private addObject(id: number, type: string, object: IRoomObjectController): IRoomObjectController | null
     {
         if(this._objects.getValue(id))
         {
@@ -109,7 +109,7 @@ export class RoomObjectManager implements IRoomObjectManager
         this._objectsPerType.reset();
     }
 
-    private getTypeMap(type: string, create: boolean = true): IAdvancedMap<number, IRoomObjectController>
+    private getTypeMap(type: string, create: boolean = true): IAdvancedMap<number, IRoomObjectController> | undefined
     {
         let existing = this._objectsPerType.getValue(type);
 

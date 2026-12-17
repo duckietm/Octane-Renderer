@@ -15,8 +15,8 @@ export class FurnitureIsometricBBVisualization extends FurnitureBBVisualization
      * never destroyed (the collection only forgets textures added at runtime). It lives under a name of its own, as
      * two billboards of the same type and image but facing other ways overwrote each other's skew.
      */
-    private _transformedTexture: Texture = null;
-    private _transformedAssetName: string = null;
+    private _transformedTexture: Texture | null = null;
+    private _transformedAssetName: string | null = null;
     private readonly _instance = ++FurnitureIsometricBBVisualization._nextInstance;
 
     public dispose(): void
@@ -40,8 +40,12 @@ export class FurnitureIsometricBBVisualization extends FurnitureBBVisualization
         return `${this._imageUrl}_iso${this._instance}_0`;
     }
 
-    protected generateTransformedImage(texture: Texture, asset: IGraphicAsset): void
+    protected generateTransformedImage(texture: Texture | null, asset: IGraphicAsset | null): void
     {
+        const collection = this.asset;
+
+        if(!texture || !asset || !collection) return;
+
         const scale = 1.1;
         const matrix = new Matrix();
         const difference = (asset.width / texture.width);
@@ -77,11 +81,18 @@ export class FurnitureIsometricBBVisualization extends FurnitureBBVisualization
         const sprite = new Sprite(texture);
         const newTexture = TextureUtils.createAndWriteRenderTexture((asset.width + matrix.tx), (asset.height + matrix.ty), sprite, matrix);
 
+        if(!newTexture)
+        {
+            this._needsTransform = false;
+
+            return;
+        }
+
         const name = this.getTransformedAssetName();
         const previous = this._transformedTexture;
 
-        if(this._transformedAssetName) this.asset.disposeAsset(this._transformedAssetName);
-        this.asset.addAsset(name, newTexture, true, sprite.x, sprite.y, asset.flipH, asset.flipV);
+        if(this._transformedAssetName) collection.disposeAsset(this._transformedAssetName);
+        collection.addAsset(name, newTexture, true, sprite.x, sprite.y, asset.flipH, asset.flipV);
 
         this._transformedTexture = newTexture;
         this._transformedAssetName = name;

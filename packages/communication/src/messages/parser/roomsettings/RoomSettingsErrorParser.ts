@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomSettingsErrorParser implements IMessageParser
 {
-    private _roomId: number;
-    private _code: number;
+    private _roomId: number = 0;
+    private _code: number = 0;
 
     public flush(): boolean
     {

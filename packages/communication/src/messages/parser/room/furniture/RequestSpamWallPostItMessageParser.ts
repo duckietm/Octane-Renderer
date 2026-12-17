@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RequestSpamWallPostItMessageParser implements IMessageParser
 {
-    private _itemId: number;
-    private _location: string;
+    private _itemId: number = -1;
+    private _location: string = '';
 
     public flush(): boolean
     {

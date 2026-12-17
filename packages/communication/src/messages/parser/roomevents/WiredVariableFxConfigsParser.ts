@@ -4,7 +4,7 @@ import { IWiredVariableFxConfig, readWiredVariableFxConfig } from './WiredVariab
 /** New or changed fx configs; a first batch for a newcomer carries all of them. */
 export class WiredVariableFxConfigsParser implements IMessageParser
 {
-    private _configs: IWiredVariableFxConfig[];
+    private _configs: IWiredVariableFxConfig[] = [];
 
     public flush(): boolean
     {

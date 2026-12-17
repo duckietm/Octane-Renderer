@@ -14,7 +14,7 @@ describe('recordConnectionStates', () =>
             closeCode: null,
             closeReason: ''
         });
-        let listener: () => void = null;
+        let listener: () => void = () => undefined;
         let unsubscribed = false;
         const recorder = recordConnectionStates(
             () => snapshot,
@@ -53,7 +53,7 @@ describe('recordConnectionStates', () =>
             closeCode: null,
             closeReason: ''
         } satisfies IConnectionStateSnapshot);
-        let listener: () => void = null;
+        let listener: () => void = () => undefined;
         const recorder = recordConnectionStates(
             () => snapshot,
             callback =>

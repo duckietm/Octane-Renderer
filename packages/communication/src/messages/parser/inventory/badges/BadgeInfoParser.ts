@@ -7,10 +7,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class BadgeInfoParser implements IMessageParser
 {
-    private _badgeId: number;
-    private _badgeCode: string;
-    private _ownerCount: number;
-    private _badgeRarityId: number;
+    private _badgeId: number = 0;
+    private _badgeCode: string = '';
+    private _ownerCount: number = 0;
+    private _badgeRarityId: number = 0;
 
     public flush(): boolean
     {

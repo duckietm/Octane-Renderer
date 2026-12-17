@@ -12,7 +12,7 @@ export class FurnitureStackHeightComposer implements IMessageComposer<FurnitureS
 {
     private _data: FurnitureStackHeightData;
 
-    constructor(itemId: number, height: number = -100, multiWalk: boolean = null)
+    constructor(itemId: number, height: number = -100, multiWalk: boolean | null = null)
     {
         this._data = (multiWalk === null) ? [ itemId, height ] : [ itemId, height, multiWalk ];
     }

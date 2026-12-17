@@ -3,7 +3,7 @@ import { AreaHideMessageData } from '../engine';
 
 export class AreaHideMessageParser implements IMessageParser
 {
-    private _areaData: AreaHideMessageData;
+    private _areaData: AreaHideMessageData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class AreaHideMessageParser implements IMessageParser
         return true;
     }
 
-    public get areaData(): AreaHideMessageData
+    public get areaData(): AreaHideMessageData | null
     {
         return this._areaData;
     }

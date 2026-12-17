@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FlatControllersParser implements IMessageParser
 {
-    private _roomId: number;
-    private _users: Map<number, string>;
+    private _roomId: number = 0;
+    private _users: Map<number, string> = new Map<number, string>();
 
     public flush(): boolean
     {

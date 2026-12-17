@@ -7,11 +7,11 @@ export class FurnitureRoomBackgroundVisualization extends FurnitureBrandedImageV
 {
     private static readonly BRANDED_IMAGE_LAYER_DEPTH_BIAS: number = 0.01;
 
-    private _imageOffsets: Map<number, DirectionalOffsetData> = null;
-    private _halfSizeImage: Texture = null;
-    private _halfSizeImageUrl: string = null;
+    private _imageOffsets: Map<number, DirectionalOffsetData> | null = null;
+    private _halfSizeImage: Texture | null = null;
+    private _halfSizeImageUrl: string | null = null;
 
-    protected imageReady(texture: Texture, imageUrl: string): void
+    protected imageReady(texture: Texture | null, imageUrl: string): void
     {
         super.imageReady(texture, imageUrl);
 
@@ -57,7 +57,7 @@ export class FurnitureRoomBackgroundVisualization extends FurnitureBrandedImageV
     }
 
     /** The offsets of the image as it is drawn: the half-size ones when the image is drawn at half size. */
-    private getImageOffsets(scale: number): DirectionalOffsetData
+    private getImageOffsets(scale: number): DirectionalOffsetData | undefined
     {
         return this._imageOffsets?.get((this.getImageFactor(scale) === 0.5) ? 32 : 64);
     }
@@ -98,7 +98,7 @@ export class FurnitureRoomBackgroundVisualization extends FurnitureBrandedImageV
     }
 
     /** AIR draws the image into a half-size bitmap once; built from the loaded image outside the render path. */
-    private getHalfSizeImage(texture: Texture, layerId: number): Texture
+    private getHalfSizeImage(texture: Texture, layerId: number): Texture | null
     {
         if(this._halfSizeImageUrl === this._imageUrl) return this._halfSizeImage;
 

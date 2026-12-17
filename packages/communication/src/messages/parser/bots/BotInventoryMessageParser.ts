@@ -3,11 +3,11 @@ import { BotData } from './BotData';
 
 export class BotInventoryMessageParser implements IMessageParser
 {
-    private _items: Map<number, BotData>;
+    private _items: Map<number, BotData> = new Map();
 
     public flush(): boolean
     {
-        this._items = null;
+        this._items = new Map();
 
         return true;
     }

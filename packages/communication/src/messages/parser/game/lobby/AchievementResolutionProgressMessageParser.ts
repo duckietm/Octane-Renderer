@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class AchievementResolutionProgressMessageParser implements IMessageParser
 {
-    private _stuffId:number;
-    private _achievementId:number;
-    private _requiredLevelBadgeCode:string;
-    private _userProgress:number;
-    private _totalProgress:number;
-    private _endTime:number;
+    private _stuffId: number = -1;
+    private _achievementId: number = 0;
+    private _requiredLevelBadgeCode: string = '';
+    private _userProgress: number = 0;
+    private _totalProgress: number = 0;
+    private _endTime: number = 0;
 
     public flush(): boolean
     {

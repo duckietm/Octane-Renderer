@@ -5,7 +5,7 @@ import { RoomSettingsData } from './RoomSettingsData';
 
 export class RoomSettingsDataParser implements IMessageParser
 {
-    private _roomSettingsData: RoomSettingsData;
+    private _roomSettingsData: RoomSettingsData | null = null;
 
     public flush(): boolean
     {
@@ -70,7 +70,7 @@ export class RoomSettingsDataParser implements IMessageParser
         return true;
     }
 
-    public get data(): RoomSettingsData
+    public get data(): RoomSettingsData | null
     {
         return this._roomSettingsData;
     }

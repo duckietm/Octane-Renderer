@@ -2,24 +2,24 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class MarketplaceConfigurationMessageParser implements IMessageParser
 {
-    private _enabled: boolean;
-    private _commission: number;
-    private _credits: number;
-    private _advertisements: number;
-    private _maximumPrice: number;
-    private _minimumPrice: number;
-    private _offerTime: number;
-    private _displayTime: number;
-    private _sellingFeePercentage: number;
-    private _revenueLimit: number;
-    private _halfTaxLimit: number;
-    private _nftEnabled: boolean;
-    private _nftMinimumPrice: number;
-    private _nftMaximumPrice: number;
-    private _nftOfferMinutes: number;
-    private _nftMaximumOpenOffers: number;
-    private _nftSellingFeePercentage: number;
-    private _nftHalfTaxLimit: number;
+    private _enabled: boolean = false;
+    private _commission: number = 0;
+    private _credits: number = 0;
+    private _advertisements: number = 0;
+    private _maximumPrice: number = 0;
+    private _minimumPrice: number = 0;
+    private _offerTime: number = 0;
+    private _displayTime: number = 0;
+    private _sellingFeePercentage: number = 0;
+    private _revenueLimit: number = 0;
+    private _halfTaxLimit: number = 0;
+    private _nftEnabled: boolean = false;
+    private _nftMinimumPrice: number = 0;
+    private _nftMaximumPrice: number = 0;
+    private _nftOfferMinutes: number = 0;
+    private _nftMaximumOpenOffers: number = 0;
+    private _nftSellingFeePercentage: number = 0;
+    private _nftHalfTaxLimit: number = 0;
 
     public flush(): boolean
     {

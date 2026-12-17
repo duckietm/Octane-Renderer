@@ -7,8 +7,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class PetRespectFailedParser implements IMessageParser
 {
-    private _requiredDays: number;
-    private _avatarAgeInDays: number;
+    private _requiredDays: number = 0;
+    private _avatarAgeInDays: number = 0;
 
     public flush(): boolean
     {

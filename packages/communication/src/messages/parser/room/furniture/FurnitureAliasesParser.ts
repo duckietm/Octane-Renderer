@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FurnitureAliasesParser implements IMessageParser
 {
-    private _aliases: Map<string, string>;
+    private _aliases: Map<string, string> = new Map();
 
     public flush(): boolean
     {

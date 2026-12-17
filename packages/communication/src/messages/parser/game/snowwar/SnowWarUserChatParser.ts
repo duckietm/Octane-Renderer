@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class SnowWarUserChatParser implements IMessageParser
 {
-    private _objectId: number;
-    private _message: string;
+    private _objectId: number = -1;
+    private _message: string = '';
 
     public flush(): boolean
     {

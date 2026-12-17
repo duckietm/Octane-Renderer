@@ -14,7 +14,7 @@ class RespectPacer
 
     private pending: number[] = [];
     private nextAt = 0;
-    private timer: ReturnType<typeof setTimeout> = null;
+    private timer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(respectsLeft: number)
     {
@@ -46,7 +46,11 @@ class RespectPacer
             return;
         }
 
-        this.sent.push(this.pending.shift());
+        const userId = this.pending.shift();
+
+        if(userId === undefined) return;
+
+        this.sent.push(userId);
         this.nextAt = Date.now() + RespectPacer.MIN_INTERVAL;
         this.flush();
     }

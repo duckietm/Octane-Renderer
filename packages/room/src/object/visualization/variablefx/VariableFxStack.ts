@@ -45,8 +45,9 @@ export const compareVariableFxStackEntries = (left: VariableFxStackEntry, right:
 export const layoutVariableFxStack = (entries: VariableFxStackEntry[], now: number, animate: boolean): IVariableFxStackLayout =>
 {
     const pieces: IVariableFxStackPiece[] = [];
-    let previous: VariableFxStackEntry = null;
+    let previous: VariableFxStackEntry | null = null;
     let previousY = 0;
+    let previousHeight = 0;
     let moving = false;
 
     for(const entry of entries)
@@ -57,7 +58,7 @@ export const layoutVariableFxStack = (entries: VariableFxStackEntry[], now: numb
 
         if(entry.takesSlot)
         {
-            const target = ((previous === null) ? 0 : (previousY - previous.frame.height - VariableFxStack.STACK_SPACING));
+            const target = ((previous === null) ? 0 : (previousY - previousHeight - VariableFxStack.STACK_SPACING));
 
             entry.place(target, now, animate);
 
@@ -65,6 +66,7 @@ export const layoutVariableFxStack = (entries: VariableFxStackEntry[], now: numb
 
             previous = entry;
             previousY = target;
+            previousHeight = frame.height;
         }
         else
         {
@@ -110,11 +112,11 @@ export class VariableFxStack
     public static STACK_SPACING: number = 4;
 
     private _entries: VariableFxStackEntry[] = [];
-    private _source: IRoomObjectVariableFxEntry[] = null;
+    private _source: IRoomObjectVariableFxEntry[] | null = null;
     private _sortNeeded: boolean = false;
     private _dirty: boolean = false;
-    private _canvas: HTMLCanvasElement = null;
-    private _texture: Texture = null;
+    private _canvas: HTMLCanvasElement | null = null;
+    private _texture: Texture | null = null;
     private _retiredTextures: Texture[] = [];
     private _layoutMinX: number = 0;
     private _layoutMinY: number = 0;
@@ -181,7 +183,7 @@ export class VariableFxStack
      * keeps the habbicon at layer 100, so it sits above every fx), or takes it out with null. It
      * leaves on its own once its visualizer reports it is finished.
      */
-    public setAddition(key: string, layer: number, visualizer: IVariableFxStackedAdditionVisualizer, now: number): boolean
+    public setAddition(key: string, layer: number, visualizer: IVariableFxStackedAdditionVisualizer | null, now: number): boolean
     {
         if(this._disposed || !key) return false;
 
@@ -217,7 +219,7 @@ export class VariableFxStack
      * bottom `bottomY` px from the holder's position and centred on `centerX`. True when the sprite
      * changed and the canvas has to place it again.
      */
-    public apply(sprite: IRoomObjectSprite, centerX: number, bottomY: number, now: number): boolean
+    public apply(sprite: IRoomObjectSprite | null, centerX: number, bottomY: number, now: number): boolean
     {
         if(!sprite || this._disposed) return false;
 
@@ -331,7 +333,7 @@ export class VariableFxStack
     }
 
     /** A canvas for the composed stack; tests override it. */
-    protected createCanvas(width: number, height: number): HTMLCanvasElement
+    protected createCanvas(width: number, height: number): HTMLCanvasElement | null
     {
         if(typeof document === 'undefined') return null;
 
@@ -373,9 +375,11 @@ export class VariableFxStack
         const width = Math.max(1, Math.ceil(layout.width));
         const height = Math.max(1, Math.ceil(layout.height));
 
-        if(!this._canvas || (this._canvas.width !== width) || (this._canvas.height !== height))
+        let canvas = this._canvas;
+
+        if(!canvas || (canvas.width !== width) || (canvas.height !== height))
         {
-            const canvas = this.createCanvas(width, height);
+            canvas = this.createCanvas(width, height);
 
             if(!canvas) return false;
 
@@ -386,7 +390,7 @@ export class VariableFxStack
             this._texture = null;
         }
 
-        const context = this._canvas.getContext('2d');
+        const context = canvas.getContext('2d');
 
         if(!context) return false;
 
@@ -397,12 +401,14 @@ export class VariableFxStack
         for(const piece of layout.pieces)
         {
             context.globalAlpha = (Math.max(0, Math.min(255, piece.alpha)) / 255);
-            context.drawImage(piece.entry.frame.source, (piece.x - layout.minX), (piece.y - layout.minY));
+            const frame = piece.entry.frame;
+
+            if(frame) context.drawImage(frame.source, (piece.x - layout.minX), (piece.y - layout.minY));
         }
 
         context.globalAlpha = 1;
 
-        if(!this._texture) this._texture = this.createTexture(this._canvas);
+        if(!this._texture) this._texture = this.createTexture(canvas);
         else this.updateTexture(this._texture);
 
         return !!this._texture;
@@ -434,7 +440,7 @@ export class VariableFxStack
         return removed;
     }
 
-    private getEntry(key: string): VariableFxStackEntry
+    private getEntry(key: string): VariableFxStackEntry | null
     {
         for(const entry of this._entries)
         {

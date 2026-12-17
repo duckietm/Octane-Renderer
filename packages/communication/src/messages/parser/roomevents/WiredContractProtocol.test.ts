@@ -28,7 +28,7 @@ const payment: IWiredContractContents = {
 };
 const bytes = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], part => parseInt(part, 16)).buffer;
 const wrap = (buffer: ArrayBuffer) => new EvaWireDataWrapper(IncomingHeader.WIRED_CONTRACT_CONTENTS, new BinaryReader(buffer));
-const encode = (contents: IWiredContractContents) => new EvaWireFormat().encode(OutgoingHeader.WIRED_CONTRACT_UPDATE, new UpdateWiredContractComposer(contents).getMessageArray()).getBuffer().slice(6);
+const encode = (contents: IWiredContractContents) => new EvaWireFormat().encode(OutgoingHeader.WIRED_CONTRACT_UPDATE, new UpdateWiredContractComposer(contents).getMessageArray())?.getBuffer().slice(6) ?? new ArrayBuffer(0);
 const hex = (buffer: ArrayBuffer) => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
 
 describe('native wired contract editor protocol', () =>

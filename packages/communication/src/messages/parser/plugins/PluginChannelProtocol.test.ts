@@ -55,7 +55,7 @@ describe('generic plugin channel protocol', () =>
     it('writes the channel then the payload, the same bytes the server reads', () =>
     {
         const composer = new PluginChannelActionComposer('rp.job', '{"a":1}');
-        const encoded = new EvaWireFormat().encode(OutgoingHeader.PLUGIN_CHANNEL_ACTION, composer.getMessageArray()).getBuffer().slice(6);
+        const encoded = new EvaWireFormat().encode(OutgoingHeader.PLUGIN_CHANNEL_ACTION, composer.getMessageArray())?.getBuffer().slice(6) ?? new ArrayBuffer(0);
 
         expect(composer.getMessageArray()).toEqual([ 'rp.job', '{"a":1}' ]);
         expect(hex(encoded)).toBe(MESSAGE_HEX);

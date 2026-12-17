@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class PhoneCollectionStateParser implements IMessageParser
 {
-    private _phoneStatusCode: number;
-    private _collectionStatusCode: number;
-    private _millisecondsToAllowProcessReset: number;
+    private _phoneStatusCode: number = -1;
+    private _collectionStatusCode: number = 0;
+    private _millisecondsToAllowProcessReset: number = -1;
 
     public flush(): boolean
     {

@@ -6,7 +6,7 @@ export class GuideTicketResolutionMessageParser implements IMessageParser
     public static readonly RESOLUTION_FORWARDED_TO_MODERATORS: number = 1;
     public static readonly RESOLUTION_REPORTER_IS_ABUSIVE: number = 2;
 
-    private _resolution: number;
+    private _resolution: number = 0;
 
     public flush(): boolean
     {

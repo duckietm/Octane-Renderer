@@ -85,7 +85,7 @@ export const ResampleHalfSize = (pixels: Uint8ClampedArray, width: number, heigh
  * of the premultiplied source at the destination pixel centres. Reads the texture's loaded image source on the CPU
  * (no GPU readback); returns null when the source is not a drawable image.
  */
-export const CreateHalfSizeTexture = (texture: Texture): Texture =>
+export const CreateHalfSizeTexture = (texture: Texture | null): Texture | null =>
 {
     if(!texture || texture.destroyed) return null;
 
@@ -105,7 +105,7 @@ export const CreateHalfSizeTexture = (texture: Texture): Texture =>
 
     if(!sourceContext) return null;
 
-    let pixels: Uint8ClampedArray = null;
+    let pixels: Uint8ClampedArray;
 
     // A cross-origin image without CORS taints the canvas, so its pixels cannot be read.
     try
@@ -163,7 +163,7 @@ export class HalfSizeTextureCache
     {}
 
     /** The cached texture, or null after scheduling its resample outside the render path (ready on a later update). */
-    public getTexture(name: string, texture: Texture): Texture
+    public getTexture(name: string, texture: Texture | null): Texture | null
     {
         if(!texture) return null;
 
@@ -221,7 +221,11 @@ export class HalfSizeTextureCache
 
         while(this._textures.size > this._maximumSize)
         {
-            this._textures.delete(this._textures.keys().next().value);
+            const oldest = this._textures.keys().next();
+
+            if(oldest.done) break;
+
+            this._textures.delete(oldest.value);
         }
     }
 }

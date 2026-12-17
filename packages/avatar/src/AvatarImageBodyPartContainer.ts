@@ -13,18 +13,18 @@ export class AvatarImageBodyPartContainer
     private static NEXT_UID: number = 1;
 
     private _uid: number = AvatarImageBodyPartContainer.NEXT_UID++;
-    private _layers: AvatarPartLayer[];
+    private _layers: AvatarPartLayer[] | null;
     private _width: number;
     private _height: number;
-    private _image: Container = null;
+    private _image: Container | null = null;
     private _regPoint: Point;
     private _offset: Point;
     private _isCacheable: boolean;
-    private _bounds: Rectangle;
+    private _bounds: Rectangle | null;
 
     // A part is kept as its layer list. The atlas draws the layers with pooled sprites, so most
     // parts never need Pixi objects of their own; `image` builds the container on first use.
-    constructor(layers: AvatarPartLayer[], width: number, height: number, regPoint: Point, isCacheable: boolean, bounds: Rectangle)
+    constructor(layers: AvatarPartLayer[], width: number, height: number, regPoint: Point, isCacheable: boolean, bounds: Rectangle | null)
     {
         this._layers = layers;
         this._width = width;
@@ -46,8 +46,6 @@ export class AvatarImageBodyPartContainer
 
         this._image = null;
         this._layers = null;
-        this._regPoint = null;
-        this._offset = null;
     }
 
     public setRegPoint(regPoint: Point): void
@@ -60,22 +58,23 @@ export class AvatarImageBodyPartContainer
         return this._uid;
     }
 
-    public get layers(): AvatarPartLayer[]
+    /** Null once disposed. */
+    public get layers(): AvatarPartLayer[] | null
     {
         return this._layers;
     }
 
-    public get image(): Container
+    public get image(): Container | null
     {
         // A caller that destroyed the tree it was handed (processAsContainer) gets a new one next time.
         if(this._image && this._image.destroyed) this._image = null;
 
-        if(!this._image && this._layers) this._image = this.buildImage();
+        if(!this._image && this._layers) this._image = this.buildImage(this._layers);
 
         return this._image;
     }
 
-    private buildImage(): Container
+    private buildImage(layers: AvatarPartLayer[]): Container
     {
         const container = new Container();
         const sizing = new Sprite(Texture.EMPTY);
@@ -87,7 +86,7 @@ export class AvatarImageBodyPartContainer
 
         const matrix = AvatarImageBodyPartContainer.MATRIX;
 
-        for(const layer of this._layers)
+        for(const layer of layers)
         {
             matrix.set((layer.flipped ? -1 : 1), 0, 0, 1, layer.x, layer.y);
 
@@ -122,7 +121,7 @@ export class AvatarImageBodyPartContainer
         return (this._regPoint.y + this._offset.y);
     }
 
-    public get bounds(): Rectangle
+    public get bounds(): Rectangle | null
     {
         return this._bounds;
     }
@@ -134,8 +133,7 @@ export class AvatarImageBodyPartContainer
 
     public setOffset(x: number, y: number): void
     {
-        if(!this._offset) this._offset = new Point(x, y);
-        else this._offset.set(x, y);
+        this._offset.set(x, y);
     }
 
     public get isCacheable(): boolean

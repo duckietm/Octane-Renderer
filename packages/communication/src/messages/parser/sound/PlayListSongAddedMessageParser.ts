@@ -3,7 +3,7 @@ import { PlayListEntry } from './PlayListEntry';
 
 export class PlayListSongAddedMessageParser implements IMessageParser
 {
-    private _entry: PlayListEntry;
+    private _entry: PlayListEntry | null = null;
 
     flush(): boolean
     {
@@ -17,7 +17,7 @@ export class PlayListSongAddedMessageParser implements IMessageParser
         return true;
     }
 
-    public get entry(): PlayListEntry
+    public get entry(): PlayListEntry | null
     {
         return this._entry;
     }

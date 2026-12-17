@@ -67,7 +67,7 @@ describe('CatalogIndexMessageParser', () =>
         const parser = new CatalogIndexMessageParser();
 
         expect(parser.parse(wrapper)).toBe(true);
-        expect(parser.root.offerIds.length).toBe(4001);
+        expect(parser.root?.offerIds.length).toBe(4001);
         expect(parser.catalogType).toBe('NORMAL');
         expect(wrapper.remainingBytes).toBe(0);
     });
@@ -94,8 +94,8 @@ describe('CatalogIndexMessageParser', () =>
         const parser = new CatalogIndexMessageParser();
 
         expect(parser.parse(wrapper)).toBe(true);
-        expect(parser.root.offerIds).toEqual([ 1, 2 ]);
-        expect(parser.root.children).toEqual([]);
+        expect(parser.root?.offerIds).toEqual([ 1, 2 ]);
+        expect(parser.root?.children).toEqual([]);
         expect(parser.newAdditionsAvailable).toBe(false);
         expect(parser.catalogType).toBe('NORMAL');
         expect(wrapper.remainingBytes).toBe(0);

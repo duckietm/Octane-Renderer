@@ -2,10 +2,10 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class NavigatorLiftedDataParser
 {
-    private _roomId: number;
-    private _areaId: number;
-    private _image: string;
-    private _caption: string;
+    private _roomId: number = -1;
+    private _areaId: number = -1;
+    private _image: string = '';
+    private _caption: string = '';
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -19,8 +19,8 @@ export class NavigatorLiftedDataParser
     {
         this._roomId = -1;
         this._areaId = -1;
-        this._image = null;
-        this._caption = null;
+        this._image = '';
+        this._caption = '';
 
         return true;
     }

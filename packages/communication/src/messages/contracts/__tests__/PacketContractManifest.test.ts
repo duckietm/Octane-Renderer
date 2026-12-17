@@ -25,8 +25,8 @@ const validManifest = () => ({
             { kind: 'variant', discriminator: 'kind', branches: { '1': [{ kind: 'scalar', type: 'long', name: 'value' }] } }
         ]
     }],
-    unpaired: [],
-    exemptions: []
+    unpaired: [] as unknown[],
+    exemptions: [] as unknown[]
 });
 
 describe('packet contract manifest', () =>

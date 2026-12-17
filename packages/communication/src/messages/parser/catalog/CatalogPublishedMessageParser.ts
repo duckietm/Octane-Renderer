@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CatalogPublishedMessageParser implements IMessageParser
 {
-    private _instantlyRefreshCatalogue: boolean;
-    private _newFurniDataHash: string;
+    private _instantlyRefreshCatalogue: boolean = false;
+    private _newFurniDataHash: string | null = null;
 
     public flush(): boolean
     {
@@ -29,7 +29,7 @@ export class CatalogPublishedMessageParser implements IMessageParser
         return this._instantlyRefreshCatalogue;
     }
 
-    public get newFurniDataHash(): string
+    public get newFurniDataHash(): string | null
     {
         return this._newFurniDataHash;
     }

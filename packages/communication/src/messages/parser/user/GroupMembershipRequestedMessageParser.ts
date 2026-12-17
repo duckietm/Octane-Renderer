@@ -3,8 +3,8 @@ import { MemberData } from '../../incoming';
 
 export class GroupMembershipRequestedMessageParser implements IMessageParser
 {
-    private _groupId: number;
-    private _requester: MemberData;
+    private _groupId: number = -1;
+    private _requester: MemberData | null = null;
 
     public flush(): boolean
     {
@@ -29,7 +29,7 @@ export class GroupMembershipRequestedMessageParser implements IMessageParser
         return this._groupId;
     }
 
-    public get requester(): MemberData
+    public get requester(): MemberData | null
     {
         return this._requester;
     }

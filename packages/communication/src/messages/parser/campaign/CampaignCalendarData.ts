@@ -3,12 +3,12 @@ import { CampaignCalendarReward } from './CampaignCalendarReward';
 
 export class CampaignCalendarData
 {
-    private _campaignName: string;
-    private _campaignImage: string;
-    private _currentDay: number;
-    private _campaignDays: number;
-    private _openedDays: number[];
-    private _missedDays: number[];
+    private _campaignName: string | null = null;
+    private _campaignImage: string | null = null;
+    private _currentDay: number | null = null;
+    private _campaignDays: number | null = null;
+    private _openedDays: number[] | null = null;
+    private _missedDays: number[] | null = null;
     private _openedRewards: Map<number, CampaignCalendarReward> = new Map();
 
     public parse(wrapper: IMessageDataWrapper): boolean
@@ -69,62 +69,62 @@ export class CampaignCalendarData
         return data;
     }
 
-    public get campaignName(): string
+    public get campaignName(): string | null
     {
         return this._campaignName;
     }
 
-    public set campaignName(name: string)
+    public set campaignName(name: string | null)
     {
         this._campaignName = name;
     }
 
-    public get campaignImage(): string
+    public get campaignImage(): string | null
     {
         return this._campaignImage;
     }
 
-    public set campaignImage(image: string)
+    public set campaignImage(image: string | null)
     {
         this._campaignImage = image;
     }
 
-    public get currentDay(): number
+    public get currentDay(): number | null
     {
         return this._currentDay;
     }
 
-    public set currentDay(day: number)
+    public set currentDay(day: number | null)
     {
         this._currentDay = day;
     }
 
-    public get campaignDays(): number
+    public get campaignDays(): number | null
     {
         return this._campaignDays;
     }
 
-    public set campaignDays(days: number)
+    public set campaignDays(days: number | null)
     {
         this._campaignDays = days;
     }
 
-    public get openedDays(): number[]
+    public get openedDays(): number[] | null
     {
         return this._openedDays;
     }
 
-    public set openedDays(days: number[])
+    public set openedDays(days: number[] | null)
     {
         this._openedDays = days;
     }
 
-    public get missedDays(): number[]
+    public get missedDays(): number[] | null
     {
         return this._missedDays;
     }
 
-    public set missedDays(days: number[])
+    public set missedDays(days: number[] | null)
     {
         this._missedDays = days;
     }

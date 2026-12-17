@@ -11,7 +11,7 @@ import { FurnitureAliasesComposer } from '../messages';
 
 describe('Polaris login and reconnect', () =>
 {
-    let manager: CommunicationManager = null;
+    let manager: CommunicationManager | null = null;
 
     afterEach(() =>
     {
@@ -31,13 +31,14 @@ describe('Polaris login and reconnect', () =>
         configuration.setValue('crypto.ws.enabled', false);
         configuration.setValue('system.pong.manually', false);
 
-        manager = GetCommunication();
+        const communication = GetCommunication();
+        manager = communication;
         (manager as unknown as { _machineIdPromise: Promise<string> })._machineIdPromise = Promise.resolve('IID-E2E-RECONNECT');
         const roomSessionManager = new RoomSessionManager();
         await roomSessionManager.init();
 
         const recorder = recordConnectionStates(
-            () => manager.connection.connectionState,
+            () => communication.connection.connectionState,
             listener => GetEventDispatcher().subscribe(OctaneEventType.CONNECTION_STATE_CHANGED, listener));
 
         try

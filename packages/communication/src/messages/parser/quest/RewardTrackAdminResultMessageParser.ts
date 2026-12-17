@@ -3,11 +3,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** RewardTrackAdminResult (10105): whether a staff editor write went through, and what it touched. */
 export class RewardTrackAdminResultMessageParser implements IMessageParser
 {
-    private _success: boolean;
-    private _message: string;
-    private _entity: string;
-    private _trackId: string;
-    private _id: string;
+    private _success: boolean = false;
+    private _message: string = '';
+    private _entity: string = '';
+    private _trackId: string = '';
+    private _id: string = '';
 
     public flush(): boolean
     {

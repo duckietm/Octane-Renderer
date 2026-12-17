@@ -6,7 +6,7 @@ export class WiredMenuErrorParser implements IMessageParser
     /** Only the owner of the variable may do this. The one code the official client announces. */
     public static NOT_VARIABLE_OWNER: number = 7;
 
-    private _errorCode: number;
+    private _errorCode: number = 0;
 
     public flush(): boolean
     {

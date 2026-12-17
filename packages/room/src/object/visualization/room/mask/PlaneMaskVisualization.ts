@@ -22,7 +22,7 @@ export class PlaneMaskVisualization
             mask.dispose();
         }
 
-        this._bitmaps = null;
+        this._bitmaps = [];
     }
 
     public addBitmap(asset: IGraphicAsset, normalMinX: number = -1, normalMaxX: number = 1, normalMinY: number = -1, normalMaxY: number = 1): void
@@ -30,7 +30,7 @@ export class PlaneMaskVisualization
         this._bitmaps.push(new PlaneMaskBitmap(asset, normalMinX, normalMaxX, normalMinY, normalMaxY));
     }
 
-    public getAsset(normal: IVector3D): IGraphicAsset
+    public getAsset(normal: IVector3D | null): IGraphicAsset | null
     {
         if(!normal) return null;
 

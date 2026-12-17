@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class InitDiffieHandshakeParser implements IMessageParser
 {
-    private _encryptedPrime: string;
-    private _encryptedGenerator: string;
+    private _encryptedPrime: string = '';
+    private _encryptedGenerator: string = '';
 
     public flush(): boolean
     {

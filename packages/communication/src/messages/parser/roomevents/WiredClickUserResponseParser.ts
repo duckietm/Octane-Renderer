@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class WiredClickUserResponseParser implements IMessageParser
 {
-    private _index: number;
-    private _openMenu: boolean;
+    private _index: number = 0;
+    private _openMenu: boolean = false;
 
     public flush(): boolean
     {

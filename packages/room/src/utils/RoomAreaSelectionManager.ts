@@ -58,7 +58,7 @@ export class RoomAreaSelectionManager implements IRoomAreaSelectionManager
     public static HIGHLIGHT_BLUE = 'highlight_blue';
     public static HIGHLIGHT_GREEN = 'highlight_green';
 
-    private _roomEngine: IRoomEngine = null;
+    private _roomEngine: IRoomEngine;
     private _state: number = RoomAreaSelectionManager.NOT_ACTIVE;
     private _tileXInit: number = 0;
     private _tileYInit: number = 0;
@@ -68,7 +68,7 @@ export class RoomAreaSelectionManager implements IRoomAreaSelectionManager
     private _highlightRootY: number = 0;
     private _highlightWidth: number = 0;
     private _highlightHeight: number = 0;
-    private _callback: (rootX: number, rootY: number, width: number, height: number) => void;
+    private _callback: ((rootX: number, rootY: number, width: number, height: number) => void) | null = null;
     private _highlightType: string = RoomAreaSelectionManager.HIGHLIGHT_BRIGHTEN;
 
     private resetHighlightBounds(): void

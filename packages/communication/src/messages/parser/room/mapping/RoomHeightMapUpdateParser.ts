@@ -3,11 +3,11 @@ import { RoomHeightMapParser } from './RoomHeightMapParser';
 
 export class RoomHeightMapUpdateParser implements IMessageParser
 {
-    private _wrapper: IMessageDataWrapper;
-    private _count: number;
-    private _x: number;
-    private _y: number;
-    private _value: number;
+    private _wrapper: IMessageDataWrapper | null = null;
+    private _count: number = 0;
+    private _x: number = 0;
+    private _y: number = 0;
+    private _value: number = 0;
 
     public flush(): boolean
     {
@@ -37,7 +37,7 @@ export class RoomHeightMapUpdateParser implements IMessageParser
 
     public next(): boolean
     {
-        if(!this._count) return false;
+        if(!this._count || !this._wrapper) return false;
 
         this._count--;
 

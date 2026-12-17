@@ -4,10 +4,10 @@ import { PatternMatchData } from './PatternMatchData';
 
 export class IssueInfoMessageParser implements IMessageParser
 {
-    private _issueData: IssueMessageData;
+    private _issueData: IssueMessageData | null = null;
 
 
-    public get issueData(): IssueMessageData
+    public get issueData(): IssueMessageData | null
     {
         return this._issueData;
     }

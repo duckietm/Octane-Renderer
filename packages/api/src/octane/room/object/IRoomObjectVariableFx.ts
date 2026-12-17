@@ -16,7 +16,8 @@ export interface IRoomObjectVariableFxFrame
 /** Paints one fx; the client owns the drawing, the room object visualization asks it for frames. */
 export interface IRoomObjectVariableFxVisualizer
 {
-    readonly frame: IRoomObjectVariableFxFrame;
+    /** Null while nothing is drawn yet. */
+    readonly frame: IRoomObjectVariableFxFrame | null;
     /** Whether `update` would draw a different frame at `now` (a value still animating, no frame yet). */
     needsUpdate(now: number): boolean;
     /** Draws the frame for `now`; true when it changed. */

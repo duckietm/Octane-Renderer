@@ -10,14 +10,14 @@ export class BuildersClubPlacementWarningMessageParser implements IMessageParser
     public static TYPE_FLOOR: number = 0;
     public static TYPE_WALL: number = 1;
 
-    private _typeCode: number;
-    private _pageId: number;
-    private _offerId: number;
-    private _extraParam: string;
-    private _x: number;
-    private _y: number;
-    private _direction: number;
-    private _wallLocation: string;
+    private _typeCode: number = BuildersClubPlacementWarningMessageParser.TYPE_FLOOR;
+    private _pageId: number = -1;
+    private _offerId: number = -1;
+    private _extraParam: string = '';
+    private _x: number = 0;
+    private _y: number = 0;
+    private _direction: number = 0;
+    private _wallLocation: string = '';
 
     public flush(): boolean
     {

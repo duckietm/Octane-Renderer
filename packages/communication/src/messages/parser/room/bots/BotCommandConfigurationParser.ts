@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class BotCommandConfigurationParser implements IMessageParser
 {
-    private _botId: number;
-    private _commandId: number;
-    private _data: string;
+    private _botId: number = -1;
+    private _commandId: number = -1;
+    private _data: string = '';
 
     public flush(): boolean
     {

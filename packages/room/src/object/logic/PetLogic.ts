@@ -8,7 +8,7 @@ import { WiredFurnitureEffectState } from './furniture/WiredFurnitureEffectState
 export class PetLogic extends MovingObjectLogic
 {
     private _selected: boolean;
-    private _reportedLocation: IVector3D;
+    private _reportedLocation: IVector3D | null;
     private _directions: number[];
 
     private _talkingEndTimestamp: number;
@@ -68,7 +68,7 @@ export class PetLogic extends MovingObjectLogic
             if(this.eventDispatcher) this.eventDispatcher.dispatchEvent(new RoomObjectMoveEvent(RoomObjectMoveEvent.OBJECT_REMOVED, this.object));
         }
 
-        this._directions = null;
+        this._directions = [];
         this._reportedLocation = null;
         this._wiredEffectState = null;
 
@@ -132,11 +132,13 @@ export class PetLogic extends MovingObjectLogic
 
     // Wired opacity and highlight reach pets as they reach users and bots (AvatarLogic): a "users by type" selector
     // with the pet flag hands the pet's room index to the effect.
-    private _wiredEffectState: WiredFurnitureEffectState = null;
+    private _wiredEffectState: WiredFurnitureEffectState | null = null;
     private _wiredEffectTime: number = 0;
 
     private processWiredEffectMessage(message: RoomObjectUpdateMessage): boolean
     {
+        if(!this.object) return false;
+
         const time = (this._wiredEffectTime > 0) ? this._wiredEffectTime : GetTickerTime();
 
         if(message instanceof ObjectFurnitureTransparencyUpdateMessage)
@@ -247,7 +249,9 @@ export class PetLogic extends MovingObjectLogic
 
     public mouseEvent(event: RoomSpriteMouseEvent, geometry: IRoomGeometry): void
     {
-        let eventType: string = null;
+        if(!this.object) return;
+
+        let eventType: string | null = null;
 
         switch(event.type)
         {

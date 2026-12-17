@@ -72,8 +72,8 @@ export function parseWiredVariableData(wrapper: IMessageDataWrapper): IWiredVari
     const canReadCreationTime = wrapper.readBoolean();
     const canReadLastUpdateTime = wrapper.readBoolean();
 
-    let textConnector: { key: number; value: string }[] = null;
-    let textConnectorFallback: string = null;
+    let textConnector: { key: number; value: string }[] | null = null;
+    let textConnectorFallback: string | null = null;
 
     if(wrapper.readBoolean())
     {

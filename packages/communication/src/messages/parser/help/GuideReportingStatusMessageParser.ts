@@ -8,8 +8,8 @@ export class GuideReportingStatusMessageParser implements IMessageParser
     public static readonly GUIDE_REPORTING_STATUS_ABUSIVE: number = 2;
     public static readonly GUIDE_REPORTING_STATUS_REPORTING_TOO_QUICKLY: number = 3;
 
-    private _statusCode: number;
-    private _pendingTicket: PendingGuideTicketData = null;
+    private _statusCode: number = 0;
+    private _pendingTicket: PendingGuideTicketData | null = null;
 
     public flush(): boolean
     {
@@ -42,7 +42,7 @@ export class GuideReportingStatusMessageParser implements IMessageParser
         return this._statusCode;
     }
 
-    public get pendingTicket(): PendingGuideTicketData
+    public get pendingTicket(): PendingGuideTicketData | null
     {
         return this._pendingTicket;
     }

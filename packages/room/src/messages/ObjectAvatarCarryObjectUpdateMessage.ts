@@ -3,9 +3,9 @@ import { ObjectStateUpdateMessage } from './ObjectStateUpdateMessage';
 export class ObjectAvatarCarryObjectUpdateMessage extends ObjectStateUpdateMessage
 {
     private _itemType: number;
-    private _itemName: string;
+    private _itemName: string | null;
 
-    constructor(itemType: number, itemName: string)
+    constructor(itemType: number, itemName: string | null)
     {
         super();
 
@@ -18,7 +18,7 @@ export class ObjectAvatarCarryObjectUpdateMessage extends ObjectStateUpdateMessa
         return this._itemType;
     }
 
-    public get itemName(): string
+    public get itemName(): string | null
     {
         return this._itemName;
     }

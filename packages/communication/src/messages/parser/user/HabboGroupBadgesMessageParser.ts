@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class HabboGroupBadgesMessageParser implements IMessageParser
 {
-    private _badges: Map<number, string>;
+    private _badges: Map<number, string> = new Map();
 
     flush(): boolean
     {

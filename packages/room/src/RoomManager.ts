@@ -13,15 +13,15 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
     private _rooms: Map<string, IRoomInstance> = new Map();
     private _updateCategories: number[] = [];
 
-    private _listener: IRoomManagerListener;
+    private _listener: IRoomManagerListener | null = null;
 
     private _pendingContentTypes: string[] = [];
     private _skipContentProcessing: boolean = false;
-    private _contentLoadedCallback: (event: RoomContentLoadedEvent) => void = null;
+    private _contentLoadedCallback: ((event: RoomContentLoadedEvent) => void) | null = null;
 
     // A lost and restored GPU context leaves every render texture empty: room planes, furni images and badges
     // drawn once into one are never drawn again. The next update gives every room object a new visualization.
-    private _watchedRenderer: Renderer = null;
+    private _watchedRenderer: Renderer | null = null;
     private _visualizationsLost: boolean = false;
     private _contextListener = { contextChange: (): void =>
     {
@@ -73,7 +73,7 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
         this._pendingContentTypes = [];
     }
 
-    public getRoomInstance(roomId: string): IRoomInstance
+    public getRoomInstance(roomId: string): IRoomInstance | null
     {
         const existing = this._rooms.get(roomId);
 
@@ -82,7 +82,7 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
         return existing;
     }
 
-    public createRoomInstance(roomId: string): IRoomInstance
+    public createRoomInstance(roomId: string): IRoomInstance | null
     {
         if(this._rooms.get(roomId)) return null;
 
@@ -114,7 +114,7 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
         return true;
     }
 
-    public createRoomObjectAndInitalize(roomId: string, objectId: number, type: string, category: number): IRoomObject
+    public createRoomObjectAndInitalize(roomId: string, objectId: number, type: string, category: number): IRoomObject | null
     {
         const instance = this.getRoomInstance(roomId);
 
@@ -123,7 +123,7 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
         let visualization = type;
         let logic = type;
         let assetName = type;
-        let asset: IGraphicAssetCollection = null;
+        let asset: IGraphicAssetCollection | null = null;
         let isLoading = false;
 
         if(GetRoomContentLoader().isLoaderType(type))
@@ -142,8 +142,8 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
                 if(!asset) return null;
             }
 
-            visualization = asset.data.visualizationType;
-            logic = asset.data.logicType;
+            visualization = (asset.data.visualizationType ?? '');
+            logic = (asset.data.logicType ?? '');
         }
 
         const object = (instance.createRoomObject(objectId, 1, type, category) as IRoomObjectController);
@@ -196,8 +196,8 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
 
         if(!asset) return;
 
-        const visualization = asset.data.visualizationType;
-        const logic = asset.data.logicType;
+        const visualization = (asset.data.visualizationType ?? '');
+        const logic = (asset.data.logicType ?? '');
         const visualizationData = GetRoomObjectVisualizationFactory().getVisualizationData(type, visualization, asset.data);
 
         for(const room of this._rooms.values())
@@ -301,6 +301,8 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
         {
             const type = this._pendingContentTypes.shift();
 
+            if(type === undefined) break;
+
             const collection = GetRoomContentLoader().getCollection(type);
 
             if(!collection)
@@ -375,10 +377,10 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
         }
     }
 
-    private createVisualization(type: string): IRoomObjectGraphicVisualization
+    private createVisualization(type: string): IRoomObjectGraphicVisualization | null
     {
         let visualizationType = type;
-        let asset: IGraphicAssetCollection = null;
+        let asset: IGraphicAssetCollection | null = null;
 
         if(GetRoomContentLoader().isLoaderType(type))
         {
@@ -386,7 +388,7 @@ export class RoomManager implements IRoomManager, IRoomInstanceContainer
 
             if(!asset) return null;
 
-            visualizationType = asset.data.visualizationType;
+            visualizationType = (asset.data.visualizationType ?? '');
         }
 
         const visualization = GetRoomObjectVisualizationFactory().getVisualization(visualizationType);

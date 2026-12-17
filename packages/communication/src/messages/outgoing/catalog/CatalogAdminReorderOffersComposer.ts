@@ -8,7 +8,7 @@ export interface ICatalogAdminOfferOrder
 
 export class CatalogAdminReorderOffersComposer implements IMessageComposer<any[]>
 {
-    private _data: any[];
+    private _data: any[] | null;
 
     constructor(orders: ICatalogAdminOfferOrder[], catalogMode: string = 'NORMAL', draftVersionId: number = 0, expectedRevision: number = 0, lockToken: string = '', summary: string = '', operationId: string = '')
     {
@@ -23,6 +23,8 @@ export class CatalogAdminReorderOffersComposer implements IMessageComposer<any[]
     }
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('CatalogAdminReorderOffersComposer is disposed');
+
         return this._data;
     }
 }

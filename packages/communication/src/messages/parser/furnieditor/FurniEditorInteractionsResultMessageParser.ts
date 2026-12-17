@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FurniEditorInteractionsResultMessageParser implements IMessageParser
 {
-    private _interactions: string[];
+    private _interactions: string[] = [];
 
     public flush(): boolean
     {

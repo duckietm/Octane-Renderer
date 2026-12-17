@@ -195,13 +195,14 @@ const extractIncomingScope = (scope: ts.Node, context: IncomingScopeContext): Po
             return `Unknown packet read ${ call.expression.name.text }`;
         const helperName = localHelperName(call);
         if(!helperName) continue;
-        if(!context.methods.has(helperName))
+        const helperMethod = context.methods.get(helperName);
+        if(!helperMethod)
         {
             if(/^(read|parse)/i.test(helperName)) return `Unresolved packet helper ${ helperName }`;
             continue;
         }
         if(context.overloaded.has(helperName)) return `Overloaded packet helper ${ helperName } cannot be resolved safely`;
-        const helper = extractIncomingFunction(context.methods.get(helperName), context.stack, context.strict);
+        const helper = extractIncomingFunction(helperMethod, context.stack, context.strict);
         if(helper.unsupportedReason) return helper.unsupportedReason;
         for(const field of helper.fields) fields.push({ field, position });
     }
@@ -257,7 +258,7 @@ const extractDelegate = (node: ts.CallExpression | ts.NewExpression, stack: read
         .filter((parameter): parameter is string => !!parameter));
     if(storesWrapper(reader, wrapperParameters)) return `The delegated reader ${ name } keeps the packet to read it later`;
     const overriding = overriddenHelper(reader, dispatch);
-    if(overriding) return `The delegated reader ${ name } calls ${ overriding }, which ${ dispatch.name?.text } overrides`;
+    if(overriding) return `The delegated reader ${ name } calls ${ overriding }, which ${ dispatch?.name?.text } overrides`;
     const result = extractIncomingFunction(reader, stack, true);
     if(result.unsupportedReason) return result.unsupportedReason;
     if(result.fields.some(field => field.type === 'optional'))
@@ -347,7 +348,7 @@ const overriddenHelper = (reader: ReaderFunction, dispatch: ts.ClassDeclaration 
     for(let current: ts.ClassDeclaration | string | undefined = dispatch, depth = 0;
         current && typeof current !== 'string' && current !== readerClass && depth < 6; depth++)
     {
-        const found = current.members.find(member => ts.isMethodDeclaration(member) && declared.has(member.name.getText()));
+        const found = current.members.find((member): member is ts.MethodDeclaration => ts.isMethodDeclaration(member) && declared.has(member.name.getText()));
         if(found) return found.name.getText();
         current = baseClass(current);
     }
@@ -637,7 +638,7 @@ const runsCountTimes = (loop: ts.ForStatement | ts.WhileStatement, count: string
 };
 
 
-const containsNode = (node: ts.Node, predicate: (node: ts.Node) => boolean): boolean =>
+const containsNode = (node: ts.Node | undefined, predicate: (node: ts.Node) => boolean): boolean =>
 {
     let found = false;
     visit(node, child =>
@@ -744,7 +745,9 @@ const extractConstructorSequence = (
     ctor: ts.ConstructorDeclaration,
     returnedName: string): TypeScriptExtractionResult | undefined =>
 {
-    const statements = ctor.body.statements;
+    const body = ctor.body;
+    if(!body) return undefined;
+    const statements = body.statements;
     let start = -1;
     let arrayName = returnedName;
     let initial: ts.ArrayLiteralExpression | undefined;
@@ -770,7 +773,7 @@ const extractConstructorSequence = (
             }
         }
     }
-    if(start < 0) return undefined;
+    if((start < 0) || !initial) return undefined;
     const pushes = (node: ts.Node) => containsNode(node, child => isPushOn(child, arrayName));
     // Neither a push nor a count in the literal: the plain literal path applies, as before.
     if(!statements.some(pushes) && !initial.elements.some(element => countOf(element))) return undefined;
@@ -778,7 +781,7 @@ const extractConstructorSequence = (
     let mutatedElsewhere = false;
     visit(packetClass, node =>
     {
-        if(isPushOn(node, returnedName) && !ctor.body.statements.some(statement => containsNode(statement, child => child === node)))
+        if(isPushOn(node, returnedName) && !body.statements.some(statement => containsNode(statement, child => child === node)))
             mutatedElsewhere = true;
     });
     if(mutatedElsewhere) return unsupported(`Outgoing message array ${ returnedName } is mutated outside the constructor`);
@@ -1106,7 +1109,7 @@ const dynamicPacketFlow = (
 };
 
 /** Whether a node reads packet fields, directly, through same-class helpers, or by handing the wrapper on. */
-const readsPacket = (node: ts.Node, methods: ReadonlyMap<string, ts.MethodDeclaration>, visited: Set<string>): boolean =>
+const readsPacket = (node: ts.Node | undefined, methods: ReadonlyMap<string, ts.MethodDeclaration>, visited: Set<string>): boolean =>
     containsNode(node, child =>
     {
         if(ts.isNewExpression(child)) return receivesWrapper(child, wrapperNames(child));

@@ -2,15 +2,15 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class OpenPetPackageResultMessageParser implements IMessageParser
 {
-    private _objectId: number;
-    private _nameValidationStatus: number;
-    private _nameValidationInfo: string;
+    private _objectId: number = 0;
+    private _nameValidationStatus: number = 0;
+    private _nameValidationInfo: string = '';
 
     flush(): boolean
     {
         this._objectId = 0;
         this._nameValidationStatus = 0;
-        this._nameValidationInfo = null;
+        this._nameValidationInfo = '';
 
         return true;
     }

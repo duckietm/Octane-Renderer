@@ -7,7 +7,7 @@ import { IMessageComposer } from '@octane/api';
  */
 export class Game2GetTotalGroupLeaderboardComposer implements IMessageComposer<ConstructorParameters<typeof Game2GetTotalGroupLeaderboardComposer>>
 {
-    private _data: ConstructorParameters<typeof Game2GetTotalGroupLeaderboardComposer>;
+    private _data: ConstructorParameters<typeof Game2GetTotalGroupLeaderboardComposer> | null;
 
     constructor(gameTypeId: number, startRank: number, direction: number, viewSize: number, windowSize: number)
     {
@@ -16,6 +16,8 @@ export class Game2GetTotalGroupLeaderboardComposer implements IMessageComposer<C
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('Game2GetTotalGroupLeaderboardComposer is disposed');
+
         return this._data;
     }
 

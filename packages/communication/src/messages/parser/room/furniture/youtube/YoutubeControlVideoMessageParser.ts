@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class YoutubeControlVideoMessageParser implements IMessageParser
 {
-    private _furniId: number;
-    private _commandId: number;
+    private _furniId: number = -1;
+    private _commandId: number = -1;
 
     public parse(wrapper: IMessageDataWrapper): boolean
     {

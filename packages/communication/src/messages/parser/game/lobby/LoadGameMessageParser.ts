@@ -2,15 +2,15 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class LoadGameMessageParser implements IMessageParser
 {
-    private _gameTypeId:number;
-    private _url:string;
-    private _quality:string;
-    private _scaleMode:string;
-    private _frameRate:number;
-    private _minMajorVersion:number;
-    private _minMinorVersion:number;
-    private _params:Map<string, string>;
-    private _gameClientId:string;
+    private _gameTypeId: number = 0;
+    private _url: string = '';
+    private _quality: string = '';
+    private _scaleMode: string = '';
+    private _frameRate: number = 0;
+    private _minMajorVersion: number = 0;
+    private _minMinorVersion: number = 0;
+    private _params: Map<string, string> = new Map();
+    private _gameClientId: string = '';
 
     public flush(): boolean
     {

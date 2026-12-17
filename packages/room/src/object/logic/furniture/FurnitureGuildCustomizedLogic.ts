@@ -26,6 +26,8 @@ export class FurnitureGuildCustomizedLogic extends FurnitureMultiStateLogic
     {
         super.processUpdateMessage(message);
 
+        if(!this.object) return;
+
         if(message instanceof ObjectDataUpdateMessage)
         {
             const data = message.data;
@@ -50,7 +52,7 @@ export class FurnitureGuildCustomizedLogic extends FurnitureMultiStateLogic
 
         else if(message instanceof ObjectSelectedMessage)
         {
-            if(!message.selected)
+            if(!message.selected && this.eventDispatcher)
             {
                 this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU, this.object));
             }
@@ -59,16 +61,22 @@ export class FurnitureGuildCustomizedLogic extends FurnitureMultiStateLogic
 
     protected updateGroupId(id: string): void
     {
+        if(!this.object) return;
+
         this.object.model.setValue(RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_GUILD_ID, parseInt(id));
     }
 
     private updateBadge(badge: string): void
     {
+        if(!this.object || !this.eventDispatcher) return;
+
         this.eventDispatcher.dispatchEvent(new RoomObjectBadgeAssetEvent(RoomObjectBadgeAssetEvent.LOAD_BADGE, this.object, badge, true));
     }
 
     public updateColors(color1: string, color2: string): void
     {
+        if(!this.object) return;
+
         this.object.model.setValue(RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_COLOR_1, parseInt(color1, 16));
         this.object.model.setValue(RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_COLOR_2, parseInt(color2, 16));
     }
@@ -89,6 +97,8 @@ export class FurnitureGuildCustomizedLogic extends FurnitureMultiStateLogic
     /** A click asks for the group furni context menu (GetGuildFurniContextMenuInfo). */
     protected openContextMenu(): void
     {
+        if(!this.object || !this.eventDispatcher) return;
+
         this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.GUILD_FURNI_CONTEXT_MENU, this.object));
     }
 }

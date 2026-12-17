@@ -2,20 +2,20 @@
 
 export class MessageData
 {
-    private _groupId: number;
-    private _messageId: number;
-    private _messageIndex: number;
-    private _authorId: number;
-    private _threadId: number;
-    private _creationTime: number;
-    private _messageText: string;
-    private _authorName: string;
-    private _authorFigure: string;
-    private _state: number;
-    private _adminId: number;
-    private _adminName: string;
-    private _adminOperationTimeAsSeccondsAgo: number;
-    private _authorPostCount: number;
+    private _groupId: number = 0;
+    private _messageId: number = 0;
+    private _messageIndex: number = 0;
+    private _authorId: number = 0;
+    private _threadId: number = 0;
+    private _creationTime: number = 0;
+    private _messageText: string = '';
+    private _authorName: string = '';
+    private _authorFigure: string = '';
+    private _state: number = 0;
+    private _adminId: number = 0;
+    private _adminName: string = '';
+    private _adminOperationTimeAsSeccondsAgo: number = 0;
+    private _authorPostCount: number = 0;
 
     public static parse(wrapper: IMessageDataWrapper): MessageData
     {

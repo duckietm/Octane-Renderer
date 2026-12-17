@@ -3,7 +3,7 @@ import { ScrKickbackData } from './ScrKickbackData';
 
 export class ScrSendKickbackInfoMessageParser implements IMessageParser
 {
-    private _data: ScrKickbackData;
+    private _data: ScrKickbackData | null = null;
 
     flush(): boolean
     {
@@ -16,7 +16,7 @@ export class ScrSendKickbackInfoMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): ScrKickbackData
+    public get data(): ScrKickbackData | null
     {
         return this._data;
     }

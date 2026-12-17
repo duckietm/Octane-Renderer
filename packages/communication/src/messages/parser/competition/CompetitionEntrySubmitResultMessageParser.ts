@@ -10,19 +10,19 @@ export class CompetitionEntrySubmitResultMessageParser implements IMessageParser
     public static ROOM_TOO_OLD: number = 5;
     public static ASK_FOR_ACCEPT_RULES: number = 6;
 
-    private _goalId: number;
-    private _goalCode: string;
-    private _result: number;
-    private _requiredFurnis: string[];
-    private _missingFurnis: { [index: string]: string };
+    private _goalId: number = 0;
+    private _goalCode: string = '';
+    private _result: number = 0;
+    private _requiredFurnis: string[] = [];
+    private _missingFurnis: Set<string> = new Set();
 
     public flush(): boolean
     {
         this._goalId = 0;
-        this._goalCode = null;
+        this._goalCode = '';
         this._result = 0;
-        this._requiredFurnis = null;
-        this._missingFurnis = null;
+        this._requiredFurnis = [];
+        this._missingFurnis = new Set();
 
         return true;
     }
@@ -33,6 +33,7 @@ export class CompetitionEntrySubmitResultMessageParser implements IMessageParser
         this._goalCode = wrapper.readString();
         this._result = wrapper.readInt();
         this._requiredFurnis = [];
+        this._missingFurnis = new Set();
 
         let count = wrapper.readInt();
 
@@ -48,7 +49,7 @@ export class CompetitionEntrySubmitResultMessageParser implements IMessageParser
 
         while(count > 0)
         {
-            this._missingFurnis[wrapper.readString()] = '';
+            this._missingFurnis.add(wrapper.readString());
 
             count--;
         }
@@ -78,6 +79,6 @@ export class CompetitionEntrySubmitResultMessageParser implements IMessageParser
 
     public isMissing(name: string): boolean
     {
-        return !!this._missingFurnis[name];
+        return this._missingFurnis.has(name);
     }
 }

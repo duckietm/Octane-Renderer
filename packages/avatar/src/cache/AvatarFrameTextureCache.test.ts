@@ -11,11 +11,11 @@ import { AvatarStructure } from '../AvatarStructure';
 import { EffectAssetDownloadManager } from '../EffectAssetDownloadManager';
 import { AssetAliasCollection } from '../alias';
 import { HabboAvatarGeometry } from '../data/HabboAvatarGeometry';
-import { AvatarCanvas } from '../structure';
-import { AvatarFrameTextureCache } from './AvatarFrameTextureCache';
+import { AvatarAnimationFrame, AvatarCanvas } from '../structure';
+import { AvatarFrameTexture, AvatarFrameTextureCache } from './AvatarFrameTextureCache';
 import { AvatarImageCache } from './AvatarImageCache';
 
-const rendering = vi.hoisted(() => ({ passes: 0, allocations: 0 }));
+const rendering = vi.hoisted(() => ({ passes: 0, allocations: 0, noRenderer: false }));
 const pool = vi.hoisted(() => ({ getTexture: vi.fn(), putTexture: vi.fn() }));
 const renderer = vi.hoisted(() => ({
     render: () => rendering.passes++,
@@ -24,7 +24,7 @@ const renderer = vi.hoisted(() => ({
 
 vi.mock('@octane/utils', async importOriginal => ({
     ...await importOriginal<typeof import('@octane/utils')>(),
-    GetRenderer: () => renderer,
+    GetRenderer: () => (rendering.noRenderer ? null : renderer),
     GetTexturePool: () => pool,
     GetTickerTime: () => 100000
 }));
@@ -55,10 +55,19 @@ const composition = (texture: Texture, tint: number = 0xFFFFFF) =>
     return root;
 };
 
+const acquired = (frame: AvatarFrameTexture | null): AvatarFrameTexture =>
+{
+    expect(frame).not.toBeNull();
+    if(!frame) throw new Error('No frame texture');
+
+    return frame;
+};
+
 beforeEach(() =>
 {
     rendering.passes = 0;
     rendering.allocations = 0;
+    rendering.noRenderer = false;
     textures = [];
     containers = [];
     pool.putTexture.mockReset();
@@ -87,13 +96,13 @@ describe('immutable avatar frame texture cache', () =>
     {
         const cache = new AvatarFrameTextureCache();
         const texture = imageTexture();
-        const first = cache.acquire(composition(texture), 64, 110);
+        const first = acquired(cache.acquire(composition(texture), 64, 110));
         const hitMap = new Uint8Array([1]);
 
         first.texture.source.hitMap = hitMap;
         first.texture.source.hitMapDirty = false;
 
-        const second = cache.acquire(composition(texture), 64, 110);
+        const second = acquired(cache.acquire(composition(texture), 64, 110));
 
         expect(second.texture).toBe(first.texture);
         expect(rendering.passes).toBe(1);
@@ -112,7 +121,7 @@ describe('immutable avatar frame texture cache', () =>
         const root = composition(texture);
         const nested = root.children[0];
         const sprite = nested.children[0] as Sprite;
-        const first = cache.acquire(root, 64, 110);
+        const first = acquired(cache.acquire(root, 64, 110));
 
         switch(change)
         {
@@ -127,7 +136,7 @@ describe('immutable avatar frame texture cache', () =>
             case 'source style': texture.source.scaleMode = texture.source.scaleMode === 'nearest' ? 'linear' : 'nearest'; break;
         }
 
-        const second = cache.acquire(root, change === 'canvas size' ? 96 : 64, 110);
+        const second = acquired(cache.acquire(root, change === 'canvas size' ? 96 : 64, 110));
 
         expect(second.texture).not.toBe(first.texture);
         expect(rendering.passes).toBe(2);
@@ -144,11 +153,11 @@ describe('immutable avatar frame texture cache', () =>
 
         nested.addChild(new Sprite(imageTexture()));
 
-        const first = cache.acquire(root, 64, 110);
+        const first = acquired(cache.acquire(root, 64, 110));
 
         nested.swapChildren(nested.children[0], nested.children[1]);
 
-        const second = cache.acquire(root, 64, 110);
+        const second = acquired(cache.acquire(root, 64, 110));
 
         expect(second.texture).not.toBe(first.texture);
         cache.release(first);
@@ -182,14 +191,14 @@ describe('immutable avatar frame texture cache', () =>
     it.each([['entry limit', 1, 1024], ['byte limit', 10, 64]] as const)('protects borrowed frames under the %s', (_, entries, bytes) =>
     {
         const cache = new AvatarFrameTextureCache(entries, bytes);
-        const first = cache.acquire(composition(imageTexture()), 4, 4);
+        const first = acquired(cache.acquire(composition(imageTexture()), 4, 4));
         const nextComposition = composition(imageTexture());
 
         expect(cache.acquire(nextComposition, 4, 4)).toBeNull();
         expect(pool.putTexture).not.toHaveBeenCalled();
         cache.release(first);
 
-        const second = cache.acquire(nextComposition, 4, 4);
+        const second = acquired(cache.acquire(nextComposition, 4, 4));
 
         expect(second).not.toBeNull();
         expect(pool.putTexture).toHaveBeenCalledExactlyOnceWith(first.texture);
@@ -203,8 +212,8 @@ describe('immutable avatar frame texture cache', () =>
     {
         const cache = new AvatarFrameTextureCache();
         const root = composition(imageTexture());
-        const first = cache.acquire(root, 64, 110);
-        const second = cache.acquire(root, 64, 110);
+        const first = acquired(cache.acquire(root, 64, 110));
+        const second = acquired(cache.acquire(root, 64, 110));
 
         cache.dispose();
         cache.dispose();
@@ -227,10 +236,27 @@ describe('immutable avatar frame texture cache', () =>
         expect(pool.putTexture).toHaveBeenCalledExactlyOnceWith(output);
         cache.dispose();
     });
+
+    it('gives no frame and keeps no pooled texture while there is no renderer', () =>
+    {
+        const cache = new AvatarFrameTextureCache();
+
+        rendering.noRenderer = true;
+
+        // Used to throw from render with a pooled texture taken.
+        expect(cache.acquire(composition(imageTexture()), 64, 110)).toBeNull();
+        expect(pool.getTexture).not.toHaveBeenCalled();
+        expect(rendering.passes).toBe(0);
+
+        rendering.noRenderer = false;
+
+        expect(cache.acquire(composition(imageTexture()), 64, 110)).not.toBeNull();
+        cache.dispose();
+    });
 });
 
 // Real AvatarImage and body-part caches, synthetic static assets/structure, counted GPU seam.
-const avatarFixture = (manager: AvatarRenderManager = null, effectFilter: ColorMatrixFilter = null) =>
+const avatarFixture = (manager: AvatarRenderManager | null = null, effectFilter: ColorMatrixFilter | null = null) =>
 {
     const bodyParts = ['head', 'body', 'feet'];
     const assets = new Map<string, object>();
@@ -247,10 +273,15 @@ const avatarFixture = (manager: AvatarRenderManager = null, effectFilter: ColorM
         getBodyParts: (set: string) => set === AvatarSetType.HEAD ? ['head'] : bodyParts,
         removeDynamicItems: () => undefined,
         getActiveBodyPartIds: () => bodyParts,
-        getCanvas: (_scale: string, geometry: string) => new AvatarCanvas(HabboAvatarGeometry.geometry.canvases[0].geometries.find(canvas => canvas.id === geometry), 'h'),
+        getCanvas: (_scale: string, geometry: string) =>
+        {
+            const canvas = HabboAvatarGeometry.geometry.canvases[0].geometries.find(entry => entry.id === geometry);
+
+            return canvas ? new AvatarCanvas(canvas, 'h') : null;
+        },
         getParts: (part: string, figure: AvatarFigureContainer, action: { definition: IActionDefinition }) => [
             new AvatarImagePartContainer(part, part, '1', { rgb: figure.getPartColorIds('ch')[0] } as IPartColor,
-                [null, null, null, null], action.definition, true, 0, part)
+                new Array<AvatarAnimationFrame>(4), action.definition, true, 0, part)
         ],
         getFrameBodyPartOffset: () => new Point(),
         sortActions: (actions: { actionType: string; actionParameter: string; definition: IActionDefinition }[]) =>
@@ -282,10 +313,10 @@ const avatarFixture = (manager: AvatarRenderManager = null, effectFilter: ColorM
         _avatarAssetDownloadManager: { isAvatarFigureContainerReady: () => true, dispose: () => undefined }
     });
 
-    return (cache: AvatarFrameTextureCache = null, color: number = 0xFFFFFF) =>
+    return (cache: AvatarFrameTextureCache | null = null, color: number = 0xFFFFFF) =>
     {
         const figure = `ch-1-${color}`;
-        const avatar = manager ? manager.createAvatarImage(figure, 'h', null) as AvatarImage :
+        const avatar = manager ? manager.createAvatarImage(figure, 'h', '') as AvatarImage :
             new AvatarImage(structure, aliases, new AvatarFigureContainer(figure), 'h', effectManager, null, cache);
 
         avatar.initActionAppends();
@@ -427,7 +458,7 @@ describe('AvatarImage shared output integration', () =>
         second.initActionAppends();
         second.appendAction(AvatarAction.POSTURE, AvatarAction.POSTURE_LAY);
         second.endActionAppends();
-        expect(second.processAsTexture(AvatarSetType.FULL, false).width).toBe(128);
+        expect(second.processAsTexture(AvatarSetType.FULL, false)?.width).toBe(128);
         expect(first.processAsTexture(AvatarSetType.FULL, false)).toBe(original);
         cache.dispose();
         expect(pool.putTexture).not.toHaveBeenCalledWith(original);
@@ -577,7 +608,7 @@ describe('AvatarImage shared output integration', () =>
     it.each([['identical', false, 4], ['distinct', true, 2000]] as const)('counts offscreen passes and allocations for 500 %s walking avatars over 12 updates', (label, distinct, coldPasses) =>
     {
         const create = avatarFixture();
-        const run = (cache: AvatarFrameTextureCache) =>
+        const run = (cache: AvatarFrameTextureCache | null) =>
         {
             const avatars = Array.from({ length: 500 }, (_, index) => create(cache, distinct ? index + 1 : 0xFFFFFF));
             const startPasses = rendering.passes;
@@ -647,8 +678,8 @@ describe('immutable canvas sources', () =>
 
         markImmutableTextureSource(canvasTexture.source);
 
-        const first = cache.acquire(composition(canvasTexture), 64, 110);
-        const second = cache.acquire(composition(canvasTexture), 64, 110);
+        const first = acquired(cache.acquire(composition(canvasTexture), 64, 110));
+        const second = acquired(cache.acquire(composition(canvasTexture), 64, 110));
 
         expect(first).not.toBeNull();
         expect(second.texture).toBe(first.texture);
@@ -656,5 +687,39 @@ describe('immutable canvas sources', () =>
         cache.release(first);
         cache.release(second);
         cache.dispose();
+    });
+});
+
+describe('AvatarImage without a texture, a body part action or a life', () =>
+{
+    it('gives no image url when there is no texture to draw', () =>
+    {
+        const avatar = avatarFixture()();
+
+        vi.spyOn(avatar, 'processAsTexture').mockReturnValue(null);
+
+        // Used to hand null to generateCanvas, which threw.
+        expect(avatar.processAsImageUrl(AvatarSetType.FULL)).toBeNull();
+        avatar.dispose();
+    });
+
+    it('gives no body part image for a body part that never got an action', () =>
+    {
+        const avatar = avatarFixture()();
+        const internals = avatar as unknown as { _cache: AvatarImageCache };
+
+        // Used to throw reading the definition of the missing action.
+        expect(internals._cache.getImageContainer('hand-that-never-moved', 0)).toBeNull();
+        avatar.dispose();
+    });
+
+    it('ignores an effect that finishes loading after the avatar is gone', () =>
+    {
+        const avatar = avatarFixture()();
+
+        avatar.dispose();
+
+        // Used to throw: the effect reset rebuilt the actions of a disposed avatar.
+        expect(() => avatar.resetEffect(avatar.getEffectId())).not.toThrow();
     });
 });

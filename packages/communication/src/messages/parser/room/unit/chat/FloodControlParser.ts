@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FloodControlParser implements IMessageParser
 {
-    private _seconds: number;
+    private _seconds: number = 0;
 
     public flush(): boolean
     {

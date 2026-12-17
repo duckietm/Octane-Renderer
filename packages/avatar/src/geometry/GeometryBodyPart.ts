@@ -51,7 +51,7 @@ export class GeometryBodyPart extends Node3D
         return parts;
     }
 
-    public getPartIds(avatar: IAvatarImage): string[]
+    public getPartIds(avatar: IAvatarImage | null): string[]
     {
         const ids: string[] = [];
 
@@ -107,13 +107,15 @@ export class GeometryBodyPart extends Node3D
         return true;
     }
 
-    public hasPart(partId: string, avatar: IAvatarImage): boolean
+    public hasPart(partId: string, avatar: IAvatarImage | null): boolean
     {
         let existingPart = (this._parts.get(partId) || null);
 
-        if(!existingPart && (this._dynamicParts.get(avatar) !== undefined))
+        const dynamicParts = (avatar ? this._dynamicParts.get(avatar) : undefined);
+
+        if(!existingPart && dynamicParts)
         {
-            existingPart = (this._dynamicParts.get(avatar)[partId] || null);
+            existingPart = (dynamicParts[partId] || null);
         }
 
         return (existingPart !== null);

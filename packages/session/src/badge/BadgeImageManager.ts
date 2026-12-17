@@ -29,12 +29,12 @@ export class BadgeImageManager
     /** True once the hotel's own part list arrived this session; until then an unknown part may be a stale cache. */
     private _partsFromServer: boolean = false;
     private _incompleteBadgesWarned: Set<string> = new Set();
-    private _groupBadgeRetryTimeout: ReturnType<typeof setTimeout> = null;
+    private _groupBadgeRetryTimeout: ReturnType<typeof setTimeout> | null = null;
     private _groupBadgeImageUrls: Map<string, string> = new Map();
     private _remoteGroupBadges: Map<string, boolean> = new Map();
     private _drawnGroupBadges: Set<string> = new Set();
     private _gpuDrawnGroupBadges: Set<string> = new Set();
-    private _partsSignature: string = null;
+    private _partsSignature: string | null = null;
     private _badgeParts: Map<string, 'loading' | 'loaded' | 'failed'> = new Map();
     private _badgePartLoadsInFlight: number = 0;
     // A badge image that failed to load, and when: asked again within the backoff it is not downloaded again.
@@ -61,7 +61,7 @@ export class BadgeImageManager
      * `group.badge.url` is set, as AIR loads them, otherwise the badge drawn here). Null until it is ready;
      * BadgeImageReadyEvent tells when.
      */
-    public getGroupBadgeImageUrl(badgeCode: string, allowServerImage: boolean = true): string
+    public getGroupBadgeImageUrl(badgeCode: string, allowServerImage: boolean = true): string | null
     {
         if(!badgeCode) return null;
 
@@ -78,7 +78,7 @@ export class BadgeImageManager
      * `allowServerImage` false draws a group badge here even when a badge imager is set up: for the badge editor,
      * whose previews are codes no guild has, so the imager has no image for them.
      */
-    public getBadgeImage(badgeName: string, type: string = BadgeImageManager.NORMAL_BADGE, load: boolean = true, allowServerImage: boolean = true): Texture
+    public getBadgeImage(badgeName: string, type: string = BadgeImageManager.NORMAL_BADGE, load: boolean = true, allowServerImage: boolean = true): Texture | null
     {
         return this.getBadgeTexture(badgeName, type, allowServerImage);
     }
@@ -90,16 +90,18 @@ export class BadgeImageManager
         return (badge) ? new BadgeInfo(badge, false) : new BadgeInfo(this.getBadgePlaceholder(), true);
     }
 
-    public loadBadgeImage(badgeName: string, type: string = BadgeImageManager.NORMAL_BADGE): string
+    public loadBadgeImage(badgeName: string, type: string = BadgeImageManager.NORMAL_BADGE): string | null
     {
-        if(GetAssetManager().getTexture(this.getBadgeUrl(badgeName, type))) return badgeName;
+        const url = this.getBadgeUrl(badgeName, type);
+
+        if(url && GetAssetManager().getTexture(url)) return badgeName;
 
         this.getBadgeTexture(badgeName, type);
 
         return null;
     }
 
-    private getBadgeTexture(badgeName: string, type: string = BadgeImageManager.NORMAL_BADGE, allowServerImage: boolean = true): Texture
+    private getBadgeTexture(badgeName: string, type: string = BadgeImageManager.NORMAL_BADGE, allowServerImage: boolean = true): Texture | null
     {
         const url = this.getBadgeUrl(badgeName, type);
 
@@ -165,14 +167,14 @@ export class BadgeImageManager
         return this.getBadgePlaceholder();
     }
 
-    private getBadgePlaceholder(): Texture
+    private getBadgePlaceholder(): Texture | null
     {
         return GetAssetManager().getTexture(GetConfiguration().getValue<string>('images.url') + '/loading_icon.png');
     }
 
-    public getBadgeUrl(badge: string, type: string = BadgeImageManager.NORMAL_BADGE): string
+    public getBadgeUrl(badge: string, type: string = BadgeImageManager.NORMAL_BADGE): string | null
     {
-        let url = null;
+        let url: string | null = null;
 
         switch(type)
         {
@@ -315,7 +317,7 @@ export class BadgeImageManager
     }
 
     /** The layers of a badge in drawing order (parts the hotel lacks left out), or null while the badge has to wait. */
-    private getGroupBadgeLayers(groupBadge: GroupBadge): GroupBadgeLayer[]
+    private getGroupBadgeLayers(groupBadge: GroupBadge): GroupBadgeLayer[] | null
     {
         const plan: GroupBadgeLayerPlan<Texture, GroupBadgePart> = planGroupBadgeLayers(groupBadge.parts, {
             names: part => ((part.type === 'b') ? this._groupBases.get(part.key) : this._groupSymbols.get(part.key)),
@@ -341,8 +343,8 @@ export class BadgeImageManager
 
         if(!layers) return false;
 
-        let texture: Texture = null;
-        let imageUrl: string = null;
+        let texture: Texture | null = null;
+        let imageUrl: string | null = null;
         const canvas = drawGroupBadge(layers, GroupBadgePart.IMAGE_WIDTH, GroupBadgePart.IMAGE_HEIGHT);
         // A badge drawn again (new part tables) is drawn into the texture it already has: furni collections and sprites
         // keep that object, so a new one left them on the old image, and the old one was never freed.
@@ -384,7 +386,7 @@ export class BadgeImageManager
     }
 
     /** Copies a new drawing into the canvas texture of the same size this badge already has; null when there is none. */
-    private static redrawCanvasTexture(previous: Texture, canvas: Canvas2D): Texture
+    private static redrawCanvasTexture(previous: Texture | null, canvas: Canvas2D): Texture | null
     {
         if(!previous || previous.destroyed || !(previous.source instanceof CanvasSource)) return null;
 
@@ -404,7 +406,7 @@ export class BadgeImageManager
     }
 
     /** The old path, for part images the 2D canvas cannot draw. With `target`, the badge is drawn into that texture. */
-    private renderGroupBadgeOnGpu(layers: GroupBadgeLayer[], target: Texture = null): Texture
+    private renderGroupBadgeOnGpu(layers: GroupBadgeLayer[], target: Texture | null = null): Texture | null
     {
         const container = new Container();
         const tempSprite = new Sprite(Texture.EMPTY);
@@ -446,7 +448,7 @@ export class BadgeImageManager
         return (this._badgeParts.get(rawPartName.replace('.png', '').replace('.gif', '')) === 'failed') ? { status: 'failed' } : { status: 'pending' };
     }
 
-    private getBadgePartTexture(rawPartName: string): Texture
+    private getBadgePartTexture(rawPartName: string): Texture | null
     {
         const partName = rawPartName.replace('.png', '').replace('.gif', '');
         const texture = GetAssetManager().getTexture(`badgepart_${ partName }`);

@@ -3,7 +3,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** WIRED Link open (AIR 1715, ours 9493): the owner used their Link; the client asks for its configuration. */
 export class WiredLinkOpenParser implements IMessageParser
 {
-    private _furniId: number;
+    private _furniId: number = 0;
 
     public flush(): boolean
     {

@@ -33,7 +33,7 @@ export class AvatarRenderManager implements IAvatarRenderManager
     private _placeHolderFigure: AvatarFigureContainer = new AvatarFigureContainer(AvatarRenderManager.DEFAULT_FIGURE);
     // Finished avatar frames, shared by every avatar that shows the same composition.
     private _frameTextures: AvatarFrameTextureCache = new AvatarFrameTextureCache();
-    private _aliasResetCallback: () => void = null;
+    private _aliasResetCallback: (() => void) | null = null;
     // Avatars whose figure nobody else wears draw into cells of shared atlas pages, always, as in Volt. The room
     // engine can still switch it for a session (setAvatarAtlasMode, from the developer tools).
     private _compositor: AvatarAtlasCompositor = new AvatarAtlasCompositor();
@@ -59,7 +59,7 @@ export class AvatarRenderManager implements IAvatarRenderManager
 
         await actionsLoaded;
 
-        this._structure?.registerAnimation({ [HabboAvatarDanceSixSeven.name]: HabboAvatarDanceSixSeven });
+        this._structure.registerAnimation({ [HabboAvatarDanceSixSeven.name ?? '']: HabboAvatarDanceSixSeven });
 
         this._aliasCollection.init();
 
@@ -116,7 +116,7 @@ export class AvatarRenderManager implements IAvatarRenderManager
         }
         catch (err)
         {
-            throw new Error(`Could not load avatar actions from "${ url }" — check "avatar.actions.url" in renderer-config.json (${ err?.message || err })`);
+            throw new Error(`Could not load avatar actions from "${ url }" — check "avatar.actions.url" in renderer-config.json (${ AvatarRenderManager.errorText(err) })`);
         }
 
         // Postures the hotel's JSON lacks (SnowStorm, cry, vote, typing) come from the bundled actions.
@@ -141,10 +141,17 @@ export class AvatarRenderManager implements IAvatarRenderManager
         }
         catch (err)
         {
-            throw new Error(`Could not load figure data from "${ url }" — check "avatar.figuredata.url" in renderer-config.json (${ err?.message || err })`);
+            throw new Error(`Could not load figure data from "${ url }" — check "avatar.figuredata.url" in renderer-config.json (${ AvatarRenderManager.errorText(err) })`);
         }
 
         this._structure.init();
+    }
+
+    private static errorText(error: unknown): string
+    {
+        if((error instanceof Error) && error.message) return error.message;
+
+        return String(error);
     }
 
     public createFigureContainer(figure: string): IAvatarFigureContainer
@@ -159,10 +166,8 @@ export class AvatarRenderManager implements IAvatarRenderManager
         return this._avatarAssetDownloadManager.isAvatarFigureContainerReady(container);
     }
 
-    public createAvatarImage(figure: string, size: string, gender: string, listener: IAvatarImageListener = null, effectListener: IAvatarEffectListener = null): IAvatarImage
+    public createAvatarImage(figure: string, size: string, gender: string | null, listener: IAvatarImageListener | null = null, effectListener: IAvatarEffectListener | null = null): IAvatarImage
     {
-        if(!this._structure || !this._avatarAssetDownloadManager) return null;
-
         const figureContainer = new AvatarFigureContainer(figure);
 
         if(gender) this.validateAvatarFigure(figureContainer, gender);
@@ -182,8 +187,6 @@ export class AvatarRenderManager implements IAvatarRenderManager
 
     public createPlaceholderAvatarImage(size: string): IAvatarImage
     {
-        if(!this._structure) return null;
-
         return this.createPlaceholderImage(size);
     }
 
@@ -256,8 +259,6 @@ export class AvatarRenderManager implements IAvatarRenderManager
 
     public downloadAvatarFigure(container: IAvatarFigureContainer, listener: IAvatarImageListener): void
     {
-        if(!this._avatarAssetDownloadManager) return;
-
         this._avatarAssetDownloadManager.downloadAvatarFigure(container, listener);
     }
 
@@ -311,10 +312,8 @@ export class AvatarRenderManager implements IAvatarRenderManager
         return !(isValid);
     }
 
-    public getFigureClubLevel(container: IAvatarFigureContainer, gender: string, searchParts: string[] = null): number
+    public getFigureClubLevel(container: IAvatarFigureContainer, gender: string, searchParts: string[] | null = null): number
     {
-        if(!this._structure) return 0;
-
         const figureData = this._structure.figureData;
         const parts = Array.from(container.getPartTypeIds());
 
@@ -404,12 +403,10 @@ export class AvatarRenderManager implements IAvatarRenderManager
 
     public getMandatoryAvatarPartSetIds(gender: string, clubLevel: number): string[]
     {
-        if(!this._structure) return null;
-
         return this._structure.getMandatorySetTypeIds(gender, clubLevel);
     }
 
-    public getAssetByName(name: string): IGraphicAsset
+    public getAssetByName(name: string): IGraphicAsset | null
     {
         return this._aliasCollection.getAsset(name);
     }
@@ -426,9 +423,7 @@ export class AvatarRenderManager implements IAvatarRenderManager
 
     public get structureData(): IStructureData
     {
-        if(this._structure) return this._structure.figureData;
-
-        return null;
+        return this._structure.figureData;
     }
 
     public get downloadManager(): AvatarAssetDownloadManager

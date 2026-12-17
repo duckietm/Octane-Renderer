@@ -3,8 +3,8 @@ import { FurnitureFloorDataParser } from './FurnitureFloorDataParser';
 
 export class FurnitureFloorParser implements IMessageParser
 {
-    private _owners: Map<number, string>;
-    private _items: FurnitureFloorDataParser[];
+    private _owners: Map<number, string> = new Map();
+    private _items: FurnitureFloorDataParser[] = [];
 
     public flush(): boolean
     {

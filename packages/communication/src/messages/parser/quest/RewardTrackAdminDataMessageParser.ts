@@ -4,9 +4,9 @@ import { readRewardTrackAdminTrack, RewardTrackAdminTrack } from './RewardTrackA
 /** RewardTrackAdminData (10100): the choices the editor may pick from, then every stored track. */
 export class RewardTrackAdminDataMessageParser implements IMessageParser
 {
-    private _actionTypes: string[];
-    private _rewardTypes: string[];
-    private _tracks: RewardTrackAdminTrack[];
+    private _actionTypes: string[] = [];
+    private _rewardTypes: string[] = [];
+    private _tracks: RewardTrackAdminTrack[] = [];
 
     public flush(): boolean
     {

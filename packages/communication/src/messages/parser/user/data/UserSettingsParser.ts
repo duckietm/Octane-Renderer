@@ -2,25 +2,25 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserSettingsParser implements IMessageParser
 {
-    private _volumeSystem: number;
-    private _volumeFurni: number;
-    private _volumeTrax: number;
-    private _volumeSoundboard: number;
-    private _oldChat: boolean;
-    private _roomInvites: boolean;
-    private _cameraFollow: boolean;
-    private _flags: number;
-    private _chatType: number;
-    private _onlineStatusVisible: boolean;
-    private _friendsCanFollow: boolean;
-    private _friendRequestsAllowed: boolean;
-    private _wiredWhisperDisabled: boolean;
-    private _chatMode: number;
-    private _chatBubbleWidth: number;
-    private _chatScrollSpeed: number;
-    private _onlineIndicatorPreference: number;
-    private _profileVisible: boolean;
-    private _wiredMenuPreferences: string;
+    private _volumeSystem: number = 0;
+    private _volumeFurni: number = 0;
+    private _volumeTrax: number = 0;
+    private _volumeSoundboard: number = 80;
+    private _oldChat: boolean = false;
+    private _roomInvites: boolean = false;
+    private _cameraFollow: boolean = false;
+    private _flags: number = 0;
+    private _chatType: number = 0;
+    private _onlineStatusVisible: boolean = true;
+    private _friendsCanFollow: boolean = true;
+    private _friendRequestsAllowed: boolean = true;
+    private _wiredWhisperDisabled: boolean = false;
+    private _chatMode: number = 0;
+    private _chatBubbleWidth: number = 1;
+    private _chatScrollSpeed: number = 1;
+    private _onlineIndicatorPreference: number = 0;
+    private _profileVisible: boolean = true;
+    private _wiredMenuPreferences: string = '';
 
     public flush(): boolean
     {

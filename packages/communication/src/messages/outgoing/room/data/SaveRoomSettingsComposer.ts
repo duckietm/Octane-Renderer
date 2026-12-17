@@ -13,7 +13,7 @@ implements
         roomName: string,
         roomDescription: string,
         lockState: number,
-        password: string,
+        password: string | null,
         userCount: number,
         categoryId: number,
         tagsCount: number,

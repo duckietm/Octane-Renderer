@@ -5,5 +5,5 @@ export interface ParticleSystemParticle
     isEmitter?: boolean;
     lifeTime?: number;
     fade?: boolean;
-    frames?: IGraphicAsset[];
+    frames?: (IGraphicAsset | null)[];
 }

@@ -149,7 +149,7 @@ export class ItemDataStructure implements IFurnitureItemData
         return true;
     }
 
-    public get slotId(): string
+    public get slotId(): string | null
     {
         return null;
     }

@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class RequestABadgeComposer implements IMessageComposer<ConstructorParameters<typeof RequestABadgeComposer>>
 {
-    private _data: ConstructorParameters<typeof RequestABadgeComposer>;
+    private _data: ConstructorParameters<typeof RequestABadgeComposer> | null;
 
     constructor(requestCode: string)
     {
@@ -16,6 +16,8 @@ export class RequestABadgeComposer implements IMessageComposer<ConstructorParame
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('RequestABadgeComposer is disposed');
+
         return this._data;
     }
 }

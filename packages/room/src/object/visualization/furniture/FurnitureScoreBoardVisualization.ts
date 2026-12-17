@@ -9,6 +9,8 @@ export class FurnitureScoreBoardVisualization extends FurnitureAnimatedVisualiza
 
     protected getFrameNumber(scale: number, layerId: number): number
     {
+        if(!this.object) return super.getFrameNumber(scale, layerId);
+
         const tag = this.getLayerTag(scale, this.direction, layerId);
         const animation = this.object.getState(0);
 

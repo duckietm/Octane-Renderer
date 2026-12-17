@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class PetScratchFailedMessageParser implements IMessageParser
 {
-    private _currentAge: number;
-    private _requiredAge: number;
+    private _currentAge: number = -1;
+    private _requiredAge: number = -1;
 
     flush(): boolean
     {

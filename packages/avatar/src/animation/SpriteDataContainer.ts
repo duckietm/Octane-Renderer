@@ -15,9 +15,9 @@ export class SpriteDataContainer implements ISpriteDataContainer
     constructor(animation: IAnimation, sprite: IAssetAnimationSprite)
     {
         this._animation = animation;
-        this._id = sprite.id;
-        this._ink = sprite.ink;
-        this._member = sprite.member;
+        this._id = (sprite.id ?? '');
+        this._ink = (sprite.ink ?? 0);
+        this._member = (sprite.member ?? '');
         this._hasStaticY = sprite.staticY ? true : false;
         this._hasDirections = sprite.directions ? true : false;
         this._dx = [];

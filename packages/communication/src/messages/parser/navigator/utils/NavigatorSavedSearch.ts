@@ -2,10 +2,10 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class NavigatorSavedSearch
 {
-    private _id: number;
-    private _code: string;
-    private _filter: string;
-    private _localization: string;
+    private _id: number = -1;
+    private _code: string = '';
+    private _filter: string = '';
+    private _localization: string = '';
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -18,9 +18,9 @@ export class NavigatorSavedSearch
     public flush(): boolean
     {
         this._id = -1;
-        this._code = null;
-        this._filter = null;
-        this._localization = null;
+        this._code = '';
+        this._filter = '';
+        this._localization = '';
 
         return true;
     }

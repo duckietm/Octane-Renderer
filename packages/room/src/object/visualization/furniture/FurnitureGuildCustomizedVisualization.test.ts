@@ -67,7 +67,7 @@ describe('FurnitureGuildCustomizedVisualization', () =>
             {
                 return updateCounter;
             },
-            getValue: <T>(key: string): T =>
+            getValue: <T>(key: string): T | undefined =>
             {
                 if(key === RoomObjectVariable.FURNITURE_INVISIBLE_LAYER) return hideInvisibleLayers as T;
 
@@ -95,7 +95,7 @@ describe('FurnitureGuildCustomizedVisualization', () =>
         const addAsset = vi.fn();
         const model = {
             updateCounter: 1,
-            getValue: <T>(key: string): T =>
+            getValue: <T>(key: string): T | undefined =>
             {
                 if(key === RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_ASSET_NAME) return 'badge_first' as T;
 
@@ -127,7 +127,7 @@ describe('FurnitureGuildCustomizedVisualization', () =>
             {
                 return updateCounter;
             },
-            getValue: <T>(key: string): T =>
+            getValue: <T>(key: string): T | undefined =>
             {
                 if(key === RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_ASSET_NAME) return badgeAssetName as T;
 

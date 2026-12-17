@@ -4,7 +4,7 @@ import { ObjectData } from './ObjectData';
 
 export class ObjectsDataUpdateParser implements IMessageParser
 {
-    private _objects: ObjectData[];
+    private _objects: ObjectData[] = [];
 
     public flush(): boolean
     {

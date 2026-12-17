@@ -1,4 +1,4 @@
-import { IAssetPlane, IAssetPlaneMaterialCellColumn, IAssetPlaneMaterialCellMatrix, IAssetPlaneVisualization, IAssetPlaneVisualizationAnimatedLayer, IAssetPlaneVisualizationData, IAssetPlaneVisualizationLayer, IAssetRoomVisualizationData, IPlaneDrawingData, IRoomGeometry, IRoomPlane, IVector3D } from '@octane/api';
+import { IAssetPlane, IAssetPlaneMaterialCellColumn, IAssetPlaneMaterialCellMatrix, IAssetPlaneTextureBitmap, IAssetPlaneVisualization, IAssetPlaneVisualizationAnimatedLayer, IAssetPlaneVisualizationData, IAssetPlaneVisualizationLayer, IAssetRoomVisualizationData, IPlaneDrawingData, IRoomGeometry, IRoomPlane, IVector3D } from '@octane/api';
 import { GetAssetManager } from '@octane/assets';
 import { BumpTextureContentVersion, GetRenderer, GetTexturePool, OctaneLogger, PlaneMaskFilter, Vector3d } from '@octane/utils';
 import { Container, Filter, Graphics, Matrix, Point, Rectangle, RenderTexture, Sprite, Texture, TilingSprite } from 'pixi.js';
@@ -14,12 +14,10 @@ import { RoomPlaneRectangleMask } from './RoomPlaneRectangleMask';
 import { PlaneMaskManager } from './mask';
 import { Randomizer } from './utils';
 
-interface IWindowReflectionSnapshot
-{
-    avatar?: IWindowReflectionAvatarState;
-    unit?: IWindowReflectionUnitState;
-    location: IVector3D;
-}
+/** A reflection last drawn: an avatar or a unit, frozen at a location. */
+type IWindowReflectionSnapshot =
+    | { avatar: IWindowReflectionAvatarState; unit?: undefined; location: IVector3D }
+    | { unit: IWindowReflectionUnitState; avatar?: undefined; location: IVector3D };
 
 export class RoomPlane implements IRoomPlane
 {
@@ -52,15 +50,15 @@ export class RoomPlane implements IRoomPlane
     private _location: IVector3D = new Vector3d();
     private _leftSide: IVector3D = new Vector3d();
     private _rightSide: IVector3D = new Vector3d();
-    private _normal: IVector3D = null;
+    private _normal: IVector3D = new Vector3d();
     private _secondaryNormals: IVector3D[] = [];
     private _type: number;
     private _isVisible: boolean = false;
     private _offset: Point = new Point();
     private _relativeDepth: number = 0;
     private _color: number = 0;
-    private _maskManager: PlaneMaskManager = null;
-    private _id: string = null;
+    private _maskManager: PlaneMaskManager | null = null;
+    private _id: string | null = null;
     private _uniqueId: number;
     private _cornerA: IVector3D = new Vector3d();
     private _cornerB: IVector3D = new Vector3d();
@@ -88,9 +86,9 @@ export class RoomPlane implements IRoomPlane
     private _rectangleMasks: RoomPlaneRectangleMask[] = [];
     private _maskChanged: boolean = false;
 
-    private _planeSprite: TilingSprite = null;
-    private _planeTexture: Texture = null;
-    private _maskFilter: Filter = null;
+    private _planeSprite: TilingSprite | null = null;
+    private _planeTexture: Texture | null = null;
+    private _maskFilter: Filter | null = null;
 
     private _animationLayers: PlaneVisualizationAnimationLayer[] = [];
     private _isAnimated: boolean = false;
@@ -102,14 +100,14 @@ export class RoomPlane implements IRoomPlane
     private _landscapeRenderHeight: number = 0;
     private _landscapeOffsetX: number = 0;
     private _landscapeOffsetY: number = 0;
-    private _landscapeBackgroundTexture: Texture = null;
+    private _landscapeBackgroundTexture: Texture | null = null;
     private _landscapeBackgroundTint: number = 0xffffff;
-    private _landscapeForegroundTexture: Texture = null;
+    private _landscapeForegroundTexture: Texture | null = null;
     private _landscapeForegroundTint: number = 0xffffff;
     private _landscapeBaseAlignBottom: boolean = false;
     private _landscapeForegroundAlignBottom: boolean = false;
-    private _landscapeBackgroundColor: number = null;
-    private _lastLandscapeDebugSignature: string = null;
+    private _landscapeBackgroundColor: number | null = null;
+    private _lastLandscapeDebugSignature: string | null = null;
     private _hasWindowMask: boolean = false;
     private _windowMasks: { leftSideLoc: number; rightSideLoc: number }[] = [];
     private _lastWindowReflectionUpdateId: number = -1;
@@ -117,29 +115,29 @@ export class RoomPlane implements IRoomPlane
     private _windowReflectionFirstSeenAt: Map<string, number> = new Map();
     private _windowReflectionLastVisible: Map<string, IWindowReflectionSnapshot> = new Map();
     private _windowReflectionFadeOut: Map<string, IWindowReflectionSnapshot & { startedAt: number }> = new Map();
-    private _planeBaseTexture: Texture = null;
+    private _planeBaseTexture: Texture | null = null;
     private _reflectionFadeAnimating: boolean = false;
     private _reflectionZoneRegistered: boolean = false;
-    private _roomId: string = null;
-    private _animationCanvas: RenderTexture = null;
+    private _roomId: string | null = null;
+    private _animationCanvas: RenderTexture | null = null;
 
     // Direct drawing only.
-    private _drawData: RoomPlaneDrawData = null;
-    private _planeMatrix: Matrix = null;
+    private _drawData: RoomPlaneDrawData | null = null;
+    private _planeMatrix: Matrix | null = null;
     // Per patch: the plane pixels it covers and their baked texels.
     private _patchRects: Rectangle[] = [];
     private _patchSources: RenderTexture[] = [];
     private _patchLayoutId: number = 0;
     // A landscape is only seen through the holes of the wall in front of it, so it bakes just those areas.
-    private _occluder: RoomPlane = null;
+    private _occluder: RoomPlane | null = null;
     private _occluderUsable: boolean = true;
     private _occluderLayoutId: number = -1;
 
     // Where renderPlaneBase draws: the plane texture (bake) or one patch (direct).
-    private _renderTarget: Texture = null;
-    private _renderTransform: Matrix = null;
+    private _renderTarget: Texture | null = null;
+    private _renderTransform: Matrix | null = null;
 
-    constructor(origin: IVector3D, location: IVector3D, leftSide: IVector3D, rightSide: IVector3D, type: number, usesMask: boolean, secondaryNormals: IVector3D[], randomSeed: number, textureOffsetX: number = 0, textureOffsetY: number = 0, textureMaxX: number = 0, textureMaxY: number = 0)
+    constructor(origin: IVector3D, location: IVector3D, leftSide: IVector3D, rightSide: IVector3D, type: number, usesMask: boolean, secondaryNormals: IVector3D[] | null, randomSeed: number, textureOffsetX: number = 0, textureOffsetY: number = 0, textureMaxX: number = 0, textureMaxY: number = 0)
     {
         this._randomSeed = randomSeed;
         this._origin.assign(origin);
@@ -175,16 +173,7 @@ export class RoomPlane implements IRoomPlane
 
     public dispose(): void
     {
-        this._location = null;
-        this._origin = null;
-        this._leftSide = null;
-        this._rightSide = null;
-        this._normal = null;
-        this._cornerA = null;
-        this._cornerB = null;
-        this._cornerC = null;
-        this._cornerD = null;
-
+        // The vectors are kept: the room drops a disposed plane, and its getters stay non-null for the code that still holds one.
         if(this._planeSprite) this._planeSprite.destroy();
 
         if(this._planeTexture)
@@ -305,7 +294,9 @@ export class RoomPlane implements IRoomPlane
 
             this.updateCorners(geometry);
 
-            let relativeDepth = (Math.max(this._cornerA.z, this._cornerB.z, this._cornerC.z, this._cornerD.z) - geometry.getScreenPosition(this._origin).z);
+            // A clipped origin has no screen position; it used to throw here (and in updateCorners).
+            const screenOrigin = geometry.getScreenPosition(this._origin);
+            let relativeDepth = (Math.max(this._cornerA.z, this._cornerB.z, this._cornerC.z, this._cornerD.z) - (screenOrigin ? screenOrigin.z : 0));
 
             switch(this._type)
             {
@@ -328,7 +319,7 @@ export class RoomPlane implements IRoomPlane
             let height = (this._rightSide.length * geometry.scale);
             const normal = geometry.getCoordinatePosition(this._normal);
 
-            const getTextureAndColorForPlane = (planeId: string, planeType: number, planeNormal: IVector3D) =>
+            const getTextureAndColorForPlane = (planeId: string | null, planeType: number, planeNormal: IVector3D | null) =>
             {
                 const dataType: keyof IAssetRoomVisualizationData = (planeType === RoomPlane.TYPE_FLOOR) ? 'floorData' : (planeType === RoomPlane.TYPE_WALL) ? 'wallData' : 'landscapeData';
 
@@ -407,11 +398,11 @@ export class RoomPlane implements IRoomPlane
 
                 const backgroundMaterialId = materialLayers[0]?.materialId;
                 const hasDirectBackgroundColor = !!materialLayers[0]?.backgroundColor;
-                let backgroundColorStr = materialLayers[0]?.backgroundColor;
+                let backgroundColorStr: string | null | undefined = materialLayers[0]?.backgroundColor;
 
                 if(!backgroundColorStr && backgroundMaterialId)
                 {
-                    const findBackgroundColorByMaterial = () =>
+                    const findBackgroundColorByMaterial = (): string | null =>
                     {
                         for(const candidatePlane of planeVisualizationData?.planes ?? [])
                         {
@@ -439,7 +430,7 @@ export class RoomPlane implements IRoomPlane
                     backgroundColorStr = findBackgroundColorByMaterial();
                 }
 
-                let backgroundColor: number = null;
+                let backgroundColor: number | null = null;
                 if(backgroundColorStr)
                 {
                     backgroundColor = parseInt(backgroundColorStr.replace('#', ''), 16);
@@ -447,12 +438,12 @@ export class RoomPlane implements IRoomPlane
 
                 const backgroundColorSource = hasDirectBackgroundColor ? 'direct' : (backgroundColor !== null ? 'fallback-material' : 'none');
 
-                const selectMaterialMatrixForNormal = (matrices = [], normal = null) =>
+                const selectMaterialMatrixForNormal = (matrices: IAssetPlaneMaterialCellMatrix[] = [], normal: IVector3D | null = null): IAssetPlaneMaterialCellMatrix | null =>
                 {
                     if(!matrices.length) return null;
                     if(!normal) return matrices[0];
 
-                    const matchesNormal = (matrix) =>
+                    const matchesNormal = (matrix: IAssetPlaneMaterialCellMatrix) =>
                     {
                         const minX = (matrix.normalMinX !== undefined) ? matrix.normalMinX : -1;
                         const maxX = (matrix.normalMaxX !== undefined) ? matrix.normalMaxX : 1;
@@ -465,12 +456,12 @@ export class RoomPlane implements IRoomPlane
                     return matrices.find(matchesNormal) ?? matrices[0];
                 };
 
-                const selectBitmapForNormal = (bitmaps = [], normal = null) =>
+                const selectBitmapForNormal = (bitmaps: IAssetPlaneTextureBitmap[] = [], normal: IVector3D | null = null): IAssetPlaneTextureBitmap | null =>
                 {
                     if(!bitmaps.length) return null;
                     if(!normal) return bitmaps[0];
 
-                    const matchesNormal = (bitmap) =>
+                    const matchesNormal = (bitmap: IAssetPlaneTextureBitmap) =>
                     {
                         const minX = (bitmap.normalMinX !== undefined) ? bitmap.normalMinX : -1;
                         const maxX = (bitmap.normalMaxX !== undefined) ? bitmap.normalMaxX : 1;
@@ -489,7 +480,7 @@ export class RoomPlane implements IRoomPlane
                     return assetCollection.getTexture(name) ?? assetCollection.getTexture(`${ assetCollection.name }_${ name }`);
                 };
 
-                const resolveTextureForMaterial = (materialId: string) =>
+                const resolveTextureForMaterial = (materialId: string | undefined) =>
                 {
                     if(!materialId || !assetCollection) return null;
 
@@ -543,6 +534,8 @@ export class RoomPlane implements IRoomPlane
             // Direct drawing replaces the tiling sprite and its mask children here instead of leaving them behind.
             if(RoomPlane.DIRECT_DRAW && this._planeSprite) this._planeSprite.destroy({ children: true });
 
+            let planeSprite: TilingSprite;
+
             switch(this._type)
             {
                 case RoomPlane.TYPE_FLOOR: {
@@ -558,7 +551,7 @@ export class RoomPlane implements IRoomPlane
                         width = Math.round(Math.abs((screenOrigin.x - screenWidthPoint.x)));
                         height = Math.round(Math.abs((screenOrigin.x - screenHeightPoint.x)));
 
-                        const pixelsPerUnit = (screenOrigin.x - planeGeometry.getScreenPoint(new Vector3d(1, 0, 0)).x);
+                        const pixelsPerUnit = (screenOrigin.x - (planeGeometry.getScreenPoint(new Vector3d(1, 0, 0))?.x ?? screenOrigin.x));
 
                         x = (this._textureOffsetX * Math.trunc(Math.abs(pixelsPerUnit)));
                         y = (this._textureOffsetY * Math.trunc(Math.abs(pixelsPerUnit)));
@@ -571,7 +564,7 @@ export class RoomPlane implements IRoomPlane
                         while(y < 0) y += texture.height;
                     }
 
-                    this._planeSprite = new TilingSprite({
+                    planeSprite = new TilingSprite({
                         texture,
                         width,
                         height,
@@ -582,7 +575,7 @@ export class RoomPlane implements IRoomPlane
                         }
                     });
 
-                    this._planeSprite.tileScale.set(planeTileScale, planeTileScale);
+                    planeSprite.tileScale.set(planeTileScale, planeTileScale);
 
                     break;
                 }
@@ -597,7 +590,7 @@ export class RoomPlane implements IRoomPlane
                         height = Math.round(Math.abs((screenOrigin.y - screenHeightPoint.y)));
                     }
 
-                    this._planeSprite = new TilingSprite({
+                    planeSprite = new TilingSprite({
                         texture,
                         width,
                         height,
@@ -608,7 +601,7 @@ export class RoomPlane implements IRoomPlane
                         }
                     });
 
-                    this._planeSprite.tileScale.set(planeTileScale, planeTileScale);
+                    planeSprite.tileScale.set(planeTileScale, planeTileScale);
 
                     break;
                 }
@@ -623,9 +616,11 @@ export class RoomPlane implements IRoomPlane
                         height = Math.round(Math.abs((((screenOrigin.y - screenDepthPoint.y) * height) / planeGeometry.scale)));
                     }
 
-                    const renderMaxX = Math.trunc(this._textureMaxX * Math.abs((screenOrigin.x - screenWidthPoint.x)));
-                    const renderOffsetX = Math.trunc(this._textureOffsetX * Math.abs((screenOrigin.x - screenWidthPoint.x)));
-                    const renderOffsetY = Math.trunc(this._textureOffsetY * Math.abs((screenOrigin.y - screenDepthPoint.y)));
+                    const spanX = ((screenOrigin && screenWidthPoint) ? Math.abs((screenOrigin.x - screenWidthPoint.x)) : 0);
+                    const spanY = ((screenOrigin && screenDepthPoint) ? Math.abs((screenOrigin.y - screenDepthPoint.y)) : 0);
+                    const renderMaxX = Math.trunc(this._textureMaxX * spanX);
+                    const renderOffsetX = Math.trunc(this._textureOffsetX * spanX);
+                    const renderOffsetY = Math.trunc(this._textureOffsetY * spanY);
 
                     this._landscapeRenderWidth = width;
                     this._landscapeRenderHeight = height;
@@ -668,7 +663,7 @@ export class RoomPlane implements IRoomPlane
                         this._lastLandscapeDebugSignature = landscapeDebugSignature;
                     }
 
-                    this._planeSprite = new TilingSprite({
+                    planeSprite = new TilingSprite({
                         texture: Texture.WHITE,
                         width,
                         height,
@@ -682,7 +677,7 @@ export class RoomPlane implements IRoomPlane
                     break;
                 }
                 default: {
-                    this._planeSprite = new TilingSprite({
+                    planeSprite = new TilingSprite({
                         texture: Texture.WHITE,
                         width: width,
                         height: height
@@ -690,7 +685,8 @@ export class RoomPlane implements IRoomPlane
                 }
             }
 
-            this._planeSprite.allowChildren = true;
+            this._planeSprite = planeSprite;
+            planeSprite.allowChildren = true;
         }
 
         if(needsUpdate || this._maskChanged)
@@ -712,9 +708,19 @@ export class RoomPlane implements IRoomPlane
             }
         }
 
-        if(!this._planeTexture) this._planeTexture = GetTexturePool().getTexture(this._width, this._height);
+        let planeTexture = this._planeTexture;
 
-        this._planeTexture.source.label = `room_plane_${ this._uniqueId.toString() }`;
+        if(!planeTexture)
+        {
+            planeTexture = GetTexturePool().getTexture(this._width, this._height);
+
+            // No texture to draw into (it used to fail on the label below).
+            if(!planeTexture) return false;
+
+            this._planeTexture = planeTexture;
+        }
+
+        planeTexture.source.label = `room_plane_${ this._uniqueId.toString() }`;
 
         const reflectionUpdate = this.checkReflectionUpdate();
 
@@ -816,12 +822,15 @@ export class RoomPlane implements IRoomPlane
             }
         }
 
-        if((needsUpdate || animationUpdate || reflectionUpdate) && this._patchSources.length)
+        const planeMatrix = this._planeMatrix;
+
+        // The patches come from updateDrawData, which sets the plane matrix.
+        if((needsUpdate || animationUpdate || reflectionUpdate) && this._patchSources.length && planeMatrix)
         {
             for(let i = 0; i < this._patchSources.length; i++)
             {
                 const rect = this._patchRects[i];
-                const transform = this._planeMatrix.clone().translate(-(rect.x), -(rect.y));
+                const transform = planeMatrix.clone().translate(-(rect.x), -(rect.y));
 
                 this.renderPlaneBase(geometry, timeSinceStartMs, this._patchSources[i], transform);
             }
@@ -842,14 +851,19 @@ export class RoomPlane implements IRoomPlane
         const sprite = this._planeSprite;
         const isLandscape = (this._type === RoomPlane.TYPE_LANDSCAPE);
 
-        this._planeMatrix = this.getPlaneMatrix();
+        // updatePatches only comes here with a plane sprite.
+        if(!sprite) return false;
+
+        const planeMatrix = this.getPlaneMatrix(sprite);
+
+        this._planeMatrix = planeMatrix;
 
         if(!this._drawData) this._drawData = new RoomPlaneDrawData();
 
         const data = this._drawData;
 
         let direct = (!isLandscape && (width > 0) && (height > 0));
-        let rects: Rectangle[] = [];
+        let rects: Rectangle[] | null = [];
 
         if((width > 0) && (height > 0))
         {
@@ -859,7 +873,7 @@ export class RoomPlane implements IRoomPlane
             }
             else if(sprite.children.length)
             {
-                rects = this.getMaskPatchRects(width, height);
+                rects = this.getMaskPatchRects(sprite, planeMatrix, width, height);
 
                 if(!rects)
                 {
@@ -875,7 +889,7 @@ export class RoomPlane implements IRoomPlane
         // updateMask put PlaneMaskFilter on the sprite: the bake turned every pure black pixel transparent.
         data.blackIsTransparent = !!(sprite.filters && sprite.filters.length);
 
-        if(direct) data.setTiling(sprite, this._planeMatrix);
+        if(direct) data.setTiling(sprite, planeMatrix);
 
         const layoutChanged = this.setPatchRects(rects);
 
@@ -887,20 +901,20 @@ export class RoomPlane implements IRoomPlane
 
     // The bake's pixels differ from the plain tiling only under the mask sprites; each one's bounds, through
     // the plane matrix, become a patch. Null when there are too many to cut out: the whole plane is baked.
-    private getMaskPatchRects(width: number, height: number): Rectangle[]
+    private getMaskPatchRects(sprite: TilingSprite, planeMatrix: Matrix, width: number, height: number): Rectangle[] | null
     {
         const matrix = new Matrix();
         const point = new Point();
         const rects: Rectangle[] = [];
         const padding = RoomPlane.PATCH_PADDING;
 
-        for(const child of this._planeSprite.children)
+        for(const child of sprite.children)
         {
             if(!(child instanceof Sprite) || !child.texture) continue;
 
             child.updateLocalTransform();
 
-            matrix.copyFrom(this._planeMatrix).append(child.localTransform);
+            matrix.copyFrom(planeMatrix).append(child.localTransform);
 
             const orig = child.texture.orig;
 
@@ -933,7 +947,7 @@ export class RoomPlane implements IRoomPlane
     }
 
     // Overlapping or touching patches become one: the shader reads at most MAX_ROOM_PLANE_PATCHES. Null past that.
-    public static mergePatchRects(rects: Rectangle[]): Rectangle[]
+    public static mergePatchRects(rects: Rectangle[]): Rectangle[] | null
     {
         let merged = true;
 
@@ -1017,11 +1031,11 @@ export class RoomPlane implements IRoomPlane
         return true;
     }
 
-    private getPlaneMatrix(): Matrix
+    private getPlaneMatrix(sprite: TilingSprite): Matrix
     {
         if(this._type === RoomPlane.TYPE_LANDSCAPE) return this.getMatrixForDimensions(this._landscapeRenderWidth, this._landscapeRenderHeight);
 
-        return this.getMatrixForDimensions(this._planeSprite.width, this._planeSprite.height);
+        return this.getMatrixForDimensions(sprite.width, sprite.height);
     }
 
     private releasePlaneTexture(): void
@@ -1047,7 +1061,7 @@ export class RoomPlane implements IRoomPlane
 
     // Bake: into the plane texture through the plane's skew. Direct: into one patch, through the plane's
     // skew moved to that patch's corner.
-    private renderPlaneBase(geometry: IRoomGeometry, timeSinceStartMs: number, target: Texture = this._planeTexture, transform: Matrix = null): void
+    private renderPlaneBase(geometry: IRoomGeometry, timeSinceStartMs: number, target: Texture | null = this._planeTexture, transform: Matrix | null = null): void
     {
         this._renderTarget = target;
         this._renderTransform = transform;
@@ -1066,12 +1080,12 @@ export class RoomPlane implements IRoomPlane
                 this.clearPlaneTexture();
             }
         }
-        else
+        else if(target && this._planeSprite)
         {
-            GetRenderer().render({
-                target: this._renderTarget,
+            GetRenderer()?.render({
+                target,
                 container: this._planeSprite,
-                transform: (this._renderTransform ?? this.getMatrixForDimensions(this._planeSprite.width, this._planeSprite.height)),
+                transform: (transform ?? this.getMatrixForDimensions(this._planeSprite.width, this._planeSprite.height)),
                 clear: true
             });
         }
@@ -1103,12 +1117,21 @@ export class RoomPlane implements IRoomPlane
             this._planeBaseTexture = null;
         }
 
-        if(!this._planeBaseTexture) this._planeBaseTexture = GetTexturePool().getTexture(this._planeTexture.width, this._planeTexture.height);
+        let baseTexture = this._planeBaseTexture;
+
+        if(!baseTexture)
+        {
+            baseTexture = GetTexturePool().getTexture(this._planeTexture.width, this._planeTexture.height);
+
+            if(!baseTexture) return;
+
+            this._planeBaseTexture = baseTexture;
+        }
 
         const copy = new Sprite(this._planeTexture);
 
-        GetRenderer().render({
-            target: this._planeBaseTexture,
+        GetRenderer()?.render({
+            target: baseTexture,
             container: copy,
             clear: true
         });
@@ -1124,7 +1147,7 @@ export class RoomPlane implements IRoomPlane
 
         const copy = new Sprite(this._planeBaseTexture);
 
-        GetRenderer().render({
+        GetRenderer()?.render({
             target: this._planeTexture,
             container: copy,
             clear: true
@@ -1151,11 +1174,16 @@ export class RoomPlane implements IRoomPlane
             this._animationCanvas = null;
         }
 
-        if(!this._animationCanvas) this._animationCanvas = RenderTexture.create({ width: canvasWidth, height: canvasHeight, scaleMode: 'nearest' });
+        let animationCanvas = this._animationCanvas;
 
-        const animationCanvas = this._animationCanvas;
+        if(!animationCanvas)
+        {
+            animationCanvas = RenderTexture.create({ width: canvasWidth, height: canvasHeight, scaleMode: 'nearest' });
 
-        GetRenderer().render({
+            this._animationCanvas = animationCanvas;
+        }
+
+        GetRenderer()?.render({
             target: animationCanvas,
             container: RoomPlane.EMPTY_CLEAR_CONTAINER,
             clear: true
@@ -1202,7 +1230,7 @@ export class RoomPlane implements IRoomPlane
 
         const transform = (this._renderTransform ?? this.getMatrixForDimensions(canvasWidth, canvasHeight));
 
-        GetRenderer().render({
+        GetRenderer()?.render({
             target: this._renderTarget,
             container: animContainer,
             transform,
@@ -1263,7 +1291,7 @@ export class RoomPlane implements IRoomPlane
 
         const transform = (this._renderTransform ?? this.getMatrixForDimensions(canvasWidth, canvasHeight));
 
-        GetRenderer().render({
+        GetRenderer()?.render({
             target: this._renderTarget,
             container: layerContainer,
             transform,
@@ -1311,7 +1339,7 @@ export class RoomPlane implements IRoomPlane
 
         const transform = (this._renderTransform ?? this.getMatrixForDimensions(canvasWidth, canvasHeight));
 
-        GetRenderer().render({
+        GetRenderer()?.render({
             target: this._renderTarget,
             container: colorContainer,
             transform,
@@ -1332,7 +1360,7 @@ export class RoomPlane implements IRoomPlane
         {
             const emptyContainer = new Container();
 
-            GetRenderer().render({
+            GetRenderer()?.render({
                 target: this._renderTarget,
                 container: emptyContainer,
                 clear: true
@@ -1354,7 +1382,7 @@ export class RoomPlane implements IRoomPlane
 
         const transform = (this._renderTransform ?? this.getMatrixForDimensions(canvasWidth, canvasHeight));
 
-        GetRenderer().render({
+        GetRenderer()?.render({
             target: this._renderTarget,
             container: colorContainer,
             transform,
@@ -1508,7 +1536,7 @@ export class RoomPlane implements IRoomPlane
             subjectParent = wrap;
         }
 
-        const place = (location: IVector3D, maxDistance: number, verticalOffset: number, attenuate: boolean, label: string, positionLocation: IVector3D = null, depthTiles: number = 0): { screenSpot: Point; planeDistance: number; edgeAlpha: number } =>
+        const place = (location: IVector3D, maxDistance: number, verticalOffset: number, attenuate: boolean, label: string, positionLocation: IVector3D | null = null, depthTiles: number = 0): { screenSpot: Point; planeDistance: number; edgeAlpha: number } | null =>
         {
             const relative = Vector3d.dif(location, this._location);
             const signedDistance = Vector3d.scalarProjection(relative, this._normal);
@@ -1524,7 +1552,7 @@ export class RoomPlane implements IRoomPlane
             const leftSideLoc = Vector3d.scalarProjection(relative, this._leftSide);
             const rightSideLoc = Vector3d.scalarProjection(relative, this._rightSide);
 
-            let closestMask: { leftSideLoc: number; rightSideLoc: number } = null;
+            let closestMask: { leftSideLoc: number; rightSideLoc: number } | null = null;
             let closestScore = Number.POSITIVE_INFINITY;
 
             for(const mask of this._windowMasks)
@@ -1655,7 +1683,7 @@ export class RoomPlane implements IRoomPlane
             return stored;
         };
 
-        const drawOrder: { unit?: IWindowReflectionUnitState; avatar?: IWindowReflectionAvatarState; distance: number }[] = [];
+        const drawOrder: (({ unit: IWindowReflectionUnitState; avatar?: undefined } | { avatar: IWindowReflectionAvatarState; unit?: undefined }) & { distance: number })[] = [];
 
         for(const unit of units)
         {
@@ -1759,7 +1787,7 @@ export class RoomPlane implements IRoomPlane
             {
                 const rect = this._patchRects[i];
 
-                GetRenderer().render({
+                GetRenderer()?.render({
                     target: this._patchSources[i],
                     container,
                     transform: projection.clone().translate(-(rect.x), -(rect.y)),
@@ -1767,9 +1795,9 @@ export class RoomPlane implements IRoomPlane
                 });
             }
         }
-        else
+        else if(this._planeTexture)
         {
-            GetRenderer().render({
+            GetRenderer()?.render({
                 target: this._planeTexture,
                 container,
                 transform: projection,
@@ -1794,8 +1822,11 @@ export class RoomPlane implements IRoomPlane
         return (((red << 16) | (green << 8) | blue) & 0xFFFFFF);
     }
 
-    private static matchesNormal(item: { normalMinX?: number, normalMaxX?: number, normalMinY?: number, normalMaxY?: number }, normal: IVector3D): boolean
+    private static matchesNormal(item: { normalMinX?: number, normalMaxX?: number, normalMinY?: number, normalMaxY?: number }, normal: IVector3D | null): boolean
     {
+        // Without a normal nothing matches (the drawing data used to stop on the error instead).
+        if(!normal) return false;
+
         const minX = (item.normalMinX !== undefined) ? item.normalMinX : -1;
         const maxX = (item.normalMaxX !== undefined) ? item.normalMaxX : 1;
         const minY = (item.normalMinY !== undefined) ? item.normalMinY : -1;
@@ -1805,7 +1836,7 @@ export class RoomPlane implements IRoomPlane
     }
 
     // The plane visualization the rasterizer draws for this plane id and scale; AIR PlaneRasterizer.getLayers falls back to "default".
-    private getDrawingVisualization(scale: number): { data: IAssetPlaneVisualizationData, visualization: IAssetPlaneVisualization }
+    private getDrawingVisualization(scale: number): { data: IAssetPlaneVisualizationData | null, visualization: IAssetPlaneVisualization | null }
     {
         const dataType: keyof IAssetRoomVisualizationData = (this._type === RoomPlane.TYPE_FLOOR) ? 'floorData' : (this._type === RoomPlane.TYPE_WALL) ? 'wallData' : 'landscapeData';
         const candidates: IAssetPlaneVisualizationData[] = [];
@@ -1820,8 +1851,8 @@ export class RoomPlane implements IRoomPlane
             if(landscapeData) candidates.push(landscapeData);
         }
 
-        let data: IAssetPlaneVisualizationData = null;
-        let plane: IAssetPlane = null;
+        let data: IAssetPlaneVisualizationData | null = null;
+        let plane: IAssetPlane | null = null;
 
         for(const candidate of candidates)
         {
@@ -1842,7 +1873,7 @@ export class RoomPlane implements IRoomPlane
 
         if(!plane) return { data, visualization: null };
 
-        const pick = (list: IAssetPlaneVisualization[]): IAssetPlaneVisualization =>
+        const pick = (list: IAssetPlaneVisualization[] | undefined): IAssetPlaneVisualization | null =>
         {
             if(!list || !list.length) return null;
 
@@ -1907,7 +1938,7 @@ export class RoomPlane implements IRoomPlane
     }
 
     // AIR RoomPlane.resolveMasks: the bitmap masks (doors, windows) as asset names placed on the plane texture.
-    private resolveDrawingMasks(geometry: IRoomGeometry): PlaneDrawingData
+    private resolveDrawingMasks(geometry: IRoomGeometry): PlaneDrawingData | null
     {
         if(!this._useMask) return null;
 
@@ -1952,7 +1983,7 @@ export class RoomPlane implements IRoomPlane
 
         if(!this._isVisible || !geometry) return drawingDatas;
 
-        let maskData: PlaneDrawingData = null;
+        let maskData: PlaneDrawingData | null = null;
 
         try
         {
@@ -2027,7 +2058,9 @@ export class RoomPlane implements IRoomPlane
         this._cornerC.assign(geometry.getScreenPosition(Vector3d.sum(Vector3d.sum(this._location, this._leftSide), this._rightSide)));
         this._cornerD.assign(geometry.getScreenPosition(Vector3d.sum(this._location, this._leftSide)));
 
-        this._offset = geometry.getScreenPoint(this._origin);
+        const offset = geometry.getScreenPoint(this._origin);
+
+        if(offset) this._offset = offset;
 
         const axisOrigin = geometry.getScreenPoint(this._location);
         const axisX = geometry.getScreenPoint(Vector3d.sum(this._location, new Vector3d(1, 0, 0)));
@@ -2171,15 +2204,15 @@ export class RoomPlane implements IRoomPlane
         return false;
     }
 
-    private updateMask(container: Container, geometry: IRoomGeometry): boolean
+    private updateMask(container: Container | null, geometry: IRoomGeometry): boolean
     {
-        if(container.children?.length) container.removeChildren();
+        if(container?.children?.length) container.removeChildren();
 
         if(!container || !geometry || !this._useMask || (!this._bitmapMasks.length && !this._rectangleMasks.length) || !this._maskManager) return false;
 
         const normal = geometry.getCoordinatePosition(this._normal);
 
-        let type: string = null;
+        let type: string | null = null;
         let posX = 0;
         let posY = 0;
         let i = 0;
@@ -2313,7 +2346,7 @@ export class RoomPlane implements IRoomPlane
         this._id = value;
     }
 
-    public set maskManager(value: PlaneMaskManager)
+    public set maskManager(value: PlaneMaskManager | null)
     {
         this._maskManager = value;
     }
@@ -2328,13 +2361,13 @@ export class RoomPlane implements IRoomPlane
         return this._uniqueId;
     }
 
-    public get planeTexture(): Texture
+    public get planeTexture(): Texture | null
     {
         return this._planeTexture;
     }
 
     // What the canvas draws when DIRECT_DRAW is on; null for the full-plane bake (planeTexture).
-    public get drawData(): RoomPlaneDrawData
+    public get drawData(): RoomPlaneDrawData | null
     {
         return (RoomPlane.DIRECT_DRAW ? this._drawData : null);
     }

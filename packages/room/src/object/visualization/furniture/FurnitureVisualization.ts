@@ -20,16 +20,16 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
     public static TYPE: string = RoomObjectVisualizationType.FURNITURE_STATIC;
 
-    protected _data: FurnitureVisualizationData;
+    protected _data: FurnitureVisualizationData | null = null;
 
-    protected _type: string;
+    protected _type: string = '';
     protected _direction: number;
     protected _lastCameraAngle: number;
     protected _selectedColor: number;
     protected _furnitureLift: number;
     protected _alphaMultiplier: number;
     protected _alphaChanged: boolean;
-    protected _clickUrl: string;
+    protected _clickUrl: string | null = null;
     protected _clickHandling: boolean;
 
     protected _cacheDirection: number;
@@ -38,9 +38,10 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
     protected _layerCount: number;
     protected _shadowLayerIndex: number;
-    protected _updatedLayers: boolean[];
-    protected _assetNames: string[];
-    protected _spriteTags: string[];
+    // A layer's entry is undefined until it is worked out (and again after a subclass clears it).
+    protected _updatedLayers: (boolean | undefined)[];
+    protected _assetNames: (string | undefined)[];
+    protected _spriteTags: (string | undefined)[];
     protected _spriteBlendModes: BLEND_MODES[];
     protected _spriteAlphas: number[];
     protected _spriteColors: number[];
@@ -55,37 +56,34 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
     private _windowReflectionLocation: Vector3d = new Vector3d();
     private _windowReflectionCenter: Vector3d = new Vector3d();
     private _lookThrough: boolean;
-    private _needsLookThroughUpdate: boolean;
+    private _needsLookThroughUpdate: boolean = false;
     private _wiredClickThrough: boolean;
     private _hideInvisibleLayers: boolean;
     private _wiredHighlight: WiredHighlightFilterCache = new WiredHighlightFilterCache();
-    private _wiredHighlightSilhouette: WiredHighlightSilhouette = null;
-    private _extraSprites: IRoomObjectSprite[] = null;
-    private _extraSpritesBase: IRoomObjectSprite[] = null;
+    private _wiredHighlightSilhouette: WiredHighlightSilhouette | null = null;
+    private _extraSprites: IRoomObjectSprite[] = [];
+    private _extraSpritesBase: IRoomObjectSprite[] | null = null;
     private _extraSpritesLength: number = -1;
     private _extraSpritesFx: boolean = false;
     private _extraSpritesGlow: boolean = false;
-    private _highlightBaseSource: Filter[] = null;
-    private _highlightSource: Filter[] = null;
-    private _highlightCombined: Filter[] = null;
-    private _variableFxStack: VariableFxStack = null;
-    private _variableFxSprite: RoomObjectSprite = null;
-    private _variableFxSource: IRoomObjectVariableFxEntry[] = null;
+    private _highlightBaseSource: Filter[] | null = null;
+    private _highlightSource: Filter[] | null = null;
+    private _highlightCombined: Filter[] = [];
+    private _variableFxStack: VariableFxStack | null = null;
+    private _variableFxSprite: RoomObjectSprite | null = null;
+    private _variableFxSource: IRoomObjectVariableFxEntry[] | null = null;
 
     constructor()
     {
         super();
 
-        this._data = null;
-
-        this._type = null;
+        this._type = '';
         this._direction = 0;
         this._lastCameraAngle = NaN;
         this._selectedColor = 0;
         this._furnitureLift = 0;
         this._alphaMultiplier = 1;
         this._alphaChanged = false;
-        this._clickUrl = null;
         this._clickHandling = false;
 
         this._cacheDirection = -1;
@@ -136,22 +134,22 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
         this._wiredHighlightSilhouette?.dispose();
         this._wiredHighlightSilhouette = null;
-        this._extraSprites = null;
+        this._extraSprites = [];
         this._extraSpritesBase = null;
 
         super.dispose();
 
         this._data = null;
-        this._updatedLayers = null;
-        this._assetNames = null;
-        this._spriteTags = null;
-        this._spriteBlendModes = null;
-        this._spriteAlphas = null;
-        this._spriteColors = null;
-        this._spriteMouseCaptures = null;
-        this._spriteXOffsets = null;
-        this._spriteYOffsets = null;
-        this._spriteZOffsets = null;
+        this._updatedLayers = [];
+        this._assetNames = [];
+        this._spriteTags = [];
+        this._spriteBlendModes = [];
+        this._spriteAlphas = [];
+        this._spriteColors = [];
+        this._spriteMouseCaptures = [];
+        this._spriteXOffsets = [];
+        this._spriteYOffsets = [];
+        this._spriteZOffsets = [];
         this._filters = [];
     }
 
@@ -343,6 +341,9 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
         }
 
         const sprite = this._variableFxSprite;
+
+        if(!sprite) return false;
+
         const anchor = this.getVariableFxAnchor();
 
         if(!anchor)
@@ -368,7 +369,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
     }
 
     /** Centre of the drawn layers and the stack bottom, relative to the furni position; null while nothing draws. */
-    private getVariableFxAnchor(): { x: number, y: number }
+    private getVariableFxAnchor(): { x: number, y: number } | null
     {
         const totalSprites = this.totalSprites;
         let found = false;
@@ -522,7 +523,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
                 const exactDirection = (((Math.round(offsetDirection / 45) % 8) + 8) % 8);
 
                 let mirrorDirection = exactDirection;
-                let mirrorLayers: IWindowReflectionUnitLayer[] = null;
+                let mirrorLayers: IWindowReflectionUnitLayer[] | null = null;
                 let resolved = false;
 
                 // The mirrored facing first; a furni drawn for two facings only (a vending machine) has no picture
@@ -568,7 +569,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
         this._windowReflectionLocation.assign(location);
     }
 
-    private buildMirrorLayers(sources: { name: string; layerId: number; alpha: number }[], direction: number): IWindowReflectionUnitLayer[]
+    private buildMirrorLayers(sources: { name: string; layerId: number; alpha: number }[], direction: number): IWindowReflectionUnitLayer[] | null
     {
         if(!this._data) return null;
 
@@ -599,7 +600,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
         return (result.length ? result : null);
     }
 
-    private getDirectionAsset(assetName: string, layerId: number, direction: number): IGraphicAsset
+    private getDirectionAsset(assetName: string, layerId: number, direction: number): IGraphicAsset | null
     {
         if(!assetName || (direction < 0)) return null;
 
@@ -741,9 +742,9 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
     }
 
     /** Offsets in full-size pixels; with halfSize the sprite gets a half-size texture placed on whole pixels. */
-    private setSpriteOffsets(sprite: IRoomObjectSprite, texture: Texture, halfSize: boolean, sizeScale: number, offsetX: number, offsetY: number): void
+    private setSpriteOffsets(sprite: IRoomObjectSprite, texture: Texture | null, halfSize: boolean, sizeScale: number, offsetX: number, offsetY: number): void
     {
-        const half = (halfSize ? getHalfSizeTexture(texture, halfSizePadding(offsetX), halfSizePadding(offsetY)) : null);
+        const half = ((halfSize && texture) ? getHalfSizeTexture(texture, halfSizePadding(offsetX), halfSizePadding(offsetY)) : null);
 
         if(half)
         {
@@ -781,7 +782,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
                 const sizeScale = ((this._cacheSize >= 32) && (scale > 0)) ? (scale / this._cacheSize) : 1;
                 // No size 32 in the bundle: draw a real half-size sprite instead of scaling the 64 one.
-                const halfSize = ((sizeScale === 0.5) && isPixelArtTexture(texture));
+                const halfSize = (!!texture && (sizeScale === 0.5) && isPixelArtTexture(texture));
 
                 sprite.scale = sizeScale;
 
@@ -883,10 +884,10 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
     protected getLibraryAssetNameForSprite(asset: IGraphicAsset, sprite: IRoomObjectSprite): string
     {
-        return asset.source;
+        return (asset.source ?? '');
     }
 
-    protected getPostureForAssetFile(scale: number, assetName: string): string
+    protected getPostureForAssetFile(scale: number, assetName: string): string | null
     {
         return null;
     }
@@ -916,7 +917,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
         if(!assetName || !assetName.length)
         {
-            assetName = this.cacheSpriteAssetName(scale, layerId, true);
+            assetName = (this.cacheSpriteAssetName(scale, layerId, true) ?? '');
             updated = (this._cacheSize !== 1);
         }
 
@@ -925,7 +926,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
         return assetName;
     }
 
-    protected cacheSpriteAssetName(scale: number, layerId: number, cache: boolean): string
+    protected cacheSpriteAssetName(scale: number, layerId: number, cache: boolean): string | null
     {
         const size = (cache) ? this._cacheSize : this.getValidSize(scale);
         let layerCode = '';
@@ -1156,19 +1157,19 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
         return 0;
     }
 
-    protected getPostureForAsset(scale: number, name: string): string
+    protected getPostureForAsset(scale: number, name: string | null): string | null
     {
         return null;
     }
 
-    public getAsset(name: string, layerId: number = -1): IGraphicAsset
+    public getAsset(name: string, layerId: number = -1): IGraphicAsset | null
     {
         if(!this.asset) return null;
 
         return this.asset.getAsset(name);
     }
 
-    public getTexture(scale: number, layerId: number, asset: IGraphicAsset): Texture
+    public getTexture(scale: number, layerId: number, asset: IGraphicAsset | null): Texture | null
     {
         return asset?.texture ?? null;
     }
@@ -1186,7 +1187,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
         return this._direction;
     }
 
-    protected get data(): FurnitureVisualizationData
+    protected get data(): FurnitureVisualizationData | null
     {
         return this._data;
     }

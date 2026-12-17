@@ -7,11 +7,12 @@ export class RoomSessionPetPackageEvent extends RoomSessionEvent
     public static RSOPPE_OPEN_PET_PACKAGE_RESULT: string = 'RSOPPE_OPEN_PET_PACKAGE_RESULT';
 
     private _objectId: number = -1;
-    private _figureData: PetFigureData;
+    // Only the request carries a figure; a result has none.
+    private _figureData: PetFigureData | null;
     private _nameValidationStatus: number = 0;
     private _nameValidationInfo: string | null = null;
 
-    constructor(petPackageName: string, session: IRoomSession, objectId: number, figureData: PetFigureData, nameValidationStatus: number, nameValidationInfo: string)
+    constructor(petPackageName: string, session: IRoomSession, objectId: number, figureData: PetFigureData | null, nameValidationStatus: number, nameValidationInfo: string)
     {
         super(petPackageName, session);
 
@@ -26,7 +27,7 @@ export class RoomSessionPetPackageEvent extends RoomSessionEvent
         return this._objectId;
     }
 
-    public get figureData(): PetFigureData
+    public get figureData(): PetFigureData | null
     {
         return this._figureData;
     }

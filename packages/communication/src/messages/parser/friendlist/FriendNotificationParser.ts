@@ -7,15 +7,15 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class FriendNotificationParser implements IMessageParser
 {
-    private _typeCode: number;
-    private _avatarId: number;
-    private _message: string;
+    private _typeCode: number = -1;
+    private _avatarId: number = 0;
+    private _message: string = '';
 
     public flush(): boolean
     {
         this._typeCode = -1;
         this._avatarId = 0;
-        this._message = null;
+        this._message = '';
 
         return true;
     }

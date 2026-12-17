@@ -26,7 +26,7 @@ export class AvatarFrameTextureCache
     private _frames: Map<string, AvatarFrameTexture> = new Map();
     private _bytes: number = 0;
     private _disposed: boolean = false;
-    private _renderer: Renderer = null;
+    private _renderer: Renderer | null = null;
 
     // Four 90x130 walking frames for 500 different avatars use about 89.3 MiB.
     constructor(private _maxEntries: number = 2048, private _maxBytes: number = 96 * 1024 * 1024)
@@ -46,7 +46,7 @@ export class AvatarFrameTextureCache
     }
 
     // A memo is a non-owning hint: eviction and context loss can invalidate it at any time.
-    public acquireCached(frame: AvatarFrameTexture): AvatarFrameTexture
+    public acquireCached(frame: AvatarFrameTexture | null): AvatarFrameTexture | null
     {
         if(this._disposed || !frame) return null;
 
@@ -61,13 +61,18 @@ export class AvatarFrameTextureCache
         return frame;
     }
 
-    public acquire(container: Container, width: number, height: number): AvatarFrameTexture
+    public acquire(container: Container, width: number, height: number): AvatarFrameTexture | null
     {
         if(this._disposed) return null;
 
         this.syncRenderer();
 
-        const composition: (number | string)[] = [width, height];
+        const renderer = this._renderer;
+
+        // Without a renderer nothing can be drawn; it used to throw from render with a pooled texture taken.
+        if(!renderer) return null;
+
+        const composition: (number | string | undefined)[] = [width, height];
 
         if(!this.appendComposition(container, composition)) return null;
 
@@ -102,7 +107,7 @@ export class AvatarFrameTextureCache
 
         try
         {
-            GetRenderer().render({ target: texture, container, clear: true });
+            renderer.render({ target: texture, container, clear: true });
             texture.source.hitMapDirty = true;
         }
         catch (error)
@@ -125,7 +130,7 @@ export class AvatarFrameTextureCache
 
         while(this._frames.size >= this._maxEntries || this._bytes + bytes > this._maxBytes)
         {
-            let oldestKey: string = null;
+            let oldestKey: string | null = null;
 
             for(const [key, frame] of this._frames)
             {
@@ -141,6 +146,9 @@ export class AvatarFrameTextureCache
             const oldest = this._frames.get(oldestKey);
 
             this._frames.delete(oldestKey);
+
+            if(!oldest) continue;
+
             this._bytes -= oldest.bytes;
             oldest.cached = false;
             GetTexturePool().putTexture(oldest.texture);
@@ -185,7 +193,7 @@ export class AvatarFrameTextureCache
         this._bytes = 0;
     }
 
-    private appendComposition(container: Container, composition: (number | string)[]): boolean
+    private appendComposition(container: Container, composition: (number | string | undefined)[]): boolean
     {
         // Only the plain Container/Sprite tree built by AvatarImage is supported.
         // Filters, masks, custom drawables and mutable sources keep the private rendering path.
@@ -249,27 +257,27 @@ export class AvatarFrameTextureCache
 
     private static getSourceVersion(source: TextureSource): number
     {
-        let version = this._sourceVersions.get(source);
+        const existing = this._sourceVersions.get(source);
 
-        if(!version)
+        if(existing) return existing.value;
+
+        const version = { value: 0 };
+
+        this._sourceVersions.set(source, version);
+
+        // The source owns these callbacks; they retain only this tiny revision record,
+        // never a cache or avatar. The WeakMap does not keep unloaded assets alive.
+        const changed = () =>
         {
-            version = { value: 0 };
-            this._sourceVersions.set(source, version);
+            version.value++;
+            AvatarFrameTextureCache._revision++;
+        };
 
-            // The source owns these callbacks; they retain only this tiny revision record,
-            // never a cache or avatar. The WeakMap does not keep unloaded assets alive.
-            const changed = () =>
-            {
-                version.value++;
-                AvatarFrameTextureCache._revision++;
-            };
-
-            source.on('update', changed);
-            source.on('resize', changed);
-            source.on('styleChange', changed);
-            source.on('change', changed);
-            source.on('destroy', changed);
-        }
+        source.on('update', changed);
+        source.on('resize', changed);
+        source.on('styleChange', changed);
+        source.on('change', changed);
+        source.on('destroy', changed);
 
         return version.value;
     }

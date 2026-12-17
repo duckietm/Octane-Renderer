@@ -2,10 +2,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FurniEditorImportTextResultMessageParser implements IMessageParser
 {
-    private _found: boolean;
-    private _name: string;
-    private _description: string;
-    private _classname: string;
+    private _found: boolean = false;
+    private _name: string = '';
+    private _description: string = '';
+    private _classname: string = '';
 
     public flush(): boolean
     {

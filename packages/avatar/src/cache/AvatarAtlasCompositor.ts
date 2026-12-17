@@ -5,7 +5,7 @@ import { AvatarAtlasGl } from './AvatarAtlasGl';
 import { AvatarAtlasBatch, AvatarAtlasQuad, EnsureAvatarAtlasBatchPipe } from './AvatarAtlasBatch';
 import { AvatarPartLayer } from '../AvatarImageBodyPartContainer';
 
-export type AvatarAtlasPart = { part: { readonly layers: AvatarPartLayer[] }; x: number; y: number };
+export type AvatarAtlasPart = { part: { readonly layers: AvatarPartLayer[] | null }; x: number; y: number };
 
 export interface IAvatarAtlasOwner
 {
@@ -15,7 +15,7 @@ export interface IAvatarAtlasOwner
 
 export class AvatarAtlasSlot
 {
-    public pending: AvatarAtlasPart[] = null;
+    public pending: AvatarAtlasPart[] | null = null;
     public pendingCount: number = 0;
     // Pixels this slot counts against the cap for cached avatar frames (0 for an avatar's own cell).
     public framePixels: number = 0;
@@ -28,14 +28,14 @@ export class AvatarAtlasSlot
         public readonly x: number,
         public readonly y: number,
         public readonly texture: Texture,
-        public owner: IAvatarAtlasOwner)
+        public owner: IAvatarAtlasOwner | null)
     {}
 }
 
 class AvatarAtlasPage
 {
     public readonly texture: RenderTexture;
-    public readonly slots: AvatarAtlasSlot[] = [];
+    public readonly slots: (AvatarAtlasSlot | undefined)[] = [];
     public readonly pending: AvatarAtlasSlot[] = [];
     private readonly _free: number[] = [];
     private readonly _columns: number;
@@ -70,11 +70,12 @@ class AvatarAtlasPage
         return !this._used;
     }
 
-    public allocate(owner: IAvatarAtlasOwner): AvatarAtlasSlot
+    public allocate(owner: IAvatarAtlasOwner): AvatarAtlasSlot | null
     {
-        if(!this._free.length) return null;
-
         const cell = this._free.pop();
+
+        if(cell === undefined) return null;
+
         const cellX = ((cell % this._columns) * (this.width + AvatarAtlasCompositor.GUTTER * 2));
         const cellY = (Math.floor(cell / this._columns) * (this.height + AvatarAtlasCompositor.GUTTER * 2));
         const x = (cellX + AvatarAtlasCompositor.GUTTER);
@@ -133,9 +134,9 @@ export class AvatarAtlasCompositor
     private _root: Container = new Container();
     private _batch: AvatarAtlasBatch = new AvatarAtlasBatch();
     private _quads: AvatarAtlasQuad[] = [];
-    private _gl: AvatarAtlasGl = null;
-    private _glRenderer: Renderer = null;
-    private _renderer: Renderer = null;
+    private _gl: AvatarAtlasGl | null = null;
+    private _glRenderer: Renderer | null = null;
+    private _renderer: Renderer | null = null;
     private _flushing: boolean = false;
     private _lastFlushMs: number = 0;
     private _lastFlushJobs: number = 0;
@@ -162,7 +163,7 @@ export class AvatarAtlasCompositor
         if(this._renderer) EnsureAvatarAtlasBatchPipe(this._renderer);
     }
 
-    public allocate(width: number, height: number, owner: IAvatarAtlasOwner): AvatarAtlasSlot
+    public allocate(width: number, height: number, owner: IAvatarAtlasOwner): AvatarAtlasSlot | null
     {
         width = Math.ceil(width);
         height = Math.ceil(height);
@@ -196,7 +197,7 @@ export class AvatarAtlasCompositor
     }
 
     // A cell for a finished frame the avatar keeps, or null once the frames use their whole share.
-    public allocateFrame(width: number, height: number, owner: IAvatarAtlasOwner): AvatarAtlasSlot
+    public allocateFrame(width: number, height: number, owner: IAvatarAtlasOwner): AvatarAtlasSlot | null
     {
         const pixels = (Math.ceil(width) * Math.ceil(height));
 
@@ -212,7 +213,7 @@ export class AvatarAtlasCompositor
         return slot;
     }
 
-    public release(slot: AvatarAtlasSlot): void
+    public release(slot: AvatarAtlasSlot | null): void
     {
         if(!slot) return;
 
@@ -235,7 +236,7 @@ export class AvatarAtlasCompositor
         const pages = this._pages.get(key);
         const index = (pages ? pages.indexOf(page) : -1);
 
-        if((index < 0) || (this._keepEmptyPages && (pages.length < 2))) return;
+        if(!pages || (index < 0) || (this._keepEmptyPages && (pages.length < 2))) return;
 
         pages.splice(index, 1);
         this._dirtyPages.delete(page);
@@ -243,7 +244,7 @@ export class AvatarAtlasCompositor
     }
 
     // The parts are drawn at the next flush; until then they must stay alive and unchanged.
-    public queue(slot: AvatarAtlasSlot, parts: AvatarAtlasPart[], count: number): void
+    public queue(slot: AvatarAtlasSlot | null, parts: AvatarAtlasPart[], count: number): void
     {
         if(!slot || slot.page.slots[slot.cell] !== slot) return;
 
@@ -255,7 +256,7 @@ export class AvatarAtlasCompositor
         this._dirtyPages.add(slot.page);
     }
 
-    public cancel(slot: AvatarAtlasSlot): void
+    public cancel(slot: AvatarAtlasSlot | null): void
     {
         if(!slot || !slot.pending) return;
 
@@ -372,7 +373,7 @@ export class AvatarAtlasCompositor
         page.pending.length = 0;
     }
 
-    private getGl(renderer: Renderer): AvatarAtlasGl
+    private getGl(renderer: Renderer): AvatarAtlasGl | null
     {
         if(this._glRenderer !== renderer)
         {
@@ -394,8 +395,8 @@ export class AvatarAtlasCompositor
 
         for(const slot of slots)
         {
-            const parts = slot.pending;
-            const partCount = slot.pendingCount;
+            const parts = (slot.pending ?? []);
+            const partCount = Math.min(slot.pendingCount, parts.length);
 
             slot.pending = null;
             slot.pendingCount = 0;
@@ -468,8 +469,8 @@ export class AvatarAtlasCompositor
 
             for(const slot of slots)
             {
-                const parts = slot.pending;
-                const partCount = slot.pendingCount;
+                const parts = (slot.pending ?? []);
+                const partCount = Math.min(slot.pendingCount, parts.length);
 
                 slot.pending = null;
                 slot.pendingCount = 0;

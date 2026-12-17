@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GuideSessionEndedMessageParser implements IMessageParser
 {
-    private _endReason: number;
+    private _endReason: number = 0;
 
     public flush(): boolean
     {

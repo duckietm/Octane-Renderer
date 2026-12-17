@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GuideSessionPartnerIsTypingMessageParser implements IMessageParser
 {
-    private _isTyping: boolean;
+    private _isTyping: boolean = false;
 
     public flush(): boolean
     {

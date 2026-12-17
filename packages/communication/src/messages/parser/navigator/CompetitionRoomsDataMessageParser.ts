@@ -3,7 +3,7 @@ import { CompetitionRoomsData } from './utils';
 
 export class CompetitionRoomsDataMessageParser implements IMessageParser
 {
-    private _data: CompetitionRoomsData;
+    private _data: CompetitionRoomsData | null = null;
 
     public flush(): boolean
     {
@@ -19,7 +19,7 @@ export class CompetitionRoomsDataMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): CompetitionRoomsData
+    public get data(): CompetitionRoomsData | null
     {
         return this._data;
     }

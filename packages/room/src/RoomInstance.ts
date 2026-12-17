@@ -4,8 +4,8 @@ import { RoomObjectModel } from './object';
 export class RoomInstance implements IRoomInstance
 {
     private _id: string;
-    private _container: IRoomInstanceContainer;
-    private _renderer: IRoomRendererBase = null;
+    private _container: IRoomInstanceContainer | null;
+    private _renderer: IRoomRendererBase | null = null;
     private _managers: Map<number, IRoomObjectManager> = new Map();
     private _updateCategories: number[] = [];
     private _model: IRoomObjectModel = new RoomObjectModel();
@@ -27,7 +27,7 @@ export class RoomInstance implements IRoomInstance
         this._model.dispose();
     }
 
-    public setRenderer(renderer: IRoomRendererBase): void
+    public setRenderer(renderer: IRoomRendererBase | null): void
     {
         if(renderer === this._renderer) return;
 
@@ -68,7 +68,7 @@ export class RoomInstance implements IRoomInstance
         this._renderer = null;
     }
 
-    public getManager(category: number): IRoomObjectManager
+    public getManager(category: number): IRoomObjectManager | null
     {
         const manager = this._managers.get(category);
 
@@ -77,11 +77,13 @@ export class RoomInstance implements IRoomInstance
         return manager;
     }
 
-    private getManagerOrCreate(category: number): IRoomObjectManager
+    private getManagerOrCreate(category: number): IRoomObjectManager | null
     {
         let manager = this.getManager(category);
 
         if(manager) return manager;
+
+        if(!this._container) return null;
 
         manager = this._container.createRoomObjectManager(category);
 
@@ -101,7 +103,7 @@ export class RoomInstance implements IRoomInstance
         return manager.totalObjects;
     }
 
-    public getRoomObject(id: number, category: number): IRoomObject
+    public getRoomObject(id: number, category: number): IRoomObject | null
     {
         const manager = this.getManager(category);
 
@@ -121,7 +123,7 @@ export class RoomInstance implements IRoomInstance
         return (manager ? manager.objects.getValues() : []);
     }
 
-    public getRoomObjectByIndex(index: number, category: number): IRoomObject
+    public getRoomObjectByIndex(index: number, category: number): IRoomObject | null
     {
         const manager = this.getManager(category);
 
@@ -134,7 +136,7 @@ export class RoomInstance implements IRoomInstance
         return object;
     }
 
-    public createRoomObject(id: number, stateCount: number, type: string, category: number): IRoomObjectController
+    public createRoomObject(id: number, stateCount: number, type: string, category: number): IRoomObjectController | null
     {
         const manager = this.getManagerOrCreate(category);
 
@@ -149,7 +151,7 @@ export class RoomInstance implements IRoomInstance
         return object;
     }
 
-    public createRoomObjectAndInitalize(objectId: number, type: string, category: number): IRoomObject
+    public createRoomObjectAndInitalize(objectId: number, type: string, category: number): IRoomObject | null
     {
         if(!this._container) return null;
 
@@ -269,12 +271,12 @@ export class RoomInstance implements IRoomInstance
         return this._id;
     }
 
-    public get container(): IRoomInstanceContainer
+    public get container(): IRoomInstanceContainer | null
     {
         return this._container;
     }
 
-    public get renderer(): IRoomRendererBase
+    public get renderer(): IRoomRendererBase | null
     {
         return this._renderer;
     }

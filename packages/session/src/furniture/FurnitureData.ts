@@ -13,13 +13,14 @@ export class FurnitureData implements IFurnitureData
     private _tileSizeX: number;
     private _tileSizeY: number;
     private _tileSizeZ: number;
-    private _colors: number[];
+    // A wall item has neither colours nor custom params: both stay null there.
+    private _colors: number[] | null;
     private _localizedName: string;
     private _description: string;
     private _adUrl: string;
     private _purchaseOfferId: number;
     private _rentOfferId: number;
-    private _customParams: string;
+    private _customParams: string | null;
     private _specialType: number;
     private _purchaseCouldBeUsedForBuyout: boolean;
     private _rentCouldBeUsedForBuyout: boolean;
@@ -37,7 +38,7 @@ export class FurnitureData implements IFurnitureData
     private _tradeable?: boolean;
     private _bcOfferId: number;
 
-    constructor(type: FurnitureType, id: number, fullName: string, className: string, category: string, localizedName: string, description: string, revision: number, tileSizeX: number, tileSizeY: number, tileSizeZ: number, colors: number[], hadIndexedColor: boolean, colorIndex: number, adUrl: string, purchaseOfferId: number, purchaseCouldBeUsedForBuyout: boolean, rentOfferId: number, rentCouldBeUsedForBuyout: boolean, availableForBuildersClub: boolean, customParams: string, specialType: number, allowStack: boolean, canStandOn: boolean, canSitOn: boolean, canLayOn: boolean, excludedfromDynamic: boolean, furniLine: string, environment: string, rare: boolean, canPutStuffOn?: boolean, height?: number, tradeable?: boolean, bcOfferId: number = -1)
+    constructor(type: FurnitureType, id: number, fullName: string, className: string, category: string, localizedName: string, description: string, revision: number, tileSizeX: number, tileSizeY: number, tileSizeZ: number, colors: number[] | null, hadIndexedColor: boolean, colorIndex: number, adUrl: string, purchaseOfferId: number, purchaseCouldBeUsedForBuyout: boolean, rentOfferId: number, rentCouldBeUsedForBuyout: boolean, availableForBuildersClub: boolean, customParams: string | null, specialType: number, allowStack: boolean, canStandOn: boolean, canSitOn: boolean, canLayOn: boolean, excludedfromDynamic: boolean, furniLine: string, environment: string, rare: boolean, canPutStuffOn?: boolean, height?: number, tradeable?: boolean, bcOfferId: number = -1)
     {
         this._type = type;
         this._id = id;
@@ -155,7 +156,7 @@ export class FurnitureData implements IFurnitureData
         return this._tileSizeZ;
     }
 
-    public get colors(): number[]
+    public get colors(): number[] | null
     {
         return this._colors;
     }
@@ -180,7 +181,7 @@ export class FurnitureData implements IFurnitureData
         return this._purchaseOfferId;
     }
 
-    public get customParams(): string
+    public get customParams(): string | null
     {
         return this._customParams;
     }

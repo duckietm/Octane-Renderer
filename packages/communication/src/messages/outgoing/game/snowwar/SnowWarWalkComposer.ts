@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class SnowWarWalkComposer implements IMessageComposer<ConstructorParameters<typeof SnowWarWalkComposer>>
 {
-    private _data: ConstructorParameters<typeof SnowWarWalkComposer>;
+    private _data: ConstructorParameters<typeof SnowWarWalkComposer> | null;
 
     constructor(worldX: number, worldY: number, turn: number = 0, subturn: number = 0)
     {
@@ -16,6 +16,8 @@ export class SnowWarWalkComposer implements IMessageComposer<ConstructorParamete
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('SnowWarWalkComposer is disposed');
+
         return this._data;
     }
 }

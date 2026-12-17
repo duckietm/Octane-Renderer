@@ -6,7 +6,7 @@ vi.mock('./GetRoomEngine', () => ({
     GetRoomEngine: () => null
 }));
 
-const createHandler = (selectedData: Record<string, unknown>, previewInRoom: boolean = true) =>
+const createHandler = (selectedData: Record<string, unknown> | null, previewInRoom: boolean = true) =>
 {
     const handler = Object.create(RoomObjectEventHandler.prototype) as RoomObjectEventHandler;
     const placeObject = vi.fn();

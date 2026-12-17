@@ -99,13 +99,13 @@ describe('RoomObjectCache.getSortableSpriteList average colours', () =>
         const byId = new Map(cache.getSortableSpriteList().map(data => [ data.objectId, data ]));
         const average = String((150 << 16) | (75 << 8) | 25);
 
-        expect(byId.get(1).color).toBe(average);
-        expect(byId.get(2).color).toBe(average);
-        expect(byId.get(3).color).toBe(average);
-        expect(byId.get(3).skew).toBe(0.5);
-        expect(byId.get(3).frame).toBe(true);
+        expect(byId.get(1)?.color).toBe(average);
+        expect(byId.get(2)?.color).toBe(average);
+        expect(byId.get(3)?.color).toBe(average);
+        expect(byId.get(3)?.skew).toBe(0.5);
+        expect(byId.get(3)?.frame).toBe(true);
         // Over MAX_SIZE_FOR_AVG_COLOR the sprite keeps its own colour.
-        expect(byId.get(4).color).toBe(String(0xFFFFFF));
-        expect(byId.get(5).color).toBe(String(0x445566));
+        expect(byId.get(4)?.color).toBe(String(0xFFFFFF));
+        expect(byId.get(5)?.color).toBe(String(0x445566));
     });
 });

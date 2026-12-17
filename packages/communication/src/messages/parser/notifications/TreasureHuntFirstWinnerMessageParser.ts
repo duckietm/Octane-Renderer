@@ -4,7 +4,7 @@ import { TreasureHuntWinnerInfo } from './TreasureHuntWinnerInfo';
 /** Official `class_2486`: the first winner of a treasure hunt. */
 export class TreasureHuntFirstWinnerMessageParser implements IMessageParser
 {
-    private _winnerInfo: TreasureHuntWinnerInfo;
+    private _winnerInfo: TreasureHuntWinnerInfo | null = null;
 
     public flush(): boolean
     {
@@ -22,7 +22,7 @@ export class TreasureHuntFirstWinnerMessageParser implements IMessageParser
         return true;
     }
 
-    public get winnerInfo(): TreasureHuntWinnerInfo
+    public get winnerInfo(): TreasureHuntWinnerInfo | null
     {
         return this._winnerInfo;
     }

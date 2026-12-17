@@ -3,7 +3,7 @@ export interface IVariableFxImage
 {
     readonly width: number;
     readonly height: number;
-    readonly source: CanvasImageSource;
+    readonly source: CanvasImageSource | null;
 }
 
 /** A colour transform's multipliers (AIR's ColorTransform without offsets, which the painters never use). */
@@ -34,7 +34,7 @@ export enum VariableFxBlendMode
 export type VariableFxCanvas = HTMLCanvasElement | OffscreenCanvas;
 export type VariableFxCanvasContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-const createBrowserCanvas = (width: number, height: number): VariableFxCanvas =>
+const createBrowserCanvas = (width: number, height: number): VariableFxCanvas | null =>
 {
     if(typeof document !== 'undefined')
     {
@@ -61,7 +61,7 @@ const compositeOperation = (blend: VariableFxBlendMode): GlobalCompositeOperatio
     }
 };
 
-const hasColorMultipliers = (transform: IVariableFxColorTransform): boolean =>
+const hasColorMultipliers = (transform: IVariableFxColorTransform | null): boolean =>
     !!transform && ((transform.red !== 1) || (transform.green !== 1) || (transform.blue !== 1));
 
 const channel = (multiplier: number): number => Math.max(0, Math.min(255, Math.round(multiplier * 255)));
@@ -74,14 +74,14 @@ const channel = (multiplier: number): number => Math.max(0, Math.min(255, Math.r
  */
 export class VariableFxBitmap implements IVariableFxImage
 {
-    public static createCanvas: (width: number, height: number) => VariableFxCanvas = createBrowserCanvas;
+    public static createCanvas: (width: number, height: number) => VariableFxCanvas | null = createBrowserCanvas;
     public static create: (width: number, height: number) => VariableFxBitmap = (width, height) => new VariableFxBitmap(width, height);
 
     public readonly width: number;
     public readonly height: number;
 
-    private _canvas: VariableFxCanvas = null;
-    private _context: VariableFxCanvasContext = null;
+    private _canvas: VariableFxCanvas | null = null;
+    private _context: VariableFxCanvasContext | null = null;
     private _disposed: boolean = false;
 
     constructor(width: number, height: number)
@@ -92,7 +92,7 @@ export class VariableFxBitmap implements IVariableFxImage
         this._context = (this._canvas ? this._canvas.getContext('2d') : null);
     }
 
-    public get source(): CanvasImageSource
+    public get source(): CanvasImageSource | null
     {
         return this._canvas;
     }
@@ -134,15 +134,15 @@ export class VariableFxBitmap implements IVariableFxImage
      * Draws `image` scaled horizontally by `scaleX` and moved by (`tx`, `ty`), through the colour
      * transform, with the blend mode, inside `clip` (AIR's BitmapData.draw).
      */
-    public draw(image: IVariableFxImage, scaleX: number, tx: number, ty: number, transform: IVariableFxColorTransform, blend: VariableFxBlendMode, clip: IVariableFxRect): void
+    public draw(image: IVariableFxImage | null, scaleX: number, tx: number, ty: number, transform: IVariableFxColorTransform | null, blend: VariableFxBlendMode, clip: IVariableFxRect | null): void
     {
         const context = this._context;
 
         if(!context || !image || !image.source || (image.width <= 0) || (image.height <= 0)) return;
         if(clip && ((clip.width <= 0) || (clip.height <= 0))) return;
 
-        const tinted = hasColorMultipliers(transform);
-        const surface = (tinted ? this.createTintedSurface(image, transform) : image.source);
+        const tinted = (!!transform && hasColorMultipliers(transform));
+        const surface = ((tinted && transform) ? this.createTintedSurface(image, transform) : image.source);
 
         if(!surface) return;
 
@@ -169,7 +169,7 @@ export class VariableFxBitmap implements IVariableFxImage
      * `mask` (placed at `maskX`, `maskY`), only where both overlap and inside `clip`: AIR's
      * copyChannel / copyPixels masking the heart's end pointer uses.
      */
-    public drawAlphaMasked(image: IVariableFxImage, imageX: number, imageY: number, mask: IVariableFxImage, maskX: number, maskY: number, blend: VariableFxBlendMode, opacity: number, clip: IVariableFxRect): void
+    public drawAlphaMasked(image: IVariableFxImage | null, imageX: number, imageY: number, mask: IVariableFxImage | null, maskX: number, maskY: number, blend: VariableFxBlendMode, opacity: number, clip: IVariableFxRect | null): void
     {
         if(!this._context || !image || !mask) return;
 
@@ -201,7 +201,7 @@ export class VariableFxBitmap implements IVariableFxImage
         masked.dispose();
     }
 
-    public targetBounds(x: number, y: number, width: number, height: number, clip: IVariableFxRect = null): { left: number, top: number, right: number, bottom: number }
+    public targetBounds(x: number, y: number, width: number, height: number, clip: IVariableFxRect | null = null): { left: number, top: number, right: number, bottom: number }
     {
         const ox = (x | 0);
         const oy = (y | 0);
@@ -239,12 +239,12 @@ export class VariableFxBitmap implements IVariableFxImage
     }
 
     /** RGBA of `image` in a width x height window, the image drawn at (`x`, `y`) in it. */
-    private static readPixels(image: IVariableFxImage, x: number, y: number, width: number, height: number): Uint8ClampedArray
+    private static readPixels(image: IVariableFxImage, x: number, y: number, width: number, height: number): Uint8ClampedArray | null
     {
         const canvas = VariableFxBitmap.createCanvas(width, height);
         const context = (canvas ? canvas.getContext('2d') : null);
 
-        if(!context) return null;
+        if(!context || !image.source) return null;
 
         context.imageSmoothingEnabled = false;
         context.clearRect(0, 0, width, height);
@@ -253,12 +253,12 @@ export class VariableFxBitmap implements IVariableFxImage
         return context.getImageData(0, 0, width, height).data;
     }
 
-    private createTintedSurface(image: IVariableFxImage, transform: IVariableFxColorTransform): CanvasImageSource
+    private createTintedSurface(image: IVariableFxImage, transform: IVariableFxColorTransform): CanvasImageSource | null
     {
         const canvas = VariableFxBitmap.createCanvas(image.width, image.height);
         const context = (canvas ? canvas.getContext('2d') : null);
 
-        if(!context) return null;
+        if(!canvas || !context || !image.source) return null;
 
         context.clearRect(0, 0, image.width, image.height);
         context.drawImage(image.source, 0, 0);

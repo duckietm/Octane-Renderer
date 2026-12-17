@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FavouriteChangedMessageParser implements IMessageParser
 {
-    private _flatId: number;
-    private _added: boolean;
+    private _flatId: number = 0;
+    private _added: boolean = false;
 
     public flush(): boolean
     {

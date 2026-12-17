@@ -3,8 +3,8 @@ import { QuestMessageData } from './QuestMessageData';
 
 export class QuestCompletedMessageParser implements IMessageParser
 {
-    private _questData: QuestMessageData;
-    private _showDialog: boolean;
+    private _questData: QuestMessageData | null = null;
+    private _showDialog: boolean = false;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class QuestCompletedMessageParser implements IMessageParser
         return true;
     }
 
-    public get questData(): QuestMessageData
+    public get questData(): QuestMessageData | null
     {
         return this._questData;
     }

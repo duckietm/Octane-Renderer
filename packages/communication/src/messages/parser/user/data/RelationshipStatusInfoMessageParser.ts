@@ -4,8 +4,8 @@ import { RelationshipStatusInfo } from './RelationshipStatusInfo';
 
 export class RelationshipStatusInfoMessageParser implements IMessageParser
 {
-    private _userId: number;
-    private _relationshipStatusMap: IAdvancedMap<number, RelationshipStatusInfo>;
+    private _userId: number = 0;
+    private _relationshipStatusMap: IAdvancedMap<number, RelationshipStatusInfo> | null = null;
 
     public flush(): boolean
     {
@@ -39,7 +39,7 @@ export class RelationshipStatusInfoMessageParser implements IMessageParser
         return this._userId;
     }
 
-    public get relationshipStatusMap(): IAdvancedMap<number, RelationshipStatusInfo>
+    public get relationshipStatusMap(): IAdvancedMap<number, RelationshipStatusInfo> | null
     {
         return this._relationshipStatusMap;
     }

@@ -8,11 +8,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class LtdRaffleEnteredMessageParser implements IMessageParser
 {
-    private _className: string;
+    private _className: string = '';
 
     public flush(): boolean
     {
-        this._className = null;
+        this._className = '';
 
         return true;
     }

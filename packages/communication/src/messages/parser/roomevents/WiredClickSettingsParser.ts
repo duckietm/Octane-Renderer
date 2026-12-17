@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class WiredClickSettingsParser implements IMessageParser
 {
-    private _userOption: number;
-    private _furniOption: number;
+    private _userOption: number = 0;
+    private _furniOption: number = 0;
 
     public flush(): boolean
     {

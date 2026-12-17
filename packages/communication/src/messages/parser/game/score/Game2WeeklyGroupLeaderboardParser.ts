@@ -7,15 +7,15 @@ import { LeaderboardEntry } from './LeaderboardEntry';
  */
 export class Game2WeeklyGroupLeaderboardParser implements IMessageParser
 {
-    private _year: number;
-    private _week: number;
-    private _maxOffset: number;
-    private _currentOffset: number;
-    private _minutesUntilReset: number;
-    private _leaderboard: LeaderboardEntry[];
-    private _totalListSize: number;
-    private _gameTypeId: number;
-    private _favouriteGroupId: number;
+    private _year: number = -1;
+    private _week: number = -1;
+    private _maxOffset: number = -1;
+    private _currentOffset: number = -1;
+    private _minutesUntilReset: number = -1;
+    private _leaderboard: LeaderboardEntry[] = [];
+    private _totalListSize: number = -1;
+    private _gameTypeId: number = -1;
+    private _favouriteGroupId: number = -1;
 
     public flush(): boolean
     {

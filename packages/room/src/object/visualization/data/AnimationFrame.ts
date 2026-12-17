@@ -6,20 +6,20 @@
     private static POOL_SIZE_LIMIT: number = 3000;
     private static POOL: AnimationFrame[] = [];
 
-    private _id: number;
-    private _x: number;
-    private _y: number;
-    private _repeats: number;
-    private _frameRepeats: number;
-    private _remainingFrameRepeats: number;
-    private _activeSequence: number;
-    private _activeSequenceOffset: number;
-    private _isLastFrame: boolean;
-    private _isRecycled: boolean;
+    private _id: number = 0;
+    private _x: number = 0;
+    private _y: number = 0;
+    private _repeats: number = 1;
+    private _frameRepeats: number = 1;
+    private _remainingFrameRepeats: number = 1;
+    private _activeSequence: number = -1;
+    private _activeSequenceOffset: number = 0;
+    private _isLastFrame: boolean = false;
+    private _isRecycled: boolean = false;
 
     public static allocate(id: number, x: number, y: number, repeats: number, frameRepeats: number, isLastFrame: boolean, activeSequence: number = -1, sequenceOffset: number = 0): AnimationFrame
     {
-        const frame = (AnimationFrame.POOL.length) ? AnimationFrame.POOL.pop() : new AnimationFrame();
+        const frame = AnimationFrame.POOL.pop() ?? new AnimationFrame();
 
         if(repeats < 1) repeats = 1;
 

@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomAdErrorMessageParser implements IMessageParser
 {
-    private _errorCode: number;
-    private _filteredText: string;
+    private _errorCode: number = 0;
+    private _filteredText: string = '';
 
     public flush(): boolean
     {
         this._errorCode = 0;
-        this._filteredText = null;
+        this._filteredText = '';
 
         return true;
     }

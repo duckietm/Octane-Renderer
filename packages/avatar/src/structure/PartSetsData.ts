@@ -72,7 +72,7 @@ export class PartSetsData implements IFigureSetData
         return activePartSet.parts;
     }
 
-    public getPartDefinition(part: string): PartDefinition
+    public getPartDefinition(part: string): PartDefinition | null
     {
         const existing = this._parts.get(part);
 
@@ -97,7 +97,7 @@ export class PartSetsData implements IFigureSetData
         return existing;
     }
 
-    public getActivePartSet(action: ActionDefinition): ActivePartSet
+    public getActivePartSet(action: ActionDefinition): ActivePartSet | null
     {
         const existing = this._activePartSets.get(action.activePartSet);
 

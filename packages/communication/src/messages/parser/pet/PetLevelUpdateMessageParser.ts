@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class PetLevelUpdateMessageParser implements IMessageParser
 {
-    private _roomIndex: number;
-    private _petId: number;
-    private _level: number;
+    private _roomIndex: number = -1;
+    private _petId: number = -1;
+    private _level: number = -1;
 
     flush(): boolean
     {

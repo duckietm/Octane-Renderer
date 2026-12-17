@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class HotelWillCloseInMinutesMessageParser implements IMessageParser
 {
-    private _minutes: number;
+    private _minutes: number = 0;
 
     public flush(): boolean
     {

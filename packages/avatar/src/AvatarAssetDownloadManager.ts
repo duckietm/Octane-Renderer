@@ -7,8 +7,8 @@ import { AvatarStructure } from './AvatarStructure';
 
 export class AvatarAssetDownloadManager
 {
-    private _assets: IAssetManager;
-    private _structure: AvatarStructure;
+    private _assets: IAssetManager | null;
+    private _structure: AvatarStructure | null;
 
     private _missingMandatoryLibs: string[] = [];
     private _figureMap: Map<string, AvatarAssetDownloadLibrary[]> = new Map();
@@ -16,9 +16,9 @@ export class AvatarAssetDownloadManager
     private _incompleteFigures: Map<string, AvatarAssetDownloadLibrary[]> = new Map();
     private _currentDownloads: AvatarAssetDownloadLibrary[] = [];
     private _libraryNames: Set<string> = new Set();
-    private _libraryLoadedCallback: (event: AvatarRenderLibraryEvent) => void = null;
+    private _libraryLoadedCallback: ((event: AvatarRenderLibraryEvent) => void) | null = null;
 
-    constructor(assets: IAssetManager, structure: AvatarStructure)
+    constructor(assets: IAssetManager | null, structure: AvatarStructure | null)
     {
         this._assets = assets;
         this._structure = structure;
@@ -62,7 +62,7 @@ export class AvatarAssetDownloadManager
         }
         catch (fetchErr)
         {
-            throw new Error(`Could not load figure map from "${ url }" — check "avatar.figuremap.url" in renderer-config.json (${ fetchErr.message })`);
+            throw new Error(`Could not load figure map from "${ url }" — check "avatar.figuremap.url" in renderer-config.json (${ (fetchErr instanceof Error) ? fetchErr.message : String(fetchErr) })`);
         }
 
         this.processFigureMap(responseData.libraries);
@@ -373,7 +373,7 @@ export class AvatarAssetDownloadManager
         return hasNftLibrary;
     }
 
-    public downloadAvatarFigure(container: IAvatarFigureContainer, listener: IAvatarImageListener): void
+    public downloadAvatarFigure(container: IAvatarFigureContainer, listener: IAvatarImageListener | null): void
     {
         const figure = container.getFigureString();
         const pendingLibraries = this.getAvatarFigurePendingLibraries(container);

@@ -1,6 +1,6 @@
 import { IMessageComposer } from '@octane/api';
 
-type RoomEnterPayload = [ number, string, number?, number? ];
+type RoomEnterPayload = [ number, string | null, number?, number? ];
 
 export class RoomEnterComposer implements IMessageComposer<RoomEnterPayload>
 {
@@ -13,7 +13,7 @@ export class RoomEnterComposer implements IMessageComposer<RoomEnterPayload>
      * only if `packet.remaining >= 8`, so omitting them keeps the
      * legacy enter-via-door behavior.
      */
-    constructor(roomId: number, password: string = null, spawnX?: number, spawnY?: number)
+    constructor(roomId: number, password: string | null = null, spawnX?: number, spawnY?: number)
     {
         this._data = (spawnX !== undefined && spawnY !== undefined)
             ? [ roomId, password, spawnX, spawnY ]

@@ -13,7 +13,7 @@ interface IStripedBarAssets
     bar: IVariableFxImage;
     darkening: IVariableFxImage;
     lighting: IVariableFxImage;
-    metallic: IVariableFxImage;
+    metallic: IVariableFxImage | null;
     stripe: IVariableFxImage;
 }
 
@@ -29,14 +29,14 @@ interface IStripedBarPrebake
 {
     assets: IStripedBarAssets;
     background: VariableFxBitmap;
-    barEnd: VariableFxBitmap;
-    bar: VariableFxBitmap;
+    barEnd: VariableFxBitmap | null;
+    bar: VariableFxBitmap | null;
     barShape: VariableFxBitmap;
-    foreground: VariableFxBitmap;
+    foreground: VariableFxBitmap | null;
     iconLayout: VariableFxIconOverlayLayout;
     layout: IVariableFxBarLayout;
     overlays: IStripedBarOverlay[];
-    stripes: VariableFxBitmap;
+    stripes: VariableFxBitmap | null;
     stripesShape: VariableFxBitmap;
 }
 
@@ -72,18 +72,18 @@ export class StripedProgressBarRenderer extends BarVariableFxRendererBase
 
     private _assets: IStripedBarAssets;
     private _background: VariableFxBitmap;
-    private _barPrebake: VariableFxBitmap;
-    private _barEndPrebake: VariableFxBitmap;
+    private _barPrebake: VariableFxBitmap | null;
+    private _barEndPrebake: VariableFxBitmap | null;
     private _barShape: VariableFxBitmap;
-    private _foreground: VariableFxBitmap;
+    private _foreground: VariableFxBitmap | null;
     private _iconLayout: VariableFxIconOverlayLayout;
     private _layout: IVariableFxBarLayout;
     private _overlays: IStripedBarOverlay[];
-    private _stripesPrebake: VariableFxBitmap;
+    private _stripesPrebake: VariableFxBitmap | null;
     private _stripesShape: VariableFxBitmap;
-    private _dynamicBar: VariableFxBitmap = null;
-    private _dynamicBarEnd: VariableFxBitmap = null;
-    private _dynamicStripes: VariableFxBitmap = null;
+    private _dynamicBar: VariableFxBitmap | null = null;
+    private _dynamicBarEnd: VariableFxBitmap | null = null;
+    private _dynamicStripes: VariableFxBitmap | null = null;
     private _dynamicArgb: number = -1;
     private _dynamicStripesArgb: number = -1;
     private _renderedPhase: number = -1;
@@ -157,7 +157,7 @@ export class StripedProgressBarRenderer extends BarVariableFxRendererBase
         this._dynamicStripes = null;
     }
 
-    public static resolveFrameWidthFor(width: string): number
+    public static resolveFrameWidthFor(width: string | null): number
     {
         switch(width)
         {
@@ -169,7 +169,7 @@ export class StripedProgressBarRenderer extends BarVariableFxRendererBase
         }
     }
 
-    public static resolveLayout(width: string): IVariableFxBarLayout
+    public static resolveLayout(width: string | null): IVariableFxBarLayout
     {
         const frameWidth = StripedProgressBarRenderer.resolveFrameWidthFor(width);
 
@@ -301,7 +301,7 @@ export class StripedProgressBarRenderer extends BarVariableFxRendererBase
         return VariableFxPaintColor.scaleValue(rgb, StripedProgressBarRenderer.STRIPE_VALUE_SCALE);
     }
 
-    private barBitmap(): VariableFxBitmap
+    private barBitmap(): VariableFxBitmap | null
     {
         if(this._barPrebake) return this._barPrebake;
 
@@ -310,7 +310,7 @@ export class StripedProgressBarRenderer extends BarVariableFxRendererBase
         return this._dynamicBar;
     }
 
-    private barEndBitmap(): VariableFxBitmap
+    private barEndBitmap(): VariableFxBitmap | null
     {
         if(this._barEndPrebake) return this._barEndPrebake;
 
@@ -319,13 +319,13 @@ export class StripedProgressBarRenderer extends BarVariableFxRendererBase
         return this._dynamicBarEnd;
     }
 
-    private stripesBitmap(): VariableFxBitmap
+    private stripesBitmap(): VariableFxBitmap | null
     {
         if(this._stripesPrebake) return this._stripesPrebake;
 
         const argb = ((0xFF000000 | StripedProgressBarRenderer.stripeRgb(this.fillArgb & 0xFFFFFF)) >>> 0);
 
-        if(this._dynamicStripesArgb !== (argb | 0))
+        if(this._dynamicStripes && (this._dynamicStripesArgb !== (argb | 0)))
         {
             this._dynamicStripesArgb = (argb | 0);
 
@@ -339,7 +339,7 @@ export class StripedProgressBarRenderer extends BarVariableFxRendererBase
     {
         const argb = this.fillArgb;
 
-        if(this._dynamicArgb === (argb | 0)) return;
+        if(!this._dynamicBar || !this._dynamicBarEnd || (this._dynamicArgb === (argb | 0))) return;
 
         this._dynamicArgb = (argb | 0);
 

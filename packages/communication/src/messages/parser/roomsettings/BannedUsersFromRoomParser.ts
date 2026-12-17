@@ -3,8 +3,8 @@ import { BannedUserData } from './BannedUserData';
 
 export class BannedUsersFromRoomParser implements IMessageParser
 {
-    private _roomId: number;
-    private _bannedUsers: BannedUserData[];
+    private _roomId: number = 0;
+    private _bannedUsers: BannedUserData[] = [];
 
     public flush(): boolean
     {

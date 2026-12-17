@@ -26,7 +26,7 @@ export class ProductDataLoader
         }
         catch (err)
         {
-            throw new Error(`Could not load product data from "${ url }" — check "productdata.url" in renderer-config.json (${ err?.message || err })`);
+            throw new Error(`Could not load product data from "${ url }" — check "productdata.url" in renderer-config.json (${ ((err instanceof Error) && err.message) || err })`);
         }
 
         this.parseProducts(responseData.productdata);

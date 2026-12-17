@@ -5,8 +5,8 @@ export class TradingOpenFailedParser implements IMessageParser
     public static REASON_YOU_ARE_ALREADY_TRADING: number = 7;
     public static REASON_OTHER_USER_ALREADY_TRADING: number = 8;
 
-    private _reason: number;
-    private _otherUserName: string;
+    private _reason: number = 0;
+    private _otherUserName: string = '';
 
     public flush(): boolean
     {

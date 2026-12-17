@@ -3,9 +3,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** RewardTrackPremiumPurchaseResult (2248): 0 is success, else reward_track.premium.notification.fail.N. */
 export class RewardTrackPremiumPurchaseResultMessageParser implements IMessageParser
 {
-    private _trackId: string;
-    private _resultCode: number;
-    private _points: number;
+    private _trackId: string = '';
+    private _resultCode: number = 0;
+    private _points: number = 0;
 
     public flush(): boolean
     {

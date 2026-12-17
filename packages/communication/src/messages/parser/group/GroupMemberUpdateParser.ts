@@ -4,7 +4,7 @@ import { GroupMemberParser } from './utils';
 export class GroupMemberUpdateParser implements IMessageParser
 {
     public groupId = 0;
-    public member: GroupMemberParser = null;
+    public member: GroupMemberParser | null = null;
 
     public flush(): boolean
     {

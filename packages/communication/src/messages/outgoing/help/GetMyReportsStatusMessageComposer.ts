@@ -6,7 +6,7 @@ import { IMessageComposer } from '@octane/api';
  */
 export class GetMyReportsStatusMessageComposer implements IMessageComposer<ConstructorParameters<typeof GetMyReportsStatusMessageComposer>>
 {
-    private _data: ConstructorParameters<typeof GetMyReportsStatusMessageComposer>;
+    private _data: ConstructorParameters<typeof GetMyReportsStatusMessageComposer> | null;
 
     constructor()
     {
@@ -15,6 +15,8 @@ export class GetMyReportsStatusMessageComposer implements IMessageComposer<Const
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('GetMyReportsStatusMessageComposer is disposed');
+
         return this._data;
     }
 

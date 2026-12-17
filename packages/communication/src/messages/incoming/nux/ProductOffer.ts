@@ -3,7 +3,7 @@ import { IMessageDataWrapper } from '@octane/api';
 export class ProductOffer
 {
     private _itemName: string;
-    private _extraInfo: string;
+    private _extraInfo: string | null;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -21,7 +21,7 @@ export class ProductOffer
         return this._itemName;
     }
 
-    public get extraInfo(): string
+    public get extraInfo(): string | null
     {
         return this._extraInfo;
     }

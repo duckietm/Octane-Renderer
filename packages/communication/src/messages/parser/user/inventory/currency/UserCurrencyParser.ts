@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserCurrencyParser implements IMessageParser
 {
-    private _currencies: Map<number, number>;
+    private _currencies: Map<number, number> = new Map();
 
     public flush(): boolean
     {

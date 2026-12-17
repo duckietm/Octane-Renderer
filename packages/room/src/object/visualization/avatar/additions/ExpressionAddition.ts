@@ -7,7 +7,7 @@ export class ExpressionAddition implements IExpressionAddition
     constructor(
         private _id: number,
         private _type: number,
-        private _visualization: AvatarVisualization)
+        private _visualization: AvatarVisualization | null)
     {}
 
     public dispose(): void
@@ -15,12 +15,12 @@ export class ExpressionAddition implements IExpressionAddition
         this._visualization = null;
     }
 
-    public update(sprite: IRoomObjectSprite, scale: number): void
+    public update(sprite: IRoomObjectSprite | null, scale: number): void
     {
         return;
     }
 
-    public animate(sprite: IRoomObjectSprite): boolean
+    public animate(sprite: IRoomObjectSprite | null): boolean
     {
         return false;
     }
@@ -35,7 +35,7 @@ export class ExpressionAddition implements IExpressionAddition
         return this._type;
     }
 
-    public get visualization(): AvatarVisualization
+    public get visualization(): AvatarVisualization | null
     {
         return this._visualization;
     }

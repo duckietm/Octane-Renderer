@@ -36,7 +36,7 @@ const send = (handler: RoomObjectEventHandler, objectType: string, extra: Record
     handler.processRoomCanvasMouseEvent(
         { type: MouseEventType.MOUSE_CLICK, eventId: 'e1', altKey: false, ctrlKey: false, shiftKey: false, ...extra } as never,
         { id: 7, type: objectType, mouseHandler: { mouseEvent } } as never,
-        null);
+        {} as never);
 
 describe('RoomObjectEventHandler click through avatars', () =>
 {

@@ -166,7 +166,7 @@ void main(void)
     finalColor = baked * vColor;
 }`;
 
-let glProgram: GlProgram = null;
+let glProgram: GlProgram | null = null;
 
 const getGlProgram = (): GlProgram =>
 {
@@ -190,8 +190,8 @@ const writeTint = (color: number, out: Float32Array): void =>
  */
 export class RoomPlaneDisplay extends Mesh<MeshGeometry, Shader>
 {
-    private _uniforms: UniformGroup;
-    private _data: IRoomPlaneDrawData = null;
+    private _uniforms: UniformGroup | null;
+    private _data: IRoomPlaneDrawData | null = null;
     private _version: number = -1;
     private _meshWidth: number = -1;
     private _meshHeight: number = -1;
@@ -231,19 +231,25 @@ export class RoomPlaneDisplay extends Mesh<MeshGeometry, Shader>
         this.visible = false;
     }
 
-    public get data(): IRoomPlaneDrawData
+    public get data(): IRoomPlaneDrawData | null
     {
         return this._data;
     }
 
-    public setData(data: IRoomPlaneDrawData): void
+    public setData(data: IRoomPlaneDrawData | null): void
     {
         if((data === this._data) && data && (data.version === this._version)) return;
+
+        const shader = this.shader;
+        const uniformGroup = this._uniforms;
+
+        // Destroyed: there is nothing left to draw with.
+        if(!shader || !uniformGroup) return;
 
         this._data = data;
         this._version = (data ? data.version : -1);
 
-        const resources = this.shader.resources;
+        const resources = shader.resources;
 
         if(!data || (data.width <= 0) || (data.height <= 0) || (!data.direct && !data.patches.length))
         {
@@ -266,7 +272,7 @@ export class RoomPlaneDisplay extends Mesh<MeshGeometry, Shader>
             this.geometry.positions = new Float32Array([ 0, 0, width, 0, width, height, 0, height ]);
         }
 
-        const uniforms = this._uniforms.uniforms;
+        const uniforms = uniformGroup.uniforms;
         const planeSize = uniforms.uPlaneSize as Float32Array;
         const patchRects = uniforms.uPatchRects as Float32Array;
         const tileTexture = (data.tileTexture ?? Texture.WHITE);
@@ -306,7 +312,7 @@ export class RoomPlaneDisplay extends Mesh<MeshGeometry, Shader>
 
         uniforms.uPatchCount = patchCount;
 
-        this._uniforms.update();
+        uniformGroup.update();
 
         resources.uTileTexture = tileTexture.source;
 

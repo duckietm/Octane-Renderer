@@ -45,9 +45,13 @@ const simulate = (arrivals: { time: number, message: ObjectMoveUpdateMessage }[]
     {
         logic.update(time);
 
-        while(pending.length && (pending[0].time <= time))
+        let next = pending[0];
+
+        while(next && (next.time <= time))
         {
-            logic.processUpdateMessage(pending.shift().message);
+            logic.processUpdateMessage(next.message);
+            pending.shift();
+            next = pending[0];
         }
 
         samples.push({ time, x: object.location.x });
@@ -110,8 +114,8 @@ describe('MovingObjectLogic slide chaining', () =>
 
         expect(arrivedAt).toBeDefined();
         // 800ms duration, started at t=16, frame-quantized
-        expect(arrivedAt.time).toBeGreaterThanOrEqual(800);
-        expect(arrivedAt.time).toBeLessThanOrEqual(848);
+        expect(arrivedAt?.time).toBeGreaterThanOrEqual(800);
+        expect(arrivedAt?.time).toBeLessThanOrEqual(848);
     });
 
     it('does not teleport to the hop end when a chained pulse arrives mid-interpolation', () =>
@@ -155,7 +159,9 @@ describe('MovingObjectLogic slide chaining', () =>
         for(const arrival of arrivals.slice(4))
         {
             const sample = samples.find(entry => entry.time >= arrival.time);
-            const newestTarget = arrival.message.targetLocation.x;
+            const newestTarget = arrival.message.targetLocation?.x;
+
+            if(!sample || (newestTarget === undefined)) throw new Error('no sample after the tick');
 
             expect(newestTarget - sample.x).toBeLessThan(3);
         }

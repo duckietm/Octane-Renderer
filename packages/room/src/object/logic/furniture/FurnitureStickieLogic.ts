@@ -34,7 +34,7 @@ export class FurnitureStickieLogic extends FurnitureLogic
 
         if(message instanceof ObjectItemDataUpdateMessage)
         {
-            this.eventDispatcher && this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.STICKIE, this.object));
+            this.eventDispatcher && this.object && this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.STICKIE, this.object));
         }
 
         this.updateColor();

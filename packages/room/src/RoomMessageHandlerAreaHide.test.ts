@@ -79,4 +79,20 @@ describe('RoomMessageHandler area hider', () =>
         expect(isController({ type: 'conf_area_hide', model: model({ [RoomObjectVariable.FURNITURE_AREA_HIDE_ROOT_X]: 0 }) })).toBe(true);
         expect(isController({ type: 'vote_counter', model: model({ [RoomObjectVariable.FURNITURE_DATA]: [ 1, 2, 3, 4, 5, 6, 7, 8 ] }) })).toBe(false);
     });
+
+    it('swaps the sides of a furni turned a quarter', () =>
+    {
+        const { handler } = fixture();
+        const intersects = (roomObject: unknown, area: unknown) => (handler as unknown as { doesFloorObjectIntersectArea: (roomObject: unknown, area: unknown) => boolean }).doesFloorObjectIntersectArea(roomObject, area);
+        // A 1 x 3 furni at (0, 0) turned 90 degrees covers (0..2, 0): the area at (2, 0) holds its far end.
+        const furni = (direction: number) => ({
+            getLocation: () => ({ x: 0, y: 0 }),
+            getDirection: () => ({ x: direction }),
+            model: model({ [RoomObjectVariable.FURNITURE_SIZE_X]: 1, [RoomObjectVariable.FURNITURE_SIZE_Y]: 3 })
+        });
+        const area = { rootX: 2, rootY: 0, width: 1, length: 1 };
+
+        expect(intersects(furni(90), area)).toBe(true);
+        expect(intersects(furni(0), area)).toBe(false);
+    });
 });

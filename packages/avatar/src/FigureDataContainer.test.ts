@@ -13,4 +13,17 @@ describe('FigureDataContainer', () =>
         expect(figure).toContain('pt-123-45');
         expect(figure).toContain('mc-9-1');
     });
+
+    it('reads as an empty figure once disposed', () =>
+    {
+        const container = new FigureDataContainer();
+        container.loadAvatarData('hd-180-1.ch-210-66', FigureDataContainer.MALE);
+        container.dispose();
+
+        // Used to throw: dispose dropped the part and colour maps.
+        expect(container.disposed).toBe(true);
+        expect(container.getPartSetId('hd')).toBe(-1);
+        expect(container.getColourIds('hd')).toEqual([]);
+        expect(container.getFigureString()).toBe('');
+    });
 });

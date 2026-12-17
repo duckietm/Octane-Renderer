@@ -100,9 +100,9 @@ describe('collectibles parsers', () =>
         expect(set.items[0].figureSetIds).toEqual([ 3001, 3002 ]);
         expect([ set.collectionId, set.collectionName, set.score, set.goal, set.completionXp ]).toEqual([ 'toys', 'Toys', 120, 150, 300 ]);
         expect(set.bonusItem).toBeNull();
-        expect(set.rewardItem.productCode).toBe('nft_trophy');
+        expect(set.rewardItem?.productCode).toBe('nft_trophy');
         expect([ set.bonusStart, set.bonusEnd ]).toEqual([ -1, -1 ]);
-        expect(set.rewardClaim.status).toBe(CollectibleItemClaimData.STATUS_AVAILABLE);
+        expect(set.rewardClaim?.status).toBe(CollectibleItemClaimData.STATUS_AVAILABLE);
         expect(set.progressPercentage).toBe(100);
     });
 
@@ -125,7 +125,7 @@ describe('collectibles parsers', () =>
         parser.parse(new PacketWriter().int(1).long(5_000_000_000).product('nft_bear').int(1).long(9).product('nft_duck').wrapper());
 
         expect(parser.added[0].assetId).toBe(5_000_000_000);
-        expect(parser.removed[0].product.productCode).toBe('nft_duck');
+        expect(parser.removed[0].product?.productCode).toBe('nft_duck');
     });
 
     it('composers carry the official fields', () =>

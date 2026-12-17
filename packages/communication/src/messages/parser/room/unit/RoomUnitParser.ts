@@ -10,7 +10,7 @@ function parseLocaleFloat(value: string): number
 
 export class RoomUnitParser implements IMessageParser
 {
-    private _users: UserMessageData[];
+    private _users: UserMessageData[] = [];
 
     public flush(): boolean
     {

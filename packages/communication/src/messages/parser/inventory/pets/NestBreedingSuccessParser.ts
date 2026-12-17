@@ -2,8 +2,8 @@
 
 export class NestBreedingSuccessParser implements IMessageParser
 {
-    private _rarityCategory: number;
-    private _petId: number;
+    private _rarityCategory: number = -1;
+    private _petId: number = -1;
 
     public flush(): boolean
     {

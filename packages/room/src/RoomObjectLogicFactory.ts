@@ -11,7 +11,7 @@ export class RoomObjectLogicFactory implements IRoomObjectLogicFactory
     private _registeredEvents: Map<string, boolean> = new Map();
     private _functions: ((event: RoomObjectEvent) => void)[] = [];
 
-    public getLogic(type: string): IRoomObjectEventHandler
+    public getLogic(type: string): IRoomObjectEventHandler | null
     {
         const logic = this.getLogicType(type);
 
@@ -88,11 +88,11 @@ export class RoomObjectLogicFactory implements IRoomObjectLogicFactory
         }
     }
 
-    public getLogicType(type: string): typeof RoomObjectLogicBase
+    public getLogicType(type: string): typeof RoomObjectLogicBase | null
     {
         if(!type) return null;
 
-        let logic: typeof RoomObjectLogicBase = null;
+        let logic: typeof RoomObjectLogicBase | null = null;
 
         switch(type)
         {

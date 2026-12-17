@@ -3,9 +3,9 @@ import { SnowWarSubturnEventData } from './SnowWarSubturnEventData';
 
 export class SnowWarGameStatusParser implements IMessageParser
 {
-    private _turn: number;
-    private _checksum: number;
-    private _subturns: SnowWarSubturnEventData[][];
+    private _turn: number = -1;
+    private _checksum: number = 0;
+    private _subturns: SnowWarSubturnEventData[][] = [];
 
     public flush(): boolean
     {

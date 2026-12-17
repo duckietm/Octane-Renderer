@@ -4,8 +4,8 @@ import { IWiredLabel, readWiredLabelEntry } from './WiredLabelData';
 /** Official furniture labels and regions update (AIR 796): labels added or changed, then removed ids. */
 export class WiredLabelsUpdateParser implements IMessageParser
 {
-    private _changed: IWiredLabel[];
-    private _removedIds: number[];
+    private _changed: IWiredLabel[] = [];
+    private _removedIds: number[] = [];
 
     public flush(): boolean
     {

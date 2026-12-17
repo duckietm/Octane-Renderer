@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class AvailabilityTimeMessageParser implements IMessageParser
 {
-    private _isOpen: boolean;
-    private _minutesUntilChange: number;
+    private _isOpen: boolean = false;
+    private _minutesUntilChange: number = 0;
 
     public flush(): boolean
     {

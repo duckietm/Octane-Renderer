@@ -27,12 +27,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
     {
         super.dispose();
 
-        if(this._animationData)
-        {
-            this._animationData.dispose();
-
-            this._animationData = null;
-        }
+        this._animationData.dispose();
     }
 
     protected get animatedLayerCount(): number
@@ -47,7 +42,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
 
     protected getAnimationId(animationData: AnimationStateData): number
     {
-        if((this.animationId !== FurnitureAnimatedVisualization.DEFAULT_ANIMATION_ID) && this.data.hasAnimation(this._animationScale, this.animationId)) return this.animationId;
+        if((this.animationId !== FurnitureAnimatedVisualization.DEFAULT_ANIMATION_ID) && this.data && this.data.hasAnimation(this._animationScale, this.animationId)) return this.animationId;
 
         return FurnitureAnimatedVisualization.DEFAULT_ANIMATION_ID;
     }
@@ -56,6 +51,8 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
     {
         if(super.updateObject(scale, direction))
         {
+            if(!this.object) return true;
+
             const state = this.object.getState(0);
 
             if(state !== this._state)
@@ -77,9 +74,13 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
     {
         if(super.updateModel(scale))
         {
+            const model = this.object?.model;
+
+            if(!model) return true;
+
             if(this.usesAnimationResetting())
             {
-                const updateTime = this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_STATE_UPDATE_TIME);
+                const updateTime = model.getValue<number>(RoomObjectVariable.FURNITURE_STATE_UPDATE_TIME);
 
                 if(updateTime > this._animationChangeTime)
                 {
@@ -89,11 +90,12 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
                 }
             }
 
-            const state = this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_AUTOMATIC_STATE_INDEX);
+            const state = model.getValue<number>(RoomObjectVariable.FURNITURE_AUTOMATIC_STATE_INDEX);
+            const data = this.data;
 
-            if(!isNaN(state))
+            if(data && !isNaN(state))
             {
-                const animationId = this.data.getAnimationId(this._animationScale, state);
+                const animationId = data.getAnimationId(this._animationScale, state);
 
                 this.setAnimation(animationId);
             }
@@ -133,6 +135,10 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
 
     protected setSubAnimation(animationData: AnimationStateData, animationId: number, useTransitions: boolean = true): boolean
     {
+        const data = this.data;
+
+        if(!data) return false;
+
         const currentAnimation = animationData.animationId;
 
         if(useTransitions)
@@ -143,11 +149,11 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
 
             if(animationId !== state)
             {
-                if(!this.data.isImmediateChange(this._animationScale, animationId, state))
+                if(!data.isImmediateChange(this._animationScale, animationId, state))
                 {
                     let transition = AnimationData.getTransitionFromAnimationId(state);
 
-                    if(this.data.hasAnimation(this._animationScale, transition))
+                    if(data.hasAnimation(this._animationScale, transition))
                     {
                         animationData.animationAfterTransitionId = animationId;
                         animationId = transition;
@@ -156,7 +162,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
                     {
                         transition = AnimationData.getTransitionToAnimationId(animationId);
 
-                        if(this.data.hasAnimation(this._animationScale, transition))
+                        if(data.hasAnimation(this._animationScale, transition))
                         {
                             animationData.animationAfterTransitionId = animationId;
                             animationId = transition;
@@ -170,7 +176,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
                 {
                     const transition = AnimationData.getTransitionToAnimationId(animationId);
 
-                    if(this.data.hasAnimation(this._animationScale, transition))
+                    if(data.hasAnimation(this._animationScale, transition))
                     {
                         animationData.animationAfterTransitionId = animationId;
                         animationId = transition;
@@ -183,7 +189,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
                     {
                         const transition = AnimationData.getTransitionFromAnimationId(state);
 
-                        if(this.data.hasAnimation(this._animationScale, transition))
+                        if(data.hasAnimation(this._animationScale, transition))
                         {
                             animationData.animationAfterTransitionId = animationId;
                             animationId = transition;
@@ -192,7 +198,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
                         {
                             const transition = AnimationData.getTransitionToAnimationId(animationId);
 
-                            if(this.data.hasAnimation(this._animationScale, transition))
+                            if(data.hasAnimation(this._animationScale, transition))
                             {
                                 animationData.animationAfterTransitionId = animationId;
                                 animationId = transition;
@@ -264,12 +270,14 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
 
     protected updateFramesForAnimation(animationData: AnimationStateData, scale: number): number
     {
-        if(animationData.animationOver && !this._directionChanged) return 0;
+        const data = this.data;
+
+        if(!data || (animationData.animationOver && !this._directionChanged)) return 0;
 
         const animationId = this.getAnimationId(animationData);
         let frameCount = animationData.frameCounter;
 
-        if(!frameCount) frameCount = this.data.getStartFrame(scale, animationId, this._direction);
+        if(!frameCount) frameCount = data.getStartFrame(scale, animationId, this._direction);
 
         frameCount += this.frameIncrease;
         animationData.frameCounter = frameCount;
@@ -301,7 +309,7 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
 
                 let advanceFrame = (this._directionChanged || !frame);
 
-                if(!advanceFrame && (frame.remainingFrameRepeats >= 0))
+                if(!advanceFrame && frame && (frame.remainingFrameRepeats >= 0))
                 {
                     frame.remainingFrameRepeats = (frame.remainingFrameRepeats - this.frameIncrease);
 
@@ -316,11 +324,11 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
 
                     if(sequenceId === AnimationFrame.SEQUENCE_NOT_DEFINED)
                     {
-                        frame = this.data.getFrame(scale, animationId, this._direction, layerId, frameCount);
+                        frame = data.getFrame(scale, animationId, this._direction, layerId, frameCount);
                     }
-                    else
+                    else if(frame)
                     {
-                        frame = this.data.getFrameFromSequence(scale, animationId, this._direction, layerId, sequenceId, (frame.activeSequenceOffset + frame.repeats), frameCount);
+                        frame = data.getFrameFromSequence(scale, animationId, this._direction, layerId, sequenceId, (frame.activeSequenceOffset + frame.repeats), frameCount);
                     }
 
                     animationData.setFrame(layerId, frame);
@@ -400,8 +408,8 @@ export class FurnitureAnimatedVisualization extends FurnitureVisualization
         return this._frameIncrease;
     }
 
-    protected get data(): FurnitureAnimatedVisualizationData
+    protected get data(): FurnitureAnimatedVisualizationData | null
     {
-        return this._data as FurnitureAnimatedVisualizationData;
+        return this._data as FurnitureAnimatedVisualizationData | null;
     }
 }

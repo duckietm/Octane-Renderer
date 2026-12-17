@@ -3,9 +3,9 @@ import { RoomObjectSortableSpriteCacheItem } from './RoomObjectSortableSpriteCac
 
 export class RoomObjectCacheItem
 {
-    private _objectId: number;
-    private _location: RoomObjectLocationCacheItem;
-    private _sprites: RoomObjectSortableSpriteCacheItem;
+    private _objectId: number = 0;
+    private _location: RoomObjectLocationCacheItem | null;
+    private _sprites: RoomObjectSortableSpriteCacheItem | null;
 
     constructor(accurateZ: string)
     {
@@ -42,11 +42,15 @@ export class RoomObjectCacheItem
 
     public get location(): RoomObjectLocationCacheItem
     {
+        if(!this._location) throw new Error('RoomObjectCacheItem is disposed');
+
         return this._location;
     }
 
     public get sprites(): RoomObjectSortableSpriteCacheItem
     {
+        if(!this._sprites) throw new Error('RoomObjectCacheItem is disposed');
+
         return this._sprites;
     }
 }

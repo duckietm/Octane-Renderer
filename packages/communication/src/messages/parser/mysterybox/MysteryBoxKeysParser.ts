@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class MysteryBoxKeysParser implements IMessageParser
 {
-    private _boxColor: string;
-    private _keyColor: string;
+    private _boxColor: string = '';
+    private _keyColor: string = '';
 
     public flush(): boolean
     {
-        this._boxColor = null;
-        this._keyColor = null;
+        this._boxColor = '';
+        this._keyColor = '';
 
         return true;
     }

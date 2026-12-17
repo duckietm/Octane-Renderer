@@ -72,27 +72,27 @@ export class UserDataManager implements IUserDataManager
         return this._roomUserListSnapshot;
     }
 
-    public getUserData(webID: number): IRoomUserData
+    public getUserData(webID: number): IRoomUserData | null
     {
         return this.getDataByType(webID, UserDataManager.TYPE_USER);
     }
 
-    public getPetData(webID: number): IRoomUserData
+    public getPetData(webID: number): IRoomUserData | null
     {
         return this.getDataByType(webID, UserDataManager.TYPE_PET);
     }
 
-    public getBotData(webID: number): IRoomUserData
+    public getBotData(webID: number): IRoomUserData | null
     {
         return this.getDataByType(webID, UserDataManager.TYPE_BOT);
     }
 
-    public getRentableBotData(webID: number): IRoomUserData
+    public getRentableBotData(webID: number): IRoomUserData | null
     {
         return this.getDataByType(webID, UserDataManager.TYPE_RENTABLE_BOT);
     }
 
-    public getDataByType(webID: number, type: number): IRoomUserData
+    public getDataByType(webID: number, type: number): IRoomUserData | null
     {
         const existing = this._userDataByType.get(type);
 
@@ -105,7 +105,7 @@ export class UserDataManager implements IUserDataManager
         return userData;
     }
 
-    public getUserDataByIndex(roomIndex: number): IRoomUserData
+    public getUserDataByIndex(roomIndex: number): IRoomUserData | null
     {
         const existing = this._userDataByRoomIndex.get(roomIndex);
 
@@ -114,7 +114,7 @@ export class UserDataManager implements IUserDataManager
         return existing;
     }
 
-    public getUserDataByName(name: string): IRoomUserData
+    public getUserDataByName(name: string): IRoomUserData | null
     {
         for(const userData of this._userDataByRoomIndex.values())
         {

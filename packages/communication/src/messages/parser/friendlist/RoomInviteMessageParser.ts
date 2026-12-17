@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomInviteParser implements IMessageParser
 {
-    private _senderId: number;
-    private _messageText: string;
+    private _senderId: number = 0;
+    private _messageText: string = '';
 
     public flush(): boolean
     {
         this._senderId = 0;
-        this._messageText = null;
+        this._messageText = '';
 
         return true;
     }

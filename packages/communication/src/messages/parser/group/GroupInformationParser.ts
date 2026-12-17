@@ -2,41 +2,41 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GroupInformationParser implements IMessageParser
 {
-    private _id: number;
-    private _type: number;
-    private _title: string;
-    private _description: string;
-    private _badge: string;
-    private _roomId: number;
-    private _roomName: string;
-    private _membershipType: number;
-    private _membersCount: number;
-    private _isFavorite: boolean;
-    private _createdAt: string;
-    private _isOwner: boolean;
-    private _isAdmin: boolean;
-    private _ownerName: string;
-    private _flag: boolean;
-    private _canMembersDecorate: boolean;
-    private _pendingRequestsCount: number;
-    private _hasForum: boolean;
+    private _id: number = 0;
+    private _type: number = 0;
+    private _title: string = '';
+    private _description: string = '';
+    private _badge: string = '';
+    private _roomId: number = 0;
+    private _roomName: string = '';
+    private _membershipType: number = 0;
+    private _membersCount: number = 0;
+    private _isFavorite: boolean = false;
+    private _createdAt: string = '';
+    private _isOwner: boolean = false;
+    private _isAdmin: boolean = false;
+    private _ownerName: string = '';
+    private _flag: boolean = false;
+    private _canMembersDecorate: boolean = false;
+    private _pendingRequestsCount: number = 0;
+    private _hasForum: boolean = false;
 
     public flush(): boolean
     {
         this._id = 0;
         this._type = 0;
-        this._title = null;
-        this._description = null;
-        this._badge = null;
+        this._title = '';
+        this._description = '';
+        this._badge = '';
         this._roomId = 0;
-        this._roomName = null;
+        this._roomName = '';
         this._membershipType = 0;
         this._membersCount = 0;
         this._isFavorite = false;
-        this._createdAt = null;
+        this._createdAt = '';
         this._isOwner = false;
         this._isAdmin = false;
-        this._ownerName = null;
+        this._ownerName = '';
         this._flag = false;
         this._canMembersDecorate = false;
         this._pendingRequestsCount = 0;

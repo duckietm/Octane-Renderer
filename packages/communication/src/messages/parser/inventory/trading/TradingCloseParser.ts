@@ -4,8 +4,8 @@ export class TradingCloseParser implements IMessageParser
 {
     public static ERROR_WHILE_COMMIT: number = 1;
 
-    private _userId: number;
-    private _reason: number;
+    private _userId: number = 0;
+    private _reason: number = 0;
 
     public flush(): boolean
     {

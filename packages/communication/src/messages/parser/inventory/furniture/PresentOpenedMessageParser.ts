@@ -2,14 +2,14 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class PresentOpenedMessageParser implements IMessageParser
 {
-    private _itemType: string;
-    private _classId: number;
-    private _productCode: string;
-    private _placedItemId: number;
-    private _placedItemType: string;
-    private _placedInRoom: boolean;
-    private _petFigureString: string;
-    private _amount: number;
+    private _itemType: string = '';
+    private _classId: number = 0;
+    private _productCode: string = '';
+    private _placedItemId: number = 0;
+    private _placedItemType: string = '';
+    private _placedInRoom: boolean = false;
+    private _petFigureString: string = '';
+    private _amount: number = 0;
 
     public flush(): boolean
     {

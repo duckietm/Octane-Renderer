@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class InClientLinkParser implements IMessageParser
 {
-    private _link: string;
+    private _link: string = '';
 
     public flush(): boolean
     {
-        this._link = null;
+        this._link = '';
         return true;
     }
 

@@ -78,6 +78,7 @@ const attachMessengerLog = (label: string, connection: IConnection): ConnectedCl
     register(new MessengerMessageEvent((event: MessengerMessageEvent) =>
     {
         const message = event.getParser().message;
+        if(!message) return;
         log.messages.push({
             id: message.id,
             conversationId: message.conversationId,

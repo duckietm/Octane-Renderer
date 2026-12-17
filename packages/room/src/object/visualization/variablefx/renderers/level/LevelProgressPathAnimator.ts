@@ -5,9 +5,9 @@ export class LevelProgressPathSample
 {
     public readonly level: number;
     public readonly progress: number;
-    public readonly maxLevel: number;
+    public readonly maxLevel: number | null;
 
-    constructor(level: number, progress: number, public readonly isMaxed: boolean, maxLevel: number)
+    constructor(level: number, progress: number, public readonly isMaxed: boolean, maxLevel: number | null)
     {
         this.level = LevelProgressPathSample.normalizeLevel(level);
         this.progress = (Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0);
@@ -24,7 +24,7 @@ export class LevelProgressPathSample
         return ((!Number.isFinite(level) || (level < 0)) ? 0 : (level | 0));
     }
 
-    private static normalizeMaxLevel(maxLevel: number): number
+    private static normalizeMaxLevel(maxLevel: number | null): number | null
     {
         const value = Number(maxLevel);
 
@@ -92,9 +92,9 @@ export class LevelProgressPathAnimator
     }
 
     /** At the cap with both ends of the range met, the bar is full rather than empty. */
-    public static resolveSampleProgress(progress: number, value: number, min: number, max: number, maxed: boolean): number
+    public static resolveSampleProgress(progress: number, value: number | null, min: number, max: number, maxed: boolean): number
     {
-        return ((maxed && Number.isFinite(value) && Number.isFinite(min) && Number.isFinite(max) && (min === max) && (value >= max)) ? 1 : progress);
+        return ((maxed && (value !== null) && Number.isFinite(value) && Number.isFinite(min) && Number.isFinite(max) && (min === max) && (value >= max)) ? 1 : progress);
     }
 
     public static resolveDisplay(path: number, target: LevelProgressPathSample): { level: number, progress: number }

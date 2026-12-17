@@ -5,13 +5,13 @@ import { TalentTrackTask } from './TalentTrackTask';
 
 export class TalentTrackParser implements IMessageParser
 {
-    private _type: string;
-    private _levels: TalentTrackLevel[];
+    private _type: string = '';
+    private _levels: TalentTrackLevel[] = [];
 
     public flush(): boolean
     {
-        this._type = null;
-        this._levels = null;
+        this._type = '';
+        this._levels = [];
 
         return true;
     }

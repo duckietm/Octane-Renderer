@@ -3,13 +3,13 @@ import { AchievementData } from './AchievementData';
 
 export class AchievementsParser implements IMessageParser
 {
-    private _achievements: AchievementData[];
-    private _defaultCategory: string;
+    private _achievements: AchievementData[] = [];
+    private _defaultCategory: string = '';
 
     public flush(): boolean
     {
         this._achievements = [];
-        this._defaultCategory = null;
+        this._defaultCategory = '';
 
         return true;
     }

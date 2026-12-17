@@ -3,7 +3,7 @@ import { AcceptFriendFailerData } from './AcceptFriendFailureData';
 
 export class AcceptFriendResultParser implements IMessageParser
 {
-    private _failuers: AcceptFriendFailerData[];
+    private _failuers: AcceptFriendFailerData[] = [];
 
     public flush(): boolean
     {

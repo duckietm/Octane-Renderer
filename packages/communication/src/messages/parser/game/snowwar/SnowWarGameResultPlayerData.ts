@@ -12,11 +12,11 @@ export class SnowWarGameResultPlayerData
     private _userId: number;
     private _name: string;
     private _score: number;
-    private _figure: string = undefined;
-    private _gender: string = undefined;
-    private _snowballHits: number = undefined;
-    private _kills: number = undefined;
-    private _skillLevel: number = undefined;
+    private _figure: string | undefined = undefined;
+    private _gender: string | undefined = undefined;
+    private _snowballHits: number | undefined = undefined;
+    private _kills: number | undefined = undefined;
+    private _skillLevel: number | undefined = undefined;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -49,28 +49,28 @@ export class SnowWarGameResultPlayerData
         return this._score;
     }
 
-    public get figure(): string
+    public get figure(): string | undefined
     {
         return this._figure;
     }
 
-    public get gender(): string
+    public get gender(): string | undefined
     {
         return this._gender;
     }
 
-    public get snowballHits(): number
+    public get snowballHits(): number | undefined
     {
         return this._snowballHits;
     }
 
-    public get kills(): number
+    public get kills(): number | undefined
     {
         return this._kills;
     }
 
     /** AIR GameLobbyPlayerData.skillLevel (1-30). */
-    public get skillLevel(): number
+    public get skillLevel(): number | undefined
     {
         return this._skillLevel;
     }

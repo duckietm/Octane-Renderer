@@ -5,7 +5,7 @@ import { IVariableFxImage } from './VariableFxBitmap';
 /** Gives the painters AIR's fx assets by name (the room visualization library's bitmaps). */
 export interface IVariableFxAssetProvider
 {
-    getBitmap(name: string): IVariableFxImage;
+    getBitmap(name: string): IVariableFxImage | null;
 }
 
 /**
@@ -15,18 +15,25 @@ export interface IVariableFxAssetProvider
  */
 export class VariableFxAssetLibrary implements IVariableFxAssetProvider
 {
-    private static _instance: VariableFxAssetLibrary = null;
+    private static _instance: VariableFxAssetLibrary | null = null;
 
     private _images: Map<string, IVariableFxImage> = new Map();
 
     public static getInstance(): VariableFxAssetLibrary
     {
-        if(!VariableFxAssetLibrary._instance) VariableFxAssetLibrary._instance = new VariableFxAssetLibrary();
+        let instance = VariableFxAssetLibrary._instance;
 
-        return VariableFxAssetLibrary._instance;
+        if(!instance)
+        {
+            instance = new VariableFxAssetLibrary();
+
+            VariableFxAssetLibrary._instance = instance;
+        }
+
+        return instance;
     }
 
-    public getBitmap(name: string): IVariableFxImage
+    public getBitmap(name: string): IVariableFxImage | null
     {
         if(!name) return null;
 
@@ -41,9 +48,9 @@ export class VariableFxAssetLibrary implements IVariableFxAssetProvider
         return image;
     }
 
-    public static fromTexture(texture: Texture): IVariableFxImage
+    public static fromTexture(texture: Texture | null): IVariableFxImage | null
     {
-        const resource = (texture?.source as unknown as { resource?: CanvasImageSource })?.resource;
+        const resource = (texture?.source?.resource as CanvasImageSource | undefined);
 
         if(!texture || !resource) return null;
 

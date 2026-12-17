@@ -2,32 +2,32 @@
 
 export class RoomPetData implements IRoomPetData
 {
-    private _id: number;
-    private _level: number;
-    private _maximumLevel: number;
-    private _experience: number;
-    private _levelExperienceGoal: number;
-    private _energy: number;
-    private _maximumEnergy: number;
-    private _happyness: number;
-    private _maximumHappyness: number;
-    private _ownerId: number;
-    private _ownerName: string;
-    private _respect: number;
-    private _age: number;
-    private _unknownRarity: number;
-    private _saddle: boolean;
-    private _rider: boolean;
-    private _breedable: boolean;
-    private _skillThresholds: number[];
-    private _publiclyRideable: number;
-    private _fullyGrown: boolean;
-    private _dead: boolean;
-    private _maximumTimeToLive: number;
-    private _remainingTimeToLive: number;
-    private _remainingGrowTime: number;
-    private _rarityLevel: number;
-    private _publiclyBreedable: boolean;
+    private _id: number = 0;
+    private _level: number = 0;
+    private _maximumLevel: number = 0;
+    private _experience: number = 0;
+    private _levelExperienceGoal: number = 0;
+    private _energy: number = 0;
+    private _maximumEnergy: number = 0;
+    private _happyness: number = 0;
+    private _maximumHappyness: number = 0;
+    private _ownerId: number = 0;
+    private _ownerName: string = '';
+    private _respect: number = 0;
+    private _age: number = 0;
+    private _unknownRarity: number = 0;
+    private _saddle: boolean = false;
+    private _rider: boolean = false;
+    private _breedable: boolean = false;
+    private _skillThresholds: number[] = [];
+    private _publiclyRideable: number = 0;
+    private _fullyGrown: boolean = false;
+    private _dead: boolean = false;
+    private _maximumTimeToLive: number = 0;
+    private _remainingTimeToLive: number = 0;
+    private _remainingGrowTime: number = 0;
+    private _rarityLevel: number = 0;
+    private _publiclyBreedable: boolean = false;
     private _adultLevel: number = 7;
 
     public get id(): number

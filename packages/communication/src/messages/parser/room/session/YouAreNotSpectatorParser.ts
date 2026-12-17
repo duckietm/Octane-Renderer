@@ -6,7 +6,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class YouAreNotSpectatorParser implements IMessageParser
 {
-    private _flatId: number;
+    private _flatId: number = 0;
 
     public flush(): boolean
     {

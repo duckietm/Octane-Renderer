@@ -17,6 +17,8 @@ export class RoomPermissionsHandler extends BaseHandler
     {
         if(!(event instanceof RoomRightsEvent)) return;
 
+        if(!this.listener) return;
+
         const session = this.listener.getSession(this.roomId);
 
         if(!session) return;
@@ -30,6 +32,8 @@ export class RoomPermissionsHandler extends BaseHandler
     {
         if(!(event instanceof RoomRightsClearEvent)) return;
 
+        if(!this.listener) return;
+
         const session = this.listener.getSession(this.roomId);
 
         if(!session) return;
@@ -42,6 +46,8 @@ export class RoomPermissionsHandler extends BaseHandler
     private onRoomRightsOwnerEvent(event: RoomRightsOwnerEvent): void
     {
         if(!(event instanceof RoomRightsOwnerEvent)) return;
+
+        if(!this.listener) return;
 
         const session = this.listener.getSession(this.roomId);
 

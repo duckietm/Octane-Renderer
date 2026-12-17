@@ -3,13 +3,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** Official `class_3329`: the hunt refused the find because the level is too low. */
 export class TreasureHuntFailMessageParser implements IMessageParser
 {
-    private _huntId: string;
-    private _requiredLevel: number;
-    private _requiredLevelPaying: number;
+    private _huntId: string = '';
+    private _requiredLevel: number = 0;
+    private _requiredLevelPaying: number = 0;
 
     public flush(): boolean
     {
-        this._huntId = null;
+        this._huntId = '';
         this._requiredLevel = 0;
         this._requiredLevelPaying = 0;
 

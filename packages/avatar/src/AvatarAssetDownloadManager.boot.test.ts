@@ -1,7 +1,7 @@
 import { GetConfiguration } from '@octane/configuration';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const figureMap = vi.hoisted((): { resolve: (value: unknown) => void } => ({ resolve: null }));
+const figureMap = vi.hoisted((): { resolve: (value: unknown) => void } => ({ resolve: () => undefined }));
 
 vi.mock('@octane/utils', async importOriginal => ({
     ...(await importOriginal<object>()),
@@ -19,7 +19,7 @@ const createAssets = () =>
     return {
         downloadAsset: vi.fn(async (url: string) =>
         {
-            collections.add(url.split('/').pop().replace('.hab', ''));
+            collections.add((url.split('/').pop() ?? '').replace('.hab', ''));
 
             return true;
         }),
@@ -61,7 +61,7 @@ describe('AvatarAssetDownloadManager early mandatory downloads', () =>
         await init;
 
         expect(assets.downloadAsset).toHaveBeenCalledWith('https://cdn.example/clothes/hh_new_body.hab');
-        expect(JSON.parse(localStorage.getItem(AvatarAssetDownloadManager.MANDATORY_LIBS_STORAGE_KEY))).toEqual([ 'hh_new_body' ]);
+        expect(JSON.parse(localStorage.getItem(AvatarAssetDownloadManager.MANDATORY_LIBS_STORAGE_KEY) ?? 'null')).toEqual([ 'hh_new_body' ]);
 
         manager.dispose();
     });

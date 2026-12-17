@@ -3,9 +3,9 @@ import { FurnitureListItemParser } from './FurnitureListItemParser';
 
 export class FurnitureListParser implements IMessageParser
 {
-    private _totalFragments: number;
-    private _fragmentNumber: number;
-    private _fragment: Map<number, FurnitureListItemParser>;
+    private _totalFragments: number = 0;
+    private _fragmentNumber: number = 0;
+    private _fragment: Map<number, FurnitureListItemParser> = new Map();
 
     public flush(): boolean
     {

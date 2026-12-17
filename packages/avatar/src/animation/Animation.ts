@@ -13,21 +13,21 @@ export class Animation implements IAnimation
     private _id: string;
     private _description: string;
     private _frames: AvatarAnimationLayerData[][];
-    private _frameDirections: DirectionDataContainer[];
+    private _frameDirections: (DirectionDataContainer | null)[];
     private _hasFrameDirections: boolean;
-    private _spriteData: SpriteDataContainer[];
-    private _avatarData: AvatarDataContainer;
-    private _directionData: DirectionDataContainer;
-    private _removeData: string[];
-    private _addData: AddDataContainer[];
-    private _overriddenActions: Map<string, string>;
-    private _overrideFrames: Map<string, AvatarAnimationLayerData[][]>;
-    private _overrideFrameDirections: Map<string, DirectionDataContainer[]>;
+    private _spriteData: SpriteDataContainer[] | null;
+    private _avatarData: AvatarDataContainer | null;
+    private _directionData: DirectionDataContainer | null;
+    private _removeData: string[] | null;
+    private _addData: AddDataContainer[] | null;
+    private _overriddenActions: Map<string, string> | null;
+    private _overrideFrames: Map<string, AvatarAnimationLayerData[][]> | null;
+    private _overrideFrameDirections: Map<string, (DirectionDataContainer | null)[]> | null;
     private _resetOnToggle: boolean;
 
     constructor(structure: AvatarStructure, animationData: IAssetAnimation)
     {
-        this._id = animationData.name;
+        this._id = (animationData.name ?? '');
         this._description = this._id;
         this._frames = [];
         this._frameDirections = [];
@@ -57,7 +57,10 @@ export class Animation implements IAnimation
         {
             this._removeData = [];
 
-            for(const remove of animationData.removes) this._removeData.push(remove.id);
+            for(const remove of animationData.removes)
+            {
+                if(remove.id !== undefined) this._removeData.push(remove.id);
+            }
         }
 
         if(animationData.adds && animationData.adds.length)
@@ -75,32 +78,32 @@ export class Animation implements IAnimation
 
             for(const override of animationData.overrides)
             {
-                const name = override.name;
-                const value = override.override;
+                const name = (override.name ?? '');
+                const value = (override.override ?? '');
 
                 this._overriddenActions.set(value, name);
 
                 const frames: AvatarAnimationLayerData[][] = [];
-                const frameDirections: DirectionDataContainer[] = [];
+                const frameDirections: (DirectionDataContainer | null)[] = [];
 
-                this.parseFrames(frames, frameDirections, override.frames, structure);
+                this.parseFrames(frames, frameDirections, (override.frames ?? []), structure);
 
                 this._overrideFrames.set(name, frames);
                 this._overrideFrameDirections.set(name, frameDirections);
             }
         }
 
-        this.parseFrames(this._frames, this._frameDirections, animationData.frames, structure);
+        this.parseFrames(this._frames, this._frameDirections, (animationData.frames ?? []), structure);
     }
 
-    private parseFrames(frames: AvatarAnimationLayerData[][], frameDirections: DirectionDataContainer[], frameData: IAssetAnimationFrame[], structure: AvatarStructure): void
+    private parseFrames(frames: AvatarAnimationLayerData[][], frameDirections: (DirectionDataContainer | null)[], frameData: IAssetAnimationFrame[], structure: AvatarStructure): void
     {
         if(!frameData || !frameData.length) return;
 
         for(const frame of frameData)
         {
             let repeats = 1;
-            let direction: DirectionDataContainer = null;
+            let direction: DirectionDataContainer | null = null;
 
             if(frame.directions && frame.directions.length)
             {
@@ -120,7 +123,7 @@ export class Animation implements IAnimation
                 {
                     for(const bodyPart of frame.bodyparts)
                     {
-                        const definition = structure.getActionDefinition(bodyPart.action);
+                        const definition = structure.getActionDefinition(bodyPart.action ?? '');
                         const layer = new AvatarAnimationLayerData(bodyPart, AvatarAnimationLayerData.BODYPART, definition);
 
                         layers.push(layer);
@@ -131,7 +134,7 @@ export class Animation implements IAnimation
                 {
                     for(const fx of frame.fxs)
                     {
-                        const definition = structure.getActionDefinition(fx.action);
+                        const definition = structure.getActionDefinition(fx.action ?? '');
                         const layer = new AvatarAnimationLayerData(fx, AvatarAnimationLayerData.FX, definition);
 
                         layers.push(layer);
@@ -146,7 +149,7 @@ export class Animation implements IAnimation
         }
     }
 
-    public frameCount(actionName: string = null): number
+    public frameCount(actionName: string | null = null): number
     {
         if(!actionName) return this._frames.length;
 
@@ -167,7 +170,7 @@ export class Animation implements IAnimation
         return (this._overriddenActions.size > 0);
     }
 
-    public overriddenActionNames(): string[]
+    public overriddenActionNames(): string[] | null
     {
         if(!this._overriddenActions) return null;
 
@@ -178,14 +181,14 @@ export class Animation implements IAnimation
         return keys;
     }
 
-    public overridingAction(actionName: string): string
+    public overridingAction(actionName: string): string | null
     {
         if(!this._overriddenActions) return null;
 
-        return this._overriddenActions.get(actionName);
+        return (this._overriddenActions.get(actionName) ?? null);
     }
 
-    private getFrame(frameCount: number, actionName: string = null): AvatarAnimationLayerData[]
+    private getFrame(frameCount: number, actionName: string | null = null): AvatarAnimationLayerData[]
     {
         if(frameCount < 0) frameCount = 0;
 
@@ -214,9 +217,9 @@ export class Animation implements IAnimation
         return layers;
     }
 
-    public getDirectionOffset(frameCount: number, actionName: string = null): number
+    public getDirectionOffset(frameCount: number, actionName: string | null = null): number
     {
-        let directions = this._frameDirections;
+        let directions: (DirectionDataContainer | null)[] | undefined = this._frameDirections;
 
         if(actionName && this._overrideFrameDirections) directions = this._overrideFrameDirections.get(actionName);
 
@@ -230,7 +233,7 @@ export class Animation implements IAnimation
         return this._directionData ? this._directionData.offset : 0;
     }
 
-    public getAnimatedBodyPartIds(frameCount: number, actionName: string = null): string[]
+    public getAnimatedBodyPartIds(frameCount: number, actionName: string | null = null): string[]
     {
         const bodyPartIds: string[] = [];
 
@@ -256,7 +259,7 @@ export class Animation implements IAnimation
         return bodyPartIds;
     }
 
-    public getLayerData(frameCount: number, spriteId: string, actionName: string = null): AvatarAnimationLayerData
+    public getLayerData(frameCount: number, spriteId: string, actionName: string | null = null): AvatarAnimationLayerData | null
     {
         for(const layer of this.getFrame(frameCount, actionName))
         {
@@ -292,7 +295,7 @@ export class Animation implements IAnimation
         return this._addData !== null;
     }
 
-    public getAddData(id: string): AddDataContainer
+    public getAddData(id: string): AddDataContainer | null
     {
         if(this._addData)
         {
@@ -315,12 +318,12 @@ export class Animation implements IAnimation
         return this._spriteData || Animation.EMPTY_ARRAY;
     }
 
-    public get avatarData(): AvatarDataContainer
+    public get avatarData(): AvatarDataContainer | null
     {
         return this._avatarData;
     }
 
-    public get directionData(): DirectionDataContainer
+    public get directionData(): DirectionDataContainer | null
     {
         return this._directionData;
     }

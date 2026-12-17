@@ -5,14 +5,14 @@ export interface ISelectedRoomObjectData
 {
     id: number;
     category: number;
-    operation: string;
-    loc: IVector3D;
-    dir: IVector3D;
+    operation: string | null;
+    loc: IVector3D | null;
+    dir: IVector3D | null;
     typeId: number;
-    instanceData: string;
-    stuffData: IObjectData;
+    instanceData: string | null;
+    stuffData: IObjectData | null;
     state: number;
     animFrame: number;
-    posture: string;
+    posture: string | null;
     dispose: () => void;
 }

@@ -67,7 +67,7 @@ const createColorTintFilter = (color: number, amount: number): ColorMatrixFilter
     return filter;
 };
 
-export const createWiredHighlightFilters = (type: number, color: number, strength: number): Filter[] =>
+export const createWiredHighlightFilters = (type: number, color: number, strength: number): Filter[] | null =>
 {
     if(strength <= 0) return null;
 
@@ -101,7 +101,7 @@ export class WiredHighlightFilterCache
     private _type: number = 0;
     private _color: number = 0xFFFFFF;
     private _strength: number = 0;
-    private _filters: Filter[] = null;
+    private _filters: Filter[] | null = null;
     private _byStrength: Map<number, Filter[]> = new Map();
 
     // Returns true when the filter list changed.
@@ -132,22 +132,22 @@ export class WiredHighlightFilterCache
         return this._strength;
     }
 
-    public get filters(): Filter[]
+    public get filters(): Filter[] | null
     {
         return this._filters;
     }
 
-    private getFilters(): Filter[]
+    private getFilters(): Filter[] | null
     {
         if(this._strength === 0) return null;
 
-        let filters = this._byStrength.get(this._strength);
+        const existing = this._byStrength.get(this._strength);
 
-        if(!filters)
-        {
-            filters = createWiredHighlightFilters(this._type, this._color, this._strength);
-            this._byStrength.set(this._strength, filters);
-        }
+        if(existing) return existing;
+
+        const filters = createWiredHighlightFilters(this._type, this._color, this._strength);
+
+        if(filters) this._byStrength.set(this._strength, filters);
 
         return filters;
     }

@@ -3,8 +3,8 @@ import { RoomEntryData } from '../user';
 
 export class RoomAdPurchaseInfoEventParser implements IMessageParser
 {
-    private _isVip: boolean;
-    private _rooms: RoomEntryData[];
+    private _isVip: boolean = false;
+    private _rooms: RoomEntryData[] = [];
 
     public flush(): boolean
     {

@@ -3,7 +3,7 @@ import { BundleDiscountRuleset } from './BundleDiscountRuleset';
 
 export class BundleDiscountRulesetMessageParser implements IMessageParser
 {
-    private _bundleDiscountRuleset: BundleDiscountRuleset;
+    private _bundleDiscountRuleset: BundleDiscountRuleset | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class BundleDiscountRulesetMessageParser implements IMessageParser
         return true;
     }
 
-    public get bundleDiscountRuleset(): BundleDiscountRuleset
+    public get bundleDiscountRuleset(): BundleDiscountRuleset | null
     {
         return this._bundleDiscountRuleset;
     }

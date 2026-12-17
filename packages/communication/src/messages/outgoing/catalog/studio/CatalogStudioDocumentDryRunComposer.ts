@@ -3,7 +3,7 @@ import { encodeCatalogStudioDocument } from '../../../catalog/studio/CatalogStud
 
 export class CatalogStudioDocumentDryRunComposer implements IMessageComposer<(string | number)[]>
 {
-    private _data: (string | number)[];
+    private _data: (string | number)[] | null;
     constructor(operationId: string, draftVersionId: number, expectedRevision: number, format: 'SQL', document: string)
     {
         const encoded = encodeCatalogStudioDocument(document);
@@ -15,6 +15,8 @@ export class CatalogStudioDocumentDryRunComposer implements IMessageComposer<(st
     }
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('CatalogStudioDocumentDryRunComposer is disposed');
+
         return this._data;
     }
 }

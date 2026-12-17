@@ -20,7 +20,7 @@ export class LayerData
     private _yOffset: number = LayerData.DEFAULT_YOFFSET;
     private _zOffset: number = LayerData.DEFAULT_ZOFFSET;
 
-    public setFromLayer(layer: LayerData): void
+    public setFromLayer(layer: LayerData | null): void
     {
         if(!layer) return;
 

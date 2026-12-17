@@ -6,14 +6,7 @@ import { FurnitureMultiStateLogic } from './FurnitureMultiStateLogic';
 export class FurnitureRoomBackgroundColorLogic extends FurnitureMultiStateLogic
 {
 
-    private _roomColorUpdated: boolean;
-
-    constructor()
-    {
-        super();
-
-        this._roomColorUpdated = false;
-    }
+    private _roomColorUpdated: boolean = false;
 
     public getEventTypes(): string[]
     {
@@ -49,9 +42,9 @@ export class FurnitureRoomBackgroundColorLogic extends FurnitureMultiStateLogic
     {
         super.processUpdateMessage(message);
 
-        if(message instanceof ObjectDataUpdateMessage)
+        if(this.object && (message instanceof ObjectDataUpdateMessage))
         {
-            message.data.writeRoomObjectModel(this.object.model);
+            if(message.data) message.data.writeRoomObjectModel(this.object.model);
 
             const realRoomObject = this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT);
 

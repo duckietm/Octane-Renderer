@@ -1,5 +1,5 @@
 import { AvatarAction, IGetImageListener, IImageResult, IObjectData, IRoomEngine, IRoomObjectController, IRoomRenderingCanvas, IVector3D, LegacyDataType, RoomObjectCategory, RoomObjectUserType, RoomObjectVariable } from '@octane/api';
-import { FloorHeightMapMessageParser, RoomEntryTileMessageParser } from '@octane/communication';
+import { FloorHeightMapMessageParser } from '@octane/communication';
 import { GetEventDispatcher, RoomEngineEvent, RoomEngineObjectEvent } from '@octane/events';
 import { GetTickerTime, RoomId, Vector3d } from '@octane/utils';
 import { Container, Point, Rectangle, Sprite, Texture } from 'pixi.js';
@@ -33,25 +33,26 @@ export class RoomPreviewer
 
     private _roomEngine: IRoomEngine;
     private _disposed: boolean = false;
-    private _planeParser: RoomPlaneParser;
+    private _planeParser: RoomPlaneParser | null;
     private _previewRoomId: number = 1;
     private _currentPreviewObjectType: number = 0;
     private _currentPreviewObjectCategory: number = 0;
     private _currentPreviewObjectData: string = '';
-    private _currentPreviewRectangle: Rectangle = null;
+    private _currentPreviewRectangle: Rectangle | null = null;
     private _currentPreviewCanvasWidth: number = 0;
     private _currentPreviewCanvasHeight: number = 0;
     private _currentPreviewScale: number = 64;
-    private _currentPreviewNeedsZoomOut: boolean;
-    private _automaticStateChange: boolean;
+    private _currentPreviewNeedsZoomOut: boolean = false;
+    private _automaticStateChange: boolean = false;
     private _currentAvatarAction: number = RoomPreviewer.AVATAR_ACTION_STAND;
     private _currentAvatarDirection: number = 2;
     private _currentAvatarHeadDirection: number = 3;
-    private _previousAutomaticStateChangeTime: number;
+    // NaN until a preview starts its state cycle: switching the cycle on alone does not start it.
+    private _previousAutomaticStateChangeTime: number = NaN;
     private _addViewOffset: Point;
     private _centerWallItems: boolean = false;
     private _backgroundColor: number = 0x000000;
-    private _backgroundSprite: Sprite = null;
+    private _backgroundSprite: Sprite | null = null;
     private _disableUpdate: boolean = false;
     private _currentPreviewMode: RoomPreviewMode = 'none';
     private _previewCapabilities: IRoomPreviewCapabilities = {
@@ -239,8 +240,6 @@ export class RoomPreviewer
 
         this._planeParser.initializeTileMap(width, height);
 
-        const entryTile: RoomEntryTileMessageParser = null;
-
         let doorX = -1;
         let doorY = -1;
         let doorZ = 0;
@@ -256,7 +255,7 @@ export class RoomPreviewer
             {
                 const tileHeight = parser.getHeight(x, y);
 
-                if(((((y > 0) && (y < (height - 1))) || ((x > 0) && (x < (width - 1)))) && (!(tileHeight === RoomPlaneParser.TILE_BLOCKED))) && ((entryTile == null) || ((x === entryTile.x) && (y === entryTile.y))))
+                if((((y > 0) && (y < (height - 1))) || ((x > 0) && (x < (width - 1)))) && (!(tileHeight === RoomPlaneParser.TILE_BLOCKED)))
                 {
                     if(((parser.getHeight(x, (y - 1)) === RoomPlaneParser.TILE_BLOCKED) && (parser.getHeight((x - 1), y) === RoomPlaneParser.TILE_BLOCKED)) && (parser.getHeight(x, (y + 1)) === RoomPlaneParser.TILE_BLOCKED))
                     {
@@ -319,7 +318,7 @@ export class RoomPreviewer
         if(roomObject) roomObject.processUpdateMessage(new ObjectRoomMapUpdateMessage(roomMap));
     }
 
-    public addFurnitureIntoRoom(classId: number, direction: IVector3D, objectData: IObjectData = null, extra: string = null): number
+    public addFurnitureIntoRoom(classId: number, direction: IVector3D, objectData: IObjectData | null = null, extra: string | null = null): number
     {
         if(!objectData) objectData = new LegacyDataType();
 
@@ -462,14 +461,14 @@ export class RoomPreviewer
         if(this.isRoomEngineReady) this._roomEngine.updateRoomObjectUserEffect(this._previewRoomId, RoomPreviewer.PREVIEW_OBJECT_ID, effectId);
     }
 
-    public updateObjectUserFigure(figure: string, gender: string = null, subType: string = null, isRiding: boolean = false): boolean
+    public updateObjectUserFigure(figure: string, gender: string | null = null, subType: string | null = null, isRiding: boolean = false): boolean
     {
         if(this.isRoomEngineReady) return this._roomEngine.updateRoomObjectUserFigure(this._previewRoomId, RoomPreviewer.PREVIEW_OBJECT_ID, figure, gender, subType, isRiding);
 
         return false;
     }
 
-    public updateObjectUserAction(action: string, value: number, parameter: string = null): void
+    public updateObjectUserAction(action: string, value: number, parameter: string | null = null): void
     {
         if(this.isRoomEngineReady) this._roomEngine.updateRoomObjectUserAction(this._previewRoomId, RoomPreviewer.PREVIEW_OBJECT_ID, action, value, parameter);
     }
@@ -536,7 +535,7 @@ export class RoomPreviewer
                     const floorLocation = new Vector3d(RoomPreviewer.PREVIEW_OBJECT_LOCATION_X, RoomPreviewer.PREVIEW_OBJECT_LOCATION_Y);
                     const floorDirection = new Vector3d(direction, direction, direction);
 
-                    this._roomEngine.updateRoomObjectFloor(this._previewRoomId, RoomPreviewer.PREVIEW_OBJECT_ID, floorLocation, floorDirection, null, null);
+                    this._roomEngine.updateRoomObjectFloor(this._previewRoomId, RoomPreviewer.PREVIEW_OBJECT_ID, floorLocation, floorDirection, roomObject.getState(0), null);
                     this._currentPreviewRectangle = null;
                     this.updatePreviewRoomView(true);
                     return;
@@ -569,7 +568,7 @@ export class RoomPreviewer
         }
     }
 
-    public getRoomCanvas(width: number, height: number): Container
+    public getRoomCanvas(width: number, height: number): Container | null
     {
         if(this.isRoomEngineReady)
         {
@@ -638,7 +637,7 @@ export class RoomPreviewer
         this._centerWallItems = value;
     }
 
-    public updatePreviewObjectBoundingRectangle(point: Point = null): void
+    public updatePreviewObjectBoundingRectangle(point: Point | null = null): void
     {
         if(!point) point = new Point(0, 0);
 
@@ -667,7 +666,11 @@ export class RoomPreviewer
 
     private validatePreviewSize(point: Point): Point
     {
-        if(((this._currentPreviewRectangle.width < 1) || (this._currentPreviewRectangle.height < 1)))
+        const rectangle = this._currentPreviewRectangle;
+
+        if(!rectangle) return point;
+
+        if(((rectangle.width < 1) || (rectangle.height < 1)))
         {
             return point;
         }
@@ -676,7 +679,7 @@ export class RoomPreviewer
         {
             const geometry = this._roomEngine.getRoomInstanceGeometry(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID);
 
-            if((this._currentPreviewRectangle.width > (this._currentPreviewCanvasWidth * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT))) || (this._currentPreviewRectangle.height > (this._currentPreviewCanvasHeight * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT))))
+            if((rectangle.width > (this._currentPreviewCanvasWidth * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT))) || (rectangle.height > (this._currentPreviewCanvasHeight * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT))))
             {
                 if(RoomPreviewer.ZOOM_ENABLED)
                 {
@@ -690,15 +693,15 @@ export class RoomPreviewer
                         point.x = (point.x >> 1);
                         point.y = (point.y >> 1);
 
-                        this._currentPreviewRectangle.x = (this._currentPreviewRectangle.x >> 2);
-                        this._currentPreviewRectangle.y = (this._currentPreviewRectangle.y >> 2);
-                        this._currentPreviewRectangle.width = (this._currentPreviewRectangle.width >> 2);
-                        this._currentPreviewRectangle.height = (this._currentPreviewRectangle.height >> 2);
+                        rectangle.x = (rectangle.x >> 2);
+                        rectangle.y = (rectangle.y >> 2);
+                        rectangle.width = (rectangle.width >> 2);
+                        rectangle.height = (rectangle.height >> 2);
                     }
                 }
                 else
                 {
-                    if(geometry.isZoomedIn())
+                    if(geometry && geometry.isZoomedIn())
                     {
                         geometry.performZoomOut();
 
@@ -710,8 +713,8 @@ export class RoomPreviewer
 
             else if(
                 !this._currentPreviewNeedsZoomOut &&
-                ((this._currentPreviewRectangle.width << 1) < ((this._currentPreviewCanvasWidth * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT)) - 5)) &&
-                ((this._currentPreviewRectangle.height << 1) < ((this._currentPreviewCanvasHeight * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT)) - 5))
+                ((rectangle.width << 1) < ((this._currentPreviewCanvasWidth * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT)) - 5)) &&
+                ((rectangle.height << 1) < ((this._currentPreviewCanvasHeight * (1 + RoomPreviewer.ALLOWED_IMAGE_CUT)) - 5))
             )
             {
                 if(RoomPreviewer.ZOOM_ENABLED)
@@ -725,7 +728,7 @@ export class RoomPreviewer
                 }
                 else
                 {
-                    if(!geometry.isZoomedIn())
+                    if(geometry && !geometry.isZoomedIn())
                     {
                         geometry.performZoomIn();
 
@@ -752,7 +755,7 @@ export class RoomPreviewer
             {
                 const geometry = this._roomEngine.getRoomInstanceGeometry(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID);
 
-                geometry.performZoomIn();
+                if(geometry) geometry.performZoomIn();
             }
         }
 
@@ -775,7 +778,7 @@ export class RoomPreviewer
             {
                 const geometry = this._roomEngine.getRoomInstanceGeometry(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID);
 
-                geometry.performZoomOut();
+                if(geometry) geometry.performZoomOut();
             }
         }
 
@@ -793,7 +796,7 @@ export class RoomPreviewer
         this.updateAvatarDirectionAndLocation(this._currentAvatarDirection, this._currentAvatarHeadDirection);
     }
 
-    public updateAvatarDirectionAndLocation(direction: number, headDirection: number, location: IVector3D = null): void
+    public updateAvatarDirectionAndLocation(direction: number, headDirection: number, location: IVector3D | null = null): void
     {
         if(!this.isRoomEngineReady) return;
 
@@ -822,7 +825,7 @@ export class RoomPreviewer
         return true;
     }
 
-    private getAvatarActionLocation(): IVector3D
+    private getAvatarActionLocation(): IVector3D | null
     {
         if(this._currentAvatarAction === RoomPreviewer.AVATAR_ACTION_SIT) return new Vector3d(2, 2, 0.55);
         if(this._currentAvatarAction === RoomPreviewer.AVATAR_ACTION_LAY) return new Vector3d(1, 1, 0);
@@ -884,7 +887,7 @@ export class RoomPreviewer
         this.updatePreviewRoomView(true);
     }
 
-    public updateObjectRoom(floorType: string = null, wallType: string = null, landscapeType: string = null, forceUpdate: boolean = false): boolean
+    public updateObjectRoom(floorType: string | null = null, wallType: string | null = null, landscapeType: string | null = null, forceUpdate: boolean = false): boolean
     {
         if(this.isRoomEngineReady) return this._roomEngine.updateRoomInstancePlaneType(this._previewRoomId, floorType, wallType, landscapeType, forceUpdate);
 
@@ -896,22 +899,26 @@ export class RoomPreviewer
         if(this.isRoomEngineReady) this._roomEngine.updateRoomInstancePlaneVisibility(this._previewRoomId, wallsVisible, floorsVisible);
     }
 
-    private getCanvasOffset(point: Point): Point
+    private getCanvasOffset(point: Point): Point | null
     {
-        if(this._centerWallItems && (this._currentPreviewObjectCategory === RoomObjectCategory.WALL) && ((this._currentPreviewRectangle.width < 1) || (this._currentPreviewRectangle.height < 1)))
+        const rectangle = this._currentPreviewRectangle;
+
+        if(!rectangle) return point;
+
+        if(this._centerWallItems && (this._currentPreviewObjectCategory === RoomObjectCategory.WALL) && ((rectangle.width < 1) || (rectangle.height < 1)))
         {
             if(this._addViewOffset.x !== point.x) return new Point(this._addViewOffset.x, point.y);
 
             return null;
         }
 
-        if(((this._currentPreviewRectangle.width < 1) || (this._currentPreviewRectangle.height < 1))) return point;
+        if(((rectangle.width < 1) || (rectangle.height < 1))) return point;
 
         let x = (this._centerWallItems && (this._currentPreviewObjectCategory === RoomObjectCategory.WALL))
             ? this._addViewOffset.x
-            : (-(this._currentPreviewRectangle.left + this._currentPreviewRectangle.right) >> 1);
-        let y = (-(this._currentPreviewRectangle.top + this._currentPreviewRectangle.bottom) >> 1);
-        const height = ((this._currentPreviewCanvasHeight - this._currentPreviewRectangle.height) >> 1);
+            : (-(rectangle.left + rectangle.right) >> 1);
+        let y = (-(rectangle.top + rectangle.bottom) >> 1);
+        const height = ((this._currentPreviewCanvasHeight - rectangle.height) >> 1);
 
         if(height > 10)
         {
@@ -1041,7 +1048,7 @@ export class RoomPreviewer
         this._roomEngine.updateRoomObjectWallLocation(this._previewRoomId, RoomPreviewer.PREVIEW_OBJECT_ID, new Vector3d(x, y, z));
     }
 
-    public getRenderingCanvas(): IRoomRenderingCanvas
+    public getRenderingCanvas(): IRoomRenderingCanvas | null
     {
         const renderingCanvas = this._roomEngine.getRoomInstanceRenderingCanvas(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID);
 
@@ -1050,7 +1057,7 @@ export class RoomPreviewer
         return renderingCanvas;
     }
 
-    public getGenericRoomObjectImage(type: string, value: string, direction: IVector3D, scale: number, listener: IGetImageListener, bgColor: number = 0, extras: string = null, objectData: IObjectData = null, state: number = -1, frame: number = -1, posture: string = null): IImageResult
+    public getGenericRoomObjectImage(type: string, value: string, direction: IVector3D, scale: number, listener: IGetImageListener, bgColor: number = 0, extras: string | null = null, objectData: IObjectData | null = null, state: number = -1, frame: number = -1, posture: string | null = null): IImageResult | null
     {
         if(this.isRoomEngineReady)
         {
@@ -1060,7 +1067,7 @@ export class RoomPreviewer
         return null;
     }
 
-    public getRoomObjectImage(direction: IVector3D, scale: number, listener: IGetImageListener, bgColor: number = 0): IImageResult
+    public getRoomObjectImage(direction: IVector3D, scale: number, listener: IGetImageListener, bgColor: number = 0): IImageResult | null
     {
         if(this.isRoomEngineReady)
         {
@@ -1070,7 +1077,7 @@ export class RoomPreviewer
         return null;
     }
 
-    public getRoomObjectCurrentImage(): Texture
+    public getRoomObjectCurrentImage(): Texture | null
     {
         if(this.isRoomEngineReady)
         {
@@ -1082,7 +1089,7 @@ export class RoomPreviewer
         return null;
     }
 
-    public getRoomPreviewObject(): IRoomObjectController
+    public getRoomPreviewObject(): IRoomObjectController | null
     {
         if(this.isRoomEngineReady)
         {
@@ -1094,7 +1101,7 @@ export class RoomPreviewer
         return null;
     }
 
-    public getRoomPreviewOwnRoomObject(): IRoomObjectController
+    public getRoomPreviewOwnRoomObject(): IRoomObjectController | null
     {
         if(this.isRoomEngineReady)
         {

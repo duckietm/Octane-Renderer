@@ -10,9 +10,9 @@ export interface IWiredVariableHolderValue
 
 export class WiredVariableHoldersParser implements IMessageParser
 {
-    private _roomId: number;
-    private _variable: IWiredVariableData;
-    private _holders: IWiredVariableHolderValue[];
+    private _roomId: number = 0;
+    private _variable: IWiredVariableData | null = null;
+    private _holders: IWiredVariableHolderValue[] = [];
 
     public flush(): boolean
     {
@@ -49,7 +49,7 @@ export class WiredVariableHoldersParser implements IMessageParser
         return this._roomId;
     }
 
-    public get variable(): IWiredVariableData
+    public get variable(): IWiredVariableData | null
     {
         return this._variable;
     }

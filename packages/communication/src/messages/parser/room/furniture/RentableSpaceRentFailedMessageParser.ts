@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RentableSpaceRentFailedMessageParser implements IMessageParser
 {
-    private _reason: number;
+    private _reason: number = 0;
 
     public flush(): boolean
     {

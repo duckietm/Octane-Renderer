@@ -6,12 +6,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class HasClaimedProductParser implements IMessageParser
 {
-    private _claimId: string;
-    private _claimed: boolean;
+    private _claimId: string = '';
+    private _claimed: boolean = false;
 
     public flush(): boolean
     {
-        this._claimId = null;
+        this._claimId = '';
         this._claimed = false;
 
         return true;

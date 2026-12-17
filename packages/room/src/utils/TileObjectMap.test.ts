@@ -21,6 +21,18 @@ describe('TileObjectMap', () =>
         expect(map.getObjectIntTile(2, 3)).toBe(helper);
     });
 
+    it('can still be cleared and filled once disposed', () =>
+    {
+        const map = new TileObjectMap(5, 5);
+
+        map.addRoomObject(furni(1, 1));
+        map.dispose();
+
+        expect(() => map.clear()).not.toThrow();
+        expect(() => map.populate([ furni(1, 1) ])).not.toThrow();
+        expect(map.getObjectIntTile(1, 1)).toBeNull();
+    });
+
     it('drops what it held when it is cleared', () =>
     {
         const map = new TileObjectMap(5, 5);

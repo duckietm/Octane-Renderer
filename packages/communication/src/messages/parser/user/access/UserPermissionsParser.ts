@@ -2,14 +2,14 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserPermissionsParser implements IMessageParser
 {
-    private _clubLevel: number;
-    private _securityLevel: number;
-    private _isAmbassador: boolean;
-    private _rankId: number;
-    private _rankName: string;
-    private _rankBadge: string;
-    private _rankPrefix: string;
-    private _rankPrefixColor: string;
+    private _clubLevel: number = 0;
+    private _securityLevel: number = 0;
+    private _isAmbassador: boolean = false;
+    private _rankId: number = 0;
+    private _rankName: string = '';
+    private _rankBadge: string = '';
+    private _rankPrefix: string = '';
+    private _rankPrefixColor: string = '';
     private _permissions: Map<string, number> = new Map();
 
     public flush(): boolean

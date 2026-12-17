@@ -29,7 +29,7 @@ import { WIRED_TRANSACTION_SUCCESS_DEPOSIT, WIRED_TRANSACTION_SUCCESS_REWARD, Wi
 
 const hex = (buffer: ArrayBuffer) => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
 /** The frame body a composer produces (length + header stripped). */
-const body = (header: number, values: unknown[]) => hex(new EvaWireFormat().encode(header, values).getBuffer().slice(6));
+const body = (header: number, values: unknown[]) => hex(new EvaWireFormat().encode(header, values)?.getBuffer().slice(6) ?? new ArrayBuffer(0));
 const wrap = (writer: BinaryWriter) => new EvaWireDataWrapper(0, new BinaryReader(writer.getBuffer() ?? new ArrayBuffer(0)));
 const int = (value: number) => (value >>> 0).toString(16).padStart(8, '0');
 const bool = (value: boolean) => (value ? '01' : '00');
@@ -242,7 +242,7 @@ describe('wired chest AIR protocol', () =>
         const success = new WiredTransactionSuccessMessageParser();
         expect(success.parse(rewardWrapper)).toBe(true);
         expect(rewardWrapper.bytesAvailable).toBe(false);
-        expect(success.rewardRule.nodes.map(node => node.itemType.typeId)).toEqual([4000, 4001, 4002, 4003, 4004, 4005, 4006]);
+        expect(success.rewardRule?.nodes.map(node => node.itemType?.typeId)).toEqual([4000, 4001, 4002, 4003, 4004, 4005, 4006]);
         expect([success.rewardText, success.openByDefault]).toEqual(['Lots', false]);
 
         const open = new BinaryWriter();
@@ -257,8 +257,8 @@ describe('wired chest AIR protocol', () =>
         const openParser = new WiredTradeOpenMessageParser();
         expect(openParser.parse(openWrapper)).toBe(true);
         expect(openWrapper.bytesAvailable).toBe(false);
-        expect(openParser.giveRules.map(rule => rule.nodes.length)).toEqual([6, 6, 6, 6]);
-        expect(openParser.getRule.nodes).toHaveLength(8);
+        expect(openParser.giveRules?.map(rule => rule.nodes.length)).toEqual([6, 6, 6, 6]);
+        expect(openParser.getRule?.nodes).toHaveLength(8);
         expect(openParser.timeoutSeconds).toBe(30);
     });
 
@@ -306,8 +306,8 @@ describe('wired chest AIR protocol', () =>
         expect(parser.parse(wrapper)).toBe(true);
         expect(wrapper.bytesAvailable).toBe(false);
         expect(parser.giveRules).toHaveLength(1);
-        expect(parser.giveRules[0].nodes).toHaveLength(2);
-        expect(parser.getRule.nodes[1].itemType.typeId).toBe(202);
+        expect(parser.giveRules?.[0].nodes).toHaveLength(2);
+        expect(parser.getRule?.nodes[1].itemType?.typeId).toBe(202);
         expect({ multiplier: parser.multiplier, autoMultiplierMax: parser.autoMultiplierMax }).toEqual(expected);
         expect([parser.rulesType, parser.showRequirementsImmediate, parser.overridePreviousTrade, parser.timeoutSeconds]).toEqual([rulesType, false, true, 30]);
     });

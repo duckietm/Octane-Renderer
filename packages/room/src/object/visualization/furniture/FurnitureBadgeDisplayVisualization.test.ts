@@ -16,6 +16,7 @@ vi.mock('pixi.js', async importOriginal => ({
 }));
 
 import { Ticker } from 'pixi.js';
+import { AnimationStateData } from '../data';
 import { FurnitureBadgeDisplayVisualization } from './FurnitureBadgeDisplayVisualization';
 
 // The badge display drew GIF frames into the badge texture shared through the session's image cache,
@@ -29,7 +30,7 @@ const display = () =>
     Object.assign(visualization, {
         _instance: 7, _badgeId: '', _badgeAssetNameNormalScale: '', _ownsBadgeAsset: false,
         _badgeCanvas: null, _badgeTexture: null, _decoded: null, _animationStart: -1,
-        _lastFrameIndex: -1, _request: 0, _disposed: false
+        _lastFrameIndex: -1, _request: 0, _disposed: false, _sprites: [], _animationData: new AnimationStateData()
     });
     Object.defineProperty(visualization, 'asset', { get: () => asset });
 
@@ -101,8 +102,8 @@ describe('FurnitureBadgeDisplayVisualization', () =>
 
     it('drops a decode that finishes after the display is gone', async () =>
     {
-        let finish: (value: unknown) => void;
-        vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => (finish = resolve))));
+        const decode: { finish: ((value: unknown) => void) | null } = { finish: null };
+        vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => (decode.finish = resolve))));
         badgeImage.current = sharedBadge();
         const { visualization, asset } = display();
 
@@ -114,7 +115,9 @@ describe('FurnitureBadgeDisplayVisualization', () =>
         expect((asset.addAsset.mock.calls[0] as unknown[])[1]).toHaveProperty('destroy');
         expect(((asset.addAsset.mock.calls[0] as unknown[])[1] as { destroy: () => void }).destroy).toHaveBeenCalledWith(true);
 
-        finish({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) });
+        if(!decode.finish) throw new Error('the badge was not fetched');
+
+        decode.finish({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) });
         await pending;
 
         expect(visualization._decoded).toBeNull();

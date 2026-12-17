@@ -3,7 +3,7 @@ import { PromoArticleData } from './PromoArticleData';
 
 export class PromoArticlesMessageParser implements IMessageParser
 {
-    private _articles: PromoArticleData[];
+    private _articles: PromoArticleData[] = [];
 
     public flush(): boolean
     {

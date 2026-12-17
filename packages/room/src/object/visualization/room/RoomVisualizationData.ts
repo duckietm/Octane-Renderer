@@ -3,16 +3,16 @@ import { PlaneMaskManager } from './mask';
 
 export class RoomVisualizationData implements IObjectVisualizationData
 {
-    private _maskManager: PlaneMaskManager = new PlaneMaskManager();
+    private _maskManager: PlaneMaskManager | null = new PlaneMaskManager();
     private _initialized: boolean = false;
 
-    public initialize(asset: IAssetData): boolean
+    public initialize(asset: IAssetData | null): boolean
     {
-        if(!asset.roomVisualization) return false;
+        if(!asset || !asset.roomVisualization) return false;
 
         const maskData = asset.roomVisualization.maskData;
 
-        if(maskData) this._maskManager.initialize(maskData);
+        if(maskData) this._maskManager?.initialize(maskData);
 
         return true;
     }
@@ -27,11 +27,11 @@ export class RoomVisualizationData implements IObjectVisualizationData
         }
     }
 
-    public setGraphicAssetCollection(collection: IGraphicAssetCollection): void
+    public setGraphicAssetCollection(collection: IGraphicAssetCollection | null): void
     {
         if(this._initialized) return;
 
-        this._maskManager.initializeAssetCollection(collection);
+        this._maskManager?.initializeAssetCollection(collection);
 
         this._initialized = true;
     }
@@ -40,7 +40,7 @@ export class RoomVisualizationData implements IObjectVisualizationData
     {
     }
 
-    public get maskManager(): PlaneMaskManager
+    public get maskManager(): PlaneMaskManager | null
     {
         return this._maskManager;
     }

@@ -5,7 +5,7 @@ import { LevelDetailsNumberPainter } from './LevelDetailsNumbers';
 
 export interface ILevelBadgeAssets
 {
-    background: IVariableFxImage;
+    background: IVariableFxImage | null;
     darkening: IVariableFxImage;
     frame: IVariableFxImage;
     lighting: IVariableFxImage;
@@ -47,7 +47,7 @@ export class LevelBadgePainter
     public static SLICE_RIGHT_WIDTH: number = 10;
 
     private _layers: Map<number, ILevelBadgeLayers> = new Map();
-    private _sources: { background: VariableFxBitmap, darkening: VariableFxBitmap, frame: VariableFxBitmap, lighting: VariableFxBitmap };
+    private _sources: { background: VariableFxBitmap | null, darkening: VariableFxBitmap, frame: VariableFxBitmap, lighting: VariableFxBitmap };
     private _numbers: IVariableFxImage;
 
     constructor(assets: ILevelBadgeAssets, region: { x: number, y: number, width: number, height: number })
@@ -185,21 +185,28 @@ export class LevelRendererPrebake implements IVariableFxPrebake
 {
     public disposed: boolean = false;
 
-    private _subConfig: VariableFxConfig = null;
+    private _subConfig: VariableFxConfig | null = null;
     private _backgrounds: Map<number, VariableFxBitmap> = new Map();
 
     constructor(
         public readonly badgePainter: LevelBadgePainter,
-        public readonly background: IVariableFxImage = null,
-        public readonly numberPainter: LevelDetailsNumberPainter = null,
-        private readonly _backgroundSlices: { left: number, right: number, height: number } = null)
+        public readonly background: IVariableFxImage | null = null,
+        public readonly numberPainter: LevelDetailsNumberPainter | null = null,
+        private readonly _backgroundSlices: { left: number, right: number, height: number } | null = null)
     {}
 
     public getOrCreateSubConfig(create: () => VariableFxConfig): VariableFxConfig
     {
-        if(!this._subConfig) this._subConfig = create();
+        let subConfig = this._subConfig;
 
-        return this._subConfig;
+        if(!subConfig)
+        {
+            subConfig = create();
+
+            this._subConfig = subConfig;
+        }
+
+        return subConfig;
     }
 
     /** The details panel's background for a digit count, three-sliced to `width`. */
@@ -239,11 +246,15 @@ export class LevelRendererPrebake implements IVariableFxPrebake
 
     private createBackground(width: number): VariableFxBitmap
     {
-        const bitmap = VariableFxBitmap.create(width, this._backgroundSlices.height);
+        const slices = this._backgroundSlices;
+
+        if(!slices) throw new Error('LevelRendererPrebake has no background slices');
+
+        const bitmap = VariableFxBitmap.create(width, slices.height);
         const composer = new VariableFxBitmapComposer(bitmap);
 
         composer.clear(0);
-        composer.drawThreeSlice(this.background, this._backgroundSlices.left, this._backgroundSlices.right, width, 0, 0, VariableFxBlendMode.NORMAL, 255);
+        composer.drawThreeSlice(this.background, slices.left, slices.right, width, 0, 0, VariableFxBlendMode.NORMAL, 255);
 
         return bitmap;
     }

@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomScoreParser implements IMessageParser
 {
-    private _totalLikes: number;
-    private _canLike: boolean;
+    private _totalLikes: number = 0;
+    private _canLike: boolean = false;
 
     public flush(): boolean
     {

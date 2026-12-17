@@ -138,7 +138,7 @@ export class AnimationSizeData extends SizeData
         return animation.getStartFrame(direction);
     }
 
-    public getFrame(animationId: number, direction: number, layerId: number, frameCount: number): AnimationFrame
+    public getFrame(animationId: number, direction: number, layerId: number, frameCount: number): AnimationFrame | null
     {
         const animation = this._animations.get(animationId);
 
@@ -147,7 +147,7 @@ export class AnimationSizeData extends SizeData
         return animation.getFrame(direction, layerId, frameCount);
     }
 
-    public getFrameFromSequence(animationId: number, direction: number, layerId: number, sequenceId: number, offset: number, frameCount: number): AnimationFrame
+    public getFrameFromSequence(animationId: number, direction: number, layerId: number, sequenceId: number, offset: number, frameCount: number): AnimationFrame | null
     {
         const animation = this._animations.get(animationId);
 

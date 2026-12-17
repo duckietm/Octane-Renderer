@@ -112,7 +112,7 @@ export function readWiredVariableFxStatus(wrapper: IMessageDataWrapper): IWiredV
 }
 
 /** Splits a removal key back into its parts; null for a key that is not four fields. */
-export function parseWiredVariableFxStatusKey(key: string): IWiredVariableFxStatusKey
+export function parseWiredVariableFxStatusKey(key: string): IWiredVariableFxStatusKey | null
 {
     const parts = key.split('|');
 

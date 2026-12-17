@@ -90,13 +90,13 @@ export class MessageClassManager
         }
     }
 
-    public getEvents(header: number): IMessageEvent[]
+    public getEvents(header: number): IMessageEvent[] | null
     {
-        if(!header) return;
+        if(!header) return null;
 
         const existing = this._messageInstancesById.get(header);
 
-        if(!existing) return;
+        if(!existing) return null;
 
         return existing;
     }

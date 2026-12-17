@@ -9,20 +9,20 @@ export class CatalogPageMessageParser implements IMessageParser
     private static readonly MIN_OFFER_BYTES: number = 35;
     private static readonly MIN_FRONT_PAGE_ITEM_BYTES: number = 16;
 
-    private _pageId: number;
-    private _catalogType: string;
-    private _layoutCode: string;
-    private _localization: CatalogLocalizationData;
-    private _offers: CatalogPageMessageOfferData[];
-    private _offerId: number;
-    private _acceptSeasonCurrencyAsCredits: boolean;
-    private _frontPageItems: FrontPageItem[];
+    private _pageId: number = -1;
+    private _catalogType: string = '';
+    private _layoutCode: string = '';
+    private _localization: CatalogLocalizationData | null = null;
+    private _offers: CatalogPageMessageOfferData[] = [];
+    private _offerId: number = -1;
+    private _acceptSeasonCurrencyAsCredits: boolean = false;
+    private _frontPageItems: FrontPageItem[] = [];
 
     public flush(): boolean
     {
         this._pageId = -1;
-        this._catalogType = null;
-        this._layoutCode = null;
+        this._catalogType = '';
+        this._layoutCode = '';
         this._localization = null;
         this._offers = [];
         this._offerId = -1;
@@ -79,7 +79,7 @@ export class CatalogPageMessageParser implements IMessageParser
         return this._layoutCode;
     }
 
-    public get localization(): CatalogLocalizationData
+    public get localization(): CatalogLocalizationData | null
     {
         return this._localization;
     }

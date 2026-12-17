@@ -5,8 +5,8 @@ export class GameStatusMessageParser implements IMessageParser
     private static readonly OK = 0;
     private static readonly MAINTENANCE = 1;
 
-    private _gameTypeId:number;
-    private _status:number;
+    private _gameTypeId: number = 0;
+    private _status: number = 0;
 
     public flush(): boolean
     {

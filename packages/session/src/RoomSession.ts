@@ -8,7 +8,8 @@ export class RoomSession implements IRoomSession
     private _userData: UserDataManager = new UserDataManager();
 
     private _roomId: number = 0;
-    private _password: string = null;
+    // Empty when the room has none: it goes out as the same empty string a null did.
+    private _password: string = '';
     private _spawnX: number = -1;
     private _spawnY: number = -1;
     private _state: string = RoomSessionEvent.CREATED;
@@ -31,7 +32,7 @@ export class RoomSession implements IRoomSession
     private _isDecorating: boolean = false;
     private _isSpectator: boolean = false;
 
-    private _moderationSettings: RoomModerationSettings = null;
+    private _moderationSettings: RoomModerationSettings | null = null;
 
     public setControllerLevel(level: number): void
     {
@@ -546,12 +547,12 @@ export class RoomSession implements IRoomSession
         this.onSnapshotChange?.();
     }
 
-    public get moderationSettings(): RoomModerationSettings
+    public get moderationSettings(): RoomModerationSettings | null
     {
         return this._moderationSettings;
     }
 
-    public set moderationSettings(parser: RoomModerationSettings)
+    public set moderationSettings(parser: RoomModerationSettings | null)
     {
         this._moderationSettings = parser;
     }

@@ -97,6 +97,16 @@ class RecordingBitmap extends VariableFxBitmap
     {
         return this.ops.filter(op => ((op.image as IAsset).name === `variablefx_${ name }`));
     }
+
+    /** The first bitmap that matches; the test fails when none does. */
+    public static find(match: (bitmap: RecordingBitmap) => boolean): RecordingBitmap
+    {
+        const bitmap = RecordingBitmap.all.find(match);
+
+        if(!bitmap) throw new Error('no bitmap matches');
+
+        return bitmap;
+    }
 }
 
 class FakeAssets implements IVariableFxAssetProvider
@@ -104,7 +114,7 @@ class FakeAssets implements IVariableFxAssetProvider
     public readonly requested: string[] = [];
     private _assets: Map<string, IAsset> = new Map();
 
-    public getBitmap(name: string): IVariableFxImage
+    public getBitmap(name: string): IVariableFxImage | null
     {
         this.requested.push(name);
 
@@ -149,7 +159,7 @@ const visualize = (config: IVariableFxWireConfig, value: number, extra: Record<s
     return visualizer;
 };
 
-const frameOf = (visualizer: VariableFxVisualizer) => (visualizer.renderer.frame.bitmap as RecordingBitmap);
+const frameOf = (visualizer: VariableFxVisualizer) => (visualizer.renderer?.frame.bitmap as RecordingBitmap);
 
 beforeEach(() =>
 {
@@ -180,7 +190,7 @@ describe('AIR variable fx renderer registry', () =>
 
         for(const [ id, type ] of cases)
         {
-            const extra = ((id === 200) ? { design: 'shalimar' } : ((id === 201) ? { design: 'freeze_style' } : {}));
+            const extra: Record<string, string> = ((id === 200) ? { design: 'shalimar' } : ((id === 201) ? { design: 'freeze_style' } : {}));
             const visualizer = visualize(wire({ rendererId: id, extra }), 50);
 
             expect(visualizer.renderer, `renderer ${ id }`).toBeInstanceOf(type);
@@ -233,7 +243,7 @@ describe('AIR bar painters', () =>
     {
         visualize(wire({ colorId: 5 }), 50);
 
-        const bar = RecordingBitmap.all.find(bitmap => bitmap.drawsOf('classic_bar_fill').length > 0);
+        const bar = RecordingBitmap.find(bitmap => bitmap.drawsOf('classic_bar_fill').length > 0);
         const tint = bar.drawsOf('classic_bar_fill')[0].transform;
 
         expect(tint.red).toBeCloseTo(0xDF / 255);
@@ -249,7 +259,7 @@ describe('AIR bar painters', () =>
 
         expect(assets.requested).toContain('variablefx_classic_bar_metallic');
 
-        const bar = RecordingBitmap.all.find(bitmap => bitmap.drawsOf('classic_bar_fill').length > 0);
+        const bar = RecordingBitmap.find(bitmap => bitmap.drawsOf('classic_bar_fill').length > 0);
 
         // Three-slice parts per pass: two passes each of lighting and darkening.
         expect(bar.drawsOf('classic_bar_lighting')).toHaveLength(6);
@@ -265,7 +275,7 @@ describe('AIR bar painters', () =>
         expect(BlockProgressBarRenderer.resolveLayout('medium', { segments: '500' }).blockCount).toBe(100);
 
         const renderer = visualize(wire({ rendererId: 2 }), 50).renderer as BlockProgressBarRenderer;
-        const foreground = RecordingBitmap.all.find(bitmap => bitmap.drawsOf('block_bar_splitters').length > 0);
+        const foreground = RecordingBitmap.find(bitmap => bitmap.drawsOf('block_bar_splitters').length > 0);
 
         expect(renderer.frameWidth).toBe(53);
         expect(foreground.drawsOf('block_bar_splitters').map(op => op.clip.x)).toEqual([ 10, 18, 26, 34, 42, 50 ]);
@@ -352,7 +362,7 @@ describe('AIR bar painters', () =>
         expect(renderer.frameWidth).toBe(23);
         expect(renderer.progressPixelWidth).toBe(19);
 
-        const heart = RecordingBitmap.all.find(bitmap => bitmap.masks.length > 0);
+        const heart = RecordingBitmap.find(bitmap => bitmap.masks.length > 0);
 
         expect(heart.drawsOf('masked_heart_fill_bar')[0].clip).toEqual({ x: 2, y: 0, width: 9, height: 20 });
         expect(heart.masks[0]).toMatchObject({ x: 2 + 9 - 1 - 1, clip: { x: 10, y: 2, width: 1, height: 16 }, blend: VariableFxBlendMode.MULTIPLY });

@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CheckUserNameResultMessageParser implements IMessageParser
 {
-    private _resultCode: number;
-    private _name: string;
-    private _nameSuggestions: string[];
+    private _resultCode: number = -1;
+    private _name: string = '';
+    private _nameSuggestions: string[] = [];
 
     public flush(): boolean
     {

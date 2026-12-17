@@ -75,7 +75,7 @@ describe('RoomEngine updates for furni not built yet', () =>
         expect(engine.updateRoomObjectWall(5, 11, new Vector3d(3, 2, 1), new Vector3d(180), 1, 'on')).toBe(true);
 
         expect([ wall.location.x, wall.direction.x, wall.state ]).toEqual([ 3, 180, 1 ]);
-        expect(wall.data.getLegacyString()).toBe('on');
+        expect(wall.data?.getLegacyString()).toBe('on');
     });
 
     it('still answers false for furni that is neither built nor waiting', () =>

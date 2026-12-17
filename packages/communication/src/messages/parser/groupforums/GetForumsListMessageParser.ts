@@ -3,11 +3,11 @@ import { ForumData } from './ForumData';
 
 export class GetForumsListMessageParser implements IMessageParser
 {
-    private _listCode: number;
-    private _totalAmount: number;
-    private _startIndex: number;
-    private _amount: number;
-    private _forums: ForumData[];
+    private _listCode: number = -1;
+    private _totalAmount: number = 0;
+    private _startIndex: number = -1;
+    private _amount: number = 0;
+    private _forums: ForumData[] = [];
 
     public flush(): boolean
     {

@@ -25,8 +25,8 @@ export class WiredTradeOpenMessageParser implements IMessageParser
     private _requirementType: number = WIRED_TRADE_REQUIREMENT_ANY;
     private _youGetText: string = '';
     private _layoutType: string = '';
-    private _giveRules: IWiredTradeRule[] = null;
-    private _getRule: IWiredTradeRule = null;
+    private _giveRules: IWiredTradeRule[] | null = null;
+    private _getRule: IWiredTradeRule | null = null;
     private _rulesType: number = WIRED_TRADE_RULES_NORMAL;
     private _multiplier: number = 1;
     private _autoMultiplierMax: number = 0;
@@ -105,13 +105,13 @@ export class WiredTradeOpenMessageParser implements IMessageParser
     }
 
     /** The alternatives the player can give; null when the rules have no give side (AIR ignores such a trade). */
-    public get giveRules(): IWiredTradeRule[]
+    public get giveRules(): IWiredTradeRule[] | null
     {
         return this._giveRules;
     }
 
     /** What the player gets; null when there is no get rule. */
-    public get getRule(): IWiredTradeRule
+    public get getRule(): IWiredTradeRule | null
     {
         return this._getRule;
     }

@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class JoinedQueueMessageParser implements IMessageParser
 {
-    private _gameTypeId:number;
+    private _gameTypeId: number = 0;
 
     public flush(): boolean
     {

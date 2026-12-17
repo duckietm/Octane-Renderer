@@ -2,10 +2,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomPaintParser implements IMessageParser
 {
-    private _floorType: string;
-    private _wallType: string;
-    private _landscapeType: string;
-    private _landscapeAnimation: string;
+    private _floorType: string | null = null;
+    private _wallType: string | null = null;
+    private _landscapeType: string | null = null;
+    private _landscapeAnimation: string | null = null;
 
     public flush(): boolean
     {
@@ -43,22 +43,22 @@ export class RoomPaintParser implements IMessageParser
         return true;
     }
 
-    public get floorType(): string
+    public get floorType(): string | null
     {
         return this._floorType;
     }
 
-    public get wallType(): string
+    public get wallType(): string | null
     {
         return this._wallType;
     }
 
-    public get landscapeType(): string
+    public get landscapeType(): string | null
     {
         return this._landscapeType;
     }
 
-    public get landscapeAnimation(): string
+    public get landscapeAnimation(): string | null
     {
         return this._landscapeAnimation;
     }

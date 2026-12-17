@@ -10,8 +10,8 @@ export interface RewardTrackFurniMatch
 /** RewardTrackFurniSearchResult (10107): the query back, then name, sprite id and floor/wall code of each match. */
 export class RewardTrackFurniSearchResultMessageParser implements IMessageParser
 {
-    private _query: string;
-    private _matches: RewardTrackFurniMatch[];
+    private _query: string = '';
+    private _matches: RewardTrackFurniMatch[] = [];
 
     public flush(): boolean
     {

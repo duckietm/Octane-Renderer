@@ -3,9 +3,9 @@ import { NodeData } from './NodeData';
 
 export class CatalogIndexMessageParser implements IMessageParser
 {
-    private _root: NodeData;
-    private _newAdditionsAvailable: boolean;
-    private _catalogType: string;
+    private _root: NodeData | null = null;
+    private _newAdditionsAvailable: boolean = false;
+    private _catalogType: string = '';
 
     private static requireBytes(wrapper: IMessageDataWrapper, amount: number, field: string): void
     {
@@ -44,7 +44,7 @@ export class CatalogIndexMessageParser implements IMessageParser
         return true;
     }
 
-    public get root(): NodeData
+    public get root(): NodeData | null
     {
         return this._root;
     }

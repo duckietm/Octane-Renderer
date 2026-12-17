@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FigureUpdateParser implements IMessageParser
 {
-    private _figure: string;
-    private _gender: string;
+    private _figure: string = '';
+    private _gender: string = '';
 
     public flush(): boolean
     {

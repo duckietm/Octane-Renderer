@@ -2,17 +2,17 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class OfferRewardDeliveredMessageParser implements IMessageParser
 {
-    private _contentType: string;
-    private _classId: number;
-    private _name: string;
-    private _description: string;
+    private _contentType: string = '';
+    private _classId: number = 0;
+    private _name: string = '';
+    private _description: string = '';
 
     public flush(): boolean
     {
-        this._contentType = null;
+        this._contentType = '';
         this._classId = 0;
-        this._name = null;
-        this._description = null;
+        this._name = '';
+        this._description = '';
 
         return true;
     }

@@ -2,7 +2,7 @@
 
 export class AchievementsScoreParser implements IMessageParser
 {
-    private _score: number;
+    private _score: number = 0;
 
     public flush(): boolean
     {

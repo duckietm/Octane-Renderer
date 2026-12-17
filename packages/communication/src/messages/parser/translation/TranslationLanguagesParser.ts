@@ -8,9 +8,9 @@ export interface ITranslationLanguageData
 
 export class TranslationLanguagesParser implements IMessageParser
 {
-    private _success: boolean;
-    private _errorMessage: string;
-    private _languages: ITranslationLanguageData[];
+    private _success: boolean = false;
+    private _errorMessage: string = '';
+    private _languages: ITranslationLanguageData[] = [];
 
     public flush(): boolean
     {

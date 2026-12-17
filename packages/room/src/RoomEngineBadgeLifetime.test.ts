@@ -1,5 +1,6 @@
 import { IRoomObjectController, RoomObjectCategory } from '@octane/api';
 import { BadgeImageReadyEvent, GetEventDispatcher } from '@octane/events';
+import { Texture } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RoomEngine } from './RoomEngine';
 import { RoomManager } from './RoomManager';
@@ -29,6 +30,8 @@ const fixture = () =>
     const add = (roomId: number) =>
     {
         const room = rooms.getRoomInstance(`${ roomId }`) ?? rooms.createRoomInstance(`${ roomId }`);
+
+        if(!room) throw new Error('the room was not created');
         const object = room.createRoomObject(1, 1, 'badge_furni', RoomObjectCategory.FLOOR) as IRoomObjectController;
 
         object.setLogic(new RoomObjectLogicBase());
@@ -58,7 +61,7 @@ describe('pending room badge image lifetime', () =>
         expect(pending(engine).size).toBe(0);
         expect(readyListeners()).toBe(0);
 
-        GetEventDispatcher().dispatchEvent(new BadgeImageReadyEvent('pending-badge', null));
+        GetEventDispatcher().dispatchEvent(new BadgeImageReadyEvent('pending-badge', Texture.EMPTY));
         expect((engine as any).putBadgeInObjectAssets).not.toHaveBeenCalled();
     });
 
@@ -73,7 +76,7 @@ describe('pending room badge image lifetime', () =>
         expect(pending(engine).get('pending-badge')).toHaveLength(1);
         expect(readyListeners()).toBe(1);
 
-        GetEventDispatcher().dispatchEvent(new BadgeImageReadyEvent('pending-badge', null));
+        GetEventDispatcher().dispatchEvent(new BadgeImageReadyEvent('pending-badge', Texture.EMPTY));
         expect((engine as any).putBadgeInObjectAssets).toHaveBeenCalledExactlyOnceWith(other, 'pending-badge', true);
         expect(readyListeners()).toBe(0);
     });

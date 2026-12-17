@@ -3,9 +3,9 @@ import { FriendParser } from './FriendParser';
 
 export class FriendListFragmentParser implements IMessageParser
 {
-    private _totalFragments: number;
-    private _fragmentNumber: number;
-    private _fragment: FriendParser[];
+    private _totalFragments: number = 0;
+    private _fragmentNumber: number = 0;
+    private _fragment: FriendParser[] = [];
 
     public flush(): boolean
     {

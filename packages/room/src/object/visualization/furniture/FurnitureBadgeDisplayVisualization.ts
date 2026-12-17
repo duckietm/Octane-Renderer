@@ -1,4 +1,4 @@
-import { IGraphicAsset, IRoomObjectSprite, RoomObjectVariable } from '@octane/api';
+import { IGraphicAsset, IRoomGeometry, IRoomObjectSprite, RoomObjectVariable } from '@octane/api';
 import { GetConfiguration } from '@octane/configuration';
 import { GetSessionDataManager } from '@octane/session';
 import { fillUrlTemplate } from '@octane/utils';
@@ -22,7 +22,7 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
 
     // Decoded once per badge for every display: each display used to fetch (and, for a PNG, load
     // twice) the same badge again.
-    private static readonly DECODED_BADGES: Map<string, Promise<DecodedBadgeImage>> = new Map();
+    private static readonly DECODED_BADGES: Map<string, Promise<DecodedBadgeImage | null>> = new Map();
     private static _nextInstance = 0;
 
     private readonly _instance = ++FurnitureBadgeDisplayVisualization._nextInstance;
@@ -31,9 +31,9 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
     private _badgeAssetNameNormalScale = '';
     private _badgeVisibleInState = -1;
     private _ownsBadgeAsset = false;
-    private _badgeCanvas: HTMLCanvasElement = null;
-    private _badgeTexture: Texture = null;
-    private _decoded: DecodedBadgeImage = null;
+    private _badgeCanvas: HTMLCanvasElement | null = null;
+    private _badgeTexture: Texture | null = null;
+    private _decoded: DecodedBadgeImage | null = null;
     private _animationStart = -1;
     private _lastFrameIndex = -1;
     private _request = 0;
@@ -76,12 +76,12 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
         this._lastFrameIndex = -1;
     }
 
-    public getTexture(scale: number, layerId: number, asset: IGraphicAsset): Texture
+    public getTexture(scale: number, layerId: number, asset: IGraphicAsset | null): Texture | null
     {
         return super.getTexture(scale, layerId, asset);
     }
 
-    public update(geometry: any, time: number, update: boolean, skipUpdate: boolean): void
+    public update(geometry: IRoomGeometry, time: number, update: boolean, skipUpdate: boolean): void
     {
         super.update(geometry, time, update, skipUpdate);
 
@@ -122,18 +122,21 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
 
     private drawFrame(frame: HTMLCanvasElement): void
     {
-        const ctx = this._badgeCanvas?.getContext('2d');
+        const canvas = this._badgeCanvas;
+        const ctx = canvas?.getContext('2d');
 
-        if(!ctx || !frame) return;
+        if(!canvas || !ctx || !frame) return;
 
-        ctx.clearRect(0, 0, this._badgeCanvas.width, this._badgeCanvas.height);
-        ctx.drawImage(frame, 0, 0, this._badgeCanvas.width, this._badgeCanvas.height);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
         this._badgeTexture?.source.update();
     }
 
     protected updateModel(scale: number): boolean
     {
         let needsUpdate = super.updateModel(scale);
+
+        if(!this.object) return needsUpdate;
 
         const badgeStatus = this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_BADGE_IMAGE_STATUS);
         const badgeId = this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_BADGE_ASSET_NAME);
@@ -180,7 +183,7 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
             return super.getSpriteAssetName(scale, layerId);
         }
 
-        if((this._badgeVisibleInState !== -1) && (this.object.getState(0) !== this._badgeVisibleInState))
+        if((this._badgeVisibleInState !== -1) && (this.object?.getState(0) !== this._badgeVisibleInState))
         {
             return super.getSpriteAssetName(scale, layerId);
         }
@@ -265,9 +268,9 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
      * views and made displays of the same badge flicker. Null when the image has no CPU-readable
      * resource (a GPU-rendered group badge).
      */
-    private static copyToCanvas(tex: Texture): HTMLCanvasElement
+    private static copyToCanvas(tex: Texture): HTMLCanvasElement | null
     {
-        const source = tex.source as any;
+        const source = tex.source;
         const resource = source?.resource;
         const readable = (resource instanceof HTMLCanvasElement)
             || (resource instanceof HTMLImageElement)
@@ -331,23 +334,25 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
     }
 
     /** The decoded badge image, fetched and decoded once for every display of that badge. */
-    public static decodeBadge(badgeId: string): Promise<DecodedBadgeImage>
+    public static decodeBadge(badgeId: string): Promise<DecodedBadgeImage | null>
     {
         const cache = FurnitureBadgeDisplayVisualization.DECODED_BADGES;
         let decoded = cache.get(badgeId);
 
         if(decoded === undefined)
         {
-            decoded = FurnitureBadgeDisplayVisualization.fetchAndDecode(badgeId).catch((): DecodedBadgeImage => null);
+            decoded = FurnitureBadgeDisplayVisualization.fetchAndDecode(badgeId).catch((): DecodedBadgeImage | null => null);
             cache.set(badgeId, decoded);
 
-            if(cache.size > FurnitureBadgeDisplayVisualization.MAX_DECODED_BADGES) cache.delete(cache.keys().next().value);
+            const oldest = cache.keys().next().value;
+
+            if((cache.size > FurnitureBadgeDisplayVisualization.MAX_DECODED_BADGES) && (oldest !== undefined)) cache.delete(oldest);
         }
 
         return decoded;
     }
 
-    private static async fetchAndDecode(badgeId: string): Promise<DecodedBadgeImage>
+    private static async fetchAndDecode(badgeId: string): Promise<DecodedBadgeImage | null>
     {
         const badgeUrl = fillUrlTemplate(GetConfiguration().getValue<string>('badge.asset.url', ''), '%badgename%', badgeId);
         const response = await fetch(badgeUrl);
@@ -374,7 +379,7 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
         }
     }
 
-    private static decodeGif(bytes: ArrayBuffer): DecodedBadgeImage
+    private static decodeGif(bytes: ArrayBuffer): DecodedBadgeImage | null
     {
         const gif = parseGIF(bytes);
         const frames = decompressFrames(gif, true);
@@ -391,6 +396,9 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
         const patchCtx = patch.getContext('2d');
         const decoded: DecodedBadgeImage = { frames: [], delays: [] };
 
+        // Thrown, not returned: the caller then reads the bytes as a still image, as it does for anything not a GIF.
+        if(!accCtx || !patchCtx) throw new Error('FurnitureBadgeDisplayVisualization: no 2d canvas');
+
         for(let i = 0; i < frames.length; i++)
         {
             const frame = frames[i];
@@ -405,7 +413,11 @@ export class FurnitureBadgeDisplayVisualization extends FurnitureAnimatedVisuali
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
-            canvas.getContext('2d').drawImage(accumulator, 0, 0);
+            const frameCtx = canvas.getContext('2d');
+
+            if(!frameCtx) throw new Error('FurnitureBadgeDisplayVisualization: no 2d canvas');
+
+            frameCtx.drawImage(accumulator, 0, 0);
 
             decoded.frames.push(canvas);
             // GIF delays are in hundredths of a second.

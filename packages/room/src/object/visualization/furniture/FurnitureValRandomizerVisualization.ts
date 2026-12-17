@@ -68,7 +68,9 @@ export class FurnitureValRandomizerVisualization extends FurnitureAnimatedVisual
     {
         if(this.getLastFramePlayed(11))
         {
-            if(this._stateQueue.length) super.setAnimation(this._stateQueue.shift());
+            const next = this._stateQueue.shift();
+
+            if(next !== undefined) super.setAnimation(next);
         }
 
         return super.updateAnimation(scale);

@@ -3,9 +3,9 @@ import { CfhSanctionTypeData } from './CfhSanctionTypeData';
 
 export class CfhSanctionMessageParser implements IMessageParser
 {
-    private _issueId: number;
-    private _accountId: number;
-    private _sanctionType: CfhSanctionTypeData;
+    private _issueId: number = -1;
+    private _accountId: number = 1;
+    private _sanctionType: CfhSanctionTypeData | null = null;
 
     public flush(): boolean
     {
@@ -37,7 +37,7 @@ export class CfhSanctionMessageParser implements IMessageParser
         return this._accountId;
     }
 
-    public get sanctionType(): CfhSanctionTypeData
+    public get sanctionType(): CfhSanctionTypeData | null
     {
         return this._sanctionType;
     }

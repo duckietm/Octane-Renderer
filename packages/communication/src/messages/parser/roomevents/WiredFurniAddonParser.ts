@@ -3,7 +3,7 @@ import { WiredAddonDefinition } from './WiredAddonDefinition';
 
 export class WiredFurniAddonParser implements IMessageParser
 {
-    private _definition: WiredAddonDefinition;
+    private _definition: WiredAddonDefinition | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class WiredFurniAddonParser implements IMessageParser
         return true;
     }
 
-    public get definition(): WiredAddonDefinition
+    public get definition(): WiredAddonDefinition | null
     {
         return this._definition;
     }

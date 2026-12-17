@@ -46,12 +46,13 @@ export class TileObjectMap implements ITileObjectMap
 
     public dispose(): void
     {
-        this._tileObjectMap = null;
+        this._tileObjectMap.clear();
         this._width = 0;
         this._height = 0;
     }
 
-    public getObjectIntTile(x: number, y: number): IRoomObject
+    // Undefined for an empty tile of the map, null off the map.
+    public getObjectIntTile(x: number, y: number): IRoomObject | null | undefined
     {
         if((((x >= 0) && (x < this._width)) && (y >= 0)) && (y < this._height))
         {

@@ -7,12 +7,12 @@ export class RoomCamera
 
     private _targetId: number = -1;
     private _targetCategory: number = -2;
-    private _targetLoc: IVector3D = null;
+    private _targetLoc: IVector3D | null = null;
     private _moveDistance: number = 0;
     private _previousMoveSpeed: number = 0;
     private _maintainPreviousMoveSpeed: boolean = false;
-    private _currentLoc: IVector3D = null;
-    private _targetObjectLoc: IVector3D;
+    private _currentLoc: IVector3D | null = null;
+    private _targetObjectLoc: IVector3D = new Vector3d();
     private _limitedLocX: boolean = false;
     private _limitedLocY: boolean = false;
     private _centeredLocX: boolean = false;
@@ -24,15 +24,10 @@ export class RoomCamera
     private _roomHt: number = 0;
     private _geometryUpdateId: number = -1;
     private _scaleChanged: boolean = false;
-    private _followDuration: number;
+    private _followDuration: number = 0;
     private _moveSpeed: number = RoomCamera.DEFAULT_MOVE_SPEED;
 
-    constructor()
-    {
-        this._targetObjectLoc = new Vector3d();
-    }
-
-    public get location(): IVector3D
+    public get location(): IVector3D | null
     {
         return this._currentLoc;
     }
@@ -182,7 +177,6 @@ export class RoomCamera
 
     public set target(location: IVector3D)
     {
-        let difference: IVector3D;
         if(this._targetLoc == null)
         {
             this._targetLoc = new Vector3d();
@@ -190,8 +184,8 @@ export class RoomCamera
         if((((!(this._targetLoc.x === location.x)) || (!(this._targetLoc.y === location.y))) || (!(this._targetLoc.z === location.z))))
         {
             this._targetLoc.assign(location);
-            difference = Vector3d.dif(this._targetLoc, this._currentLoc);
-            this._moveDistance = difference.length;
+            const difference = Vector3d.dif(this._targetLoc, this._currentLoc);
+            this._moveDistance = difference ? difference.length : 0;
             this._maintainPreviousMoveSpeed = true;
         }
     }
@@ -223,28 +217,29 @@ export class RoomCamera
 
     public update(time: number, speed: number): void
     {
-        let difference: IVector3D;
         let speedFactor: number;
         let minSpeed: number;
         let maxSpeed: number;
         let moveSpeed: number;
-        if((((this._followDuration > 0) && (!(this._targetLoc == null))) && (!(this._currentLoc == null))))
+        const targetLoc = this._targetLoc;
+        const currentLoc = this._currentLoc;
+        if(((this._followDuration > 0) && targetLoc && currentLoc))
         {
             if(this._scaleChanged)
             {
                 this._scaleChanged = false;
-                this._currentLoc = this._targetLoc;
+                this._currentLoc = targetLoc;
                 this._targetLoc = null;
                 return;
             }
-            difference = Vector3d.dif(this._targetLoc, this._currentLoc);
+            const difference = new Vector3d((targetLoc.x - currentLoc.x), (targetLoc.y - currentLoc.y), (targetLoc.z - currentLoc.z));
             if(difference.length > this._moveDistance)
             {
                 this._moveDistance = difference.length;
             }
             if(difference.length <= speed)
             {
-                this._currentLoc = this._targetLoc;
+                this._currentLoc = targetLoc;
                 this._targetLoc = null;
                 this._previousMoveSpeed = 0;
             }
@@ -272,7 +267,7 @@ export class RoomCamera
                 this._previousMoveSpeed = moveSpeed;
                 difference.divide(difference.length);
                 difference.multiply(moveSpeed);
-                this._currentLoc = Vector3d.sum(this._currentLoc, difference);
+                this._currentLoc = Vector3d.sum(currentLoc, difference);
             }
         }
     }

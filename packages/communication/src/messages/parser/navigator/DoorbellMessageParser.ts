@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class DoorbellMessageParser implements IMessageParser
 {
-    private _userName: string;
+    private _userName: string = '';
 
     public flush(): boolean
     {
-        this._userName = null;
+        this._userName = '';
 
         return true;
     }

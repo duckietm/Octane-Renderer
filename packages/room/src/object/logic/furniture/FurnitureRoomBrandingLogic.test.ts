@@ -1,9 +1,18 @@
 import { RoomObjectVariable } from '@octane/api';
 import { describe, expect, it, vi } from 'vitest';
-import { ObjectAdUpdateMessage } from '../../../messages';
+import { ObjectAdUpdateMessage, RoomObjectUpdateMessage } from '../../../messages';
 import { FurnitureRoomBrandingLogic } from './FurnitureRoomBrandingLogic';
 
 const downloads = new Map<string, { resolve: (ok: boolean) => void; reject: (error: Error) => void }>();
+
+const download = (url: string) =>
+{
+    const pending = downloads.get(url);
+
+    if(!pending) throw new Error(`${ url } was not downloaded`);
+
+    return pending;
+};
 
 vi.mock('@octane/assets', () => ({
     GetAssetManager: () => ({
@@ -28,7 +37,10 @@ const brandingWithModel = () =>
             setValue: (key: string, value: unknown) => values.set(key, value)
         }
     };
-    vi.spyOn(logic, 'processUpdateMessage').mockImplementation((message: ObjectAdUpdateMessage) => seen.push(message.type));
+    vi.spyOn(logic, 'processUpdateMessage').mockImplementation((message: RoomObjectUpdateMessage) =>
+    {
+        seen.push((message as ObjectAdUpdateMessage).type);
+    });
 
     const show = (url: string) =>
     {
@@ -49,10 +61,10 @@ describe('FurnitureRoomBrandingLogic downloads', () =>
         const first = show('https://cdn.example/a.png');
         const second = show('https://cdn.example/b.png');
 
-        downloads.get('https://cdn.example/b.png').resolve(true);
+        download('https://cdn.example/b.png').resolve(true);
         await second;
         // The old address failing late used to mark the new, loaded image as failed.
-        downloads.get('https://cdn.example/a.png').reject(new Error('timeout'));
+        download('https://cdn.example/a.png').reject(new Error('timeout'));
         await first;
 
         expect(seen).toEqual([ ObjectAdUpdateMessage.IMAGE_LOADED ]);
@@ -63,7 +75,7 @@ describe('FurnitureRoomBrandingLogic downloads', () =>
         const { show, seen } = brandingWithModel();
         const only = show('https://cdn.example/c.png');
 
-        downloads.get('https://cdn.example/c.png').reject(new Error('404'));
+        download('https://cdn.example/c.png').reject(new Error('404'));
         await only;
 
         expect(seen).toEqual([ ObjectAdUpdateMessage.IMAGE_LOADING_FAILED ]);

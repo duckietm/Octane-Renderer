@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class PetStatusUpdateParser implements IMessageParser
 {
-    private _roomIndex: number;
-    private _petId: number;
-    private _canBreed: boolean;
-    private _canHarvest: boolean;
-    private _canRevive: boolean;
-    private _hasBreedingPermission: boolean;
+    private _roomIndex: number = -1;
+    private _petId: number = -1;
+    private _canBreed: boolean = false;
+    private _canHarvest: boolean = false;
+    private _canRevive: boolean = false;
+    private _hasBreedingPermission: boolean = false;
 
     public flush(): boolean
     {

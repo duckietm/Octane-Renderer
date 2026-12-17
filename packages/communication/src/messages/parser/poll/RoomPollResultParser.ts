@@ -2,14 +2,14 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomPollResultParser implements IMessageParser
 {
-    private _question: string;
-    private _choices: string[];
-    private _SafeStr_7651: any[];
-    private _SafeStr_7654: number;
+    private _question: string = '';
+    private _choices: string[] = [];
+    private _SafeStr_7651: any[] = [];
+    private _SafeStr_7654: number = -1;
 
     flush(): boolean
     {
-        this._question = null;
+        this._question = '';
         this._choices = [];
         this._SafeStr_7651 = [];
         this._SafeStr_7654 = -1;

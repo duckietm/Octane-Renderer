@@ -13,7 +13,7 @@ export interface IPrefixData
 
 export class UserPrefixesParser implements IMessageParser
 {
-    private _prefixes: IPrefixData[];
+    private _prefixes: IPrefixData[] = [];
 
     public flush(): boolean
     {

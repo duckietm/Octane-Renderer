@@ -39,7 +39,7 @@ export function getFloorHeight(matricies: number[][]): number
     return tileHeight;
 }
 
-export function findEntranceTile(matricies: number[][]): Point
+export function findEntranceTile(matricies: number[][]): Point | null
 {
     if(!matricies) return null;
 

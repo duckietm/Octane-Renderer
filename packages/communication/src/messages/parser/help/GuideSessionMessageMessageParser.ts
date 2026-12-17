@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GuideSessionMessageMessageParser implements IMessageParser
 {
-    private _chatMessage: string;
-    private _senderId: number;
+    private _chatMessage: string = '';
+    private _senderId: number = 0;
 
     public flush(): boolean
     {
-        this._chatMessage = null;
+        this._chatMessage = '';
         this._senderId = 0;
 
         return true;

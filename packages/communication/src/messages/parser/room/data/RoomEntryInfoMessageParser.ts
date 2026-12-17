@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomEntryInfoMessageParser implements IMessageParser
 {
-    private _roomId: number;
-    private _isOwner: boolean;
+    private _roomId: number = 0;
+    private _isOwner: boolean = false;
 
     public flush(): boolean
     {

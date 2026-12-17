@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ApproveNameResultParser implements IMessageParser
 {
-    private _result: number;
-    private _validationInfo: string;
+    private _result: number = -1;
+    private _validationInfo: string = '';
 
     public flush(): boolean
     {

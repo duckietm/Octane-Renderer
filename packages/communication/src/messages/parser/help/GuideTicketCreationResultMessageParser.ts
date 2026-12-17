@@ -7,7 +7,7 @@ export class GuideTicketCreationResultMessageParser implements IMessageParser
     public static readonly CREATION_RESULT_NO_CHATLOG_FOUND: number = 2;
     public static readonly CREATION_RESULT_BULLY_ALREADY_REPORTED: number = 3;
 
-    private _result: number;
+    private _result: number = 0;
 
     public flush(): boolean
     {

@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ModeratorActionResultMessageParser implements IMessageParser
 {
-    private _userId: number;
-    private _success: boolean;
+    private _userId: number = -1;
+    private _success: boolean = false;
 
     public flush(): boolean
     {

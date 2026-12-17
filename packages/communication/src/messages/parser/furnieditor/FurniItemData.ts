@@ -2,20 +2,20 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class FurniItemData
 {
-    public id: number;
-    public spriteId: number;
-    public itemName: string;
-    public publicName: string;
-    public type: string;
-    public width: number;
-    public length: number;
-    public stackHeight: number;
-    public allowStack: boolean;
-    public allowWalk: boolean;
-    public allowSit: boolean;
-    public allowLay: boolean;
-    public interactionType: string;
-    public interactionModesCount: number;
+    public id: number | null = null;
+    public spriteId: number | null = null;
+    public itemName: string | null = null;
+    public publicName: string | null = null;
+    public type: string | null = null;
+    public width: number | null = null;
+    public length: number | null = null;
+    public stackHeight: number | null = null;
+    public allowStack: boolean | null = null;
+    public allowWalk: boolean | null = null;
+    public allowSit: boolean | null = null;
+    public allowLay: boolean | null = null;
+    public interactionType: string | null = null;
+    public interactionModesCount: number | null = null;
 
     public parse(wrapper: IMessageDataWrapper): void
     {

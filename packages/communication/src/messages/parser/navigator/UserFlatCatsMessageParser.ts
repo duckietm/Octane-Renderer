@@ -3,7 +3,7 @@ import { NavigatorCategoryDataParser } from './NavigatorCategoryDataParser';
 
 export class UserFlatCatsMessageParser implements IMessageParser
 {
-    private _categories: NavigatorCategoryDataParser[];
+    private _categories: NavigatorCategoryDataParser[] = [];
 
     public flush(): boolean
     {

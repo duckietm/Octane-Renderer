@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CanCreateRoomEventParser implements IMessageParser
 {
-    private _canCreate: boolean;
-    private _errorCode: number;
+    private _canCreate: boolean = false;
+    private _errorCode: number = 0;
 
     public flush(): boolean
     {

@@ -13,7 +13,7 @@ export class FloatingIdleZAddition implements IAvatarAddition
     private static STATE_FRAME_A: number = 1;
     private static STATE_FRAME_B: number = 2;
 
-    private _asset: Texture = null;
+    private _asset: Texture | null = null;
     private _startTime: number = GetTickerTime();
     private _offsetY: number = 0;
     private _scale: number = 0;
@@ -21,7 +21,7 @@ export class FloatingIdleZAddition implements IAvatarAddition
 
     constructor(
         private _id: number,
-        private _visualization: AvatarVisualization)
+        private _visualization: AvatarVisualization | null)
     {}
 
     public dispose(): void
@@ -34,12 +34,12 @@ export class FloatingIdleZAddition implements IAvatarAddition
     {
         let side = 'left';
 
-        if((this._visualization.angle === 135) || (this._visualization.angle === 180) || (this._visualization.angle === 225) || (this._visualization.angle === 270)) side = 'right';
+        if((this._visualization?.angle === 135) || (this._visualization?.angle === 180) || (this._visualization?.angle === 225) || (this._visualization?.angle === 270)) side = 'right';
 
         return ('avatar_addition_user_idle_' + side + '_' + state + ((this._scale < 48) ? '_small' : ''));
     }
 
-    public update(sprite: IRoomObjectSprite, scale: number): void
+    public update(sprite: IRoomObjectSprite | null, scale: number): void
     {
         if(!sprite) return;
 
@@ -51,7 +51,7 @@ export class FloatingIdleZAddition implements IAvatarAddition
 
         if(scale < 48)
         {
-            if((this._visualization.angle === 135) || (this._visualization.angle === 180) || (this._visualization.angle === 225) || (this._visualization.angle === 270))
+            if((this._visualization?.angle === 135) || (this._visualization?.angle === 180) || (this._visualization?.angle === 225) || (this._visualization?.angle === 270))
             {
                 offsetX = 10;
             }
@@ -66,7 +66,7 @@ export class FloatingIdleZAddition implements IAvatarAddition
         }
         else
         {
-            if((this._visualization.angle === 135) || (this._visualization.angle === 180) || (this._visualization.angle === 225) || (this._visualization.angle === 270))
+            if((this._visualization?.angle === 135) || (this._visualization?.angle === 180) || (this._visualization?.angle === 225) || (this._visualization?.angle === 270))
             {
                 offsetX = 22;
             }
@@ -78,12 +78,12 @@ export class FloatingIdleZAddition implements IAvatarAddition
             this._offsetY = -70;
         }
 
-        if(this._visualization.posture === AvatarAction.POSTURE_SIT)
+        if(this._visualization?.posture === AvatarAction.POSTURE_SIT)
         {
             this._offsetY += (additionScale / 2);
         }
 
-        else if(this._visualization.posture === AvatarAction.POSTURE_LAY)
+        else if(this._visualization?.posture === AvatarAction.POSTURE_LAY)
         {
             this._offsetY += (additionScale - (0.3 * additionScale));
         }
@@ -98,7 +98,7 @@ export class FloatingIdleZAddition implements IAvatarAddition
         }
     }
 
-    public animate(sprite: IRoomObjectSprite): boolean
+    public animate(sprite: IRoomObjectSprite | null): boolean
     {
         if(!sprite) return false;
 

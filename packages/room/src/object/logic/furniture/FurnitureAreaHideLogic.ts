@@ -20,7 +20,7 @@ export class FurnitureAreaHideLogic extends FurnitureMultiStateLogic
 
         if(message instanceof ObjectDataUpdateMessage)
         {
-            message.data.writeRoomObjectModel(this.object.model);
+            if(message.data) message.data.writeRoomObjectModel(this.object.model);
 
             if(this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) === 1)
             {
@@ -67,7 +67,7 @@ export class FurnitureAreaHideLogic extends FurnitureMultiStateLogic
     {
         if(!event || !geometry || !this.object) return;
 
-        let objectEvent: RoomObjectEvent = null;
+        let objectEvent: RoomObjectEvent | null = null;
 
         switch(event.type)
         {

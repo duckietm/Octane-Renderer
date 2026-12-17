@@ -3,14 +3,14 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** Official `class_3710`: progress of the hunt after a find. */
 export class TreasureHuntUpdateMessageParser implements IMessageParser
 {
-    private _huntId: string;
-    private _stepsCompleted: number;
-    private _totalSteps: number;
-    private _isCompleted: boolean;
+    private _huntId: string = '';
+    private _stepsCompleted: number = 0;
+    private _totalSteps: number = 0;
+    private _isCompleted: boolean = false;
 
     public flush(): boolean
     {
-        this._huntId = null;
+        this._huntId = '';
         this._stepsCompleted = 0;
         this._totalSteps = 0;
         this._isCompleted = false;

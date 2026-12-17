@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class MessageErrorParser implements IMessageParser
 {
-    private _clientMessageId: number;
-    private _errorCode: number;
+    private _clientMessageId: number = 0;
+    private _errorCode: number = 0;
 
     public flush(): boolean
     {

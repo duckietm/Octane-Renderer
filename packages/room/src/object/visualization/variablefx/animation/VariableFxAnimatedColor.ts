@@ -75,10 +75,10 @@ export class VariableFxAnimatedColor
 /** What an animated paint colour is resolved from each tick. */
 export interface IVariableFxPaintColorSource
 {
-    color: string;
-    extra: Record<string, string>;
+    color: string | null;
+    extra: Record<string, string> | null;
     progress: number;
-    statusExtra: Record<string, string>;
+    statusExtra: Record<string, string> | null;
 }
 
 /**
@@ -89,7 +89,7 @@ export interface IVariableFxPaintColorSource
 export class VariableFxAnimatedPaintColor
 {
     private _color: VariableFxAnimatedColor;
-    private _band: number = null;
+    private _band: number | null = null;
     private _targetRgb: number = -1;
     private _bandDirection: number = 0;
 
@@ -154,7 +154,7 @@ export class VariableFxAnimatedPaintColor
         return this.fadeTo(((rgb === null) ? resolved.rgb : (rgb >>> 0)), next, now);
     }
 
-    private fadeTo(rgb: number, band: number, now: number): boolean
+    private fadeTo(rgb: number, band: number | null, now: number): boolean
     {
         const color = (rgb & 0xFFFFFF);
 

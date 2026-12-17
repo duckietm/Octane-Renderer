@@ -7,25 +7,25 @@ export class FurnitureListItemParser implements IFurnitureItemData
     private static WALL_ITEM: string = 'I';
     private static FLOOR_ITEM: string = 'S';
 
-    private _rentable: boolean;
-    private _itemId: number;
-    private _furniType: string;
-    private _ref: number;
-    private _spriteId: number;
-    private _category: number;
-    private _stuffData: IObjectData;
-    private _isGroupable: boolean;
-    private _isRecyclable: boolean;
-    private _tradable: boolean;
-    private _sellable: boolean;
-    private _secondsToExpiration: number;
-    private _extra: number;
-    private _flatId: number;
-    private _isWallItem: boolean;
-    private _hasRentPeriodStarted: boolean;
-    private _expirationTimeStamp: number;
-    private _slotId: string;
-    private _songId: number;
+    private _rentable: boolean = false;
+    private _itemId: number = 0;
+    private _furniType: string = '';
+    private _ref: number = 0;
+    private _spriteId: number = 0;
+    private _category: number = 0;
+    private _stuffData: IObjectData | null = null;
+    private _isGroupable: boolean = false;
+    private _isRecyclable: boolean = false;
+    private _tradable: boolean = false;
+    private _sellable: boolean = false;
+    private _secondsToExpiration: number = 0;
+    private _extra: number = 0;
+    private _flatId: number = 0;
+    private _isWallItem: boolean = false;
+    private _hasRentPeriodStarted: boolean = false;
+    private _expirationTimeStamp: number = 0;
+    private _slotId: string = '';
+    private _songId: number = -1;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -39,7 +39,7 @@ export class FurnitureListItemParser implements IFurnitureItemData
     {
         this._rentable = false;
         this._itemId = 0;
-        this._furniType = null;
+        this._furniType = '';
         this._ref = 0;
         this._spriteId = 0;
         this._category = 0;
@@ -125,7 +125,7 @@ export class FurnitureListItemParser implements IFurnitureItemData
         return this._category;
     }
 
-    public get stuffData(): IObjectData
+    public get stuffData(): IObjectData | null
     {
         return this._stuffData;
     }

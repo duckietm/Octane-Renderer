@@ -4,18 +4,11 @@ import { FurnitureDynamicThumbnailVisualization } from './FurnitureDynamicThumbn
 
 export class FurnitureExternalImageVisualization extends FurnitureDynamicThumbnailVisualization
 {
-    private _url: string;
+    private _url: string | null = null;
 
-    constructor()
+    protected generateTransformedThumbnail(texture: Texture, asset: IGraphicAsset): Texture | null
     {
-        super();
-
-        this._url = null;
-    }
-
-    protected generateTransformedThumbnail(texture: Texture, asset: IGraphicAsset): Texture
-    {
-        let outlineTexture: RenderTexture = null;
+        let outlineTexture: RenderTexture | null = null;
 
         if(this._hasOutline)
         {
@@ -56,7 +49,7 @@ export class FurnitureExternalImageVisualization extends FurnitureDynamicThumbna
         return renderTexture;
     }
 
-    protected getThumbnailURL(): string
+    protected getThumbnailURL(): string | null
     {
         if(!this.object) return null;
 
@@ -67,7 +60,7 @@ export class FurnitureExternalImageVisualization extends FurnitureDynamicThumbna
         if(!jsonString || jsonString === '') return null;
 
         // A broken item must not take the room visualization down with it.
-        let json: { w?: string } = null;
+        let json: { w?: string } | null = null;
 
         try
         {

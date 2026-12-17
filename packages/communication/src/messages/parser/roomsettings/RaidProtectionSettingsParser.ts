@@ -4,16 +4,16 @@ import { RaidProtectionSettingsSnapshot } from './RaidProtectionSettingsSnapshot
 /** AIR package_230/class_3943 (3877): RaidProtectionSettingsSnapshot.readFromMessage. */
 export class RaidProtectionSettingsParser implements IMessageParser
 {
-    private _roomId: number;
-    private _enabled: boolean;
-    private _sensitivity: number;
-    private _actionType: number;
-    private _banDurationSeconds: number;
-    private _guardEnabled: boolean;
-    private _guardDurationSeconds: number;
-    private _guardSensitivity: number;
-    private _incidentActive: boolean;
-    private _lastRaidAtEpochSeconds: number;
+    private _roomId: number = 0;
+    private _enabled: boolean = false;
+    private _sensitivity: number = 0;
+    private _actionType: number = 0;
+    private _banDurationSeconds: number = 0;
+    private _guardEnabled: boolean = false;
+    private _guardDurationSeconds: number = 0;
+    private _guardSensitivity: number = 0;
+    private _incidentActive: boolean = false;
+    private _lastRaidAtEpochSeconds: number = 0;
 
     public flush(): boolean
     {

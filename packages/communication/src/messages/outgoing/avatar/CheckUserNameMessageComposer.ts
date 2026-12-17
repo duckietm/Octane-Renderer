@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class CheckUserNameMessageComposer implements IMessageComposer<ConstructorParameters<typeof CheckUserNameMessageComposer>>
 {
-    private _data: ConstructorParameters<typeof CheckUserNameMessageComposer>;
+    private _data: ConstructorParameters<typeof CheckUserNameMessageComposer> | null;
 
     constructor(name: string)
     {
@@ -16,6 +16,8 @@ export class CheckUserNameMessageComposer implements IMessageComposer<Constructo
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('CheckUserNameMessageComposer is disposed');
+
         return this._data;
     }
 }

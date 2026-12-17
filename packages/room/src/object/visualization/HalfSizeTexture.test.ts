@@ -92,7 +92,7 @@ describe('HalfSizeTextureCache', () =>
         const half = cache.getTexture('h_fx_1', texture);
 
         expect(half).not.toBeNull();
-        expect([ half.width, half.height ]).toEqual([ 4, 3 ]);
+        expect([ half?.width, half?.height ]).toEqual([ 4, 3 ]);
         expect(cache.getTexture('h_fx_1', texture)).toBe(half);
     });
 
@@ -107,7 +107,7 @@ describe('HalfSizeTextureCache', () =>
         const oldHalf = cache.getTexture('h_fx_1', first);
 
         expect(cache.getTexture('h_fx_1', createTexture(4, 4))).toBeNull();
-        expect(oldHalf.destroyed).toBe(false);
+        expect(oldHalf?.destroyed).toBe(false);
     });
 
     it('drops the least recently used texture beyond its size without destroying it', () =>
@@ -127,7 +127,7 @@ describe('HalfSizeTextureCache', () =>
         vi.runAllTimers();
 
         // An avatar that is not redrawn still shows an evicted texture: it stays usable.
-        expect(evicted.destroyed).toBe(false);
+        expect(evicted?.destroyed).toBe(false);
         expect(cache.getTexture('fx_0', textures[0])).toBeNull();
     });
 

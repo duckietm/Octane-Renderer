@@ -12,16 +12,16 @@ export class FurnitureVisualizationData implements IObjectVisualizationData
     private _sizeDatas: Map<number, SizeData> = new Map();
     private _lastSize: number = -1;
     private _lastSizeScale: number = -1;
-    private _lastSizeData: SizeData = null;
+    private _lastSizeData: SizeData | null = null;
     private _lastSizeDataScale: number = -1;
 
-    public initialize(asset: IAssetData): boolean
+    public initialize(asset: IAssetData | null): boolean
     {
         this.reset();
 
         if(!asset) return false;
 
-        this._type = asset.name;
+        this._type = (asset.name ?? '');
 
         if(!this.defineVisualizations(asset.visualizations))
         {
@@ -35,25 +35,19 @@ export class FurnitureVisualizationData implements IObjectVisualizationData
 
     public dispose(): void
     {
-        if(this._sizeDatas && this._sizeDatas.size)
-        {
-            for(const size of this._sizeDatas.values()) size && size.dispose();
+        for(const size of this._sizeDatas.values()) size && size.dispose();
 
-            this._sizeDatas = null;
-        }
+        this._sizeDatas.clear();
 
         this._lastSizeData = null;
-        this._sizes = null;
+        this._sizes = [];
     }
 
     private reset(): void
     {
         this._type = '';
 
-        if(this._sizeDatas && this._sizeDatas.size)
-        {
-            for(const size of this._sizeDatas.values()) size && size.dispose();
-        }
+        for(const size of this._sizeDatas.values()) size && size.dispose();
 
         this._sizeDatas.clear();
 
@@ -67,18 +61,17 @@ export class FurnitureVisualizationData implements IObjectVisualizationData
         return new SizeData(layerCount, angle);
     }
 
-    protected defineVisualizations(visualizations: IAssetVisualizationData[]): boolean
+    protected defineVisualizations(visualizations: IAssetVisualizationData[] | undefined): boolean
     {
         if(!visualizations) return false;
 
-        for(const visualizationId of Object.keys(visualizations))
+        for(const visualization of Object.values(visualizations))
         {
-            const visualization = visualizations[visualizationId];
+            // A missing number reads as 0, as AIR's int() of a missing attribute.
+            const layerCount = (visualization.layerCount ?? 0);
+            const angle = (visualization.angle ?? 0);
 
-            const layerCount = visualization.layerCount;
-            const angle = visualization.angle;
-
-            let size = visualization.size;
+            let size = (visualization.size ?? 0);
 
             if(size < 1) size = 1;
 
@@ -126,23 +119,18 @@ export class FurnitureVisualizationData implements IObjectVisualizationData
         }
     }
 
-    protected getSizeDataAt(size: number): SizeData
+    protected getSizeDataAt(size: number): SizeData | null
     {
-        if(!this._sizeDatas) return null;
-
         return (this._sizeDatas.get(size) || null);
     }
 
     protected removeSize(size: number): void
     {
-        if(this._sizeDatas) this._sizeDatas.delete(size);
+        this._sizeDatas.delete(size);
 
-        if(this._sizes)
-        {
-            const index = this._sizes.indexOf(size);
+        const index = this._sizes.indexOf(size);
 
-            if(index >= 0) this._sizes.splice(index, 1);
-        }
+        if(index >= 0) this._sizes.splice(index, 1);
     }
 
     protected processVisualElement(sizeData: SizeData, key: string, data: any): boolean
@@ -205,13 +193,13 @@ export class FurnitureVisualizationData implements IObjectVisualizationData
         return index;
     }
 
-    protected getSizeData(size: number): SizeData
+    protected getSizeData(size: number): SizeData | null
     {
         if(size === this._lastSizeDataScale) return this._lastSizeData;
 
         const sizeIndex = this.getSizeIndex(size);
 
-        if(sizeIndex < this._sizes.length) this._lastSizeData = this._sizeDatas.get(this._sizes[sizeIndex]);
+        if(sizeIndex < this._sizes.length) this._lastSizeData = (this._sizeDatas.get(this._sizes[sizeIndex]) ?? null);
         else this._lastSizeData = null;
 
         this._lastSizeDataScale = size;

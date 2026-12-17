@@ -19,7 +19,7 @@ export class FurnitureRentableSpaceLogic extends FurnitureLogic
 
         if(this.object && this.object.model)
         {
-            if(!this.object.model.getValue<number>(RoomObjectVariable.SESSION_CURRENT_USER_ID))
+            if(this.eventDispatcher && !this.object.model.getValue<number>(RoomObjectVariable.SESSION_CURRENT_USER_ID))
             {
                 this.eventDispatcher.dispatchEvent(new RoomObjectDataRequestEvent(RoomObjectDataRequestEvent.RODRE_CURRENT_USER_ID, this.object));
             }

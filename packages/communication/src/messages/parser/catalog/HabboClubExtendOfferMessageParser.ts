@@ -3,7 +3,7 @@ import { ClubOfferExtendData } from './ClubOfferExtendData';
 
 export class HabboClubExtendOfferMessageParser implements IMessageParser
 {
-    private _offer: ClubOfferExtendData;
+    private _offer: ClubOfferExtendData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class HabboClubExtendOfferMessageParser implements IMessageParser
         return true;
     }
 
-    public get offer(): ClubOfferExtendData
+    public get offer(): ClubOfferExtendData | null
     {
         return this._offer;
     }

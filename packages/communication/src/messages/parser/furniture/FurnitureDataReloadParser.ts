@@ -13,8 +13,8 @@ export class FurnitureDataReloadParser implements IMessageParser
 {
     private static readonly MAX_ENTRIES = 100000;
 
-    private _mode: number;
-    private _entries: FurnidataDeltaEntry[];
+    private _mode: number = 0;
+    private _entries: FurnidataDeltaEntry[] = [];
 
     public flush(): boolean
     {

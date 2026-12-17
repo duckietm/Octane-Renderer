@@ -52,6 +52,9 @@ describe('room visualizations after a lost GPU context', () =>
     {
         const rooms = new RoomManager();
         const room = rooms.createRoomInstance('1');
+
+        if(!room) throw new Error('the room was not created');
+
         const add = (id: number, type: string, category: number) =>
         {
             const object = room.createRoomObject(id, 1, type, category) as IRoomObjectController;

@@ -2,10 +2,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class BonusRareInfoMessageParser implements IMessageParser
 {
-    private _productType: string;
-    private _productClassId: number;
-    private _totalCoinsForBonus: number;
-    private _coinsStillRequiredToBuy: number;
+    private _productType: string = '';
+    private _productClassId: number = -1;
+    private _totalCoinsForBonus: number = -1;
+    private _coinsStillRequiredToBuy: number = -1;
 
     public flush(): boolean
     {

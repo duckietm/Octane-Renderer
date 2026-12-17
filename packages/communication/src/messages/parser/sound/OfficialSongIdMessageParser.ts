@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class OfficialSongIdMessageParser implements IMessageParser
 {
-    private _songId: number;
-    private _officialSongId: string;
+    private _songId: number = 0;
+    private _officialSongId: string = '';
 
     flush(): boolean
     {

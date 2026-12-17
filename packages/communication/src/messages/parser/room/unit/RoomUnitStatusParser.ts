@@ -11,7 +11,7 @@ function parseLocaleFloat(value: string): number
 
 export class RoomUnitStatusParser implements IMessageParser
 {
-    private _statuses: RoomUnitStatusMessage[];
+    private _statuses: RoomUnitStatusMessage[] = [];
 
     public flush(): boolean
     {
@@ -28,16 +28,8 @@ export class RoomUnitStatusParser implements IMessageParser
 
         while(totalUnits > 0)
         {
-            const status = this.parseStatus(wrapper);
-
-            if(!status)
-            {
-                totalUnits--;
-
-                continue;
-            }
-
-            this._statuses.push(status);
+            // Adds the unit's status to the list itself (none when the unit has no actions).
+            this.parseStatus(wrapper);
 
             totalUnits--;
         }
@@ -45,9 +37,9 @@ export class RoomUnitStatusParser implements IMessageParser
         return true;
     }
 
-    public parseStatus(wrapper: IMessageDataWrapper): RoomUnitStatusMessage
+    public parseStatus(wrapper: IMessageDataWrapper): void
     {
-        if(!wrapper) return null;
+        if(!wrapper) return;
 
         const unitId = wrapper.readInt();
         const x = wrapper.readInt();

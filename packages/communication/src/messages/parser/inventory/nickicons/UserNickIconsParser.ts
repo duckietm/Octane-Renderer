@@ -45,17 +45,17 @@ export interface ICustomizeOwnedPrefixData
 
 export class UserNickIconsParser implements IMessageParser
 {
-    private _nickIcons: INickIconData[];
-    private _displayOrder: string;
-    private _customPrefixMaxLength: number;
-    private _customPrefixPriceCredits: number;
-    private _customPrefixPricePoints: number;
-    private _customPrefixPointsType: number;
-    private _customPrefixFontPriceCredits: number;
-    private _customPrefixFontPricePoints: number;
-    private _customPrefixFontPointsType: number;
-    private _prefixCatalog: ICustomizePrefixCatalogData[];
-    private _ownedPrefixes: ICustomizeOwnedPrefixData[];
+    private _nickIcons: INickIconData[] = [];
+    private _displayOrder: string = 'icon-prefix-name';
+    private _customPrefixMaxLength: number = 15;
+    private _customPrefixPriceCredits: number = 0;
+    private _customPrefixPricePoints: number = 0;
+    private _customPrefixPointsType: number = 0;
+    private _customPrefixFontPriceCredits: number = 0;
+    private _customPrefixFontPricePoints: number = 0;
+    private _customPrefixFontPointsType: number = 0;
+    private _prefixCatalog: ICustomizePrefixCatalogData[] = [];
+    private _ownedPrefixes: ICustomizeOwnedPrefixData[] = [];
 
     public flush(): boolean
     {

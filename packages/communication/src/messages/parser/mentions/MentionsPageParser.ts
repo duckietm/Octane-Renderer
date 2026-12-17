@@ -4,8 +4,8 @@ import { MentionListItem } from './MentionListItem';
 /** The page after the list the client already has: mentions older than the oldest one it holds. */
 export class MentionsPageParser implements IMessageParser
 {
-    private _mentions: MentionListItem[];
-    private _hasMore: boolean;
+    private _mentions: MentionListItem[] = [];
+    private _hasMore: boolean = false;
 
     public flush(): boolean
     {

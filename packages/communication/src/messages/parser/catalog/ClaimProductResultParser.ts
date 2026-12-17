@@ -11,12 +11,12 @@ export class ClaimProductResultParser implements IMessageParser
     public static RESULT_UNAVAILABLE: number = 2;
     public static RESULT_INVALID_CHOICE: number = 3;
 
-    private _claimId: string;
-    private _result: number;
+    private _claimId: string = '';
+    private _result: number = 0;
 
     public flush(): boolean
     {
-        this._claimId = null;
+        this._claimId = '';
         this._result = 0;
 
         return true;

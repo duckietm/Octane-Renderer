@@ -18,8 +18,8 @@ export interface IRoomRenderingCanvas
     readonly spriteColor: number;
     // `point` is the screen position that must stay under the cursor across the
     // transform change; `offsetPoint` is where it should land (defaults to `point`).
-    setScale(scale: number, point?: PointData, offsetPoint?: PointData, isFlipForced?: boolean): void;
-    setFlip(flag: boolean, point?: PointData, offsetPoint?: PointData): void;
+    setScale(scale: number, point?: PointData | null, offsetPoint?: PointData | null, isFlipForced?: boolean): void;
+    setFlip(flag: boolean, point?: PointData | null, offsetPoint?: PointData | null): void;
     render(time: number, update?: boolean): void;
     update(): void;
     setMouseListener(listener: IRoomCanvasMouseListener): void;
@@ -30,7 +30,7 @@ export interface IRoomRenderingCanvas
     /** Every room object with a sprite under the point (screen pixels, as handleMouseEvent), front-most first. */
     getRoomObjectsAt(x: number, y: number): IRoomObject[];
     getSortableSpriteList(): RoomObjectSpriteData[];
-    getDisplayAsTexture(): Texture;
+    getDisplayAsTexture(): Texture | null;
     moveLeft(): void;
     moveRight(): void;
     moveUp(): void;

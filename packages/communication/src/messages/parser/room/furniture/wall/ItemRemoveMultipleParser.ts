@@ -6,9 +6,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class ItemRemoveMultipleParser implements IMessageParser
 {
-    private _itemIds: number[];
-    private _pickerId: number;
-    private _byInvisibleFurniManager: boolean;
+    private _itemIds: number[] = [];
+    private _pickerId: number = 0;
+    private _byInvisibleFurniManager: boolean = false;
 
     public flush(): boolean
     {

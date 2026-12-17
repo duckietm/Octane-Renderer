@@ -3,7 +3,7 @@ import { AchievementLevelUpData } from './AchievementLevelUpData';
 
 export class AchievementNotificationMessageParser implements IMessageParser
 {
-    private _data: AchievementLevelUpData;
+    private _data: AchievementLevelUpData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class AchievementNotificationMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): AchievementLevelUpData
+    public get data(): AchievementLevelUpData | null
     {
         return this._data;
     }

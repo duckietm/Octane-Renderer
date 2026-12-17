@@ -22,17 +22,17 @@ export interface IWiredVariableHolder
 
 export class WiredVariableHoldersPageParser implements IMessageParser
 {
-    private _variableId: string;
-    private _totalEntries: number;
-    private _currentPage: number;
-    private _amount: number;
-    private _elements: IWiredVariableHolder[];
-    private _userTypeFilter: number;
-    private _sortTypeFilter: number;
+    private _variableId: string = '';
+    private _totalEntries: number = 0;
+    private _currentPage: number = 0;
+    private _amount: number = 0;
+    private _elements: IWiredVariableHolder[] = [];
+    private _userTypeFilter: number = 0;
+    private _sortTypeFilter: number = -1;
 
     public flush(): boolean
     {
-        this._variableId = null;
+        this._variableId = '';
         this._totalEntries = 0;
         this._currentPage = 0;
         this._amount = 0;

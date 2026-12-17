@@ -113,7 +113,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         return heightMap[x];
     }
 
-    public getLocation(width: number, height: number, localX: number, localY: number, direction: string): IVector3D
+    public getLocation(width: number, height: number, localX: number, localY: number, direction: string | null): IVector3D
     {
         if(((width === 0) && (height === 0)))
         {
@@ -196,8 +196,9 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         let tileOffset = 0;
         row = Math.ceil(coordinate);
         fraction = (row - coordinate);
-        let tileX: number;
-        let tileY: number;
+        // NaN when no floor tile is found, as the unassigned values were.
+        let tileX: number = NaN;
+        let tileY: number = NaN;
         let localY: number;
         let altitude = 0;
         column = 0;
@@ -241,7 +242,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         return this.getLocation(tileX, tileY, localX, localY, direction);
     }
 
-    public getOldLocation(location: IVector3D, direction: number): [number, number, number, number, string]
+    public getOldLocation(location: IVector3D | null, direction: number): [number, number, number, number, string] | null
     {
         if(location == null)
         {
@@ -281,7 +282,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         return [tileX, tileY, localX, localY, side];
     }
 
-    public getOldLocationString(location: IVector3D, direction: number): string
+    public getOldLocationString(location: IVector3D | null, direction: number): string | null
     {
         const oldLocation = this.getOldLocation(location, direction);
         if(oldLocation == null)
@@ -297,7 +298,7 @@ export class LegacyWallGeometry implements ILegacyWallGeometry
         return result;
     }
 
-    public getDirection(direction: string): number
+    public getDirection(direction: string | null): number
     {
         if(direction === LegacyWallGeometry.R)
         {

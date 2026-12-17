@@ -5,8 +5,8 @@ import { FurnitureParticleSystem } from './FurnitureParticleSystem';
 
 export class FurnitureFireworksVisualization extends FurnitureAnimatedVisualization
 {
-    private _particleSystems: IAdvancedMap<number, FurnitureParticleSystem>;
-    private _currentParticleSystem: FurnitureParticleSystem;
+    private _particleSystems: IAdvancedMap<number, FurnitureParticleSystem> | null = null;
+    private _currentParticleSystem: FurnitureParticleSystem | null = null;
 
     public dispose(): void
     {
@@ -28,11 +28,11 @@ export class FurnitureFireworksVisualization extends FurnitureAnimatedVisualizat
         {
             if(!this._particleSystems)
             {
-                this.readDefinition();
+                const particleSystems = this.readDefinition();
 
-                if(this._particleSystems) this._currentParticleSystem = this._particleSystems.getValue(scale);
+                if(particleSystems) this._currentParticleSystem = (particleSystems.getValue(scale) ?? null);
 
-                else OctaneLogger.log('ERROR Particle systems could not be read!', this.object.type);
+                else OctaneLogger.log('ERROR Particle systems could not be read!', this.object?.type);
             }
             else
             {
@@ -87,26 +87,31 @@ export class FurnitureFireworksVisualization extends FurnitureAnimatedVisualizat
         return super.getLayerYOffset(scale, direction, layerId);
     }
 
-    private readDefinition(): boolean
+    private readDefinition(): IAdvancedMap<number, FurnitureParticleSystem> | null
     {
-        if(!this.object || !this.object.model) return false;
+        if(!this.object || !this.object.model) return null;
 
         const fireworksData = this.object.model.getValue<IParticleSystem[]>(RoomObjectVariable.FURNITURE_FIREWORKS_DATA);
 
-        if(!fireworksData || !fireworksData.length) return false;
+        if(!fireworksData || !fireworksData.length) return null;
 
-        this._particleSystems = new AdvancedMap();
+        const particleSystems = new AdvancedMap<number, FurnitureParticleSystem>();
+
+        this._particleSystems = particleSystems;
 
         for(const particleData of fireworksData)
         {
             const size = particleData.size;
+
+            if(size === undefined) continue;
+
             const particleSystem = new FurnitureParticleSystem(this);
 
             particleSystem.parseData(particleData);
 
-            this._particleSystems.add(size, particleSystem);
+            particleSystems.add(size, particleSystem);
         }
 
-        return true;
+        return particleSystems;
     }
 }

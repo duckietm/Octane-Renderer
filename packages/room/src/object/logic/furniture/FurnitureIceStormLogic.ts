@@ -4,17 +4,9 @@ import { FurnitureMultiStateLogic } from './FurnitureMultiStateLogic';
 
 export class FurnitureIceStormLogic extends FurnitureMultiStateLogic
 {
-    private _nextState: number;
-    private _nextStateExtra: number;
-    private _nextStateTimestamp: number;
-
-    constructor()
-    {
-        super();
-
-        this._nextState = 0;
-        this._nextStateTimestamp = 0;
-    }
+    private _nextState: number = 0;
+    private _nextStateExtra: number | null = null;
+    private _nextStateTimestamp: number = 0;
 
     public update(totalTimeRunning: number): void
     {

@@ -98,6 +98,7 @@ const attachInventoryLog = (connection: IConnection): { log: InventoryLog; dispo
     register(new FurnitureFloorAddEvent((event: FurnitureFloorAddEvent) =>
     {
         const item = event.getParser().item;
+        if(!item) return;
         log.roomAdds.push({ itemId: item.itemId, x: item.x, y: item.y, direction: item.direction });
         log.timeline.push(`room-add:${ item.itemId }`);
     }));
@@ -132,9 +133,9 @@ const readRoomId = async (probeUrl: string, userId: number): Promise<number> =>
 
 describe('Polaris inventory lifecycle', () =>
 {
-    let manager: CommunicationManager = null;
-    let roomSessionManager: RoomSessionManager = null;
-    let disposeLog: (() => void) = null;
+    let manager: CommunicationManager | null = null;
+    let roomSessionManager: RoomSessionManager | null = null;
+    let disposeLog: (() => void) | null = null;
 
     afterEach(() =>
     {

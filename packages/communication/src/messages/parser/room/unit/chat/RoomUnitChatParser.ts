@@ -2,31 +2,31 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomUnitChatParser implements IMessageParser
 {
-    private _roomIndex: number;
-    private _message: string;
-    private _gesture: number;
-    private _bubble: number;
-    private _urls: string[];
-    private _chatColours: string;
-    private _messageLength: number;
-    private _prefixText: string;
-    private _prefixColor: string;
-    private _prefixIcon: string;
-    private _prefixEffect: string;
-    private _prefixFont: string;
-    private _nickIcon: string;
-    private _displayOrder: string;
-    private _bubbleWidthOverride: number;
-    private _hideUsername: boolean;
+    private _roomIndex: number = 0;
+    private _message: string = '';
+    private _gesture: number = 0;
+    private _bubble: number = 0;
+    private _urls: string[] = [];
+    private _chatColours: string = '';
+    private _messageLength: number = 0;
+    private _prefixText: string = '';
+    private _prefixColor: string = '';
+    private _prefixIcon: string = '';
+    private _prefixEffect: string = '';
+    private _prefixFont: string = '';
+    private _nickIcon: string = '';
+    private _displayOrder: string = 'icon-prefix-name';
+    private _bubbleWidthOverride: number = -1;
+    private _hideUsername: boolean = false;
 
     public flush(): boolean
     {
-        this._roomIndex = null;
-        this._message = null;
+        this._roomIndex = 0;
+        this._message = '';
         this._gesture = 0;
         this._bubble = 0;
         this._urls = [];
-        this._chatColours = null;
+        this._chatColours = '';
         this._messageLength = 0;
         this._prefixText = '';
         this._prefixColor = '';

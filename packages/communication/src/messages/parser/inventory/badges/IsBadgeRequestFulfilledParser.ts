@@ -2,8 +2,8 @@
 
 export class IsBadgeRequestFulfilledParser implements IMessageParser
 {
-    private _requestCode: string;
-    private _fulfilled: boolean;
+    private _requestCode: string = '';
+    private _fulfilled: boolean = false;
 
     public flush(): boolean
     {

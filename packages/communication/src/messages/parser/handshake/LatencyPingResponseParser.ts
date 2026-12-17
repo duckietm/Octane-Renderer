@@ -6,7 +6,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class LatencyPingResponseParser implements IMessageParser
 {
-    private _requestId: number;
+    private _requestId: number = -1;
 
     public flush(): boolean
     {

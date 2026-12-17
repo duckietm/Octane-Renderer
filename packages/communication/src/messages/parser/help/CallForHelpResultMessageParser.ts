@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CallForHelpResultMessageParser implements IMessageParser
 {
-    private _resultType: number;
-    private _messageText: string;
+    private _resultType: number = 0;
+    private _messageText: string = '';
 
     public flush(): boolean
     {
         this._resultType = 0;
-        this._messageText = null;
+        this._messageText = '';
 
         return true;
     }

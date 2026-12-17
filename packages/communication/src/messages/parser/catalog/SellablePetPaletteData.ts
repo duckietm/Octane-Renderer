@@ -2,12 +2,12 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class SellablePetPaletteData
 {
-    private _type: number;
-    private _breedId: number;
-    private _paletteId: number;
-    private _sellable: boolean;
-    private _rare: boolean;
-    private _clubOnly: boolean;
+    private _type: number = -1;
+    private _breedId: number = -1;
+    private _paletteId: number = -1;
+    private _sellable: boolean = false;
+    private _rare: boolean = false;
+    private _clubOnly: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {

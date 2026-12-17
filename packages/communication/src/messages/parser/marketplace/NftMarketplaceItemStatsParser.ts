@@ -7,14 +7,14 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class NftMarketplaceItemStatsParser implements IMessageParser
 {
-    private _averagePrice: number;
-    private _offerCount: number;
-    private _historyLength: number;
-    private _dayOffsets: number[];
-    private _averagePrices: number[];
-    private _soldAmounts: number[];
-    private _lowestCurrentPrice: number;
-    private _suggestedPrice: number;
+    private _averagePrice: number = 0;
+    private _offerCount: number = 0;
+    private _historyLength: number = 0;
+    private _dayOffsets: number[] = [];
+    private _averagePrices: number[] = [];
+    private _soldAmounts: number[] = [];
+    private _lowestCurrentPrice: number = 0;
+    private _suggestedPrice: number = 0;
 
     public flush(): boolean
     {

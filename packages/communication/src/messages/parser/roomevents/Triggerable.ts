@@ -57,8 +57,8 @@ export class Triggerable
     private _inputSourcesConf: IWiredInputSourcesConf;
     private _allowWallFurni: boolean;
     private _quantifierType: number;
-    private _isInvert: boolean;
-    private _isFilter: boolean;
+    private _isInvert: boolean = false;
+    private _isFilter: boolean = false;
     private _contexts: IWiredDefinitionContext[];
     private _defaultIntParams: number[];
     private _stuffTypeSelectionCode: number;
@@ -265,7 +265,7 @@ export class Triggerable
     }
 
     /** The variable leaderboard editor context (type 8), null when the box sent none. */
-    public get leaderboardContext(): IWiredLeaderboardContext
+    public get leaderboardContext(): IWiredLeaderboardContext | null
     {
         return this._contexts.find(context => !!context.leaderboard)?.leaderboard ?? null;
     }

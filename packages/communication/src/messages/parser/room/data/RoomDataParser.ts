@@ -17,33 +17,33 @@ export class RoomDataParser
     /** Polaris (Habbo build 116): only the owner's friends, whoever has rights and staff get in; the room stays listed. */
     public static FRIENDS_ONLY_STATE = 7;
 
-    private _roomId: number;
-    private _roomName: string;
-    private _showOwner: boolean;
-    private _ownerId: number;
-    private _ownerName: string;
-    private _doorMode: number;
-    private _userCount: number;
-    private _maxUserCount: number;
-    private _description: string;
-    private _tradeMode: number;
-    private _score: number;
-    private _ranking: number;
-    private _categoryId: number;
-    private _groupId: number;
-    private _groupName: string;
-    private _groupBadge: string;
-    private _tags: string[];
-    private _bitMask: number;
-    private _allowPets: boolean;
-    private _displayAd: boolean;
-    private _adName: string;
-    private _adDescription: string;
-    private _adExpiresIn: number;
-    private _allInRoomMuted: boolean;
-    private _canMute: boolean;
+    private _roomId: number = 0;
+    private _roomName: string = '';
+    private _showOwner: boolean = true;
+    private _ownerId: number = 0;
+    private _ownerName: string = '';
+    private _doorMode: number = 0;
+    private _userCount: number = 0;
+    private _maxUserCount: number = 0;
+    private _description: string = '';
+    private _tradeMode: number = 2;
+    private _score: number = 0;
+    private _ranking: number = 0;
+    private _categoryId: number = 0;
+    private _groupId: number = 0;
+    private _groupName: string | null = null;
+    private _groupBadge: string | null = null;
+    private _tags: string[] = [];
+    private _bitMask: number = 0;
+    private _allowPets: boolean = false;
+    private _displayAd: boolean = false;
+    private _adName: string | null = null;
+    private _adDescription: string | null = null;
+    private _adExpiresIn: number = 0;
+    private _allInRoomMuted: boolean = false;
+    private _canMute: boolean = false;
 
-    private _officialRoomPicRef: string;
+    private _officialRoomPicRef: string | null = null;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -56,13 +56,13 @@ export class RoomDataParser
     public flush(): boolean
     {
         this._roomId = 0;
-        this._roomName = null;
+        this._roomName = '';
         this._ownerId = 0;
-        this._ownerName = null;
+        this._ownerName = '';
         this._doorMode = 0;
         this._userCount = 0;
         this._maxUserCount = 0;
-        this._description = null;
+        this._description = '';
         this._tradeMode = 2;
         this._score = 0;
         this._ranking = 0;
@@ -226,7 +226,7 @@ export class RoomDataParser
         return this._tags;
     }
 
-    public get officialRoomPicRef(): string
+    public get officialRoomPicRef(): string | null
     {
         return this._officialRoomPicRef;
     }
@@ -236,22 +236,22 @@ export class RoomDataParser
         return this._groupId;
     }
 
-    public get groupName(): string
+    public get groupName(): string | null
     {
         return this._groupName;
     }
 
-    public get groupBadgeCode(): string
+    public get groupBadgeCode(): string | null
     {
         return this._groupBadge;
     }
 
-    public get roomAdName(): string
+    public get roomAdName(): string | null
     {
         return this._adName;
     }
 
-    public get roomAdDescription(): string
+    public get roomAdDescription(): string | null
     {
         return this._adDescription;
     }

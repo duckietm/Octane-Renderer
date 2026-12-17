@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class SimpleAlertMessageParser implements IMessageParser
 {
-    private _alertMessage: string;
-    private _titleMessage: string;
+    private _alertMessage: string = '';
+    private _titleMessage: string | null = null;
 
     public flush(): boolean
     {
-        this._alertMessage = null;
+        this._alertMessage = '';
         return true;
     }
 
@@ -30,7 +30,7 @@ export class SimpleAlertMessageParser implements IMessageParser
         return this._alertMessage;
     }
 
-    public get titleMessage(): string
+    public get titleMessage(): string | null
     {
         return this._titleMessage;
     }

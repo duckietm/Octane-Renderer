@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class GetWeeklyGameRewardWinnersComposer implements IMessageComposer<ConstructorParameters<typeof GetWeeklyGameRewardWinnersComposer>>
 {
-    private _data: ConstructorParameters<typeof GetWeeklyGameRewardWinnersComposer>;
+    private _data: ConstructorParameters<typeof GetWeeklyGameRewardWinnersComposer> | null;
 
     constructor(gameTypeId: number)
     {
@@ -16,6 +16,8 @@ export class GetWeeklyGameRewardWinnersComposer implements IMessageComposer<Cons
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('GetWeeklyGameRewardWinnersComposer is disposed');
+
         return this._data;
     }
 }

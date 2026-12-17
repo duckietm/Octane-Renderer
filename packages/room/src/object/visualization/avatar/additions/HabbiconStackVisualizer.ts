@@ -15,7 +15,7 @@ export interface IHabbiconStackSource
 /** The few sprite fields the bubble writes. */
 interface IHabbiconStackSprite
 {
-    texture: Texture;
+    texture: Texture | null;
     visible: boolean;
     alpha: number;
     offsetX: number;
@@ -32,24 +32,24 @@ interface IHabbiconStackSprite
 export class HabbiconStackVisualizer implements IVariableFxStackedAdditionVisualizer
 {
     private _sprite: IHabbiconStackSprite = { texture: null, visible: false, alpha: 0, offsetX: 0, offsetY: 0, relativeDepth: 0 };
-    private _frame: IRoomObjectVariableFxFrame = null;
+    private _frame: IRoomObjectVariableFxFrame | null = null;
     private _updateId: number = 0;
     private _scale: number = -1;
     private _started: boolean = false;
 
     constructor(
-        private _source: IHabbiconStackSource,
+        private _source: IHabbiconStackSource | null,
         private readonly _resolveScale: () => number)
     {
-        this._source.isPartOfStack = true;
+        if(this._source) this._source.isPartOfStack = true;
     }
 
-    public get source(): IHabbiconStackSource
+    public get source(): IHabbiconStackSource | null
     {
         return this._source;
     }
 
-    public get frame(): IRoomObjectVariableFxFrame
+    public get frame(): IRoomObjectVariableFxFrame | null
     {
         return this._frame;
     }
@@ -66,7 +66,9 @@ export class HabbiconStackVisualizer implements IVariableFxStackedAdditionVisual
 
     public update(now: number): boolean
     {
-        if(this.isFinished)
+        const source = this._source;
+
+        if(!source || source.isFinished)
         {
             const had = !!this._frame;
 
@@ -80,12 +82,12 @@ export class HabbiconStackVisualizer implements IVariableFxStackedAdditionVisual
 
         if(!this._started || (scale !== this._scale))
         {
-            this._source.update(sprite, scale);
+            source.update(sprite, scale);
             this._scale = scale;
             this._started = true;
         }
 
-        this._source.animate(sprite);
+        source.animate(sprite);
 
         return this.captureFrame();
     }
@@ -101,7 +103,7 @@ export class HabbiconStackVisualizer implements IVariableFxStackedAdditionVisual
     private captureFrame(): boolean
     {
         const texture = this._sprite.texture;
-        const image = (texture?.source as unknown as { resource?: CanvasImageSource })?.resource ?? null;
+        const image: CanvasImageSource | null = texture?.source?.resource ?? null;
 
         if(!this._sprite.visible || !texture || texture.destroyed || !image)
         {

@@ -32,7 +32,7 @@ export interface IWiredDefinitionVariable
     canReadCreationTime: boolean;
     canReadLastUpdateTime: boolean;
     textConnector: Map<number, string>;
-    textConnectorFallback: string;
+    textConnectorFallback: string | null;
 }
 
 export interface IWiredDefinitionHolderValue

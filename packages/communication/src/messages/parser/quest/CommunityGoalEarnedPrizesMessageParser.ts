@@ -3,7 +3,7 @@ import { PrizeData } from './PrizeData';
 
 export class CommunityGoalEarnedPrizesMessageParser implements IMessageParser
 {
-    private _prizes: PrizeData[];
+    private _prizes: PrizeData[] = [];
 
     public flush(): boolean
     {

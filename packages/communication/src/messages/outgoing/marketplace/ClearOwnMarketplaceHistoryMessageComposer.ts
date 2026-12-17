@@ -8,7 +8,7 @@ import { IMessageComposer } from '@octane/api';
  */
 export class ClearOwnMarketplaceHistoryMessageComposer implements IMessageComposer<ConstructorParameters<typeof ClearOwnMarketplaceHistoryMessageComposer>>
 {
-    private _data: ConstructorParameters<typeof ClearOwnMarketplaceHistoryMessageComposer>;
+    private _data: ConstructorParameters<typeof ClearOwnMarketplaceHistoryMessageComposer> | null;
 
     constructor(state: number)
     {
@@ -17,6 +17,8 @@ export class ClearOwnMarketplaceHistoryMessageComposer implements IMessageCompos
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('ClearOwnMarketplaceHistoryMessageComposer is disposed');
+
         return this._data;
     }
 

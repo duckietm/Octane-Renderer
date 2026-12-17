@@ -4,8 +4,8 @@ import { IWiredVariableFxStatus, readWiredVariableFxStatus } from './WiredVariab
 /** The values to draw; `initializeAll` marks a viewer's first sync, drawn without change animations. */
 export class WiredVariableFxStatusParser implements IMessageParser
 {
-    private _initializeAll: boolean;
-    private _statuses: IWiredVariableFxStatus[];
+    private _initializeAll: boolean = false;
+    private _statuses: IWiredVariableFxStatus[] = [];
 
     public flush(): boolean
     {

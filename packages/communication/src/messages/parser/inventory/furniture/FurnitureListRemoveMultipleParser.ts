@@ -7,7 +7,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class FurnitureListRemoveMultipleParser implements IMessageParser
 {
-    private _stripIds: number[];
+    private _stripIds: number[] = [];
 
     public flush(): boolean
     {

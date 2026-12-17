@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class PetSupplementedNotificationParser implements IMessageParser
 {
-    private _petId: number;
-    private _userId: number;
-    private _supplementType: number;
+    private _petId: number = 0;
+    private _userId: number = 0;
+    private _supplementType: number = 0;
 
     public flush(): boolean
     {

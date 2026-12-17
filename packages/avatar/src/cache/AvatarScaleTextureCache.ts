@@ -14,9 +14,9 @@ export class AvatarScaleTextureCache
 {
     private static _sources = new Map<Texture, ScaledTexture>();
     private static _views = new WeakMap<Texture, ScaledTexture>();
-    private static _renderer: Renderer = null;
+    private static _renderer: Renderer | null = null;
 
-    public static acquire(source: Texture): Texture
+    public static acquire(source: Texture): Texture | null
     {
         if(!source || source.destroyed || !source.source || source.source.destroyed) return null;
 
@@ -62,7 +62,11 @@ export class AvatarScaleTextureCache
         sprite.height = entry.texture.height;
         try
         {
-            GetRenderer().render({ container: sprite, target: entry.texture, clear: true });
+            const renderer = GetRenderer();
+
+            if(!renderer) return;
+
+            renderer.render({ container: sprite, target: entry.texture, clear: true });
         }
         finally
         {

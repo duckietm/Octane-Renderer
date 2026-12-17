@@ -55,11 +55,9 @@ export class AvatarImageDirectionCache
 
     public dispose(): void
     {
-        if(!this._images) return;
-
         for(const image of this._images.values()) image && image.dispose();
 
-        this._images = null;
+        this._images.clear();
         this._keys.clear();
         this._partList = [];
     }
@@ -69,7 +67,7 @@ export class AvatarImageDirectionCache
         return this._partList;
     }
 
-    public getImageContainer(frameCount: number): AvatarImageBodyPartContainer
+    public getImageContainer(frameCount: number): AvatarImageBodyPartContainer | null
     {
         const existing = this._images.get(this.getCacheKey(frameCount));
 

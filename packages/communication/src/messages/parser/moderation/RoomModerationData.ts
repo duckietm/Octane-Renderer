@@ -8,8 +8,8 @@ export class RoomModerationData implements IDisposable
     private _ownerInRoom: boolean;
     private _ownerId: number;
     private _ownerName: string;
-    private _room: ModRoomData;
-    private _disposed: boolean;
+    private _room: ModRoomData | null;
+    private _disposed: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -48,6 +48,8 @@ export class RoomModerationData implements IDisposable
 
     public get room(): ModRoomData
     {
+        if(!this._room) throw new Error('RoomModerationData is disposed');
+
         return this._room;
     }
 

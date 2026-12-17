@@ -32,7 +32,7 @@ const digit = (value: string, sourceX: number, width: number): IVariableFxNumber
 /** AIR's number display designs (the shalimar, blocky and freeze style sheets). */
 export class VariableFxNumberDesigns
 {
-    public static getRecolorableDesign(design: string): IVariableFxNumberDesign
+    public static getRecolorableDesign(design: string | null): IVariableFxNumberDesign | null
     {
         switch(design)
         {
@@ -61,7 +61,7 @@ export class VariableFxNumberDesigns
         }
     }
 
-    public static getBakedColorDesign(design: string): IVariableFxNumberDesign
+    public static getBakedColorDesign(design: string | null): IVariableFxNumberDesign | null
     {
         if(design !== 'freeze_style') return null;
 
@@ -95,11 +95,11 @@ export abstract class NumberDisplayRendererBase implements IVariableFxRenderer
 {
     protected _design: IVariableFxNumberDesign;
     protected _frame: VariableFxFrame = new VariableFxFrame();
-    protected _composer: VariableFxBitmapComposer = null;
+    protected _composer: VariableFxBitmapComposer | null = null;
 
     private _digits: Map<string, IVariableFxNumberDigit> = new Map();
     private _text: string;
-    private _icon: VariableFxConfiguredIcon;
+    private _icon: VariableFxConfiguredIcon | null;
     private _alignment: string;
     private _renderedText: string = '';
 
@@ -232,11 +232,13 @@ export abstract class NumberDisplayRendererBase implements IVariableFxRenderer
 
         if(!bitmap) return;
 
-        this._composer = new VariableFxBitmapComposer(bitmap);
+        const composer = new VariableFxBitmapComposer(bitmap);
+
+        this._composer = composer;
 
         try
         {
-            this._composer.clear(0);
+            composer.clear(0);
 
             let x = layout.contentX;
 
@@ -249,7 +251,7 @@ export abstract class NumberDisplayRendererBase implements IVariableFxRenderer
 
             if(this._icon)
             {
-                for(const placement of layout.placements) this._composer.drawLayer(this._icon.bitmap, placement.x, placement.y, VariableFxBlendMode.NORMAL, 255);
+                for(const placement of layout.placements) composer.drawLayer(this._icon.bitmap, placement.x, placement.y, VariableFxBlendMode.NORMAL, 255);
             }
         }
         finally
@@ -271,7 +273,7 @@ export class RecolorableNumberSheetPrebake implements IVariableFxPrebake
 
     private _sheets: Map<number, VariableFxBitmap> = new Map();
 
-    constructor(private _layers: { numbers: IVariableFxImage, lines: IVariableFxImage, darkening: IVariableFxImage, lighting: IVariableFxImage })
+    constructor(private _layers: { numbers: IVariableFxImage, lines: IVariableFxImage | null, darkening: IVariableFxImage, lighting: IVariableFxImage })
     {}
 
     public getSheet(rgb: number): VariableFxBitmap
@@ -289,6 +291,8 @@ export class RecolorableNumberSheetPrebake implements IVariableFxPrebake
             {
                 const oldest = this._sheets.keys().next().value;
 
+                if(oldest === undefined) break;
+
                 this._sheets.get(oldest)?.dispose();
                 this._sheets.delete(oldest);
             }
@@ -302,7 +306,6 @@ export class RecolorableNumberSheetPrebake implements IVariableFxPrebake
         for(const sheet of this._sheets.values()) sheet.dispose();
 
         this._sheets.clear();
-        this._layers = null;
     }
 
     private createSheet(rgb: number): VariableFxBitmap
@@ -330,7 +333,7 @@ export class RecolorableNumberDisplayRenderer extends NumberDisplayRendererBase
 {
     private _prebake: RecolorableNumberSheetPrebake;
     private _rgb: number;
-    private _renderedRgb: number = null;
+    private _renderedRgb: number | null = null;
 
     constructor(context: VariableFxRendererContext)
     {
@@ -338,11 +341,15 @@ export class RecolorableNumberDisplayRenderer extends NumberDisplayRendererBase
 
         super(context, design);
 
+        const layers = design.layers;
+
+        if(!layers) throw new Error(`Recolorable Variable FX number display design '${ design.design }' has no layers.`);
+
         this._prebake = context.config.getOrCreatePrebake(() => new RecolorableNumberSheetPrebake({
-            numbers: getLayer(context, design.layers.numbers),
-            lines: (design.layers.lines ? getLayer(context, design.layers.lines) : null),
-            darkening: getLayer(context, design.layers.darkening),
-            lighting: getLayer(context, design.layers.lighting)
+            numbers: getLayer(context, layers.numbers),
+            lines: (layers.lines ? getLayer(context, layers.lines) : null),
+            darkening: getLayer(context, layers.darkening),
+            lighting: getLayer(context, layers.lighting)
         }));
         this._rgb = RecolorableNumberDisplayRenderer.resolvePaintRgb(context);
     }
@@ -371,6 +378,8 @@ export class RecolorableNumberDisplayRenderer extends NumberDisplayRendererBase
 
     protected drawDigit(entry: IVariableFxNumberDigit, x: number, y: number): void
     {
+        if(!this._composer) return;
+
         this._composer.drawChunk(this._prebake.getSheet(this._rgb >>> 0), entry.sourceX, 0, entry.width, this._design.height, x, y, VariableFxBlendMode.NORMAL, 255);
     }
 
@@ -402,7 +411,7 @@ export class BakedColorNumberDisplayRenderer extends NumberDisplayRendererBase
     private _numbers: IVariableFxImage;
     private _teamColor: boolean;
     private _sourceY: number;
-    private _renderedSourceY: number = null;
+    private _renderedSourceY: number | null = null;
 
     constructor(context: VariableFxRendererContext)
     {
@@ -434,7 +443,8 @@ export class BakedColorNumberDisplayRenderer extends NumberDisplayRendererBase
     {
         const name = VariableFxPaintColor.resolve(context.config.color).name;
         const color = ((name === VariableFxPaintColor.DYNAMIC_TEAM_COLOR) ? BakedColorNumberDisplayRenderer.resolveTeamRow(context, design) : name);
-        const row = (design.colorRows[color] ?? design.colorRows[BakedColorNumberDisplayRenderer.DEFAULT_COLOR]);
+        const rows = (design.colorRows ?? {});
+        const row = (rows[color] ?? rows[BakedColorNumberDisplayRenderer.DEFAULT_COLOR]);
 
         return ((row === undefined || row === null) ? 0 : (row | 0));
     }
@@ -442,20 +452,23 @@ export class BakedColorNumberDisplayRenderer extends NumberDisplayRendererBase
     private static resolveTeamRow(context: VariableFxRendererContext, design: IVariableFxNumberDesign): string
     {
         const delegated = VariableFxPaintColor.parseRgb(readVariableFxExtra(context.status.extra, 'delegated_color'));
+        const rows = (design.colorRows ?? {});
 
         if(delegated !== null)
         {
-            for(const color of Object.keys(design.colorRows))
+            for(const color of Object.keys(rows))
             {
                 if((VariableFxPaintColor.resolve(color).rgb >>> 0) === (delegated >>> 0)) return color;
             }
         }
 
-        return ((design.colorRows[VariableFxPaintColor.WHITE] !== undefined) ? VariableFxPaintColor.WHITE : BakedColorNumberDisplayRenderer.DEFAULT_COLOR);
+        return ((rows[VariableFxPaintColor.WHITE] !== undefined) ? VariableFxPaintColor.WHITE : BakedColorNumberDisplayRenderer.DEFAULT_COLOR);
     }
 
     protected drawDigit(entry: IVariableFxNumberDigit, x: number, y: number): void
     {
+        if(!this._composer) return;
+
         this._composer.drawChunk(this._numbers, entry.sourceX, this._sourceY, entry.width, this._design.height, x, y, VariableFxBlendMode.NORMAL, 255);
     }
 

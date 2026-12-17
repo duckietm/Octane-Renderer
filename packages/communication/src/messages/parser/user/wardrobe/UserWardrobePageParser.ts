@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserWardrobePageParser implements IMessageParser
 {
-    private _looks: Map<number, [string, string]>;
+    private _looks: Map<number, [string, string]> = new Map();
 
     public flush(): boolean
     {

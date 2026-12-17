@@ -15,7 +15,7 @@ export class FurnitureRecolorableVisualization extends FurnitureAnimatedVisualiz
     private _recolor: number = FurnitureRecolorableVisualization.WHITE;
 
     /** One colour channel as the official logic reads it: 0-255, anything else is 255. */
-    public static readChannel(data: { [index: string]: string }, key: string): number
+    public static readChannel(data: { [index: string]: string } | null | undefined, key: string): number
     {
         const value = data ? data[key] : undefined;
 
@@ -27,7 +27,7 @@ export class FurnitureRecolorableVisualization extends FurnitureAnimatedVisualiz
     }
 
     /** The packed 0xRRGGBB colour of a furni data map; white when it has none. */
-    public static colorOf(data: { [index: string]: string }): number
+    public static colorOf(data: { [index: string]: string } | null | undefined): number
     {
         if(!data) return FurnitureRecolorableVisualization.WHITE;
 

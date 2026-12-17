@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class BuildersClubSubscriptionStatusMessageParser implements IMessageParser
 {
-    private _secondsLeft: number;
-    private _furniLimit: number;
-    private _maxFurniLimit: number;
-    private _secondsLeftWithGrace: number;
-    private _placementBlockedByVisitors: boolean;
-    private _placementAllowedInCurrentRoom: boolean;
+    private _secondsLeft: number = 0;
+    private _furniLimit: number = 0;
+    private _maxFurniLimit: number = 0;
+    private _secondsLeftWithGrace: number = 0;
+    private _placementBlockedByVisitors: boolean = false;
+    private _placementAllowedInCurrentRoom: boolean = false;
 
     public flush(): boolean
     {

@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FriendIsTypingParser implements IMessageParser
 {
-    private _senderId: number;
-    private _isTyping: boolean;
+    private _senderId: number = 0;
+    private _isTyping: boolean = false;
 
     public flush(): boolean
     {

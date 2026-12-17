@@ -7,7 +7,7 @@ export class FurniturePlanetSystemLogic extends FurnitureLogic
     {
         super.initialize(asset);
 
-        if(asset.logic)
+        if(this.object && asset.logic)
         {
             if(asset.logic.planetSystems)
             {

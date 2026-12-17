@@ -10,7 +10,7 @@ export class PromotedRoomsFolderData
 {
     private _code: string;
     private _leaderFigure: string;
-    private _bestRoom: RoomDataParser;
+    private _bestRoom: RoomDataParser | null;
     private _rooms: RoomDataParser[] = [];
     private _open: boolean = false;
     private _figurePending: boolean = false;
@@ -69,6 +69,8 @@ export class PromotedRoomsFolderData
 
     public get bestRoom(): RoomDataParser
     {
+        if(!this._bestRoom) throw new Error('PromotedRoomsFolderData is disposed');
+
         return this._bestRoom;
     }
 

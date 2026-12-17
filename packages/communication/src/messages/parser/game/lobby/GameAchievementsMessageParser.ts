@@ -3,7 +3,7 @@ import { GameAchievementData } from './GameAchievementData';
 
 export class GameAchievementsMessageParser implements IMessageParser
 {
-    private _achievements:GameAchievementData[];
+    private _achievements: GameAchievementData[] = [];
 
     public flush(): boolean
     {

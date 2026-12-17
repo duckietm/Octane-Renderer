@@ -15,8 +15,8 @@ export class RoomSettingsData
     public static TRADEMODE_ALLOWED: number = 2;
 
     private _roomId: number = -1;
-    private _name: string = null;
-    private _description: string = null;
+    private _name: string | null = null;
+    private _description: string | null = null;
     private _doorMode: number = RoomSettingsData.DOORMODE_OPEN;
     private _categoryId: number = -1;
     private _maximumVisitors: number = 0;
@@ -30,12 +30,12 @@ export class RoomSettingsData
     private _wallThickness: number = 0;
     private _floorThickness: number = 0;
     private _controllersById: Map<number, FlatControllerData> = new Map();
-    private _controllerList: FlatControllerData[] = null;
+    private _controllerList: FlatControllerData[] | null = null;
     private _highlightedUserId: number = -1;
     private _bannedUsersById: Map<number, BannedUserData> = new Map();
-    private _bannedUsersList: BannedUserData[] = null;
-    private _roomModerationSettings: RoomModerationSettings = null;
-    private _chatSettings: RoomChatSettings = null;
+    private _bannedUsersList: BannedUserData[] | null = null;
+    private _roomModerationSettings: RoomModerationSettings | null = null;
+    private _chatSettings: RoomChatSettings | null = null;
     private _allowNavigatorDynamicCats: boolean = false;
     private _allowUnderpass: boolean = false;
     private _muteAllPets: boolean = false;
@@ -183,7 +183,7 @@ export class RoomSettingsData
         this._roomId = id;
     }
 
-    public get name(): string
+    public get name(): string | null
     {
         return this._name;
     }
@@ -193,7 +193,7 @@ export class RoomSettingsData
         this._name = name;
     }
 
-    public get description(): string
+    public get description(): string | null
     {
         return this._description;
     }
@@ -261,7 +261,7 @@ export class RoomSettingsData
         this._highlightedUserId = id;
     }
 
-    public get roomModerationSettings(): RoomModerationSettings
+    public get roomModerationSettings(): RoomModerationSettings | null
     {
         return this._roomModerationSettings;
     }
@@ -326,7 +326,7 @@ export class RoomSettingsData
         return this._bannedUsersList;
     }
 
-    public get chatSettings(): RoomChatSettings
+    public get chatSettings(): RoomChatSettings | null
     {
         return this._chatSettings;
     }

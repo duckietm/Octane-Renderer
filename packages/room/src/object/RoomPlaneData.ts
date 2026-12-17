@@ -11,15 +11,15 @@ export class RoomPlaneData
     public static PLANE_BILLBOARD: number = 4;
 
     private _type: number = 0;
-    private _loc: Vector3d = null;
-    private _leftSide: Vector3d = null;
-    private _rightSide: Vector3d = null;
-    private _normal: Vector3d = null;
-    private _normalDirection: Vector3d = null;
+    private _loc: Vector3d;
+    private _leftSide: Vector3d;
+    private _rightSide: Vector3d;
+    private _normal: Vector3d | null = null;
+    private _normalDirection: Vector3d | null = null;
     private _secondaryNormals: Vector3d[];
     private _masks: RoomPlaneMaskData[];
 
-    constructor(type: number, location: IVector3D, leftSide: IVector3D, rightSide: IVector3D, secondaryNormals: IVector3D[])
+    constructor(type: number, location: IVector3D, leftSide: IVector3D, rightSide: IVector3D, secondaryNormals: (IVector3D | null)[] | null)
     {
         let angleXY: number;
         let angleZ: number;
@@ -27,7 +27,7 @@ export class RoomPlaneData
         let deltaX: number;
         let deltaY: number;
         let index: number;
-        let normalVector: IVector3D;
+        let normalVector: IVector3D | null;
         let secondaryNormal: Vector3d;
         this._secondaryNormals = [];
         this._masks = [];
@@ -38,25 +38,26 @@ export class RoomPlaneData
         this._rightSide = new Vector3d();
         this._rightSide.assign(rightSide);
         this._type = type;
-        if(((!(leftSide == null)) && (!(rightSide == null))))
+        const normal = Vector3d.crossProduct(leftSide, rightSide);
+        if(normal)
         {
-            this._normal = Vector3d.crossProduct(leftSide, rightSide);
+            this._normal = normal;
             angleXY = 0;
             angleZ = 0;
             angleRoll = 0;
             deltaX = 0;
             deltaY = 0;
-            if(((!(this.normal.x === 0)) || (!(this.normal.y === 0))))
+            if(((!(normal.x === 0)) || (!(normal.y === 0))))
             {
-                deltaX = this.normal.x;
-                deltaY = this.normal.y;
+                deltaX = normal.x;
+                deltaY = normal.y;
                 angleXY = (360 + ((Math.atan2(deltaY, deltaX) / Math.PI) * 180));
                 if(angleXY >= 360)
                 {
                     angleXY = (angleXY - 360);
                 }
-                deltaX = Math.sqrt(((this.normal.x * this.normal.x) + (this.normal.y * this.normal.y)));
-                deltaY = this.normal.z;
+                deltaX = Math.sqrt(((normal.x * normal.x) + (normal.y * normal.y)));
+                deltaY = normal.z;
                 angleZ = (360 + ((Math.atan2(deltaY, deltaX) / Math.PI) * 180));
                 if(angleZ >= 360)
                 {
@@ -65,7 +66,7 @@ export class RoomPlaneData
             }
             else
             {
-                if(this.normal.z < 0)
+                if(normal.z < 0)
                 {
                     angleZ = 90;
                 }
@@ -114,12 +115,12 @@ export class RoomPlaneData
         return this._rightSide;
     }
 
-    public get normal(): IVector3D
+    public get normal(): IVector3D | null
     {
         return this._normal;
     }
 
-    public get normalDirection(): IVector3D
+    public get normalDirection(): IVector3D | null
     {
         return this._normalDirection;
     }
@@ -134,7 +135,7 @@ export class RoomPlaneData
         return this._masks.length;
     }
 
-    public getSecondaryNormal(index: number): IVector3D
+    public getSecondaryNormal(index: number): IVector3D | null
     {
         if(((index < 0) || (index >= this.secondaryNormalCount)))
         {
@@ -151,7 +152,7 @@ export class RoomPlaneData
         this._masks.push(mask);
     }
 
-    private getMask(index: number): RoomPlaneMaskData
+    private getMask(index: number): RoomPlaneMaskData | null
     {
         if(((index < 0) || (index >= this.maskCount)))
         {
@@ -162,7 +163,7 @@ export class RoomPlaneData
 
     public getMaskLeftSideLoc(index: number): number
     {
-        const mask: RoomPlaneMaskData = this.getMask(index);
+        const mask = this.getMask(index);
         if(mask != null)
         {
             return mask.leftSideLoc;
@@ -172,7 +173,7 @@ export class RoomPlaneData
 
     public getMaskRightSideLoc(index: number): number
     {
-        const mask: RoomPlaneMaskData = this.getMask(index);
+        const mask = this.getMask(index);
         if(mask != null)
         {
             return mask.rightSideLoc;
@@ -182,7 +183,7 @@ export class RoomPlaneData
 
     public getMaskLeftSideLength(index: number): number
     {
-        const mask: RoomPlaneMaskData = this.getMask(index);
+        const mask = this.getMask(index);
         if(mask != null)
         {
             return mask.leftSideLength;
@@ -192,7 +193,7 @@ export class RoomPlaneData
 
     public getMaskRightSideLength(index: number): number
     {
-        const mask: RoomPlaneMaskData = this.getMask(index);
+        const mask = this.getMask(index);
         if(mask != null)
         {
             return mask.rightSideLength;

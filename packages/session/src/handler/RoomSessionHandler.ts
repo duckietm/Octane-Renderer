@@ -76,7 +76,7 @@ export class RoomSessionHandler extends BaseHandler
 
         if(!username?.length)
         {
-            this.connection.send(new GoToFlatMessageComposer(flatId));
+            this.connection?.send(new GoToFlatMessageComposer(flatId));
         }
         else
         {
@@ -143,6 +143,6 @@ export class RoomSessionHandler extends BaseHandler
      */
     private sessionOf(flatId: number): IRoomSession | null
     {
-        return (flatId === this.roomId) ? this.listener.getSession(flatId) : null;
+        return ((flatId === this.roomId) && this.listener) ? this.listener.getSession(flatId) : null;
     }
 }

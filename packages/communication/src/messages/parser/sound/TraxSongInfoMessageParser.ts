@@ -3,7 +3,7 @@ import { SongInfoEntry } from './SongInfoEntry';
 
 export class TraxSongInfoMessageParser implements IMessageParser
 {
-    private _songs: SongInfoEntry[];
+    private _songs: SongInfoEntry[] = [];
 
     flush(): boolean
     {

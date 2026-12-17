@@ -6,25 +6,28 @@ export class GraphicAsset implements IGraphicAsset
     private static GRAPHIC_POOL: GraphicAsset[] = [];
     private static MAX_POOL_SIZE: number = 2000;
 
-    private _name: string;
-    private _source: string;
-    private _texture: Texture;
-    private _usesPalette: boolean;
-    private _x: number;
-    private _y: number;
-    private _width: number;
-    private _height: number;
-    private _flipH: boolean;
-    private _flipV: boolean;
-    private _rectangle: Rectangle;
-    private _initialized: boolean;
+    private _name: string = '';
+    private _source: string | null = null;
+    private _texture: Texture | null = null;
+    private _usesPalette: boolean = false;
+    private _x: number = 0;
+    private _y: number = 0;
+    private _width: number = 0;
+    private _height: number = 0;
+    private _flipH: boolean = false;
+    private _flipV: boolean = false;
+    private _rectangle: Rectangle | null = null;
+    private _initialized: boolean = false;
 
-    public static createAsset(name: string, source: string, texture: Texture, x: number, y: number, flipH: boolean = false, flipV: boolean = false, usesPalette: boolean = false): GraphicAsset
+    public static createAsset(name: string, source: string | null, texture: Texture | null, x: number, y: number, flipH: boolean = false, flipV: boolean = false, usesPalette: boolean = false): GraphicAsset
     {
-        const graphicAsset = (GraphicAsset.GRAPHIC_POOL.length ? GraphicAsset.GRAPHIC_POOL.pop() : new GraphicAsset());
+        const graphicAsset = (GraphicAsset.GRAPHIC_POOL.pop() ?? new GraphicAsset());
 
         graphicAsset._name = name;
         graphicAsset._source = source || null;
+        // A pooled asset given no texture is never measured again: it used to report the size of the asset it was before.
+        graphicAsset._width = 0;
+        graphicAsset._height = 0;
 
         if(texture)
         {
@@ -69,12 +72,12 @@ export class GraphicAsset implements IGraphicAsset
         return this._name;
     }
 
-    public get source(): string
+    public get source(): string | null
     {
         return this._source;
     }
 
-    public get texture(): Texture
+    public get texture(): Texture | null
     {
         return this._texture;
     }

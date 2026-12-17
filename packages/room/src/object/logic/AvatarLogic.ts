@@ -22,7 +22,7 @@ export class AvatarLogic extends MovingObjectLogic
     private static HABBICON_SPIN_STEP_DEGREES: number = -45;
 
     private _selected: boolean;
-    private _reportedLocation: IVector3D;
+    private _reportedLocation: IVector3D | null;
     private _effectChangeTimeStamp: number;
     private _newEffect: number;
     private _blinkingStartTimestamp: number;
@@ -253,7 +253,7 @@ export class AvatarLogic extends MovingObjectLogic
         this.updateHabbiconSpin(time, model);
     }
 
-    private _wiredEffectState: WiredFurnitureEffectState = null;
+    private _wiredEffectState: WiredFurnitureEffectState | null = null;
     private _wiredEffectTime: number = 0;
 
     private getWiredEffectState(): WiredFurnitureEffectState
@@ -270,6 +270,8 @@ export class AvatarLogic extends MovingObjectLogic
 
     private processWiredEffectMessage(message: RoomObjectUpdateMessage): boolean
     {
+        if(!this.object) return false;
+
         if(message instanceof ObjectFurnitureTransparencyUpdateMessage)
         {
             this.getWiredEffectState().setTransparency(message.transparency, message.allowClickThrough, message.easingMode, message.initialize, this.getWiredEffectTime(), this.object.model);
@@ -612,7 +614,9 @@ export class AvatarLogic extends MovingObjectLogic
 
     public mouseEvent(event: RoomSpriteMouseEvent, geometry: IRoomGeometry): void
     {
-        let eventType: string = null;
+        if(!this.object) return;
+
+        let eventType: string | null = null;
 
         switch(event.type)
         {

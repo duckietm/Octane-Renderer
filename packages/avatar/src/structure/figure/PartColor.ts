@@ -12,7 +12,7 @@ export class PartColor implements IPartColor
     {
         if(!data) throw new Error('invalid_data');
 
-        this._id = data.id;
+        this._id = (data.id ?? 0);
         this._index = (data.index ?? -1);
         this._clubLevel = (data.club || 0);
         this._isSelectable = (data.selectable ?? false);

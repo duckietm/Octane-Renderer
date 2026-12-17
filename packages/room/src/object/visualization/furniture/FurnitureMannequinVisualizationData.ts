@@ -17,15 +17,10 @@ export class FurnitureMannequinVisualizationData extends FurnitureVisualizationD
     {
         super.dispose();
 
-        if(this._avatarData)
-        {
-            this._avatarData.dispose();
-
-            this._avatarData = null;
-        }
+        this._avatarData.dispose();
     }
 
-    public createAvatarImage(figure: string, size: number, gender: string = null, avatarListener: IAvatarImageListener = null, effectListener: IAvatarEffectListener = null): IAvatarImage
+    public createAvatarImage(figure: string, size: number, gender: string | null = null, avatarListener: IAvatarImageListener | null = null, effectListener: IAvatarEffectListener | null = null): IAvatarImage
     {
         return this._avatarData.createAvatarImage(figure, size, gender, avatarListener, effectListener);
     }

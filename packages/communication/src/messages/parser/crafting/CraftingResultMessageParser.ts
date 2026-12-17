@@ -3,8 +3,8 @@ import { CraftingResultObjectParser } from './CraftingResultObjectParser';
 
 export class CraftingResultMessageParser implements IMessageParser
 {
-    private _success: boolean;
-    private _result: CraftingResultObjectParser;
+    private _success: boolean = false;
+    private _result: CraftingResultObjectParser | null = null;
 
     public parse(wrapper: IMessageDataWrapper): boolean
     {
@@ -28,7 +28,7 @@ export class CraftingResultMessageParser implements IMessageParser
         return this._success;
     }
 
-    public get result(): CraftingResultObjectParser
+    public get result(): CraftingResultObjectParser | null
     {
         return this._result;
     }

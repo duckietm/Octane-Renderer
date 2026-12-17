@@ -3,7 +3,7 @@ import { RoomChatSettings } from '../../roomsettings';
 
 export class RoomChatSettingsParser implements IMessageParser
 {
-    private _chat: RoomChatSettings;
+    private _chat: RoomChatSettings | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class RoomChatSettingsParser implements IMessageParser
         return true;
     }
 
-    public get chat(): RoomChatSettings
+    public get chat(): RoomChatSettings | null
     {
         return this._chat;
     }

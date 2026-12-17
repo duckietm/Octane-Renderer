@@ -10,21 +10,21 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
     public static SPHERE: string = 'sphere';
 
     private _roomObjectSpriteId: number = -1;
-    private _force: number;
+    private _force: number = 0;
     private _timeStep: number = 0.1;
-    private _gravity: number;
-    private _airFriction: number;
-    private _explosionShape: string;
+    private _gravity: number = 0;
+    private _airFriction: number = 0;
+    private _explosionShape: string = '';
     private _particleConfigurations: ParticleSystemParticle[];
     private _particles: FurnitureParticleSystemParticle[];
-    private _maxNumberOfParticles: number;
-    private _particlesPerFrame: number;
-    private _emittedParticles: number;
+    private _maxNumberOfParticles: number = 0;
+    private _particlesPerFrame: number = 0;
+    private _emittedParticles: number = 0;
     private _fuseTime: number = 10;
     private _energy: number = 1;
     private _hasIgnited: boolean = false;
     private _burstPulse: number = 1;
-    private _emitterDirection: IVector3D;
+    private _emitterDirection: IVector3D = new Vector3d();
 
     constructor(name: string = '', spriteId: number = -1)
     {
@@ -39,8 +39,8 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
     {
         for(const particle of this._particles) particle.dispose();
 
-        this._particles = null;
-        this._particleConfigurations = null;
+        this._particles = [];
+        this._particleConfigurations = [];
 
         super.dispose();
     }
@@ -88,7 +88,7 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
         this._hasIgnited = emitter._hasIgnited;
     }
 
-    public configureParticle(lifeTIme: number, isEmitter: boolean, frames: IGraphicAsset[], fade: boolean): void
+    public configureParticle(lifeTIme: number | undefined, isEmitter: boolean, frames: (IGraphicAsset | null)[], fade: boolean): void
     {
         const particle: ParticleSystemParticle = {};
 
@@ -110,9 +110,8 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
         }
     }
 
-    private releaseParticles(particle: FurnitureParticleSystemParticle, direction: IVector3D = null): void
+    private releaseParticles(particle: FurnitureParticleSystemParticle, direction: IVector3D | null = null): void
     {
-        if(!direction) direction = new Vector3d();
 
         const newDirection = new Vector3d();
         const randomParticle = this.getRandomParticleConfiguration();
@@ -147,14 +146,15 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
             let lifeTime = 0;
             let isEmitter = false;
             let fade = false;
-            let frames: IGraphicAsset[] = [];
+            let frames: (IGraphicAsset | null)[] | null = [];
 
             if(randomParticle)
             {
-                lifeTime = Math.floor(((Math.random() * randomParticle.lifeTime) + 10));
-                isEmitter = randomParticle.isEmitter;
-                frames = randomParticle.frames;
-                fade = randomParticle.fade;
+                // A configuration without a life time gives NaN, as before: the particle is dead at once.
+                lifeTime = Math.floor(((Math.random() * (randomParticle.lifeTime ?? NaN)) + 10));
+                isEmitter = (randomParticle.isEmitter ?? false);
+                frames = (randomParticle.frames ?? null);
+                fade = (randomParticle.fade ?? false);
             }
             else
             {
@@ -172,11 +172,11 @@ export class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParti
         }
     }
 
-    private getRandomParticleConfiguration(): ParticleSystemParticle
+    private getRandomParticleConfiguration(): ParticleSystemParticle | null
     {
         const index: number = Math.trunc(Math.floor((Math.random() * this._particleConfigurations.length)));
 
-        return this._particleConfigurations[index];
+        return (this._particleConfigurations[index] ?? null);
     }
 
     public update(): void

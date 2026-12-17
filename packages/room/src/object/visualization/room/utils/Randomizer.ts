@@ -5,7 +5,7 @@ export class Randomizer
     public static DEFAULT_SEED: number = 1;
     public static DEFAULT_MODULUS: number = 16777216;
 
-    private static _randomizer:Randomizer = null;
+    private static _randomizer: Randomizer | null = null;
 
     private _seed: number = 1;
     private _modulus: number = 16777216;
@@ -14,30 +14,36 @@ export class Randomizer
 
     public static setSeed(seed: number = 1): void
     {
-        if(!Randomizer._randomizer) Randomizer._randomizer = new Randomizer();
-
-        Randomizer._randomizer.seed = seed;
+        Randomizer.instance.seed = seed;
     }
 
     public static setModulus(modulus: number = 16777216): void
     {
-        if(!Randomizer._randomizer) Randomizer._randomizer = new Randomizer();
-
-        Randomizer._randomizer.modulus = modulus;
+        Randomizer.instance.modulus = modulus;
     }
 
     public static getValues(count: number, min: number, max: number): number[]
     {
-        if(!Randomizer._randomizer) Randomizer._randomizer = new Randomizer();
-
-        return Randomizer._randomizer.getRandomValues(count, min, max);
+        return Randomizer.instance.getRandomValues(count, min, max);
     }
 
-    public static getArray(count: number, maxValue: number): number[]
+    public static getArray(count: number, maxValue: number): number[] | null
     {
-        if(!Randomizer._randomizer) Randomizer._randomizer = new Randomizer();
+        return Randomizer.instance.getRandomArray(count, maxValue);
+    }
 
-        return Randomizer._randomizer.getRandomArray(count, maxValue);
+    private static get instance(): Randomizer
+    {
+        let randomizer = Randomizer._randomizer;
+
+        if(!randomizer)
+        {
+            randomizer = new Randomizer();
+
+            Randomizer._randomizer = randomizer;
+        }
+
+        return randomizer;
     }
 
     public set seed(value: number)
@@ -71,7 +77,7 @@ export class Randomizer
         return values;
     }
 
-    public getRandomArray(count: number, maxValue: number): number[]
+    public getRandomArray(count: number, maxValue: number): number[] | null
     {
         if(((count > maxValue) || (maxValue > 1000))) return null;
 

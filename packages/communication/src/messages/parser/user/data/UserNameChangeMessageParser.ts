@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserNameChangeMessageParser implements IMessageParser
 {
-    private _webId: number;
-    private _id: number;
-    private _newName: string;
+    private _webId: number = -1;
+    private _id: number = -1;
+    private _newName: string = '';
 
     public flush(): boolean
     {

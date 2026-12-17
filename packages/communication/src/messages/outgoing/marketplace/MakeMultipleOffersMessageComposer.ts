@@ -8,7 +8,7 @@ import { IMessageComposer } from '@octane/api';
  */
 export class MakeMultipleOffersMessageComposer implements IMessageComposer<number[]>
 {
-    private _data: number[];
+    private _data: number[] | null;
 
     constructor(credits: number, furniType: number, itemIds: number[])
     {
@@ -19,6 +19,8 @@ export class MakeMultipleOffersMessageComposer implements IMessageComposer<numbe
 
     public getMessageArray(): number[]
     {
+        if(this._data === null) throw new Error('MakeMultipleOffersMessageComposer is disposed');
+
         return this._data;
     }
 

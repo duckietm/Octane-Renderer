@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class InfoFeedEnableMessageParser implements IMessageParser
 {
-    private _enabled: boolean;
+    private _enabled: boolean = false;
 
     public flush(): boolean
     {

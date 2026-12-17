@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomFilterSettingsMessageParser implements IMessageParser
 {
-    private _words: string[];
+    private _words: string[] = [];
 
     public flush(): boolean
     {

@@ -21,11 +21,11 @@ describe('room session snapshot', () =>
         const manager = new RoomSessionManager();
         const session = sessionOf(manager);
 
-        expect(manager.getActiveRoomSessionSnapshot().isDecorating).toBe(false);
+        expect(manager.getActiveRoomSessionSnapshot()?.isDecorating).toBe(false);
 
         session.isDecorating = true;
 
-        expect(manager.getActiveRoomSessionSnapshot().isDecorating).toBe(true);
+        expect(manager.getActiveRoomSessionSnapshot()?.isDecorating).toBe(true);
     });
 
     it('shows spectator mode as soon as it is set', () =>
@@ -33,11 +33,11 @@ describe('room session snapshot', () =>
         const manager = new RoomSessionManager();
         const session = sessionOf(manager);
 
-        expect(manager.getActiveRoomSessionSnapshot().isSpectator).toBe(false);
+        expect(manager.getActiveRoomSessionSnapshot()?.isSpectator).toBe(false);
 
         session.isSpectator = true;
 
-        expect(manager.getActiveRoomSessionSnapshot().isSpectator).toBe(true);
+        expect(manager.getActiveRoomSessionSnapshot()?.isSpectator).toBe(true);
     });
 
     it('keeps the same snapshot when the value does not change', () =>

@@ -2,9 +2,9 @@
 
 export class FigureSetIdsMessageParser implements IMessageParser
 {
-    private _figureSetIds: number[];
-    private _boundFurnitureNames: string[];
-    private _figureSetNameMap: { [index: number]: string };
+    private _figureSetIds: number[] = [];
+    private _boundFurnitureNames: string[] = [];
+    private _figureSetNameMap: { [index: number]: string } = {};
 
     public flush(): boolean
     {

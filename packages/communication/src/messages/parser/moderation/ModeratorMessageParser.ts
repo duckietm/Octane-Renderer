@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ModeratorMessageParser implements IMessageParser
 {
-    private _message: string;
-    private _url: string;
+    private _message: string = '';
+    private _url: string = '';
 
     public flush(): boolean
     {

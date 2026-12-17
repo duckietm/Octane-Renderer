@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class BotForceOpenContextMenuParser implements IMessageParser
 {
-    private _botId: number;
+    private _botId: number = -1;
 
     public flush(): boolean
     {

@@ -3,13 +3,13 @@ import { PollChoice } from './PollChoice';
 
 export class PollQuestion implements IPollQuestion
 {
-    private _questionId: number;
-    private _questionType: number;
-    private _sortOrder: number;
-    private _questionCategory: number;
-    private _questionText: string;
-    private _questionAnswerType: number;
-    private _questionAnswerCount: number;
+    private _questionId: number = 0;
+    private _questionType: number = 0;
+    private _sortOrder: number = 0;
+    private _questionCategory: number = 0;
+    private _questionText: string = '';
+    private _questionAnswerType: number = 0;
+    private _questionAnswerCount: number = 0;
     private _children: PollQuestion[];
     private _questionChoices: PollChoice[];
 

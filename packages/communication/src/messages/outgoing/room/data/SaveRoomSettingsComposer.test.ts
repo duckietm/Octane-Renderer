@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SaveRoomSettingsComposer } from './SaveRoomSettingsComposer';
 
-const compose = (password: string, tags: string[]) => new SaveRoomSettingsComposer(
+const compose = (password: string | null, tags: string[]) => new SaveRoomSettingsComposer(
     5, 'Room', 'Desc', 1, password, 25, 2, tags.length, tags,
     0, true, false, true, false, 0, 0, 0, 1, 1, 0, 1, 1, 14, 1).getMessageArray();
 

@@ -23,10 +23,10 @@
     public static PET: string = 'pt';
     public static BLOCKED_FX_TYPES: number[] = [28, 29, 30, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 68];
 
-    private _data: Map<string, number>;
-    private _colors: Map<string, number[]>;
+    private _data: Map<string, number> = new Map();
+    private _colors: Map<string, number[]> = new Map();
     private _gender: string = 'M';
-    private _isDisposed: boolean;
+    private _isDisposed: boolean = false;
 
     public loadAvatarData(figure: string, gender: string): void
     {
@@ -39,8 +39,8 @@
 
     public dispose(): void
     {
-        this._data = null;
-        this._colors = null;
+        this._data.clear();
+        this._colors.clear();
         this._isDisposed = true;
     }
 
@@ -87,16 +87,12 @@
 
     public getPartSetId(partType: string): number
     {
-        if(this.hasSetType(partType)) return this._data.get(partType);
-
-        return -1;
+        return (this._data.get(partType) || -1);
     }
 
     public getColourIds(partType: string): number[]
     {
-        if(this._colors.get(partType)) return this._colors.get(partType);
-
-        return [];
+        return (this._colors.get(partType) ?? []);
     }
 
     public getFigureString(): string
@@ -203,7 +199,7 @@
 
             if(colors)
             {
-                let setId = this._data.get(part);
+                let setId = (this._data.get(part) ?? -1);
 
                 if(part === FigureDataContainer.HD) setId = faceSetId;
 

@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class YouArePlayingGameParser implements IMessageParser
 {
-    private _isPlaying: boolean;
+    private _isPlaying: boolean = false;
 
     public flush(): boolean
     {

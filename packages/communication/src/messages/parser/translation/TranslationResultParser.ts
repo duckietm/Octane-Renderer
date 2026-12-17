@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class TranslationResultParser implements IMessageParser
 {
-    private _requestId: number;
-    private _success: boolean;
-    private _errorMessage: string;
-    private _originalText: string;
-    private _translatedText: string;
-    private _detectedLanguage: string;
-    private _targetLanguage: string;
+    private _requestId: number = 0;
+    private _success: boolean = false;
+    private _errorMessage: string = '';
+    private _originalText: string = '';
+    private _translatedText: string = '';
+    private _detectedLanguage: string = '';
+    private _targetLanguage: string = '';
 
     public flush(): boolean
     {

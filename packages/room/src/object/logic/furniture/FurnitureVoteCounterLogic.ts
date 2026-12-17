@@ -8,18 +8,9 @@ export class FurnitureVoteCounterLogic extends FurnitureMultiStateLogic
     private static UPDATE_INTERVAL: number = 33;
     private static MAX_UPDATE_TIME: number = 1000;
 
-    private _total: number;
-    private _lastUpdate: number;
-    private _interval: number;
-
-    constructor()
-    {
-        super();
-
-        this._total = 0;
-        this._lastUpdate = 0;
-        this._interval = 33;
-    }
+    private _total: number = 0;
+    private _lastUpdate: number = 0;
+    private _interval: number = 33;
 
     public processUpdateMessage(message: RoomObjectUpdateMessage): void
     {
@@ -38,6 +29,8 @@ export class FurnitureVoteCounterLogic extends FurnitureMultiStateLogic
     private updateTotal(total: number): void
     {
         this._total = total;
+
+        if(!this.object) return;
 
         if(!this._lastUpdate)
         {
@@ -90,6 +83,8 @@ export class FurnitureVoteCounterLogic extends FurnitureMultiStateLogic
 
     private get currentTotal(): number
     {
+        if(!this.object) return 0;
+
         return this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_VOTE_COUNTER_COUNT);
     }
 }

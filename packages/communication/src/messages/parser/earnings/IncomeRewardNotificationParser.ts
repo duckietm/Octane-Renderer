@@ -8,7 +8,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class IncomeRewardNotificationParser implements IMessageParser
 {
-    private _rewardCategory: number;
+    private _rewardCategory: number = -1;
 
     public flush(): boolean
     {

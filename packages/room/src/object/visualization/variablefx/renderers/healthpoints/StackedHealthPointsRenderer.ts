@@ -9,7 +9,7 @@ import { IVariableFxBarOverlay } from '../bar/ClassicProgressBarRenderer';
 interface IStackedHeartAssets
 {
     background: IVariableFxImage;
-    metallic: IVariableFxImage;
+    metallic: IVariableFxImage | null;
     overlays: IVariableFxBarOverlay[];
 }
 
@@ -44,6 +44,8 @@ export class StackedHealthPointsHeartPrebake implements IVariableFxPrebake
             {
                 const oldest = this._hearts.keys().next().value;
 
+                if(oldest === undefined) break;
+
                 this._hearts.get(oldest)?.dispose();
                 this._hearts.delete(oldest);
             }
@@ -57,7 +59,6 @@ export class StackedHealthPointsHeartPrebake implements IVariableFxPrebake
         for(const heart of this._hearts.values()) heart.dispose();
 
         this._hearts.clear();
-        this._assets = null;
     }
 
     private createHeart(argb: number): VariableFxBitmap
@@ -343,7 +344,7 @@ export class StackedHealthPointsRenderer implements IVariableFxRenderer
         return ((this.rowCount * this._prebake.heartHeight) + ((this.rowCount - 1) * StackedHealthPointsRenderer.VERTICAL_SPACING));
     }
 
-    public static resolvePerRow(width: string): number
+    public static resolvePerRow(width: string | null): number
     {
         return ((width === VariableFxWidth.LARGE) ? 5 : 3);
     }

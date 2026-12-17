@@ -48,7 +48,7 @@ export class PetVisualizationData extends FurnitureAnimatedVisualizationData
 
     public postureToAnimation(scale: number, posture: string): number
     {
-        const size = this.getSizeData(scale) as PetSizeData;
+        const size = (this.getSizeData(scale) as PetSizeData | null);
 
         if(!size) return PetSizeData.DEFAULT;
 
@@ -57,43 +57,43 @@ export class PetVisualizationData extends FurnitureAnimatedVisualizationData
 
     public getGestureDisabled(scale: number, posture: string): boolean
     {
-        const size = this.getSizeData(scale) as PetSizeData;
+        const size = (this.getSizeData(scale) as PetSizeData | null);
 
         if(!size) return false;
 
         return size.getGestureDisabled(posture);
     }
 
-    public gestureToAnimation(scale: number, gesture: string): number
+    public gestureToAnimation(scale: number, gesture: string | null): number
     {
-        const size = this.getSizeData(scale) as PetSizeData;
+        const size = (this.getSizeData(scale) as PetSizeData | null);
 
         if(!size) return PetSizeData.DEFAULT;
 
         return size.gestureToAnimation(gesture);
     }
 
-    public animationToPosture(scale: number, index: number, useDefault: boolean): string
+    public animationToPosture(scale: number, index: number, useDefault: boolean): string | null
     {
-        const size = this.getSizeData(scale) as PetSizeData;
+        const size = (this.getSizeData(scale) as PetSizeData | null);
 
         if(!size) return null;
 
         return size.animationToPosture(index, useDefault);
     }
 
-    public animationToGesture(scale: number, index: number): string
+    public animationToGesture(scale: number, index: number): string | null
     {
-        const size = this.getSizeData(scale) as PetSizeData;
+        const size = (this.getSizeData(scale) as PetSizeData | null);
 
         if(!size) return null;
 
         return size.animationToGesture(index);
     }
 
-    public getGestureForAnimationId(scale: number, animationId: number): string
+    public getGestureForAnimationId(scale: number, animationId: number): string | null
     {
-        const size = this.getSizeData(scale) as PetSizeData;
+        const size = (this.getSizeData(scale) as PetSizeData | null);
 
         if(!size) return null;
 
@@ -102,7 +102,7 @@ export class PetVisualizationData extends FurnitureAnimatedVisualizationData
 
     public totalPostures(scale: number): number
     {
-        const size = this.getSizeData(scale) as PetSizeData;
+        const size = (this.getSizeData(scale) as PetSizeData | null);
 
         if(!size) return 0;
 
@@ -111,7 +111,7 @@ export class PetVisualizationData extends FurnitureAnimatedVisualizationData
 
     public totalGestures(scale: number): number
     {
-        const size = this.getSizeData(scale) as PetSizeData;
+        const size = (this.getSizeData(scale) as PetSizeData | null);
 
         if(!size) return 0;
 

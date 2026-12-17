@@ -18,7 +18,7 @@ const assets = {
     getAsset: (name: string) => (libraryAssets[aliases[name] ?? name] ?? null)
 } as unknown as AssetAliasCollection;
 
-const part = (partType: string, partId: string, colour: number = null) => ({
+const part = (partType: string, partId: string, colour: number | null = null) => ({
     partType,
     partId,
     flippedPartType: partType,
@@ -44,7 +44,8 @@ const structure = {
     getAnimation: () => null
 } as unknown as AvatarStructure;
 
-const avatar = { getFigure: () => null } as unknown as IAvatarImage;
+// The figure is read by the structure stub only, so any container will do.
+const avatar = { getFigure: () => ({}) } as unknown as IAvatarImage;
 
 const collect = (direction: number): RoomObjectSpriteData[] =>
 {

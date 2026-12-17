@@ -70,7 +70,7 @@ export const readWiredTradeRule = (wrapper: IMessageDataWrapper): IWiredTradeRul
 /** AIR TradeRequirementRulesDefinition, uncapped: bool hasGive, [int n, rule[n]], bool hasGet, [rule]. */
 export const readWiredTradeRulesDefinition = (wrapper: IMessageDataWrapper): IWiredTradeRulesDefinition =>
 {
-    let youGiveRule: IWiredTradeRule[] = null;
+    let youGiveRule: IWiredTradeRule[] | null = null;
 
     if(wrapper.readBoolean())
     {

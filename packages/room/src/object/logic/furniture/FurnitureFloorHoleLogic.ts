@@ -8,16 +8,8 @@ export class FurnitureFloorHoleLogic extends FurnitureMultiStateLogic
 {
     private static STATE_HOLE: number = 0;
 
-    private _currentState: number;
-    private _currentLocation: Vector3d;
-
-    constructor()
-    {
-        super();
-
-        this._currentState = -1;
-        this._currentLocation = null;
-    }
+    private _currentState: number = -1;
+    private _currentLocation: Vector3d | null = null;
 
     public getEventTypes(): string[]
     {
@@ -28,7 +20,7 @@ export class FurnitureFloorHoleLogic extends FurnitureMultiStateLogic
 
     public dispose(): void
     {
-        if(this._currentState === FurnitureFloorHoleLogic.STATE_HOLE)
+        if(this.object && this.eventDispatcher && (this._currentState === FurnitureFloorHoleLogic.STATE_HOLE))
         {
             this.eventDispatcher.dispatchEvent(new RoomObjectFloorHoleEvent(RoomObjectFloorHoleEvent.REMOVE_HOLE, this.object));
         }
@@ -78,7 +70,7 @@ export class FurnitureFloorHoleLogic extends FurnitureMultiStateLogic
     {
         if(state === this._currentState) return;
 
-        if(this.eventDispatcher)
+        if(this.object && this.eventDispatcher)
         {
             if(state === FurnitureFloorHoleLogic.STATE_HOLE)
             {

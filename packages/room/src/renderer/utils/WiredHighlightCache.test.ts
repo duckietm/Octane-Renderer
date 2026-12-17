@@ -4,7 +4,12 @@ import { WiredFilter } from '../../../../utils/src/filters/WiredFilter';
 import { ExtendedSprite } from './ExtendedSprite';
 import { WiredHighlightCache } from './WiredHighlightCache';
 
-const { rendererState } = vi.hoisted(() => ({ rendererState: { value: null } }));
+const { rendererState } = vi.hoisted(() =>
+{
+    const rendererState: { value: object | null } = { value: null };
+
+    return { rendererState };
+});
 
 vi.mock('@octane/utils', async () => ({
     GetRenderer: () => rendererState.value,
@@ -71,8 +76,8 @@ describe('WiredHighlightCache', () =>
         expect(a).not.toBeNull();
         expect(b).toBe(a);
         expect(renderer.render).toHaveBeenCalledTimes(1);
-        expect(a.texture.width).toBe(8);
-        expect(a.texture.height).toBe(6);
+        expect(a?.texture?.width).toBe(8);
+        expect(a?.texture?.height).toBe(6);
 
         WiredHighlightCache.validate(a);
 
@@ -87,7 +92,9 @@ describe('WiredHighlightCache', () =>
         const texture = makeImageTexture();
         const filter = new WiredFilter({ lineColor: 0xFFFFFF, color: 0x00FF00 });
         const highlight = WiredHighlightCache.acquire(texture, filter);
-        const drawn = highlight.texture;
+        const drawn = highlight?.texture;
+
+        if(!highlight || !drawn) throw new Error('nothing was drawn');
 
         filter.color = 0xFF0000;
         WiredHighlightCache.validate(highlight);
@@ -120,7 +127,9 @@ describe('WiredHighlightCache', () =>
         const texture = makeImageTexture();
         const filter = new WiredFilter({ lineColor: 0xFFFFFF, color: 0x00FF00 });
         const highlight = WiredHighlightCache.acquire(texture, filter);
-        const drawn = highlight.texture;
+        const drawn = highlight?.texture;
+
+        if(!highlight || !drawn) throw new Error('nothing was drawn');
 
         texture.destroy(true);
 
@@ -264,7 +273,7 @@ describe('ExtendedSprite wired highlight', () =>
 
         const again = WiredHighlightCache.acquire(texture, filter);
 
-        expect(again.texture).toBe(drawn);
+        expect(again?.texture).toBe(drawn);
         expect(renderer.render).toHaveBeenCalledTimes(1);
 
         WiredHighlightCache.release(again);

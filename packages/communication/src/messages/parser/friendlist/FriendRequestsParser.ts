@@ -3,8 +3,8 @@ import { FriendRequestData } from './FriendRequestData';
 
 export class FriendRequestsParser implements IMessageParser
 {
-    private _totalRequests: number;
-    private _requests: FriendRequestData[];
+    private _totalRequests: number = 0;
+    private _requests: FriendRequestData[] = [];
 
     public flush(): boolean
     {

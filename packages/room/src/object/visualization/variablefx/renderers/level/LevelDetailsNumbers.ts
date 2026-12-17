@@ -190,17 +190,19 @@ export class LevelDetailsNumberProgress
     private _sourceMaxText: string = '0';
     private _sourcePath: number = 0;
     private _sourceValue: number = 0;
-    private _target: ILevelDetailsNumberTarget = null;
+    private _target: ILevelDetailsNumberTarget | null = null;
     private _targetMaxText: string = '0';
     private _targetPath: number = 0;
     private _targetValue: number = 0;
 
     public reset(target: ILevelDetailsNumberTarget): void
     {
-        this._target = LevelDetailsNumberProgress.normalizeTarget(target);
-        this._targetPath = LevelProgressPathAnimator.resolvePath(this._target.sample);
-        this._targetValue = LevelDetailsNumberProgress.normalizeNumber(this._target.value);
-        this._targetMaxText = String(LevelDetailsNumberProgress.normalizeNumber(this._target.maxValue));
+        const normalized = LevelDetailsNumberProgress.normalizeTarget(target);
+
+        this._target = normalized;
+        this._targetPath = LevelProgressPathAnimator.resolvePath(normalized.sample);
+        this._targetValue = LevelDetailsNumberProgress.normalizeNumber(normalized.value);
+        this._targetMaxText = String(LevelDetailsNumberProgress.normalizeNumber(normalized.maxValue));
         this._sourcePath = this._targetPath;
         this._sourceValue = this._targetValue;
         this._sourceMaxText = this._targetMaxText;
@@ -221,10 +223,12 @@ export class LevelDetailsNumberProgress
         this._sourcePath = LevelDetailsNumberProgress.normalizePath(path);
         this._sourceValue = LevelDetailsNumberProgress.normalizeNumber(display.current);
         this._sourceMaxText = display.max;
-        this._target = LevelDetailsNumberProgress.normalizeTarget(target);
-        this._targetPath = LevelProgressPathAnimator.resolvePath(this._target.sample);
-        this._targetValue = LevelDetailsNumberProgress.normalizeNumber(this._target.value);
-        this._targetMaxText = String(LevelDetailsNumberProgress.normalizeNumber(this._target.maxValue));
+        const normalized = LevelDetailsNumberProgress.normalizeTarget(target);
+
+        this._target = normalized;
+        this._targetPath = LevelProgressPathAnimator.resolvePath(normalized.sample);
+        this._targetValue = LevelDetailsNumberProgress.normalizeNumber(normalized.value);
+        this._targetMaxText = String(LevelDetailsNumberProgress.normalizeNumber(normalized.maxValue));
     }
 
     public resolveDisplay(path: number): { current: string, max: string }
@@ -280,6 +284,8 @@ export class LevelDetailsNumberProgress
 
     private targetSegmentStart(): number
     {
+        if(!this._target) return Math.floor(this._targetPath);
+
         return (((this._target.sample.progress <= LevelDetailsNumberProgress.PATH_EPSILON) && (this._targetPath > 0)) ? (this._targetPath - 1) : Math.floor(this._targetPath));
     }
 

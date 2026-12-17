@@ -43,7 +43,7 @@ let averages: WeakMap<Texture, number> = new WeakMap();
  * The average colour of a sprite's texture, read once per texture: the camera scene only asks it for a few small
  * sprites (AIR's MAX_SIZE_FOR_AVG_COLOR), and a badge or photo texture does not change.
  */
-export const textureAverageColor = (texture: Texture): number =>
+export const textureAverageColor = (texture: Texture | null): number =>
 {
     if(!texture || (texture === Texture.EMPTY) || texture.destroyed) return WHITE;
 
@@ -69,7 +69,7 @@ export const textureAverageColor = (texture: Texture): number =>
 };
 
 /** Tests swap the GPU read for plain pixels; passing nothing restores it. */
-export const setTexturePixelReader = (reader: TexturePixelReader = null): void =>
+export const setTexturePixelReader = (reader: TexturePixelReader | null = null): void =>
 {
     pixelReader = reader ?? readTexturePixels;
     averages = new WeakMap();

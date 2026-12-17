@@ -6,7 +6,7 @@ export class PlaneMask
     private _maskVisualizations: Map<number, PlaneMaskVisualization>;
     private _sizes: number[];
     private _assetNames: Map<number, string>;
-    private _lastMaskVisualization: PlaneMaskVisualization;
+    private _lastMaskVisualization: PlaneMaskVisualization | null;
     private _lastSize: number;
 
     constructor()
@@ -29,14 +29,14 @@ export class PlaneMask
                 mask.dispose();
             }
 
-            this._maskVisualizations = null;
+            this._maskVisualizations = new Map();
         }
 
         this._lastMaskVisualization = null;
-        this._sizes = null;
+        this._sizes = [];
     }
 
-    public createMaskVisualization(size: number): PlaneMaskVisualization
+    public createMaskVisualization(size: number): PlaneMaskVisualization | null
     {
         const existing = this._maskVisualizations.get(size);
 
@@ -74,7 +74,7 @@ export class PlaneMask
         return sizeIndex;
     }
 
-    protected getMaskVisualization(size: number): PlaneMaskVisualization
+    protected getMaskVisualization(size: number): PlaneMaskVisualization | null
     {
         if(size === this._lastSize) return this._lastMaskVisualization;
 
@@ -82,7 +82,7 @@ export class PlaneMask
 
         if(sizeIndex < this._sizes.length)
         {
-            this._lastMaskVisualization = (this._maskVisualizations.get(this._sizes[sizeIndex]));
+            this._lastMaskVisualization = (this._maskVisualizations.get(this._sizes[sizeIndex]) ?? null);
         }
         else
         {
@@ -94,7 +94,7 @@ export class PlaneMask
         return this._lastMaskVisualization;
     }
 
-    public getGraphicAsset(size: number, normal: IVector3D): IGraphicAsset
+    public getGraphicAsset(size: number, normal: IVector3D | null): IGraphicAsset | null
     {
         const visualization = this.getMaskVisualization(size);
 
@@ -114,7 +114,7 @@ export class PlaneMask
         return -1;
     }
 
-    public getAssetName(size: number): string
+    public getAssetName(size: number): string | null
     {
         if(!this._assetNames) return null;
 

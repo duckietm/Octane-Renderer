@@ -3,10 +3,10 @@ import { FriendCategoryData } from './FriendCategoryData';
 
 export class MessengerInitParser implements IMessageParser
 {
-    private _userFriendLimit: number;
-    private _normalFriendLimit: number;
-    private _extendedFriendLimit: number;
-    private _categories: FriendCategoryData[];
+    private _userFriendLimit: number = 0;
+    private _normalFriendLimit: number = 0;
+    private _extendedFriendLimit: number = 0;
+    private _categories: FriendCategoryData[] = [];
 
     public flush(): boolean
     {

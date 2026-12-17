@@ -12,7 +12,7 @@ const billboard = () =>
 
     Object.assign(visualization, {
         _imageUrl: 'https://img/brand.png', _needsTransform: true, _transformedTexture: null,
-        _transformedAssetName: null, _instance: 3, _direction: 2
+        _transformedAssetName: null, _instance: 3, _direction: 2, _sprites: []
     });
     Object.defineProperty(visualization, 'asset', { get: () => asset });
     Object.defineProperty(visualization, 'direction', { get: () => 2 });

@@ -3,7 +3,7 @@ import { ClubOfferData } from './ClubOfferData';
 
 export class HabboClubOffersMessageParser implements IMessageParser
 {
-    private _offers: ClubOfferData[];
+    private _offers: ClubOfferData[] = [];
     private _windowId = 1;
 
     public flush(): boolean

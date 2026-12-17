@@ -26,7 +26,7 @@ export class DirectionData
         this._layers = [];
     }
 
-    public setFromDirection(directionData: DirectionData): void
+    public setFromDirection(directionData: DirectionData | null): void
     {
         if(!directionData) return;
 
@@ -45,7 +45,7 @@ export class DirectionData
         }
     }
 
-    public getLayer(layerId: number): LayerData
+    public getLayer(layerId: number): LayerData | null
     {
         const existing = this._layers[layerId];
 

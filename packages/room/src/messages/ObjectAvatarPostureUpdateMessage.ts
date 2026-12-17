@@ -3,9 +3,9 @@ import { ObjectStateUpdateMessage } from './ObjectStateUpdateMessage';
 export class ObjectAvatarPostureUpdateMessage extends ObjectStateUpdateMessage
 {
     private _postureType: string;
-    private _parameter: string;
+    private _parameter: string | null;
 
-    constructor(postureType: string, parameter: string = '')
+    constructor(postureType: string, parameter: string | null = '')
     {
         super();
 
@@ -18,7 +18,7 @@ export class ObjectAvatarPostureUpdateMessage extends ObjectStateUpdateMessage
         return this._postureType;
     }
 
-    public get parameter(): string
+    public get parameter(): string | null
     {
         return this._parameter;
     }

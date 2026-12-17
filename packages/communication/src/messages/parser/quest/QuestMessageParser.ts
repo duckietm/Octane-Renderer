@@ -3,7 +3,7 @@ import { QuestMessageData } from './QuestMessageData';
 
 export class QuestMessageParser implements IMessageParser
 {
-    private _quest: QuestMessageData;
+    private _quest: QuestMessageData | null = null;
 
     public flush(): boolean
     {
@@ -19,7 +19,7 @@ export class QuestMessageParser implements IMessageParser
         return true;
     }
 
-    public get quest(): QuestMessageData
+    public get quest(): QuestMessageData | null
     {
         return this._quest;
     }

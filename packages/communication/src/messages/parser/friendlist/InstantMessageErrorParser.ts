@@ -2,15 +2,15 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class InstantMessageErrorParser implements IMessageParser
 {
-    private _errorCode: number;
-    private _userId: number;
-    private _message: string;
+    private _errorCode: number = 0;
+    private _userId: number = 0;
+    private _message: string = '';
 
     public flush(): boolean
     {
         this._errorCode = 0;
         this._userId = 0;
-        this._message = null;
+        this._message = '';
 
         return true;
     }

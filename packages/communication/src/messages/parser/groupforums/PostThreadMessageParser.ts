@@ -3,8 +3,8 @@ import { GuildForumThread } from './GuildForumThread';
 
 export class PostThreadMessageParser implements IMessageParser
 {
-    private _groupId: number;
-    private _thread: GuildForumThread;
+    private _groupId: number = -1;
+    private _thread: GuildForumThread | null = null;
 
     public flush(): boolean
     {
@@ -29,7 +29,7 @@ export class PostThreadMessageParser implements IMessageParser
         return this._groupId;
     }
 
-    public get thread(): GuildForumThread
+    public get thread(): GuildForumThread | null
     {
         return this._thread;
     }

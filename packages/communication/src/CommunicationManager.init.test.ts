@@ -36,7 +36,7 @@ const setup = () =>
     {
         const auth = events.find(event => event instanceof AuthenticatedEvent);
 
-        auth.callBack({ getParser: () => ({ recoveryToken: 'token', sessionResumed: false, roomId: 0 }), connection });
+        auth?.callBack?.({ getParser: () => ({ recoveryToken: 'token', sessionResumed: false, roomId: 0 }), connection });
     };
 
     return { manager, connection, events, login };

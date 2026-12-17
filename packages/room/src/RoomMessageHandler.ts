@@ -34,10 +34,10 @@ export class RoomMessageHandler
     private static WIRED_MOVEMENT_STATUS_GRACE = 250;
     private static WIRED_MOVEMENT_Z_EPSILON = 0.01;
 
-    private _connection: IConnection = null;
-    private _roomEngine: IRoomCreator = null;
-    private _planeParser = new RoomPlaneParser();
-    private _latestEntryTileEvent: RoomEntryTileMessageEvent = null;
+    private _connection: IConnection | null = null;
+    private _roomEngine: IRoomCreator | null = null;
+    private _planeParser: RoomPlaneParser | null = new RoomPlaneParser();
+    private _latestEntryTileEvent: RoomEntryTileMessageEvent | null = null;
     private _messageEvents: IMessageEvent[] = [];
     // Wired transparency and highlight for objects that are not in the room yet, applied when they are added.
     private _pendingWiredEffects = new Map<string, Map<string, RoomObjectUpdateMessage>>();
@@ -218,7 +218,7 @@ export class RoomMessageHandler
 
         const parser = event.getParser();
 
-        if(!parser) return;
+        if(!parser || !parser.userInfo) return;
 
         this._ownUserId = parser.userInfo.userId;
     }
@@ -240,16 +240,20 @@ export class RoomMessageHandler
             this._roomEngine.setRoomInstanceModelName(parser.roomId, parser.name);
         }
 
+        const connection = event.connection;
+
+        if(!connection) return;
+
         if(this._initialConnection)
         {
-            event.connection.send(new FurnitureAliasesComposer());
+            connection.send(new FurnitureAliasesComposer());
 
             this._initialConnection = false;
 
             return;
         }
 
-        event.connection.send(new GetRoomEntryDataMessageComposer());
+        connection.send(new GetRoomEntryDataMessageComposer());
     }
 
     private onRoomPaintEvent(event: RoomPaintEvent): void
@@ -354,18 +358,26 @@ export class RoomMessageHandler
 
     private _rebuildFloorGeometry(parser: FloorHeightMapMessageParser)
     {
-        const wallGeometry = this._roomEngine.getLegacyWallGeometry(this._currentRoomId);
+        const planeParser = this._planeParser;
+
+        if(!planeParser) return null;
+
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return null;
+
+        const wallGeometry = roomEngine.getLegacyWallGeometry(this._currentRoomId);
 
         if(!wallGeometry) return null;
 
-        this._planeParser.reset();
+        planeParser.reset();
 
         const width = parser.width;
         const height = parser.height;
 
-        this._planeParser.initializeTileMap(width, height);
+        planeParser.initializeTileMap(width, height);
 
-        let entryTile: RoomEntryTileMessageParser = null;
+        let entryTile: RoomEntryTileMessageParser | null = null;
 
         if(this._latestEntryTileEvent) entryTile = this._latestEntryTileEvent.getParser();
 
@@ -403,7 +415,7 @@ export class RoomMessageHandler
                     }
                 }
 
-                this._planeParser.setTileHeight(x, y, tileHeight);
+                planeParser.setTileHeight(x, y, tileHeight);
 
                 x++;
             }
@@ -411,12 +423,12 @@ export class RoomMessageHandler
             y++;
         }
 
-        this._planeParser.setTileHeight(Math.floor(doorX), Math.floor(doorY), doorZ);
-        this._planeParser.initializeFromTileData(parser.wallHeight);
-        this._planeParser.setTileHeight(Math.floor(doorX), Math.floor(doorY), (doorZ + this._planeParser.wallHeight));
+        planeParser.setTileHeight(Math.floor(doorX), Math.floor(doorY), doorZ);
+        planeParser.initializeFromTileData(parser.wallHeight);
+        planeParser.setTileHeight(Math.floor(doorX), Math.floor(doorY), (doorZ + planeParser.wallHeight));
 
         wallGeometry.scale = LegacyWallGeometry.DEFAULT_SCALE;
-        wallGeometry.initialize(width, height, this._planeParser.floorHeight);
+        wallGeometry.initialize(width, height, planeParser.floorHeight);
 
         let heightIterator = (parser.height - 1);
 
@@ -426,14 +438,14 @@ export class RoomMessageHandler
 
             while(widthIterator >= 0)
             {
-                wallGeometry.setHeight(widthIterator, heightIterator, this._planeParser.getTileHeight(widthIterator, heightIterator));
+                wallGeometry.setHeight(widthIterator, heightIterator, planeParser.getTileHeight(widthIterator, heightIterator));
                 widthIterator--;
             }
 
             heightIterator--;
         }
 
-        const roomMap = this._planeParser.getMapData();
+        const roomMap = planeParser.getMapData();
 
         roomMap.doors.push({
             x: doorX,
@@ -634,22 +646,26 @@ export class RoomMessageHandler
 
     private applyRollingUnitMovement(movement: ObjectRolling): void
     {
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return;
+
         // isSlide must be set so MovingObjectLogic treats consecutive roller
         // pulses as a chain (queueing + cadence smoothing) instead of
         // restarting a fresh move on every pulse.
-        this._roomEngine.updateRoomObjectUserLocation(this._currentRoomId, movement.id, movement.location, movement.targetLocation, false, 0, null, NaN, true, true);
+        roomEngine.updateRoomObjectUserLocation(this._currentRoomId, movement.id, movement.location, movement.targetLocation, false, 0, null, NaN, true, true);
 
-        const object = this._roomEngine.getRoomObjectUser(this._currentRoomId, movement.id);
+        const object = roomEngine.getRoomObjectUser(this._currentRoomId, movement.id);
 
         if(object && object.type !== RoomObjectUserType.MONSTER_PLANT)
         {
             const posture = wiredMovementPosture(movement.movementType, object.model?.getValue<string>(RoomObjectVariable.FIGURE_POSTURE));
 
-            if(posture) this._roomEngine.updateRoomObjectUserPosture(this._currentRoomId, movement.id, posture);
+            if(posture) roomEngine.updateRoomObjectUserPosture(this._currentRoomId, movement.id, posture);
         }
     }
 
-    private resolveAnchoredFurniMovement(movement: WiredFurniMovementData): { location: IVector3D, targetLocation: IVector3D, duration: number, elapsed: number, anchorObject: IRoomObjectController, anchorOffset: IVector3D }
+    private resolveAnchoredFurniMovement(movement: WiredFurniMovementData): { location: IVector3D, targetLocation: IVector3D, duration: number, elapsed: number, anchorObject: IRoomObjectController | null, anchorOffset: IVector3D | null }
     {
         if(!movement || !movement.anchorType || (movement.anchorType === RoomMessageHandler.WIRED_FURNI_ANCHOR_NONE))
         {
@@ -718,25 +734,33 @@ export class RoomMessageHandler
         };
     }
 
-    private getWiredFurniAnchorObject(movement: WiredFurniMovementData)
+    private getWiredFurniAnchorObject(movement: WiredFurniMovementData): IRoomObjectController | null
     {
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return null;
+
         if(!movement || !movement.anchorId) return null;
 
         switch(movement.anchorType)
         {
             case RoomMessageHandler.WIRED_FURNI_ANCHOR_USER:
-                return this._roomEngine.getRoomObjectUser(this._currentRoomId, movement.anchorId);
+                return roomEngine.getRoomObjectUser(this._currentRoomId, movement.anchorId);
             case RoomMessageHandler.WIRED_FURNI_ANCHOR_FURNI:
-                return this._roomEngine.getRoomObjectFloor(this._currentRoomId, movement.anchorId);
+                return roomEngine.getRoomObjectFloor(this._currentRoomId, movement.anchorId);
             default:
                 return null;
         }
     }
 
-    private applyWiredUserMovement(movement: WiredUserMovementData, furniMovements: WiredFurniMovementData[] = null): void
+    private applyWiredUserMovement(movement: WiredUserMovementData, furniMovements: WiredFurniMovementData[] | null = null): void
     {
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return;
+
         const isSlide = (movement.movementType === ObjectRolling.SLIDE);
-        const object = this._roomEngine.getRoomObjectUser(this._currentRoomId, movement.id);
+        const object = roomEngine.getRoomObjectUser(this._currentRoomId, movement.id);
         const currentPosture = object?.model?.getValue<string>(RoomObjectVariable.FIGURE_POSTURE);
         const seatOffset = wiredMovementSeatOffset(movement.movementType, currentPosture, object?.model?.getValue<number>(RoomObjectVariable.FIGURE_VERTICAL_OFFSET));
         const location = seatOffset ? new Vector3d(movement.location.x, movement.location.y, (movement.location.z + seatOffset)) : movement.location;
@@ -747,16 +771,16 @@ export class RoomMessageHandler
         // A rider follows the furni it sits or stands on: each side of a chained ride queued its own slides, so the
         // rider ran a few hops ahead of or behind its seat or tile.
         const seatId = wiredSeatAnchorId(movement.movementType, currentPosture, movement, furniMovements, (id) => this.getWiredSeatFootprint(id));
-        const seatMovement = (seatId !== null) ? furniMovements.find(furni => furni && (furni.id === seatId)) : null;
-        const seatObject = seatMovement ? this._roomEngine.getRoomObjectFloor(this._currentRoomId, seatId) : null;
-        const seatAnchorOffset = seatObject
+        const seatMovement = ((seatId !== null) && furniMovements) ? (furniMovements.find(furni => furni && (furni.id === seatId)) ?? null) : null;
+        const seatObject = seatMovement ? roomEngine.getRoomObjectFloor(this._currentRoomId, seatMovement.id) : null;
+        const seatAnchorOffset = (seatObject && seatMovement)
             ? new Vector3d(
                 (targetLocation.x - seatMovement.targetLocation.x),
                 (targetLocation.y - seatMovement.targetLocation.y),
                 (targetLocation.z - seatMovement.targetLocation.z))
             : null;
 
-        this._roomEngine.updateRoomObjectUserLocation(
+        roomEngine.updateRoomObjectUserLocation(
             this._currentRoomId,
             movement.id,
             location,
@@ -775,14 +799,18 @@ export class RoomMessageHandler
         {
             const posture = wiredMovementPosture(movement.movementType, currentPosture);
 
-            if(posture) this._roomEngine.updateRoomObjectUserPosture(this._currentRoomId, movement.id, posture);
+            if(posture) roomEngine.updateRoomObjectUserPosture(this._currentRoomId, movement.id, posture);
         }
     }
 
     /** The tiles a floor furni covers from its origin, its size turned with it. */
-    private getWiredSeatFootprint(id: number): { width: number, length: number }
+    private getWiredSeatFootprint(id: number): { width: number, length: number } | null
     {
-        const furni = this._roomEngine.getRoomObjectFloor(this._currentRoomId, id);
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return null;
+
+        const furni = roomEngine.getRoomObjectFloor(this._currentRoomId, id);
         const model = furni?.model;
 
         if(!model) return null;
@@ -831,7 +859,7 @@ export class RoomMessageHandler
         return true;
     }
 
-    private getReleasedWiredStatusLocation(status: RoomUnitStatusMessage): IVector3D
+    private getReleasedWiredStatusLocation(status: RoomUnitStatusMessage): IVector3D | null
     {
         const activeMovement = this._activeWiredUserMovements.get(status.id);
 
@@ -844,7 +872,7 @@ export class RoomMessageHandler
         return this.getMatchedWiredStatusTargetLocation(status, activeMovement);
     }
 
-    private getMatchedWiredStatusTargetLocation(status: RoomUnitStatusMessage, activeMovement: { expiresAt: number, sourceX: number, sourceY: number, sourceZ: number, targetX: number, targetY: number, targetZ: number }): IVector3D
+    private getMatchedWiredStatusTargetLocation(status: RoomUnitStatusMessage, activeMovement: { expiresAt: number, sourceX: number, sourceY: number, sourceZ: number, targetX: number, targetY: number, targetZ: number }): IVector3D | null
     {
         if(this.matchesWiredMovementTarget(status.x, status.y, (status.z + status.height), activeMovement))
         {
@@ -896,7 +924,11 @@ export class RoomMessageHandler
 
     private applyWiredUserDirectionUpdate(update: WiredUserDirectionUpdateData): void
     {
-        const userObject = this._roomEngine.getRoomObjectUser(this._currentRoomId, update.id);
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return;
+
+        const userObject = roomEngine.getRoomObjectUser(this._currentRoomId, update.id);
 
         if(!userObject) return;
 
@@ -930,7 +962,7 @@ export class RoomMessageHandler
     {
         if(!(event instanceof FurnitureAliasesEvent) || !event.connection || !this._roomEngine) return;
 
-        this._connection.send(new GetRoomEntryDataMessageComposer());
+        event.connection.send(new GetRoomEntryDataMessageComposer());
     }
 
     private onFurnitureFloorAddEvent(event: FurnitureFloorAddEvent): void
@@ -1078,7 +1110,7 @@ export class RoomMessageHandler
 
         const item = event.getParser().item;
 
-        if(!item) return;
+        if(!item || !item.data) return;
 
         const location: IVector3D = new Vector3d(item.x, item.y, item.z);
         const direction: IVector3D = new Vector3d(item.direction);
@@ -1240,6 +1272,8 @@ export class RoomMessageHandler
 
         const parser = event.getParser();
 
+        if(!parser.objectData) return;
+
         this._roomEngine.updateRoomObjectFloor(this._currentRoomId, parser.furnitureId, null, null, parser.objectData.state, parser.objectData);
         this.applyConfInvisStateToFloorObjects([ parser.furnitureId ]);
         this.applyAreaHideStateToFloorObjects([ parser.furnitureId ]);
@@ -1272,6 +1306,8 @@ export class RoomMessageHandler
 
         const parser = event.getParser();
         const areaData = parser.areaData;
+
+        if(!areaData) return;
 
         this._roomEngine.updateAreaHide(this._currentRoomId, areaData.furniId, areaData.on, areaData.rootX, areaData.rootY, areaData.width, areaData.length, areaData.invert);
 
@@ -1429,7 +1465,9 @@ export class RoomMessageHandler
         if(!sizeY || (sizeY < 1)) sizeY = 1;
 
         const direction = roomObject.getDirection();
-        const directionQuarterTurns = (((Math.trunc(((direction?.x ?? 0) + 45)) % 360) + 360) % 360) / 90;
+        // Whole quarter turns, as the tile map counts them: without the trunc 90 degrees gave 1.5 and a turned furni never
+        // swapped its sides.
+        const directionQuarterTurns = Math.trunc((((Math.trunc(((direction?.x ?? 0) + 45)) % 360) + 360) % 360) / 90);
 
         if((directionQuarterTurns === 1) || (directionQuarterTurns === 3))
         {
@@ -1477,13 +1515,13 @@ export class RoomMessageHandler
         return false;
     }
 
-    private getAreaHideControllerStateFromObject(roomObject: IRoomObject, category: number): AreaHideControllerState
+    private getAreaHideControllerStateFromObject(roomObject: IRoomObject, category: number): AreaHideControllerState | null
     {
         if(!roomObject?.model || (category !== RoomObjectCategory.FLOOR)) return null;
 
         if(this._activeAreaHideControllers.has(roomObject.id))
         {
-            return this._activeAreaHideControllers.get(roomObject.id);
+            return this._activeAreaHideControllers.get(roomObject.id) ?? null;
         }
 
         if(!this.isAreaHideControllerObject(roomObject)) return null;
@@ -1719,7 +1757,7 @@ export class RoomMessageHandler
             const location = (releasedWiredLocation || new Vector3d(status.x, status.y, (status.z + height)));
             const direction = new Vector3d(status.direction);
 
-            let goal: IVector3D = null;
+            let goal: IVector3D | null = null;
 
             if(status.didMove) goal = new Vector3d(status.targetX, status.targetY, status.targetZ);
 
@@ -1863,7 +1901,7 @@ export class RoomMessageHandler
         this._activeRoomUserWalks.delete(status.id);
     }
 
-    private getActiveRoomUserWalk(id: number): { startedAt: number, targetX: number, targetY: number, targetZ: number, duration: number }
+    private getActiveRoomUserWalk(id: number): { startedAt: number, targetX: number, targetY: number, targetZ: number, duration: number } | null
     {
         const activeWalk = this._activeRoomUserWalks.get(id);
 
@@ -1906,29 +1944,37 @@ export class RoomMessageHandler
 
         const parser = event.getParser();
 
-        if(!parser) return;
+        if(!parser || !parser.figureData) return;
 
         this._roomEngine.updateRoomObjectUserFigure(this._currentRoomId, parser.roomIndex, parser.figureData.figuredata, '', '', parser.isRiding);
     }
 
     private onPetExperienceEvent(event: PetExperienceEvent): void
     {
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return;
+
         const parser = event.getParser();
 
         if(!parser) return;
 
-        this._roomEngine.updateRoomObjectUserAction(this._currentRoomId, parser.roomIndex, RoomObjectVariable.FIGURE_GAINED_EXPERIENCE, parser.gainedExperience);
+        roomEngine.updateRoomObjectUserAction(this._currentRoomId, parser.roomIndex, RoomObjectVariable.FIGURE_GAINED_EXPERIENCE, parser.gainedExperience);
     }
 
     private onYouArePlayingGameEvent(event: YouArePlayingGameEvent): void
     {
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return;
+
         if(!event) return;
 
         const parser = event.getParser();
 
         if(!parser) return;
 
-        this._roomEngine.setRoomEngineGameMode(this._currentRoomId, parser.isPlaying);
+        roomEngine.setRoomEngineGameMode(this._currentRoomId, parser.isPlaying);
     }
 
     // AIR onConfigurationItemStates forwards all four room flags to the room engine.
@@ -1953,7 +1999,7 @@ export class RoomMessageHandler
         const location = new Vector3d(data.x, data.y, data.z);
         const direction = new Vector3d(data.direction);
 
-        if(data.spriteName)
+        if(data.spriteName && data.data)
         {
             this._roomEngine.addFurnitureFloorByTypeName(roomId, data.itemId, data.spriteName, location, direction, data.state, data.data, data.extra, data.expires, data.usagePolicy, data.userId, data.username, true, true, data.stackHeight, data.allowStack, data.allowSit, data.allowLay, data.allowWalk, data.dimensionsX, data.dimensionsY, data.teleportTargetId);
         }
@@ -1971,7 +2017,7 @@ export class RoomMessageHandler
 
         if(!wallGeometry) return;
 
-        let location: IVector3D = null;
+        let location: IVector3D | null = null;
 
         if(!data.isOldFormat)
         {
@@ -1989,6 +2035,10 @@ export class RoomMessageHandler
 
     private onIgnoreResultEvent(event: IgnoreResultEvent): void
     {
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return;
+
         if(!event) return;
 
         const parser = event.getParser();
@@ -2007,10 +2057,10 @@ export class RoomMessageHandler
         {
             case 1:
             case 2:
-                this._roomEngine.updateRoomObjectUserAction(this._currentRoomId, userData.roomIndex, RoomObjectVariable.FIGURE_IS_MUTED, 1);
+                roomEngine.updateRoomObjectUserAction(this._currentRoomId, userData.roomIndex, RoomObjectVariable.FIGURE_IS_MUTED, 1);
                 return;
             case 3:
-                this._roomEngine.updateRoomObjectUserAction(this._currentRoomId, userData.roomIndex, RoomObjectVariable.FIGURE_IS_MUTED, 0);
+                roomEngine.updateRoomObjectUserAction(this._currentRoomId, userData.roomIndex, RoomObjectVariable.FIGURE_IS_MUTED, 0);
                 return;
         }
     }
@@ -2071,6 +2121,10 @@ export class RoomMessageHandler
 
     private setUserGuideStatus(userId: number, status: number): void
     {
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return;
+
         const roomSession = GetRoomSessionManager().getSession(this._currentRoomId);
 
         if(!roomSession) return;
@@ -2079,7 +2133,7 @@ export class RoomMessageHandler
 
         if(!userData) return;
 
-        this._roomEngine.updateRoomObjectUserAction(this._currentRoomId, userData.roomIndex, RoomObjectVariable.FIGURE_GUIDE_STATUS, status);
+        roomEngine.updateRoomObjectUserAction(this._currentRoomId, userData.roomIndex, RoomObjectVariable.FIGURE_GUIDE_STATUS, status);
     }
 
     public get currentRoomId(): number
@@ -2191,7 +2245,11 @@ export class RoomMessageHandler
     // An object that is not in the room yet keeps the last effect of each kind until it is added.
     private applyWiredEffect(category: number, objectId: number, kind: string, message: RoomObjectUpdateMessage): void
     {
-        const object = this._roomEngine.getRoomObject(this._currentRoomId, objectId, category);
+        const roomEngine = this._roomEngine;
+
+        if(!roomEngine) return;
+
+        const object = roomEngine.getRoomObject(this._currentRoomId, objectId, category);
         const key = `${category}:${objectId}`;
 
         if(object)

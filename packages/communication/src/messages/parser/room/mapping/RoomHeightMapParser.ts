@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomHeightMapParser implements IMessageParser
 {
-    private _width: number;
-    private _height: number;
-    private _heights: number[];
+    private _width: number = 0;
+    private _height: number = 0;
+    private _heights: number[] = [];
 
     /**
      * A tile of the stacking height map: -1 is no tile; otherwise the low 15 bits are the height x 256 and bit 15

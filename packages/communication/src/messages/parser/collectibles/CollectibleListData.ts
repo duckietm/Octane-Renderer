@@ -5,7 +5,7 @@ import { CollectibleProductData } from './CollectibleProductData';
 export class CollectibleInventoryItemData
 {
     public assetId: number = 0;
-    public product: CollectibleProductData = null;
+    public product: CollectibleProductData | null = null;
 
     public static parse(wrapper: IMessageDataWrapper): CollectibleInventoryItemData
     {
@@ -27,7 +27,7 @@ export class CollectibleShopOfferData
     public soldOut: boolean = false;
     public mintLimit: number = -1;
     public mintedCount: number = 0;
-    public product: CollectibleProductData = null;
+    public product: CollectibleProductData | null = null;
 
     public static parse(wrapper: IMessageDataWrapper): CollectibleShopOfferData
     {
@@ -64,7 +64,7 @@ export class CollectibleRewardClaimData
     public collection: string = '';
     public productCode: string = '';
     public wallet: string = '';
-    public product: CollectibleProductData = null;
+    public product: CollectibleProductData | null = null;
     public setId: string = '';
     public setName: string = '';
 

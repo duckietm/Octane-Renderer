@@ -18,13 +18,13 @@ export class EffectAssetDownloadLibrary implements IEffectAssetDownloadLibrary
     private _libraryName: string;
     private _revision: string;
     private _downloadUrl: string;
-    private _assetManager: IAssetManager;
-    private _animation: { [index: string]: IAssetAnimation } = null;
+    private _assetManager: IAssetManager | null;
+    private _animation: { [index: string]: IAssetAnimation } | null = null;
     private _failures: number = 0;
     private _retryAt: number = 0;
     private _now: () => number;
 
-    constructor(libraryName: string, revision: string, downloadUrl: string, assetManager: IAssetManager, now: () => number = () => Date.now())
+    constructor(libraryName: string, revision: string, downloadUrl: string, assetManager: IAssetManager | null, now: () => number = () => Date.now())
     {
         this._libraryName = libraryName;
         this._now = now;
@@ -77,13 +77,15 @@ export class EffectAssetDownloadLibrary implements IEffectAssetDownloadLibrary
 
     private checkIsLoaded(): boolean
     {
+        if(!this._assetManager) return false;
+
         const asset = this._assetManager.getCollection(this._libraryName);
 
         if(!asset) return false;
 
         this._state = EffectAssetDownloadLibrary.LOADED;
 
-        this._animation = asset.data.animations;
+        this._animation = (asset.data.animations ?? null);
 
         return true;
     }
@@ -93,7 +95,7 @@ export class EffectAssetDownloadLibrary implements IEffectAssetDownloadLibrary
         return this._libraryName;
     }
 
-    public get animation(): { [index: string]: IAssetAnimation }
+    public get animation(): { [index: string]: IAssetAnimation } | null
     {
         return this._animation;
     }

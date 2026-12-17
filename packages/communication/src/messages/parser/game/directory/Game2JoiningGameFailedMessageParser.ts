@@ -11,7 +11,7 @@ export class Game2JoiningGameFailedMessageParser implements IMessageParser
     public static readonly USER_HAS_PENDING_INSTANCE_REQUEST: number = 7;
     public static readonly USER_HAS_NO_FREE_GAMES_LEFT: number = 8;
 
-    private _reason: number;
+    private _reason: number = -1;
 
     public flush(): boolean
     {

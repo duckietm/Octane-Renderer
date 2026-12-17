@@ -21,7 +21,7 @@ export class FigureSetData implements IFigureSetData, IStructureData
     {
         if(!data) return false;
 
-        for(const palette of data.palettes)
+        for(const palette of (data.palettes ?? []))
         {
             const newPalette = new Palette(palette);
 
@@ -30,7 +30,7 @@ export class FigureSetData implements IFigureSetData, IStructureData
             this._palettes.set(newPalette.id.toString(), newPalette);
         }
 
-        for(const set of data.setTypes)
+        for(const set of (data.setTypes ?? []))
         {
             const newSet = new SetType(set);
 
@@ -44,12 +44,13 @@ export class FigureSetData implements IFigureSetData, IStructureData
 
     public injectJSON(data: IFigureData): void
     {
-        for(const setType of data.setTypes)
+        for(const setType of (data.setTypes ?? []))
         {
-            const existingSetType = this._setTypes.get(setType.type);
+            const type = (setType.type ?? '');
+            const existingSetType = this._setTypes.get(type);
 
             if(existingSetType) existingSetType.cleanUp(setType);
-            else this._setTypes.set(setType.type, new SetType(setType));
+            else this._setTypes.set(type, new SetType(setType));
         }
 
         this.appendJSON(data);
@@ -59,8 +60,10 @@ export class FigureSetData implements IFigureSetData, IStructureData
     {
         if(!data) return false;
 
-        for(const palette of data.palettes)
+        for(const palette of (data.palettes ?? []))
         {
+            if(palette.id === undefined) continue;
+
             const id = palette.id.toString();
             const existingPalette = this._palettes.get(id);
 
@@ -68,9 +71,9 @@ export class FigureSetData implements IFigureSetData, IStructureData
             else existingPalette.append(palette);
         }
 
-        for(const setType of data.setTypes)
+        for(const setType of (data.setTypes ?? []))
         {
-            const type = setType.type;
+            const type = (setType.type ?? '');
             const existingSetType = this._setTypes.get(type);
 
             if(!existingSetType) this._setTypes.set(type, new SetType(setType));
@@ -94,7 +97,7 @@ export class FigureSetData implements IFigureSetData, IStructureData
         return types;
     }
 
-    public getDefaultPartSet(type: string, gender: string): IFigurePartSet
+    public getDefaultPartSet(type: string, gender: string): IFigurePartSet | null
     {
         const setType = this._setTypes.get(type);
 
@@ -103,17 +106,17 @@ export class FigureSetData implements IFigureSetData, IStructureData
         return setType.getDefaultPartSet(gender);
     }
 
-    public getSetType(setType: string): ISetType
+    public getSetType(setType: string): ISetType | null
     {
         return (this._setTypes.get(setType) || null);
     }
 
-    public getPalette(paletteId: number): IPalette
+    public getPalette(paletteId: number): IPalette | null
     {
         return (this._palettes.get(paletteId.toString()) || null);
     }
 
-    public getFigurePartSet(id: number): IFigurePartSet
+    public getFigurePartSet(id: number): IFigurePartSet | null
     {
         for(const set of this._setTypes.values())
         {

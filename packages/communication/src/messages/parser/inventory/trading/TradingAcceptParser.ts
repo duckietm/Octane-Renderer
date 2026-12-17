@@ -2,8 +2,8 @@
 
 export class TradingAcceptParser implements IMessageParser
 {
-    private _userID: number;
-    private _userAccepts: boolean;
+    private _userID: number = -1;
+    private _userAccepts: boolean = false;
 
     public flush(): boolean
     {

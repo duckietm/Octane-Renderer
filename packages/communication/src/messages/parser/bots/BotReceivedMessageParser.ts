@@ -3,8 +3,8 @@ import { BotData } from './BotData';
 
 export class BotReceivedMessageParser implements IMessageParser
 {
-    private _boughtAsGift: boolean;
-    private _item: BotData;
+    private _boughtAsGift: boolean = false;
+    private _item: BotData | null = null;
 
     public flush(): boolean
     {
@@ -29,7 +29,7 @@ export class BotReceivedMessageParser implements IMessageParser
         return this._boughtAsGift;
     }
 
-    public get item(): BotData
+    public get item(): BotData | null
     {
         return this._item;
     }

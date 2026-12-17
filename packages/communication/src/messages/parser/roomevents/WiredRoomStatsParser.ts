@@ -24,7 +24,7 @@ export interface IWiredRoomStatsData
 /** AIR wired menu monitor room stats (1891), the answer to WiredRoomStatsRequestComposer (1957). */
 export class WiredRoomStatsParser implements IMessageParser
 {
-    private _roomStats: IWiredRoomStatsData = null;
+    private _roomStats: IWiredRoomStatsData | null = null;
 
     public flush(): boolean
     {
@@ -70,7 +70,7 @@ export class WiredRoomStatsParser implements IMessageParser
         return true;
     }
 
-    public get roomStats(): IWiredRoomStatsData
+    public get roomStats(): IWiredRoomStatsData | null
     {
         return this._roomStats;
     }

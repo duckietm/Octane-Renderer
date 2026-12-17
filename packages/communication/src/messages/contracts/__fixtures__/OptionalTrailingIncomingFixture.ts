@@ -1,7 +1,7 @@
 class OptionalTrailingIncomingFixture
 {
-    private id: number;
-    private figure: string;
+    private id: number = 0;
+    private figure: string = '';
 
     parse(wrapper: any): boolean
     {
