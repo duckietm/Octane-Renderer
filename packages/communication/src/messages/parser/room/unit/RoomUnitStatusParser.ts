@@ -12,10 +12,12 @@ function parseLocaleFloat(value: string): number
 export class RoomUnitStatusParser implements IMessageParser
 {
     private _statuses: RoomUnitStatusMessage[] = [];
+    private _groupRoles: Map<number, number> = new Map();
 
     public flush(): boolean
     {
         this._statuses = [];
+        this._groupRoles = new Map();
 
         return true;
     }
@@ -32,6 +34,21 @@ export class RoomUnitStatusParser implements IMessageParser
             this.parseStatus(wrapper);
 
             totalUnits--;
+        }
+
+        // Group invitations: when a user's role in the room's group changes the server adds it after the records (AIR
+        // reads roomGroupRole inside every record): a count, then per user its room index and role. Optional: a
+        // normal status update ends here.
+        if(!wrapper.bytesAvailable) return true;
+
+        const totalRoles = wrapper.readInt();
+
+        for(let i = 0; i < totalRoles; i++)
+        {
+            const roomIndex = wrapper.readInt();
+            const role = wrapper.readInt();
+
+            this._groupRoles.set(roomIndex, role);
         }
 
         return true;
@@ -112,5 +129,11 @@ export class RoomUnitStatusParser implements IMessageParser
     public get statuses(): RoomUnitStatusMessage[]
     {
         return this._statuses;
+    }
+
+    /** Room index to room group role, for the users whose role changed (empty on a normal status update). */
+    public get groupRoles(): ReadonlyMap<number, number>
+    {
+        return this._groupRoles;
     }
 }
