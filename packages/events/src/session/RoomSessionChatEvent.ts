@@ -37,8 +37,9 @@ export class RoomSessionChatEvent extends RoomSessionEvent
     private _displayOrder: string;
     private _bubbleWidthOverride: number;
     private _hideUsername: boolean;
+    private _speechIndicatorColor: number;
 
-    constructor(type: string, session: IRoomSession, objectId: number, message: string, chatType: number, style: number = 0, chatColours: string = '', links: string[] | null = null, extraParam: number = -1, prefixText: string = '', prefixColor: string = '', prefixIcon: string = '', prefixEffect: string = '', prefixFont: string = '', nickIcon: string = '', displayOrder: string = 'icon-prefix-name', bubbleWidthOverride: number = -1, hideUsername: boolean = false)
+    constructor(type: string, session: IRoomSession, objectId: number, message: string, chatType: number, style: number = 0, chatColours: string = '', links: string[] | null = null, extraParam: number = -1, prefixText: string = '', prefixColor: string = '', prefixIcon: string = '', prefixEffect: string = '', prefixFont: string = '', nickIcon: string = '', displayOrder: string = 'icon-prefix-name', bubbleWidthOverride: number = -1, hideUsername: boolean = false, speechIndicatorColor: number = -1)
     {
         super(type, session);
 
@@ -58,6 +59,7 @@ export class RoomSessionChatEvent extends RoomSessionEvent
         this._displayOrder = displayOrder;
         this._bubbleWidthOverride = bubbleWidthOverride;
         this._hideUsername = hideUsername;
+        this._speechIndicatorColor = speechIndicatorColor;
     }
 
     public get objectId(): number
@@ -140,5 +142,11 @@ export class RoomSessionChatEvent extends RoomSessionEvent
     public get hideUsername(): boolean
     {
         return this._hideUsername;
+    }
+
+    /** The wired speech visibility colour index (0-8), -1 when the message has no indicator. */
+    public get speechIndicatorColor(): number
+    {
+        return this._speechIndicatorColor;
     }
 }

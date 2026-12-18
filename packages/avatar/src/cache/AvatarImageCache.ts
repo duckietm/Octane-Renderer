@@ -18,13 +18,6 @@ type AssetsByFrame = Map<number, IGraphicAsset | null>;
 
 export class AvatarImageCache
 {
-    // Every avatar resolves its parts' assets through the same names (scale, action, part type and
-    // id, direction, frame, with up to four fallbacks), and building and hashing those names was most
-    // of the cost of a body part an avatar had not shown yet. Parts repeat across figures, so the
-    // result is kept once for all avatars: part type -> part id -> action -> frame key -> asset or null.
-    // It starts over whenever the alias collection's revision moves (any asset added, removed or
-    // replaced in the asset manager, or any alias added), and when avatar libraries finish loading.
-    // Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
     private static RESOLVED_ASSETS: Map<string, Map<string, Map<string, AssetsByFrame>>> = new Map();
     private static RESOLVED_ASSETS_OWNER: AssetAliasCollection | null = null;
     private static RESOLVED_ASSETS_REVISION: number = -1;

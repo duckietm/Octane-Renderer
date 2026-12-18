@@ -10,6 +10,8 @@ export interface ISoundManager
     systemVolume: number;
     furniVolume: number;
     soundboardVolume: number;
+    /** The WIRED sample volume (fraction 0..1). */
+    wiredVolume: number;
     playSoundboard(url: string, options?: ISoundboardPlayOptions): Promise<boolean>;
     stopSoundboard(): void;
 

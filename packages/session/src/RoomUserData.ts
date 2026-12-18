@@ -17,6 +17,7 @@ export class RoomUserData implements IRoomUserData
     private _displayOrder: string = 'icon-prefix-name';
     private _activityPoints: number = 0;
     private _badgesRank: number = -1;
+    private _roomGroupRole: number = 0;
     private _background: number = 0;
     private _stand: number = 0;
     private _overlay: number = 0;
@@ -72,6 +73,16 @@ export class RoomUserData implements IRoomUserData
     public set badgesRank(value: number)
     {
         this._badgesRank = value;
+    }
+
+    public get roomGroupRole(): number
+    {
+        return this._roomGroupRole;
+    }
+
+    public set roomGroupRole(value: number)
+    {
+        this._roomGroupRole = value;
     }
 
     public get background(): number

@@ -336,7 +336,6 @@ export class ExtendedSprite extends Sprite
 
         if(!super.containsPoint(point)) return false;
 
-        // An avatar atlas cell keeps a hit map of its own rectangle (ported from plus-emulator/volt-renderer, by Dennis, GPL-3.0).
         const region = GetRegionHitMap(texture);
 
         if(region) return ExtendedSprite.regionContainsPoint(texture, region, point, this.alphaTolerance);

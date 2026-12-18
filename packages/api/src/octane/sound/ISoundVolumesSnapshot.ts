@@ -4,4 +4,6 @@ export interface ISoundVolumesSnapshot
     furni: number;
     trax: number;
     soundboard: number;
+    /** The WIRED sample volume (fraction 0..1). */
+    wired: number;
 }

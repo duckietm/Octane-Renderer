@@ -11,8 +11,30 @@ export const WiredDefinitionContextType = {
     VARIABLE_LIST: 5,
     SHARED_GLOBAL_PLACEHOLDER_LIST: 6,
     TEXT_PLACEHOLDERS: 7,
-    VARIABLE_LEADERBOARD: WIRED_CONTEXT_VARIABLE_LEADERBOARD
+    VARIABLE_LEADERBOARD: WIRED_CONTEXT_VARIABLE_LEADERBOARD,
+    OWNED_GROUPS: 9,
+    UI_INPUT_OPTIONS: 10,
+    CONTEXT_MENU_OPTIONS: 11,
+    SPEECH_VISIBILITY: 12,
+    USER_EFFECT_IDS: 13
 } as const;
+
+/** A group the editor owns, as context type 9 carries it. */
+export interface IWiredOwnedGroup
+{
+    groupId: number;
+    name: string;
+}
+
+/** A context menu button the trigger editor offers, as context type 11 carries it (AIR `ContextMenuOptions`). */
+export interface IWiredContextMenuOption
+{
+    /** The context menu item add-on's item id. */
+    id: number;
+    buttonId: string;
+    /** True for a user (room unit) menu button, false for a furni menu button. */
+    userMenu: boolean;
+}
 
 /** A wired variable as the official editor context carries it (`WiredVariable`). */
 export interface IWiredDefinitionVariable
@@ -55,6 +77,16 @@ export interface IWiredDefinitionContext
     placeholderNames?: string[];
     capturerNames?: string[];
     leaderboard?: IWiredLeaderboardContext;
+    /** Type 10: the full Wired UI input identifiers the wf_trg_ui_input editor offers. */
+    uiInputOptions?: string[];
+    /** Type 11: the context menu buttons the wf_trg_click_context_menu editor offers. */
+    contextMenuOptions?: IWiredContextMenuOption[];
+    /** Type 9: the groups the editor owns (group invite / remove boxes). */
+    ownedGroups?: IWiredOwnedGroup[];
+    /** Type 12: whether the box's stack has a "user says keyword" trigger (speech visibility box). */
+    hasKeywordTrigger?: boolean;
+    /** Type 13: the effect ids the user effect boxes offer, in server order. */
+    userEffectIds?: number[];
 }
 
 export const readWiredDefinitionVariable = (wrapper: IMessageDataWrapper): IWiredDefinitionVariable =>
@@ -155,6 +187,21 @@ export const readWiredDefinitionContexts = (wrapper: IMessageDataWrapper): IWire
                 break;
             case WiredDefinitionContextType.VARIABLE_LEADERBOARD:
                 context.leaderboard = readWiredLeaderboardContext(wrapper);
+                break;
+            case WiredDefinitionContextType.UI_INPUT_OPTIONS:
+                context.uiInputOptions = readList(wrapper, () => wrapper.readString());
+                break;
+            case WiredDefinitionContextType.CONTEXT_MENU_OPTIONS:
+                context.contextMenuOptions = readList(wrapper, () => ({ id: wrapper.readInt(), buttonId: wrapper.readString(), userMenu: wrapper.readBoolean() }));
+                break;
+            case WiredDefinitionContextType.OWNED_GROUPS:
+                context.ownedGroups = readList(wrapper, () => ({ groupId: wrapper.readInt(), name: wrapper.readString() }));
+                break;
+            case WiredDefinitionContextType.SPEECH_VISIBILITY:
+                context.hasKeywordTrigger = wrapper.readBoolean();
+                break;
+            case WiredDefinitionContextType.USER_EFFECT_IDS:
+                context.userEffectIds = readList(wrapper, () => wrapper.readInt());
                 break;
             default:
                 throw new Error(`Unknown wired definition context type ${ type }`);

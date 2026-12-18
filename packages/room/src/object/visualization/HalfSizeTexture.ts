@@ -1,10 +1,5 @@
 import { Texture } from 'pixi.js';
 
-/**
- * Half-size copies of room textures, as AIR draws them in the zoomed-out room.
- * Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
- */
-
 export interface IHalfSizeResample
 {
     data: Uint8ClampedArray;

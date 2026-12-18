@@ -1359,6 +1359,38 @@ import {
     WiredLeaderboardChunkEvent,
     WiredLeaderboardSnapshotEvent,
     WiredLeaderboardSubscribeComposer,
+    WiredUICloseComposer,
+    WiredSamplePlayEvent,
+    WiredGroupsEvent,
+    GetWiredGroupsComposer,
+    WiredFurniContextMenuEvent,
+    WiredContextMenuClickComposer,
+    CinematicOperationsEvent,
+    GetGroupListComposer,
+    CancelGroupInvitationComposer,
+    GetGroupInvitationSettingsComposer,
+    GroupInvitationSentEvent,
+    GroupInvitationSettingsEvent,
+    InviteFriendToGroupComposer,
+    InviteRoomUserToGroupComposer,
+    SaveGroupInvitationSettingsComposer,
+    GroupInvitationActionResultEvent,
+    GroupInvitationChangedEvent,
+    GroupInvitationCountEvent,
+    GroupListResultEvent,
+    RejectAllGroupInvitationsComposer,
+    RespondGroupInvitationComposer,
+    CinematicSpeechCompletedComposer,
+    SkipCameraControlComposer,
+    WiredUICloseEvent,
+    WiredUIConfigurationEvent,
+    WiredUIGetConfigurationComposer,
+    WiredUIInputComposer,
+    WiredUIInputResultEvent,
+    WiredUIOpenConfigurationEvent,
+    WiredUIShowEvent,
+    WiredUIUpdateConfigurationComposer,
+    WiredUIUpdateResultEvent,
     WiredLinkConfigurationEvent,
     WiredLinkConnectionsEvent,
     WiredLinkCreateNetworkComposer,
@@ -2161,6 +2193,22 @@ export class OctaneMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.WIRED_VARIABLE_FX_CONFIGS_REMOVED, WiredVariableFxConfigsRemovedEvent);
         this._events.set(IncomingHeader.WIRED_LEADERBOARD_SNAPSHOT, WiredLeaderboardSnapshotEvent);
         this._events.set(IncomingHeader.WIRED_LEADERBOARD_CHUNK, WiredLeaderboardChunkEvent);
+        this._events.set(IncomingHeader.WIRED_UI_OPEN_CONFIGURATION, WiredUIOpenConfigurationEvent);
+        this._events.set(IncomingHeader.WIRED_UI_CONFIGURATION, WiredUIConfigurationEvent);
+        this._events.set(IncomingHeader.WIRED_UI_UPDATE_RESULT, WiredUIUpdateResultEvent);
+        this._events.set(IncomingHeader.WIRED_UI_SHOW, WiredUIShowEvent);
+        this._events.set(IncomingHeader.WIRED_UI_CLOSE, WiredUICloseEvent);
+        this._events.set(IncomingHeader.WIRED_UI_INPUT_RESULT, WiredUIInputResultEvent);
+        this._events.set(IncomingHeader.WIRED_SAMPLE_PLAY, WiredSamplePlayEvent);
+        this._events.set(IncomingHeader.WIRED_GROUPS, WiredGroupsEvent);
+        this._events.set(IncomingHeader.WIRED_FURNI_CONTEXT_MENU, WiredFurniContextMenuEvent);
+        this._events.set(IncomingHeader.WIRED_CINEMATIC_OPERATIONS, CinematicOperationsEvent);
+        this._events.set(IncomingHeader.GROUP_INVITATION_ACTION_RESULT, GroupInvitationActionResultEvent);
+        this._events.set(IncomingHeader.GROUP_INVITATION_CHANGED, GroupInvitationChangedEvent);
+        this._events.set(IncomingHeader.GROUP_INVITATION_COUNT, GroupInvitationCountEvent);
+        this._events.set(IncomingHeader.GROUP_LIST_RESULT, GroupListResultEvent);
+        this._events.set(IncomingHeader.GROUP_INVITATION_SETTINGS, GroupInvitationSettingsEvent);
+        this._events.set(IncomingHeader.GROUP_INVITATION_SENT, GroupInvitationSentEvent);
         this._events.set(IncomingHeader.WIRED_LINK_OPEN, WiredLinkOpenEvent);
         this._events.set(IncomingHeader.WIRED_LINK_CONFIGURATION, WiredLinkConfigurationEvent);
         this._events.set(IncomingHeader.WIRED_LINK_OPERATION_RESULT, WiredLinkOperationResultEvent);
@@ -3000,6 +3048,22 @@ export class OctaneMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.WIRED_PERMANENT_VARIABLE_SET, WiredPermanentVariableSetComposer);
         this._composers.set(OutgoingHeader.WIRED_VARIABLE_DELETE_ALL_HOLDERS, WiredVariableDeleteAllHoldersComposer);
         this._composers.set(OutgoingHeader.WIRED_LEADERBOARD_SUBSCRIBE, WiredLeaderboardSubscribeComposer);
+        this._composers.set(OutgoingHeader.WIRED_UI_GET_CONFIGURATION, WiredUIGetConfigurationComposer);
+        this._composers.set(OutgoingHeader.WIRED_UI_UPDATE_CONFIGURATION, WiredUIUpdateConfigurationComposer);
+        this._composers.set(OutgoingHeader.WIRED_UI_INPUT, WiredUIInputComposer);
+        this._composers.set(OutgoingHeader.WIRED_UI_CLOSE, WiredUICloseComposer);
+        this._composers.set(OutgoingHeader.GET_WIRED_GROUPS, GetWiredGroupsComposer);
+        this._composers.set(OutgoingHeader.WIRED_CONTEXT_MENU_CLICK, WiredContextMenuClickComposer);
+        this._composers.set(OutgoingHeader.WIRED_CINEMATIC_SPEECH_COMPLETED, CinematicSpeechCompletedComposer);
+        this._composers.set(OutgoingHeader.GROUP_INVITATION_RESPOND, RespondGroupInvitationComposer);
+        this._composers.set(OutgoingHeader.GET_GROUP_LIST, GetGroupListComposer);
+        this._composers.set(OutgoingHeader.GROUP_INVITATIONS_REJECT_ALL, RejectAllGroupInvitationsComposer);
+        this._composers.set(OutgoingHeader.GROUP_INVITATION_CANCEL, CancelGroupInvitationComposer);
+        this._composers.set(OutgoingHeader.GROUP_INVITE_FRIEND, InviteFriendToGroupComposer);
+        this._composers.set(OutgoingHeader.GROUP_INVITE_ROOM_USER, InviteRoomUserToGroupComposer);
+        this._composers.set(OutgoingHeader.GET_GROUP_INVITATION_SETTINGS, GetGroupInvitationSettingsComposer);
+        this._composers.set(OutgoingHeader.SAVE_GROUP_INVITATION_SETTINGS, SaveGroupInvitationSettingsComposer);
+        this._composers.set(OutgoingHeader.WIRED_SKIP_CAMERA_CONTROL, SkipCameraControlComposer);
         this._composers.set(OutgoingHeader.WIRED_LINK_REQUEST_CONFIG, WiredLinkRequestConfigComposer);
         this._composers.set(OutgoingHeader.WIRED_LINK_SAVE_SELECTION, WiredLinkSaveSelectionComposer);
         this._composers.set(OutgoingHeader.WIRED_LINK_CREATE_NETWORK, WiredLinkCreateNetworkComposer);

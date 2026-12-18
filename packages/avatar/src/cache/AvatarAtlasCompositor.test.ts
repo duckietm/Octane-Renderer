@@ -646,7 +646,7 @@ describe('AvatarRenderManager atlas switch', () =>
         AvatarImageActionCache.MAX_DIRECTIONS = AvatarImageActionCache.ATLAS_MAX_DIRECTIONS;
     });
 
-    it('is on by default, as in Volt, with all eight directions kept per action', () =>
+    it('is on by default, with all eight directions kept per action', () =>
     {
         expect(managerFixture().atlasEnabled).toBe(true);
         expect(AvatarImageActionCache.MAX_DIRECTIONS).toBe(AvatarImageActionCache.ATLAS_MAX_DIRECTIONS);

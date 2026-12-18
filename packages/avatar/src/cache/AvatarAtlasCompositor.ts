@@ -1,4 +1,3 @@
-// Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 import { GetRenderer, MarkRegionHitMapDirty, OctaneLogger, RegisterRegionHitMap, UnregisterRegionHitMap } from '@octane/utils';
 import { Container, Rectangle, Renderer, RenderTexture, Texture, WebGLRenderer } from 'pixi.js';
 import { AvatarAtlasGl } from './AvatarAtlasGl';
@@ -9,7 +8,6 @@ export type AvatarAtlasPart = { part: { readonly layers: AvatarPartLayer[] | nul
 
 export interface IAvatarAtlasOwner
 {
-    // The page lost its pixels (context loss); the owner must composite again.
     onAtlasContentLost(): void;
 }
 

@@ -1,4 +1,4 @@
-import { IFurnitureStackingHeightMap, IGetImageListener, IImageResult, ILegacyWallGeometry, IObjectData, IPetColorResult, IPlaneDrawingData, IPetCustomPart, IRoomAreaSelectionManager, IRoomContentListener, IRoomContentLoader, IRoomCreator, IRoomEngine, IRoomEngineServices, IRoomGeometry, IRoomInstance, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectModel, IRoomObjectVariableFxEntry, IRoomObjectVisualization, IRoomRenderer, IRoomRenderingCanvas, IRoomSessionManager, ISelectedRoomObjectData, ISessionDataManager, ITileObjectMap, IUpdateReceiver, IVector3D, LegacyDataType, MouseEventType, ObjectDataFactory, PetFigureData, RoomControllerLevel, RoomObjectCategory, RoomObjectOperationType, RoomObjectUserType, RoomObjectVariable, ToolbarIconEnum } from '@octane/api';
+import { ICinematicCameraPermissions, IFurnitureStackingHeightMap, IGetImageListener, IImageResult, ILegacyWallGeometry, IObjectData, IPetColorResult, IPlaneDrawingData, IPetCustomPart, IRoomAreaSelectionManager, IRoomContentListener, IRoomContentLoader, IRoomCreator, IRoomEngine, IRoomEngineServices, IRoomGeometry, IRoomInstance, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectModel, IRoomObjectVariableFxEntry, IRoomObjectVisualization, IRoomRenderer, IRoomRenderingCanvas, IRoomSessionManager, ISelectedRoomObjectData, ISessionDataManager, ITileObjectMap, IUpdateReceiver, IVector3D, LegacyDataType, MouseEventType, ObjectDataFactory, PetFigureData, RoomControllerLevel, RoomObjectCategory, RoomObjectOperationType, RoomObjectUserType, RoomObjectVariable, ToolbarIconEnum } from '@octane/api';
 import { GetCommunication, RenderRoomMessageComposer, RenderRoomThumbnailMessageComposer, RoomUnitLookComposer } from '@octane/communication';
 import { GetAssetManager } from '@octane/assets';
 import { GetAvatarRenderManager } from '@octane/avatar';
@@ -24,7 +24,7 @@ import { ObjectAvatarBlockedUpdateMessage, ObjectAvatarCarryObjectUpdateMessage,
 import { AvatarCompositeBudget, AvatarVisualization, RoomLogic, RoomMapData, RoomPlane, RoomVisualization } from './object';
 import { RoomWindowReflectionState } from './object/visualization/RoomWindowReflectionState';
 import { RoomRenderer } from './renderer';
-import { RoomAreaSelectionManager, RoomCamera, RoomData, RoomEnterEffect, RoomFurnitureData, RoomGeometry, RoomInstanceData, RoomObjectBadgeImageAssetListener } from './utils';
+import { cinematicFocusFromOffset, cinematicOffsetForFocus, RoomAreaSelectionManager, RoomCamera, RoomCinematicCamera, RoomData, RoomEnterEffect, RoomFurnitureData, RoomGeometry, RoomInstanceData, RoomObjectBadgeImageAssetListener } from './utils';
 import { applyCameraMargins, clampCameraTarget, getCameraMargins, needsNewCameraTarget } from './utils/RoomCameraFollow';
 
 export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineServices, IRoomManagerListener, IRoomContentListener, IUpdateReceiver
@@ -43,6 +43,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     public static OBJECT_ICON_SPRITE: string = 'object_icon_sprite';
 
     private static DRAG_THRESHOLD: number = 15;
+    // The canvas the room camera and the wired cinematic camera drive.
+    private static CINEMATIC_CANVAS_ID: number = 1;
     private static TEMPORARY_ROOM: string = 'temporary_room';
 
     private _roomContentLoader: IRoomContentLoader = GetRoomContentLoader();
@@ -504,8 +506,30 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         if(!roomCanvas) return;
 
         // A forced flip toggles the 180 degree flip and leaves the zoom scale alone.
+        const cinematicInstance = this._roomInstanceDatas.get(roomId) ?? null;
+        const cinematicCamera = cinematicInstance ? cinematicInstance.cinematicCamera : null;
+
+        // While the cinematic camera controls the room the viewer zooms only when allowed.
+        if(!isFlipForced && cinematicCamera && cinematicCamera.controlled && !cinematicCamera.permissions.allowUserZoom) return;
+
         if(isFlipForced) roomCanvas.setFlip(!roomCanvas.isFlipped, point, offsetPoint);
         else roomCanvas.setScale(level, point, offsetPoint, false);
+
+        if(cinematicInstance && cinematicCamera)
+        {
+            if(cinematicCamera.controlled)
+            {
+                // The viewer's zoom ends a running camera zoom; the view stays where they put it.
+                const focus = this.getCinematicCanvasFocus(roomCanvas);
+
+                cinematicCamera.userZoom(roomCanvas.scale, focus.x, focus.y);
+            }
+            else
+            {
+                // A zoom during the zoom back hands the camera back where the viewer put it.
+                this.releaseCinematicCamera(cinematicInstance, false);
+            }
+        }
 
         this.syncRoomCameraLocationToCanvasOffset(roomId, roomCanvas);
 
@@ -1337,11 +1361,349 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         return GetConfiguration().getValue<boolean>('room.camera.follow_user', true) ? 1000 : 0;
     }
 
+    /**
+     * Wired cinematic camera (op 76): takes the room's camera from the viewer, or (false) gives it back at once with
+     * the view it had when it was taken. The first take remembers that view; while controlled the normal camera, room
+     * dragging and (unless allowed) the viewer's zoom leave the canvas alone. False without the room or its canvas.
+     */
+    public setCinematicCameraControl(roomId: number, controlled: boolean): boolean
+    {
+        const instanceData = this._roomInstanceDatas.get(roomId);
+
+        if(!instanceData) return false;
+
+        if(!controlled)
+        {
+            this.releaseCinematicCamera(instanceData, true);
+
+            return true;
+        }
+
+        const canvas = this.getRoomInstanceRenderingCanvas(roomId, RoomEngine.CINEMATIC_CANVAS_ID);
+
+        if(!canvas || (canvas.scale <= 0)) return false;
+
+        let camera = instanceData.cinematicCamera;
+
+        if(!camera)
+        {
+            camera = new RoomCinematicCamera();
+            instanceData.cinematicCamera = camera;
+        }
+
+        const focus = this.getCinematicCanvasFocus(canvas);
+
+        camera.take(canvas.scale, focus.x, focus.y);
+
+        if(roomId === this._activeRoomId)
+        {
+            this._activeRoomIsDragged = false;
+            this._activeRoomWasDragged = false;
+            this._activeRoomDragX = 0;
+            this._activeRoomDragY = 0;
+        }
+
+        return true;
+    }
+
+    /** What the viewer may still do while the cinematic camera controls the room (op 76 params 0, 2, 8 and 9). */
+    public setCinematicCameraPermissions(roomId: number, permissions: Partial<ICinematicCameraPermissions>): boolean
+    {
+        const camera = this.getControlledCinematicCamera(roomId);
+
+        if(!camera) return false;
+
+        camera.setPermissions(permissions);
+
+        return true;
+    }
+
+    /** Lets the viewer zoom (op 76 param 2) while the cinematic camera controls the room. */
+    public setCinematicUserZoomAllowed(roomId: number, allowed: boolean): boolean
+    {
+        return this.setCinematicCameraPermissions(roomId, { allowUserZoom: allowed });
+    }
+
+    /** The camera is wired's (op 76 until op 70); false while a stop zooms back. */
+    public isCinematicCameraControlled(roomId: number): boolean
+    {
+        return (this.getControlledCinematicCamera(roomId) !== null);
+    }
+
+    /** The viewer's permissions while the cinematic camera controls the room; null when it does not. */
+    public getCinematicCameraPermissions(roomId: number): Readonly<ICinematicCameraPermissions> | null
+    {
+        const camera = this.getControlledCinematicCamera(roomId);
+
+        return camera ? camera.permissions : null;
+    }
+
+    /**
+     * Op 72: moves the centre of the view to the world position x, y, z (tile units, z the height) over `durationMs`
+     * (at least 100) with an easing id (1 linear, 2 ease in, 3 ease out, 4 both; 0 is linear). With a target object
+     * (category 10 floor, 20 wall, 100 unit with its room index) the view aims at the middle of its picture. Ends a
+     * follow. False when the camera is not controlled.
+     */
+    public moveCinematicCamera(roomId: number, x: number, y: number, z: number, durationMs: number, easing: number, targetCategory: number = -1, targetId: number = -1): boolean
+    {
+        const camera = this.getControlledCinematicCamera(roomId);
+
+        if(!camera) return false;
+
+        const geometry = this.getRoomInstanceGeometry(roomId, RoomEngine.CINEMATIC_CANVAS_ID);
+
+        if(!geometry) return false;
+
+        const point = geometry.getScreenPoint(new Vector3d(x, y, z));
+
+        if(!point) return false;
+
+        let focusX = point.x;
+        let focusY = point.y;
+
+        if(targetCategory >= 0)
+        {
+            const object = this.getRoomObject(roomId, targetId, targetCategory);
+
+            if(object)
+            {
+                const centre = this.getCinematicVisualCentre(object);
+
+                focusX += centre.x;
+                focusY += centre.y;
+            }
+        }
+
+        return camera.moveTo(focusX, focusY, durationMs, easing, this.cinematicNow());
+    }
+
+    /**
+     * Op 73: keeps a room object (category 10 floor, 20 wall, 100 unit with its room index) in the middle of the view
+     * until it is gone. Ends a move. False when the camera is not controlled.
+     */
+    public followCinematicObject(roomId: number, objectId: number, category: number): boolean
+    {
+        const camera = this.getControlledCinematicCamera(roomId);
+
+        if(!camera) return false;
+
+        return camera.follow(objectId, category);
+    }
+
+    /** Op 74: zooms to `scale` (1 the normal view, 0.5 to 16) over `durationMs`; 0 is at once. */
+    public zoomCinematicCamera(roomId: number, scale: number, durationMs: number): boolean
+    {
+        const camera = this.getControlledCinematicCamera(roomId);
+
+        if(!camera) return false;
+
+        return camera.zoomTo(scale, durationMs, this.cinematicNow());
+    }
+
+    /** Op 71: shakes the view by up to `strength` pixels (times the zoom), fading out over `durationMs`. */
+    public shakeCinematicCamera(roomId: number, strength: number, durationMs: number): boolean
+    {
+        const camera = this.getControlledCinematicCamera(roomId);
+
+        if(!camera) return false;
+
+        return camera.shake(strength, durationMs, this.cinematicNow());
+    }
+
+    /**
+     * Op 70: gives the camera back. Move, follow and shake end at once; the view zooms back to the scale and centre it
+     * had when the camera was taken over `zoomBackDurationMs` (0 at once), the viewer may do anything meanwhile, and
+     * then the normal camera takes over. False when the camera was not controlled.
+     */
+    public stopCinematicCamera(roomId: number, zoomBackDurationMs: number = 0): boolean
+    {
+        const instanceData = this._roomInstanceDatas.get(roomId);
+
+        if(!instanceData) return false;
+
+        const camera = instanceData.cinematicCamera;
+
+        if(!camera || !camera.stop(zoomBackDurationMs, this.cinematicNow())) return false;
+
+        this.updateCinematicCamera(instanceData);
+
+        return true;
+    }
+
+    /** Clicks pass through room units in the active room: the cinematic camera controls it without allowing them. */
+    public get cinematicClickThroughUsers(): boolean
+    {
+        const camera = this.getControlledCinematicCamera(this._activeRoomId);
+
+        return ((camera !== null) && !camera.permissions.allowClickUsers);
+    }
+
+    /** Clicks pass through floor and wall furni in the active room: the cinematic camera controls it without allowing them. */
+    public get cinematicClickThroughFurni(): boolean
+    {
+        const camera = this.getControlledCinematicCamera(this._activeRoomId);
+
+        return ((camera !== null) && !camera.permissions.allowClickFurni);
+    }
+
+    /** Walking is blocked in the active room: the cinematic camera controls it without allowing it. */
+    public get cinematicWalkBlocked(): boolean
+    {
+        const camera = this.getControlledCinematicCamera(this._activeRoomId);
+
+        return ((camera !== null) && !camera.permissions.allowWalking);
+    }
+
+    private getControlledCinematicCamera(roomId: number): RoomCinematicCamera | null
+    {
+        const instanceData = this._roomInstanceDatas.get(roomId);
+
+        if(!instanceData) return null;
+
+        const camera = instanceData.cinematicCamera;
+
+        if(!camera || !camera.controlled) return null;
+
+        return camera;
+    }
+
+    private cinematicNow(): number
+    {
+        return performance.now();
+    }
+
+    // The room-local point in the middle of the canvas.
+    private getCinematicCanvasFocus(canvas: IRoomRenderingCanvas): Point
+    {
+        const displayScale = this.getCanvasTransformScale(canvas);
+        const scale = Math.abs(displayScale);
+        const width = (scale > 0) ? (canvas.width / scale) : canvas.width;
+        const height = (scale > 0) ? (canvas.height / scale) : canvas.height;
+
+        return new Point(
+            cinematicFocusFromOffset(canvas.screenOffsetX, width, displayScale),
+            cinematicFocusFromOffset(canvas.screenOffsetY, height, displayScale));
+    }
+
+    // The middle of an object's picture, from its location (unscaled room pixels).
+    private getCinematicVisualCentre(object: IRoomObject): Point
+    {
+        const visualization = object.visualization;
+
+        if(!visualization) return new Point(0, 0);
+
+        const rectangle = visualization.getBoundingRectangle();
+
+        if(!rectangle) return new Point(0, 0);
+
+        return new Point((rectangle.x + (rectangle.width / 2)), (rectangle.y + (rectangle.height / 2)));
+    }
+
+    // The room-local middle of an object's picture, or null when the object is gone.
+    private getCinematicObjectFocus(roomId: number, objectId: number, category: number): Point | null
+    {
+        const object = this.getRoomObject(roomId, objectId, category);
+
+        if(!object) return null;
+
+        const geometry = this.getRoomInstanceGeometry(roomId, RoomEngine.CINEMATIC_CANVAS_ID);
+
+        if(!geometry) return null;
+
+        const point = geometry.getScreenPoint(object.getLocation());
+
+        if(!point) return null;
+
+        const centre = this.getCinematicVisualCentre(object);
+
+        return new Point((point.x + centre.x), (point.y + centre.y));
+    }
+
+    private updateCinematicCamera(instanceData: RoomInstanceData): void
+    {
+        const camera = instanceData.cinematicCamera;
+
+        if(!camera) return;
+
+        const roomId = instanceData.roomId;
+        const canvas = this.getRoomInstanceRenderingCanvas(roomId, RoomEngine.CINEMATIC_CANVAS_ID);
+
+        if(!canvas) return;
+
+        const target = camera.followTarget;
+        const followPoint = target ? this.getCinematicObjectFocus(roomId, target.objectId, target.category) : null;
+        const frame = camera.step(this.cinematicNow(), followPoint);
+
+        this.applyCinematicView(roomId, canvas, frame.scale, frame.focusX, frame.focusY, frame.shakeX, frame.shakeY);
+
+        if(!frame.released) return;
+
+        instanceData.cinematicCamera = null;
+
+        this.resumeNormalCamera(roomId, canvas);
+    }
+
+    private applyCinematicView(roomId: number, canvas: IRoomRenderingCanvas, scale: number, focusX: number, focusY: number, shakeX: number, shakeY: number): void
+    {
+        const scaleChanged = (canvas.scale !== scale);
+
+        if(scaleChanged) canvas.setScale(scale);
+
+        const displayScale = this.getCanvasTransformScale(canvas);
+        const absoluteScale = Math.abs(displayScale);
+        const width = (absoluteScale > 0) ? (canvas.width / absoluteScale) : canvas.width;
+        const height = (absoluteScale > 0) ? (canvas.height / absoluteScale) : canvas.height;
+        const x = (cinematicOffsetForFocus(focusX, width, displayScale) + shakeX);
+        const y = (cinematicOffsetForFocus(focusY, height, displayScale) + shakeY);
+
+        this.setRoomInstanceRenderingCanvasOffset(roomId, RoomEngine.CINEMATIC_CANVAS_ID, new Point(Math.round(x), Math.round(y)));
+
+        if(scaleChanged) GetEventDispatcher().dispatchEvent(new RoomEngineEvent(RoomEngineEvent.ROOM_ZOOMED, roomId));
+    }
+
+    // Ends the cinematic camera of a room; `restoreView` puts back the view it had when it was taken.
+    private releaseCinematicCamera(instanceData: RoomInstanceData, restoreView: boolean): void
+    {
+        const camera = instanceData.cinematicCamera;
+
+        if(!camera) return;
+
+        const saved = camera.release();
+
+        instanceData.cinematicCamera = null;
+
+        const roomId = instanceData.roomId;
+        const canvas = this.getRoomInstanceRenderingCanvas(roomId, RoomEngine.CINEMATIC_CANVAS_ID);
+
+        if(!canvas) return;
+
+        if(restoreView && saved) this.applyCinematicView(roomId, canvas, saved.scale, saved.focusX, saved.focusY, 0, 0);
+
+        this.resumeNormalCamera(roomId, canvas);
+    }
+
+    // The normal camera starts from where the canvas is and checks again whether the own avatar is in view.
+    private resumeNormalCamera(roomId: number, canvas: IRoomRenderingCanvas): void
+    {
+        this.syncRoomCameraLocationToCanvasOffset(roomId, canvas);
+
+        const camera = this.getRoomCamera(roomId);
+
+        if(camera) camera.reset();
+    }
+
     private updateRoomCameras(time: number): void
     {
         for(const instanceData of this._roomInstanceDatas.values())
         {
             if(!instanceData) continue;
+
+            if(instanceData.cinematicCamera)
+            {
+                this.updateCinematicCamera(instanceData);
+
+                continue;
+            }
 
             const camera = instanceData.roomCamera;
 
@@ -1361,7 +1723,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             }
         }
 
-        if(this._activeRoomWasDragged)
+        if(this._activeRoomWasDragged && !this._roomInstanceDatas.get(this._activeRoomId)?.cinematicCamera)
         {
             const renderingCanvas = this.getRoomInstanceRenderingCanvas(this._activeRoomId, 1);
 
@@ -3034,6 +3396,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     /** A press starts a drag when no modifier key is held, the room is not being decorated and the room allows dragging. */
     private startRoomDragging(altKey: boolean, ctrlKey: boolean, shiftKey: boolean): void
     {
+        // The cinematic camera owns the canvas while it controls the room or zooms back.
+        if(this._roomInstanceDatas.get(this._activeRoomId)?.cinematicCamera) return;
+
         if(!altKey && !ctrlKey && !shiftKey && !this.isDecorating)
         {
             if(this._roomAllowsDragging)

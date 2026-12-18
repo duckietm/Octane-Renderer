@@ -21,6 +21,7 @@ export class UserSettingsParser implements IMessageParser
     private _onlineIndicatorPreference: number = 0;
     private _profileVisible: boolean = true;
     private _wiredMenuPreferences: string = '';
+    private _volumeWired: number = 100;
 
     public flush(): boolean
     {
@@ -43,6 +44,7 @@ export class UserSettingsParser implements IMessageParser
         this._onlineIndicatorPreference = 0;
         this._profileVisible = true;
         this._wiredMenuPreferences = '';
+        this._volumeWired = 100;
 
         return true;
     }
@@ -74,6 +76,8 @@ export class UserSettingsParser implements IMessageParser
         this._profileVisible = wrapper.bytesAvailable ? wrapper.readBoolean() : true;
         // The wired menu preferences the server stored ("menu,inspect,playtest,showAll,style"), or ''.
         this._wiredMenuPreferences = wrapper.bytesAvailable ? wrapper.readString() : '';
+        // The WIRED volume (official `wiredVolume`, the last field); full volume when the server does not say.
+        this._volumeWired = wrapper.bytesAvailable ? wrapper.readInt() : 100;
 
         return true;
     }
@@ -96,6 +100,12 @@ export class UserSettingsParser implements IMessageParser
     public get volumeSoundboard(): number
     {
         return this._volumeSoundboard;
+    }
+
+    /** The WIRED sample volume, 0-100 (100 when the server sends none). */
+    public get volumeWired(): number
+    {
+        return this._volumeWired;
     }
 
     public get oldChat(): boolean

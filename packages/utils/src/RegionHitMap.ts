@@ -1,10 +1,7 @@
-// Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 import { Texture } from 'pixi.js';
 
 export type RegionHitMap = { pixels: Uint8ClampedArray | null; dirty: boolean; time: number };
 
-// Textures that are a region of a larger render target (avatar atlas cells). Their hit map covers
-// the region only, so hovering one avatar never reads back a whole atlas page.
 const regions: WeakMap<Texture, RegionHitMap> = new WeakMap();
 
 export const RegisterRegionHitMap = (texture: Texture | null): void =>

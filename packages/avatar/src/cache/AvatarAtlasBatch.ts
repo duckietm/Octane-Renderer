@@ -1,8 +1,5 @@
-// Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 import { BLEND_MODES, ExtensionType, extensions, InstructionSet, Matrix, Renderer, Texture, ViewContainer } from 'pixi.js';
 
-// A textured quad in Pixi's default batch, without a Sprite (or any scene graph) around it.
-// The batcher reads these fields; DefaultBatcher.packQuadAttributes draws `bounds` through `transform`.
 export class AvatarAtlasQuad
 {
     public readonly batcherName: string = 'default';

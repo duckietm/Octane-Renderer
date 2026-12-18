@@ -14,11 +14,8 @@ import { AvatarCanvas } from './structure';
 
 type PreparedAvatarPart = { part: AvatarImageBodyPartContainer; x: number; y: number; fits: boolean };
 
-// How many live avatar images wear one figure at one scale. Only shared figures are worth a frame
-// in the shared cache; everyone else draws into an atlas cell of their own.
 export type AvatarFigureShare = { count: number };
 
-// The atlas drawing path (cells, kept frames, figure shares) is ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatarAtlasOwner
 {
     private static CHANNELS_UNIQUE: string = 'CHANNELS_UNIQUE';

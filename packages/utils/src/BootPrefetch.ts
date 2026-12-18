@@ -1,15 +1,3 @@
-/**
- * Downloads a hotel page may start before the client script runs, so the renderer can use them instead of
- * asking again. Both stores are optional: without them (the default) every file is fetched as before.
- * Each entry is taken once; a later request for the same address fetches it fresh.
- *
- * - `window.__octanePrefetchCache`: address -> the pending `fetch()` of it.
- * - `window.__octanePrefetchData`: address -> a pending, already read result ({@link PrefetchedDataEntry}).
- *
- * Ported from plus-emulator/volt-renderer 1eacd0b5 (by Dennis, GPL-3.0).
- */
-
-/** A download the page already read: the parsed json, its text or its bytes, with the HTTP status. */
 export interface PrefetchedDataEntry
 {
     ok: boolean;

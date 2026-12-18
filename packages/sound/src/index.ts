@@ -4,3 +4,4 @@ export * from './SoundboardChannel';
 export * from './common';
 export * from './music';
 export * from './trax';
+export * from './wired';

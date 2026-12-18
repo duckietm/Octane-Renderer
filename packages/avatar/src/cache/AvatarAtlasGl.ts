@@ -1,4 +1,3 @@
-// Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 import { Renderer, TextureSource, WebGLRenderer } from 'pixi.js';
 import { AvatarLayerQuad, AvatarPartLayer } from '../AvatarImageBodyPartContainer';
 
@@ -56,11 +55,6 @@ void main()
     fragColor = color * vColor;
 }`;
 
-/**
- * Draws atlas cells straight with WebGL2: one buffer upload and a few draws per page, with no
- * scene graph or batcher in between. Pixi's state is handed back with resetState() afterwards.
- * Output matches Pixi's normal blend of the same sprites (premultiplied, ONE / ONE_MINUS_SRC_ALPHA).
- */
 export class AvatarAtlasGl
 {
     private _gl: WebGL2RenderingContext;

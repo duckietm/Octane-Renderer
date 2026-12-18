@@ -1,4 +1,3 @@
-// Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 import { GetRenderer } from '@octane/utils';
 import { Renderer, RenderTexture, Sprite, Texture } from 'pixi.js';
 

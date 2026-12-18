@@ -34,8 +34,6 @@ export class AvatarRenderManager implements IAvatarRenderManager
     // Finished avatar frames, shared by every avatar that shows the same composition.
     private _frameTextures: AvatarFrameTextureCache = new AvatarFrameTextureCache();
     private _aliasResetCallback: (() => void) | null = null;
-    // Avatars whose figure nobody else wears draw into cells of shared atlas pages, always, as in Volt. The room
-    // engine can still switch it for a session (setAvatarAtlasMode, from the developer tools).
     private _compositor: AvatarAtlasCompositor = new AvatarAtlasCompositor();
     private _figureShares: Map<string, AvatarFigureShare> = new Map();
     private _atlasEnabled: boolean = true;

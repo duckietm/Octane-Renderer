@@ -2,6 +2,7 @@ import { Container, Point, PointData, Rectangle, RenderTexture, Texture } from '
 import { IRoomGeometry, IRoomManager, IRoomObject, IRoomObjectController, IRoomRenderingCanvas } from '../../room';
 import { IVector3D } from '../../utils';
 import { IPetCustomPart } from '../session';
+import { ICinematicCameraPermissions } from './ICinematicCameraPermissions';
 import { IGetImageListener } from './IGetImageListener';
 import { IImageResult } from './IImageResult';
 import { IPetColorResult } from './IPetColorResult';
@@ -124,4 +125,29 @@ export interface IRoomEngine
     setWiredClickSettings(userOption: number, furniOption: number): void;
     readonly wiredClickUserOption: number;
     readonly wiredClickFurniOption: number;
+    /**
+     * Wired cinematic camera. The client translates the operations of the 848 packet into these calls; letterbox,
+     * indicator, skip button, speech bubbles and fx / darkness overlays stay in the client. Object categories are
+     * RoomObjectCategory (10 floor, 20 wall, 100 unit by room index); scales are canvas scales (1 the normal view).
+     */
+    /** Op 76: takes (true) or at once gives back (false) the room camera. False without the room or its canvas. */
+    setCinematicCameraControl(roomId: number, controlled: boolean): boolean;
+    /** Op 76 params 0, 2, 8 and 9: what the viewer may still do while controlled. False when not controlled. */
+    setCinematicCameraPermissions(roomId: number, permissions: Partial<ICinematicCameraPermissions>): boolean;
+    setCinematicUserZoomAllowed(roomId: number, allowed: boolean): boolean;
+    isCinematicCameraControlled(roomId: number): boolean;
+    getCinematicCameraPermissions(roomId: number): Readonly<ICinematicCameraPermissions> | null;
+    /** Op 72: x, y, z in tiles (the packet's values / 1000), easing 0-4; an optional target object's picture is aimed at. */
+    moveCinematicCamera(roomId: number, x: number, y: number, z: number, durationMs: number, easing: number, targetCategory?: number, targetId?: number): boolean;
+    /** Op 73. */
+    followCinematicObject(roomId: number, objectId: number, category: number): boolean;
+    /** Op 74: scale is the packet's value / 100. */
+    zoomCinematicCamera(roomId: number, scale: number, durationMs: number): boolean;
+    /** Op 71: strength in pixels. */
+    shakeCinematicCamera(roomId: number, strength: number, durationMs: number): boolean;
+    /** Op 70 param 0: zooms back to the view taken over, then the normal camera resumes. */
+    stopCinematicCamera(roomId: number, zoomBackDurationMs?: number): boolean;
+    readonly cinematicClickThroughUsers: boolean;
+    readonly cinematicClickThroughFurni: boolean;
+    readonly cinematicWalkBlocked: boolean;
 }

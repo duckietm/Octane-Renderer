@@ -1,6 +1,5 @@
 import { IMessageDataWrapper, IMessageParser, PetFigureData } from '@octane/api';
 
-// Ported from plus-emulator/volt-renderer 0b24bed3 (by Dennis, GPL-3.0): the pet figure as the official client reads it.
 export class OpenPetPackageRequestedMessageParser implements IMessageParser
 {
     private _objectId: number = -1;

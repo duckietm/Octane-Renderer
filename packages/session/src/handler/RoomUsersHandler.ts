@@ -75,6 +75,7 @@ export class RoomUsersHandler extends BaseHandler
                     userData.avatarOffsetY = user.avatarOffsetY;
                     userData.activityPoints = user.activityPoints;
                     userData.badgesRank = user.badgesRank;
+                    userData.roomGroupRole = user.roomGroupRole;
                     userData.figure = user.figure;
                     userData.type = user.userType;
                     userData.webID = user.webID;

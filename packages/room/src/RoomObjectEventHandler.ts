@@ -77,6 +77,8 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
         if((category === RoomObjectCategory.UNIT) && this.isAvatarClickedThrough(event, type)) return;
 
+        if(this.isCinematicClickedThrough(event, category)) return;
+
         if((category !== RoomObjectCategory.ROOM) && (!this._roomEngine.isPlayingGame() || category !== RoomObjectCategory.UNIT)) category = RoomObjectCategory.MINIMUM;
 
         const storedEventId = this.getMouseEventId(category, event.type);
@@ -127,6 +129,22 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         const operation = this.getSelectedRoomObjectData(this._roomEngine.activeRoomId)?.operation;
 
         return (!operation || (operation === RoomObjectOperationType.OBJECT_UNDEFINED));
+    }
+
+    /**
+     * While the wired cinematic camera controls the room, room units (op 76 param 8) and floor and wall furni (param 9)
+     * take no mouse events unless allowed, so a click reaches what is behind them. A roll out still arrives, so a
+     * hover that started before the camera was taken ends.
+     */
+    private isCinematicClickedThrough(event: RoomSpriteMouseEvent, category: number): boolean
+    {
+        if(event.type === MouseEventType.ROLL_OUT) return false;
+
+        if(category === RoomObjectCategory.UNIT) return (this._roomEngine.cinematicClickThroughUsers === true);
+
+        if((category === RoomObjectCategory.FLOOR) || (category === RoomObjectCategory.WALL)) return (this._roomEngine.cinematicClickThroughFurni === true);
+
+        return false;
     }
 
     public processRoomObjectPlacement(placementSource: string, roomId: number, id: number, category: number, typeId: number, extra: string | null = null, stuffData: IObjectData | null = null, state: number = -1, frameNumber: number = -1, posture: string | null = null): boolean
@@ -1695,6 +1713,9 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     private sendWalkUpdate(x: number, y: number): void
     {
         if(!this._roomEngine || !GetCommunication().connection) return;
+
+        // The wired cinematic camera controls the room without allowing walking (op 76 param 0).
+        if(this._roomEngine.cinematicWalkBlocked === true) return;
 
         if(this._walkDebounceTimer)
         {

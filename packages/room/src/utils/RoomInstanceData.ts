@@ -1,6 +1,7 @@
 import { IFurnitureStackingHeightMap, ILegacyWallGeometry, ISelectedRoomObjectData, ITileObjectMap } from '@octane/api';
 import { LegacyWallGeometry } from './LegacyWallGeometry';
 import { RoomCamera } from './RoomCamera';
+import { RoomCinematicCamera } from './RoomCinematicCamera';
 import { RoomFurnitureData } from './RoomFurnitureData';
 import { TileObjectMap } from './TileObjectMap';
 
@@ -12,6 +13,7 @@ export class RoomInstanceData
     private _legacyGeometry: ILegacyWallGeometry | null = new LegacyWallGeometry();
     private _tileObjectMap: ITileObjectMap | null = null;
     private _roomCamera: RoomCamera | null = new RoomCamera();
+    private _cinematicCamera: RoomCinematicCamera | null = null;
     private _selectedObject: ISelectedRoomObjectData | null = null;
     private _placedObject: ISelectedRoomObjectData | null = null;
     private _furnitureStackingHeightMap: IFurnitureStackingHeightMap | null = null;
@@ -53,6 +55,7 @@ export class RoomInstanceData
 
         this._legacyGeometry = null;
         this._roomCamera = null;
+        this._cinematicCamera = null;
 
         this._floorStack.clear();
         this._wallStack.clear();
@@ -251,6 +254,17 @@ export class RoomInstanceData
     public get roomCamera(): RoomCamera | null
     {
         return this._roomCamera;
+    }
+
+    /** The wired cinematic camera while it drives (or zooms back) this room's canvas; null otherwise. */
+    public get cinematicCamera(): RoomCinematicCamera | null
+    {
+        return this._cinematicCamera;
+    }
+
+    public set cinematicCamera(camera: RoomCinematicCamera | null)
+    {
+        this._cinematicCamera = camera;
     }
 
     public get selectedObject(): ISelectedRoomObjectData | null

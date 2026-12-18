@@ -44,6 +44,12 @@ export interface IRoomEngineServices
     avatarClickThrough: boolean;
     readonly wiredClickUserOption: number;
     readonly wiredClickFurniOption: number;
+    /** The wired cinematic camera controls the active room and clicks pass through room units. */
+    readonly cinematicClickThroughUsers: boolean;
+    /** The wired cinematic camera controls the active room and clicks pass through floor and wall furni. */
+    readonly cinematicClickThroughFurni: boolean;
+    /** The wired cinematic camera controls the active room and the viewer may not walk. */
+    readonly cinematicWalkBlocked: boolean;
     isAreaSelectionMode(): boolean;
     whereYouClickIsWhereYouGo(): boolean;
     areaSelectionManager: IRoomAreaSelectionManager;

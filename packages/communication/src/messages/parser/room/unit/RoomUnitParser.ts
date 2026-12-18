@@ -185,6 +185,24 @@ export class RoomUnitParser implements IMessageParser
             user.avatarOffsetY = offsetY;
         }
 
+        // Group invitations: after the poses, the role of the users in the group of the room (AIR's roomGroupRole,
+        // which AIR reads inside the habbo record): a count, then per user its room index and role (0 not a member,
+        // 1 admin, 2 owner, 3 member). Optional like the poses: a server without it ends the packet here.
+        if(!wrapper.bytesAvailable) return true;
+
+        const totalRoles = wrapper.readInt();
+
+        for(let j = 0; j < totalRoles; j++)
+        {
+            const roomIndex = wrapper.readInt();
+            const role = wrapper.readInt();
+            const user = this._users.find(entry => (entry.roomIndex === roomIndex) && (entry.userType === RoomObjectType.USER));
+
+            if(!user) continue;
+
+            user.roomGroupRole = role;
+        }
+
         return true;
     }
 

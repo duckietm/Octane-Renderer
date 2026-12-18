@@ -18,6 +18,7 @@ export class RoomUnitChatParser implements IMessageParser
     private _displayOrder: string = 'icon-prefix-name';
     private _bubbleWidthOverride: number = -1;
     private _hideUsername: boolean = false;
+    private _speechIndicatorColor: number = -1;
 
     public flush(): boolean
     {
@@ -37,6 +38,7 @@ export class RoomUnitChatParser implements IMessageParser
         this._displayOrder = 'icon-prefix-name';
         this._bubbleWidthOverride = -1;
         this._hideUsername = false;
+        this._speechIndicatorColor = -1;
 
         return true;
     }
@@ -65,8 +67,24 @@ export class RoomUnitChatParser implements IMessageParser
         this._bubbleWidthOverride = (wrapper.bytesAvailable ? wrapper.readInt() : -1);
         // A bot speaking for a wired may hide its name; the bubble itself stays.
         this._hideUsername = (wrapper.bytesAvailable ? wrapper.readBoolean() : false);
+        this._speechIndicatorColor = this.readSpeechIndicatorColor(wrapper);
 
         return true;
+    }
+
+    /**
+     * The wired speech visibility colour (official `speechIndicatorColor`), the last int of the packet. Read only when
+     * exactly one int is left, so a server that writes other optional fields in between never shifts it.
+     */
+    private readSpeechIndicatorColor(wrapper: IMessageDataWrapper): number
+    {
+        if(!wrapper.bytesAvailable) return -1;
+
+        const remaining = wrapper.remainingBytes;
+
+        if((typeof remaining === 'number') && (remaining !== 4)) return -1;
+
+        return wrapper.readInt();
     }
 
     private parseUrls(wrapper: IMessageDataWrapper): boolean
@@ -165,5 +183,11 @@ export class RoomUnitChatParser implements IMessageParser
     public get hideUsername(): boolean
     {
         return this._hideUsername;
+    }
+
+    /** The wired speech visibility colour index (0-8), -1 when the message has no indicator. */
+    public get speechIndicatorColor(): number
+    {
+        return this._speechIndicatorColor;
     }
 }

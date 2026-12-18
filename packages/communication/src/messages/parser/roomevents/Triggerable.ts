@@ -1,5 +1,5 @@
 import { IMessageDataWrapper } from '@octane/api';
-import { IWiredDefinitionContext, readWiredDefinitionContexts } from './WiredDefinitionContext';
+import { IWiredContextMenuOption, IWiredDefinitionContext, IWiredOwnedGroup, readWiredDefinitionContexts } from './WiredDefinitionContext';
 import { IWiredLeaderboardContext } from './WiredLeaderboardData';
 
 /** Which official definition this is; only the holder specifics differ. */
@@ -268,6 +268,61 @@ export class Triggerable
     public get leaderboardContext(): IWiredLeaderboardContext | null
     {
         return this._contexts.find(context => !!context.leaderboard)?.leaderboard ?? null;
+    }
+
+    /** The Wired UI input options editor context (type 10), null when the box sent none. */
+    public get uiInputOptions(): string[] | null
+    {
+        for(const context of this._contexts)
+        {
+            if(context.uiInputOptions !== undefined) return context.uiInputOptions;
+        }
+
+        return null;
+    }
+
+    /** The context menu buttons the click context menu trigger offers (context type 11), null when the box sent none. */
+    public get contextMenuOptions(): IWiredContextMenuOption[] | null
+    {
+        for(const context of this._contexts)
+        {
+            if(context.contextMenuOptions !== undefined) return context.contextMenuOptions;
+        }
+
+        return null;
+    }
+
+    /** The groups the editor owns (context type 9), null when the box sent none. */
+    public get ownedGroups(): IWiredOwnedGroup[] | null
+    {
+        for(const context of this._contexts)
+        {
+            if(context.ownedGroups !== undefined) return context.ownedGroups;
+        }
+
+        return null;
+    }
+
+    /** Whether the stack has a keyword trigger (context type 12), null when the box sent none. */
+    public get hasKeywordTrigger(): boolean | null
+    {
+        for(const context of this._contexts)
+        {
+            if(context.hasKeywordTrigger !== undefined) return context.hasKeywordTrigger;
+        }
+
+        return null;
+    }
+
+    /** The effect ids the user effect boxes offer (context type 13), null when the box sent none. */
+    public get userEffectIds(): number[] | null
+    {
+        for(const context of this._contexts)
+        {
+            if(context.userEffectIds !== undefined) return context.userEffectIds;
+        }
+
+        return null;
     }
 
     public get defaultIntParams(): number[]
