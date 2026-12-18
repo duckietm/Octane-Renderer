@@ -2,13 +2,13 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class CatalogRefData
 {
-    public id: number;
-    public catalogName: string;
-    public costCredits: number;
-    public costPoints: number;
-    public pointsType: number;
-    public pageId: number;
-    public pageName: string;
+    public id: number | null = null;
+    public catalogName: string | null = null;
+    public costCredits: number | null = null;
+    public costPoints: number | null = null;
+    public pointsType: number | null = null;
+    public pageId: number | null = null;
+    public pageName: string | null = null;
 
     public parse(wrapper: IMessageDataWrapper): void
     {

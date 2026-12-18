@@ -1,22 +1,13 @@
 import { ColorConverter } from '@octane/utils';
 import { Texture } from 'pixi.js';
 
-/**
- * Additive furniture layers turned into plain colour for still images.
- * Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
- */
-
 const LIGHTNESS_LIMIT = 128;
 
 const textures = new WeakMap<Texture, Texture>();
 
-/**
- * AIR `RoomObjectSpriteVisualization.extractDarknessToAlpha`: a still furniture image has a transparent background, so
- * an additive layer cannot add light to anything. AIR turns the dark part of the layer into transparency and keeps the
- * light colour. The result is made once per texture and lives as long as it. Returns the layer itself when its pixels
- * cannot be read.
- */
-export const GetDarknessAlphaTexture = (texture: Texture): Texture =>
+export function GetDarknessAlphaTexture(texture: Texture): Texture;
+export function GetDarknessAlphaTexture(texture: Texture | null): Texture | null;
+export function GetDarknessAlphaTexture(texture: Texture | null): Texture | null
 {
     if(!texture || texture.destroyed) return texture;
 
@@ -40,7 +31,7 @@ export const GetDarknessAlphaTexture = (texture: Texture): Texture =>
 
     if(!context) return texture;
 
-    let imageData: ImageData = null;
+    let imageData: ImageData | null = null;
 
     // A cross-origin image without CORS taints the canvas, so its pixels cannot be read.
     try
@@ -70,7 +61,7 @@ export const GetDarknessAlphaTexture = (texture: Texture): Texture =>
     });
 
     return result;
-};
+}
 
 /** The pixel step on straight-alpha RGBA: dark pixels keep their hue at lightness 128 and lose alpha by how dark they were. */
 export const extractDarknessToAlpha = (pixels: Uint8ClampedArray): void =>

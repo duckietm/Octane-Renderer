@@ -3,17 +3,17 @@ import { ForumData } from './ForumData';
 
 export class ExtendedForumData extends ForumData
 {
-    private _readPermissions: number;
-    private _postMessagePermissions: number;
-    private _postThreadPermissions: number;
-    private _moderatePermissions: number;
-    private _readPermissionError: string;
-    private _postMessagePermissionError: string;
-    private _postThreadPermissionError: string;
-    private _moderatePermissionError: string;
-    private _reportPermissionError: string;
-    private _canChangeSettings: boolean;
-    private _isStaff: boolean;
+    private _readPermissions: number = 0;
+    private _postMessagePermissions: number = 0;
+    private _postThreadPermissions: number = 0;
+    private _moderatePermissions: number = 0;
+    private _readPermissionError: string = '';
+    private _postMessagePermissionError: string = '';
+    private _postThreadPermissionError: string = '';
+    private _moderatePermissionError: string = '';
+    private _reportPermissionError: string = '';
+    private _canChangeSettings: boolean = false;
+    private _isStaff: boolean = false;
 
     public static parse(wrapper: IMessageDataWrapper): ExtendedForumData
     {

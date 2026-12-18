@@ -2,8 +2,8 @@
 
 export class ConfirmBreedingResultParser implements IMessageParser
 {
-    private _breedingNestStuffId: number;
-    private _result: number;
+    private _breedingNestStuffId: number = 0;
+    private _result: number = 0;
 
     public flush(): boolean
     {

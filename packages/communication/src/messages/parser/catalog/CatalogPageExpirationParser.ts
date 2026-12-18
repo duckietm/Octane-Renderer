@@ -2,17 +2,17 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CatalogPageExpirationParser implements IMessageParser
 {
-    private _pageName: string;
-    private _pageId: number;
-    private _secondsToExpiry: number;
-    private _image: string;
+    private _pageName: string = '';
+    private _pageId: number = 0;
+    private _secondsToExpiry: number = 0;
+    private _image: string = '';
 
     public flush(): boolean
     {
-        this._pageName = null;
+        this._pageName = '';
         this._pageId = 0;
         this._secondsToExpiry = 0;
-        this._image = null;
+        this._image = '';
 
         return true;
     }

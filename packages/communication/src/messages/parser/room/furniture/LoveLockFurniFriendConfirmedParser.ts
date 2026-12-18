@@ -2,7 +2,7 @@
 
 export class LoveLockFurniFriendConfirmedParser implements IMessageParser
 {
-    private _furniId: number;
+    private _furniId: number = -1;
 
     public get furniId(): number
     {

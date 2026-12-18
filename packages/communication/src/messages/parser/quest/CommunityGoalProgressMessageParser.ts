@@ -3,7 +3,7 @@ import { CommunityGoalData } from './CommunityGoalData';
 
 export class CommunityGoalProgressMessageParser implements IMessageParser
 {
-    private _data: CommunityGoalData;
+    private _data: CommunityGoalData | null = null;
 
     public flush(): boolean
     {
@@ -19,7 +19,7 @@ export class CommunityGoalProgressMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): CommunityGoalData
+    public get data(): CommunityGoalData | null
     {
         return this._data;
     }

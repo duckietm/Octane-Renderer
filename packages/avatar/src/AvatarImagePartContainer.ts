@@ -7,14 +7,14 @@ export class AvatarImagePartContainer
     private _partType: string;
     private _flippedPartType: string;
     private _partId: string;
-    private _color: IPartColor;
+    private _color: IPartColor | null;
     private _frames: AvatarAnimationFrame[];
-    private _action: IActionDefinition;
+    private _action: IActionDefinition | null;
     private _isColorable: boolean;
     private _isBlendable: boolean;
     private _paletteMapId: number;
 
-    constructor(bodyPartId: string, partType: string, partId: string, partColor: IPartColor, frames: AvatarAnimationFrame[], action: IActionDefinition, isColorable: boolean, paletteMapId: number, flippedPartType: string = '', isBlendable: boolean = false, scale: number = 1)
+    constructor(bodyPartId: string, partType: string, partId: string, partColor: IPartColor | null, frames: AvatarAnimationFrame[], action: IActionDefinition | null, isColorable: boolean, paletteMapId: number, flippedPartType: string = '', isBlendable: boolean = false, scale: number = 1)
     {
         this._bodyPartId = bodyPartId;
         this._partType = partType;
@@ -54,7 +54,7 @@ export class AvatarImagePartContainer
         return frameNumber;
     }
 
-    public getFrameDefinition(frameCount: number): AvatarAnimationFrame
+    public getFrameDefinition(frameCount: number): AvatarAnimationFrame | null
     {
         const frameNumber = (frameCount % this._frames.length);
 
@@ -101,12 +101,12 @@ export class AvatarImagePartContainer
         return this._partId;
     }
 
-    public get color(): IPartColor
+    public get color(): IPartColor | null
     {
         return this._color;
     }
 
-    public get action(): IActionDefinition
+    public get action(): IActionDefinition | null
     {
         return this._action;
     }

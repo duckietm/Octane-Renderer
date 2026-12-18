@@ -7,7 +7,7 @@ export class Motions
     private static _QUEUED_MOTIONS: Motion[] = [];
     private static _RUNNING_MOTIONS: Motion[] = [];
     private static _REMOVED_MOTIONS: Motion[] = [];
-    private static _TIMER: ReturnType<typeof setInterval> = null;
+    private static _TIMER: ReturnType<typeof setInterval> | null = null;
     private static _IS_UPDATING: boolean = false;
     private static _VISIBILITY_WATCHED: boolean = false;
 
@@ -66,7 +66,7 @@ export class Motions
         }
     }
 
-    public static getMotionByTag(tag: string): Motion
+    public static getMotionByTag(tag: string): Motion | null
     {
         for(const motion of Motions._RUNNING_MOTIONS)
         {
@@ -81,7 +81,7 @@ export class Motions
         return null;
     }
 
-    public static getMotionByTarget(target: HTMLElement): Motion
+    public static getMotionByTarget(target: HTMLElement): Motion | null
     {
         for(const motion of Motions._RUNNING_MOTIONS)
         {
@@ -96,7 +96,7 @@ export class Motions
         return null;
     }
 
-    public static getMotionByTagAndTarget(tag: string, target: HTMLElement): Motion
+    public static getMotionByTagAndTarget(tag: string, target: HTMLElement): Motion | null
     {
         for(const motion of Motions._RUNNING_MOTIONS)
         {
@@ -127,7 +127,7 @@ export class Motions
 
         const time: number = GetTickerTime();
 
-        let motion: Motion = null;
+        let motion: Motion | undefined;
 
         // A motion queued while the previous tick was iterating starts now, in the order it was queued;
         // moved without a start it was not running and the loop below dropped it.

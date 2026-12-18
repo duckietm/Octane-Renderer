@@ -2,8 +2,8 @@
 
 export class LoveLockFurniStartParser implements IMessageParser
 {
-    private _furniId: number;
-    private _start: boolean;
+    private _furniId: number = -1;
+    private _start: boolean = false;
 
     public get furniId(): number
     {

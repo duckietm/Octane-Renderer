@@ -3,7 +3,7 @@ import { GameConfigurationData } from './GameConfigurationData';
 
 export class GameListMessageParser implements IMessageParser
 {
-    private _games:GameConfigurationData[];
+    private _games: GameConfigurationData[] = [];
 
     public flush(): boolean
     {

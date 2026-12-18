@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class NoobnessLevelMessageParser implements IMessageParser
 {
-    private _noobnessLevel: number;
+    private _noobnessLevel: number = 0;
 
     public flush(): boolean
     {

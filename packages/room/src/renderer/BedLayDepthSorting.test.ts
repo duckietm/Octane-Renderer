@@ -28,7 +28,7 @@ const createSizeData = () =>
 
 // Sort depth as RoomSpriteCanvas.renderObject computes it for objects resting on the floor (the laying avatar's
 // altitude weight is its bed's z, 0 here). Smaller = drawn later = on top.
-const sortDepth = (geometry: RoomGeometry, location: Vector3d, relativeDepth: number) => geometry.getScreenPosition(location).z + relativeDepth;
+const sortDepth = (geometry: RoomGeometry, location: Vector3d, relativeDepth: number) => (geometry.getScreenPosition(location)?.z ?? NaN) + relativeDepth;
 
 // FurnitureVisualization: (layer z offset - layerId * 0.001) * DEPTH_MULTIPLIER.
 const bedLayerDepths = (geometry: RoomGeometry, sizeData: SizeData, bed: Vector3d, direction: number) =>

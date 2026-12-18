@@ -38,7 +38,7 @@ const createUnit = (location: Vector3d, effect: number = 0): IRoomObject => ({
 
 // As RoomSpriteCanvas.renderObject computes it; smaller = drawn later = on top.
 const sortDepth = (geometry: RoomGeometry, object: IRoomObject, relativeDepth: number) =>
-    ((geometry.getScreenPosition(object.getLocation()).z - getObjectAltitudeDepth(object)) + relativeDepth);
+    (((geometry.getScreenPosition(object.getLocation())?.z ?? NaN) - getObjectAltitudeDepth(object)) + relativeDepth);
 
 const ridden = (direction: number, floor: number, ownUser: boolean = false) =>
 {

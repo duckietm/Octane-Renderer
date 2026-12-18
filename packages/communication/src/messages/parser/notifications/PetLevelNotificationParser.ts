@@ -3,15 +3,15 @@ import { PetFigureDataParser } from '../inventory';
 
 export class PetLevelNotificationParser implements IMessageParser
 {
-    private _petId: number;
-    private _petName: string;
-    private _level: number;
-    private _figureData: PetFigureDataParser;
+    private _petId: number = -1;
+    private _petName: string = '';
+    private _level: number = 0;
+    private _figureData: PetFigureDataParser | null = null;
 
     public flush(): boolean
     {
         this._petId = -1;
-        this._petName = null;
+        this._petName = '';
         this._level = 0;
         this._figureData = null;
 
@@ -45,7 +45,7 @@ export class PetLevelNotificationParser implements IMessageParser
         return this._level;
     }
 
-    public get figureData(): PetFigureDataParser
+    public get figureData(): PetFigureDataParser | null
     {
         return this._figureData;
     }

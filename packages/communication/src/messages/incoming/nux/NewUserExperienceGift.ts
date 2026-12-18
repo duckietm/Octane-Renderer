@@ -3,7 +3,7 @@ import { ProductOffer } from './ProductOffer';
 
 export class NewUserExperienceGift
 {
-    private _thumbnailUrl: string;
+    private _thumbnailUrl: string | null;
     private _productOfferList: ProductOffer[];
 
     constructor(wrapper: IMessageDataWrapper)
@@ -30,7 +30,7 @@ export class NewUserExperienceGift
         return this._productOfferList;
     }
 
-    public get thumbnailUrl(): string
+    public get thumbnailUrl(): string | null
     {
         return this._thumbnailUrl;
     }

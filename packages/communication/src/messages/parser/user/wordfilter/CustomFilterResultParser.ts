@@ -3,7 +3,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** CustomFilterResult (3883): the user's personal word filter list. */
 export class CustomFilterResultParser implements IMessageParser
 {
-    private _words: string[];
+    private _words: string[] = [];
 
     public flush(): boolean
     {

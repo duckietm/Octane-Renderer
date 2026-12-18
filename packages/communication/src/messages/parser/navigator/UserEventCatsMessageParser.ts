@@ -3,7 +3,7 @@ import { NavigatorEventCategoryDataParser } from './NavigatorEventCategoryDataPa
 
 export class UserEventCatsMessageParser implements IMessageParser
 {
-    private _categories: NavigatorEventCategoryDataParser[];
+    private _categories: NavigatorEventCategoryDataParser[] = [];
 
     public flush(): boolean
     {

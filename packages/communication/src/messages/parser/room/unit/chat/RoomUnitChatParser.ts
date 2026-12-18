@@ -2,31 +2,32 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomUnitChatParser implements IMessageParser
 {
-    private _roomIndex: number;
-    private _message: string;
-    private _gesture: number;
-    private _bubble: number;
-    private _urls: string[];
-    private _chatColours: string;
-    private _messageLength: number;
-    private _prefixText: string;
-    private _prefixColor: string;
-    private _prefixIcon: string;
-    private _prefixEffect: string;
-    private _prefixFont: string;
-    private _nickIcon: string;
-    private _displayOrder: string;
-    private _bubbleWidthOverride: number;
-    private _hideUsername: boolean;
+    private _roomIndex: number = 0;
+    private _message: string = '';
+    private _gesture: number = 0;
+    private _bubble: number = 0;
+    private _urls: string[] = [];
+    private _chatColours: string = '';
+    private _messageLength: number = 0;
+    private _prefixText: string = '';
+    private _prefixColor: string = '';
+    private _prefixIcon: string = '';
+    private _prefixEffect: string = '';
+    private _prefixFont: string = '';
+    private _nickIcon: string = '';
+    private _displayOrder: string = 'icon-prefix-name';
+    private _bubbleWidthOverride: number = -1;
+    private _hideUsername: boolean = false;
+    private _speechIndicatorColor: number = -1;
 
     public flush(): boolean
     {
-        this._roomIndex = null;
-        this._message = null;
+        this._roomIndex = 0;
+        this._message = '';
         this._gesture = 0;
         this._bubble = 0;
         this._urls = [];
-        this._chatColours = null;
+        this._chatColours = '';
         this._messageLength = 0;
         this._prefixText = '';
         this._prefixColor = '';
@@ -37,6 +38,7 @@ export class RoomUnitChatParser implements IMessageParser
         this._displayOrder = 'icon-prefix-name';
         this._bubbleWidthOverride = -1;
         this._hideUsername = false;
+        this._speechIndicatorColor = -1;
 
         return true;
     }
@@ -65,8 +67,24 @@ export class RoomUnitChatParser implements IMessageParser
         this._bubbleWidthOverride = (wrapper.bytesAvailable ? wrapper.readInt() : -1);
         // A bot speaking for a wired may hide its name; the bubble itself stays.
         this._hideUsername = (wrapper.bytesAvailable ? wrapper.readBoolean() : false);
+        this._speechIndicatorColor = this.readSpeechIndicatorColor(wrapper);
 
         return true;
+    }
+
+    /**
+     * The wired speech visibility colour (official `speechIndicatorColor`), the last int of the packet. Read only when
+     * exactly one int is left, so a server that writes other optional fields in between never shifts it.
+     */
+    private readSpeechIndicatorColor(wrapper: IMessageDataWrapper): number
+    {
+        if(!wrapper.bytesAvailable) return -1;
+
+        const remaining = wrapper.remainingBytes;
+
+        if((typeof remaining === 'number') && (remaining !== 4)) return -1;
+
+        return wrapper.readInt();
     }
 
     private parseUrls(wrapper: IMessageDataWrapper): boolean
@@ -165,5 +183,11 @@ export class RoomUnitChatParser implements IMessageParser
     public get hideUsername(): boolean
     {
         return this._hideUsername;
+    }
+
+    /** The wired speech visibility colour index (0-8), -1 when the message has no indicator. */
+    public get speechIndicatorColor(): number
+    {
+        return this._speechIndicatorColor;
     }
 }

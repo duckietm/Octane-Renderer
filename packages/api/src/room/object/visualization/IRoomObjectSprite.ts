@@ -9,7 +9,7 @@ export interface IRoomObjectSprite
     name: string;
     type: string;
     spriteType: number;
-    texture: Texture;
+    texture: Texture | null;
     width: number;
     height: number;
     scale: number;
@@ -27,11 +27,11 @@ export interface IRoomObjectSprite
     clickHandling: boolean;
     visible: boolean;
     tag: string;
-    posture: string;
+    posture: string | null;
     alphaTolerance: number;
-    filters: Filter[];
+    filters: Filter[] | null;
     updateCounter: number;
     skipMouseHandling: boolean;
     // Room planes drawn directly (room.planes.direct): drawn from this instead of texture, which stays Texture.EMPTY.
-    planeDrawData: IRoomPlaneDrawData;
+    planeDrawData: IRoomPlaneDrawData | null;
 }

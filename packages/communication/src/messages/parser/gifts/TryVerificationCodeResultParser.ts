@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class TryVerificationCodeResultParser implements IMessageParser
 {
-    private _resultCode: number;
-    private _millisecondsToAllowProcessReset: number;
+    private _resultCode: number = -1;
+    private _millisecondsToAllowProcessReset: number = -1;
 
     public flush(): boolean
     {

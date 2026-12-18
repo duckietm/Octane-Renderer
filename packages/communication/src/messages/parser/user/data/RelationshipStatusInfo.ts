@@ -2,11 +2,11 @@ import { IMessageDataWrapper, RelationshipStatusEnum } from '@octane/api';
 
 export class RelationshipStatusInfo
 {
-    private _relationshipStatusType: number;
-    private _friendCount: number;
-    private _randomFriendId: number;
-    private _randomFriendName: string;
-    private _randomFriendFigure: string;
+    private _relationshipStatusType: number = RelationshipStatusEnum.NONE;
+    private _friendCount: number = 0;
+    private _randomFriendId: number = 0;
+    private _randomFriendName: string = '';
+    private _randomFriendFigure: string = '';
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -21,8 +21,8 @@ export class RelationshipStatusInfo
         this._relationshipStatusType = RelationshipStatusEnum.NONE;
         this._friendCount = 0;
         this._randomFriendId = 0;
-        this._randomFriendFigure = null;
-        this._randomFriendName = null;
+        this._randomFriendFigure = '';
+        this._randomFriendName = '';
 
         return true;
     }

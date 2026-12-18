@@ -18,10 +18,17 @@ export class GraphicAssetPalette implements IGraphicAssetPalette
         this._secondaryColor = secondaryColor;
     }
 
-    public applyPalette(texture: Texture): Texture
+    /** Null when there is nothing to draw with (no renderer yet, no 2D context): the caller keeps the asset unrecoloured. */
+    public applyPalette(texture: Texture): Texture | null
     {
-        const canvas = GetRenderer().texture.generateCanvas(texture);
+        const renderer = GetRenderer();
+
+        if(!renderer) return null;
+
+        const canvas = renderer.texture.generateCanvas(texture);
         const ctx = canvas.getContext('2d');
+
+        if(!ctx) return null;
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
         for(let i = 0; i < imageData.data.length; i += 4)

@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomUseHabbiconParser implements IMessageParser
 {
-    private _unitId: number;
-    private _habbiconId: number;
+    private _unitId: number = -1;
+    private _habbiconId: number = 0;
 
     public flush(): boolean
     {

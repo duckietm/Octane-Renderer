@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CallForHelpPendingCallsMessageParser implements IMessageParser
 {
-    private _calls: ICall[];
+    private _calls: ICall[] = [];
 
     flush(): boolean
     {

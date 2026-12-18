@@ -16,10 +16,10 @@ export class OfficialRoomEntryData
     private _folderId: number;
     private _userCount: number;
     private _type: number;
-    private _tag: string;
-    private _guestRoomData: RoomDataParser;
-    private _open: boolean;
-    private _disposed: boolean;
+    private _tag: string | null = null;
+    private _guestRoomData: RoomDataParser | null = null;
+    private _open: boolean = false;
+    private _disposed: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -108,7 +108,7 @@ export class OfficialRoomEntryData
         return this._folderId;
     }
 
-    public get tag(): string
+    public get tag(): string | null
     {
         return this._tag;
     }
@@ -118,7 +118,7 @@ export class OfficialRoomEntryData
         return this._userCount;
     }
 
-    public get guestRoomData(): RoomDataParser
+    public get guestRoomData(): RoomDataParser | null
     {
         return this._guestRoomData;
     }
@@ -141,7 +141,7 @@ export class OfficialRoomEntryData
         }
         if(this.type === OfficialRoomEntryData.TYPE_GUEST_ROOM)
         {
-            return this._guestRoomData.maxUserCount;
+            return this._guestRoomData ? this._guestRoomData.maxUserCount : 0;
         }
         return 0;
     }

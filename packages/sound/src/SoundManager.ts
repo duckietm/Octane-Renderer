@@ -1,4 +1,5 @@
-import { IAdvancedMap, IMusicController, IOctaneEvent, ISoundManager, ISoundVolumesSnapshot, ISoundboardPlayOptions } from '@octane/api';
+import { IAdvancedMap, IMessageEvent, IMusicController, IOctaneEvent, ISoundManager, ISoundVolumesSnapshot, ISoundboardPlayOptions } from '@octane/api';
+import { GetCommunication, WiredSamplePlayEvent } from '@octane/communication';
 import { GetConfiguration } from '@octane/configuration';
 import { GetEventDispatcher, OctaneEvent, OctaneEventType, OctaneSettingsEvent, OctaneSoundEvent, RoomEngineEvent, RoomEngineObjectEvent, RoomEngineObjectPlaySoundEvent, RoomEngineSamplePlaybackEvent } from '@octane/events';
 import { AdvancedMap, OctaneLogger } from '@octane/utils';
@@ -6,6 +7,7 @@ import { isPreviewRoomEvent } from './PreviewRoomEvent';
 import { MusicController } from './music/MusicController';
 import { ROOM_OBJECT_SOUND_REPEAT_MS, clampPlaybackRate, getRoomObjectSoundUrl } from './RoomObjectSounds';
 import { SoundboardChannel } from './SoundboardChannel';
+import { WiredSamplePlayer, getWiredSampleUrl } from './wired/WiredSamplePlayer';
 
 export class SoundManager implements ISoundManager
 {
@@ -13,6 +15,7 @@ export class SoundManager implements ISoundManager
     private _volumeFurni: number = 0.5;
     private _volumeTrax: number = 0.5;
     private _volumeSoundboard: number = 0.8;
+    private _volumeWired: number = 1;
     private _volumesSnapshot: Readonly<ISoundVolumesSnapshot> | null = null;
 
     private _internalSamples: IAdvancedMap<string, HTMLAudioElement> = new AdvancedMap();
@@ -26,6 +29,8 @@ export class SoundManager implements ISoundManager
     private _musicController: IMusicController = new MusicController();
     private _soundboardChannel = new SoundboardChannel();
     private _soundboardPreviewChannel = new SoundboardChannel(undefined, 1);
+    private _wiredSamplePlayer: WiredSamplePlayer = new WiredSamplePlayer(sampleId => this.getWiredSampleUrl(sampleId));
+    private _wiredSampleMessage: IMessageEvent | null = null;
     private _eventCallback: ((event: IOctaneEvent) => void) | null = null;
 
     public async init(): Promise<void>
@@ -38,7 +43,10 @@ export class SoundManager implements ISoundManager
         // Store callback for cleanup
         this._eventCallback = (event: IOctaneEvent) => this.onEvent(event);
 
+        this._wiredSampleMessage = GetCommunication().registerMessageEvent(new WiredSamplePlayEvent((event: WiredSamplePlayEvent) => this.onWiredSamplePlay(event)));
+
         GetEventDispatcher().addEventListener<RoomEngineSamplePlaybackEvent>(RoomEngineSamplePlaybackEvent.PLAY_SAMPLE, this._eventCallback);
+        GetEventDispatcher().addEventListener<RoomEngineEvent>(RoomEngineEvent.INITIALIZED, this._eventCallback);
         GetEventDispatcher().addEventListener<RoomEngineObjectEvent>(RoomEngineObjectEvent.REMOVED, this._eventCallback);
         GetEventDispatcher().addEventListener<RoomEngineEvent>(RoomEngineEvent.DISPOSED, this._eventCallback);
         GetEventDispatcher().addEventListener<OctaneSettingsEvent>(OctaneSettingsEvent.SETTINGS_UPDATED, this._eventCallback);
@@ -52,6 +60,7 @@ export class SoundManager implements ISoundManager
         if(this._eventCallback)
         {
             GetEventDispatcher().removeEventListener(RoomEngineSamplePlaybackEvent.PLAY_SAMPLE, this._eventCallback);
+            GetEventDispatcher().removeEventListener(RoomEngineEvent.INITIALIZED, this._eventCallback);
             GetEventDispatcher().removeEventListener(RoomEngineObjectEvent.REMOVED, this._eventCallback);
             GetEventDispatcher().removeEventListener(RoomEngineEvent.DISPOSED, this._eventCallback);
             GetEventDispatcher().removeEventListener(OctaneSettingsEvent.SETTINGS_UPDATED, this._eventCallback);
@@ -60,6 +69,15 @@ export class SoundManager implements ISoundManager
             GetEventDispatcher().removeEventListener(RoomEngineObjectPlaySoundEvent.PLAY_SOUND_AT_PITCH, this._eventCallback);
             this._eventCallback = null;
         }
+
+        if(this._wiredSampleMessage)
+        {
+            GetCommunication().removeMessageEvent(this._wiredSampleMessage);
+            this._wiredSampleMessage = null;
+        }
+
+        // Samples stop; the player stays usable for a later init.
+        this._wiredSamplePlayer.setRoomId(-1);
 
         // The music controller registered its packets and listeners in init: left behind, a later init doubled them.
         this._musicController?.dispose();
@@ -98,9 +116,15 @@ export class SoundManager implements ISoundManager
                 this.stopFurniSample(castedEvent.objectId);
                 return;
             }
+            case RoomEngineEvent.INITIALIZED: {
+                this._wiredSamplePlayer.setRoomId((event as RoomEngineEvent).roomId);
+                return;
+            }
             case RoomEngineEvent.DISPOSED: {
                 this.stopAllFurniSamples();
                 this.stopSoundboard();
+
+                if((event as RoomEngineEvent).roomId === this._wiredSamplePlayer.roomId) this._wiredSamplePlayer.setRoomId(-1);
                 return;
             }
             case OctaneSettingsEvent.SETTINGS_UPDATED: {
@@ -112,16 +136,21 @@ export class SoundManager implements ISoundManager
                 const nextSoundboard = Number.isFinite(castedEvent.volumeSoundboard)
                     ? (castedEvent.volumeSoundboard / 100)
                     : this._volumeSoundboard;
+                const nextWired = Number.isFinite(castedEvent.volumeWired)
+                    ? (castedEvent.volumeWired / 100)
+                    : this._volumeWired;
 
                 const volumeSystemUpdated = nextSystem !== this._volumeSystem;
                 const volumeFurniUpdated = nextFurni !== this._volumeFurni;
                 const volumeTraxUpdated = nextTrax !== this._volumeTrax;
                 const volumeSoundboardUpdated = nextSoundboard !== this._volumeSoundboard;
+                const volumeWiredUpdated = nextWired !== this._volumeWired;
 
                 this._volumeSystem = nextSystem;
                 this._volumeFurni = nextFurni;
                 this._volumeTrax = nextTrax;
                 this._volumeSoundboard = nextSoundboard;
+                this._volumeWired = nextWired;
 
                 if(volumeFurniUpdated) this.updateFurniSamplesVolume(this._volumeFurni);
 
@@ -133,7 +162,9 @@ export class SoundManager implements ISoundManager
                     this._soundboardPreviewChannel.setVolume(this._volumeSoundboard);
                 }
 
-                if(volumeSystemUpdated || volumeFurniUpdated || volumeTraxUpdated || volumeSoundboardUpdated) this.invalidateVolumesSnapshot();
+                if(volumeWiredUpdated) this._wiredSamplePlayer.setVolume(this._volumeWired);
+
+                if(volumeSystemUpdated || volumeFurniUpdated || volumeTraxUpdated || volumeSoundboardUpdated || volumeWiredUpdated) this.invalidateVolumesSnapshot();
 
                 return;
             }
@@ -154,6 +185,33 @@ export class SoundManager implements ISoundManager
                 return;
             }
         }
+    }
+
+    private onWiredSamplePlay(event: WiredSamplePlayEvent): void
+    {
+        const parser = event.getParser();
+
+        if(!parser) return;
+
+        this._wiredSamplePlayer.play(parser.roomId, parser.sampleId);
+    }
+
+    /**
+     * Official `flash.dynamic.download.url` + `flash.dynamic.download.samples.template` (`%typeid%`). A hotel without
+     * those keys falls back to the trax sample url (`external.samples.url`, `%sample%`), which serves the same samples.
+     */
+    private getWiredSampleUrl(sampleId: number): string | null
+    {
+        const configuration = GetConfiguration();
+        const template = configuration.getValue<string>('flash.dynamic.download.samples.template', '');
+
+        if(template) return getWiredSampleUrl(configuration.getValue<string>('flash.dynamic.download.url', ''), template, sampleId);
+
+        const traxUrl = configuration.getValue<string>('external.samples.url', '');
+
+        if(!traxUrl) return null;
+
+        return traxUrl.replace('%sample%', sampleId.toString());
     }
 
     private playSample(sample: HTMLAudioElement, volume: number): void
@@ -326,6 +384,17 @@ export class SoundManager implements ISoundManager
         return this._volumeSoundboard;
     }
 
+    /** The WIRED sample volume, 0-1. */
+    public get wiredVolume(): number
+    {
+        return this._volumeWired;
+    }
+
+    public get wiredSamplePlayer(): WiredSamplePlayer
+    {
+        return this._wiredSamplePlayer;
+    }
+
     public playSoundboard(url: string, options?: ISoundboardPlayOptions): Promise<boolean>
     {
         return this._soundboardChannel.play(url, this._volumeSoundboard, options);
@@ -366,7 +435,8 @@ export class SoundManager implements ISoundManager
             system: this._volumeSystem,
             furni: this._volumeFurni,
             trax: this._volumeTrax,
-            soundboard: this._volumeSoundboard
+            soundboard: this._volumeSoundboard,
+            wired: this._volumeWired
         });
 
         return this._volumesSnapshot;

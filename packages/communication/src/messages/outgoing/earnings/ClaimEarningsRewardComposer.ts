@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class ClaimEarningsRewardComposer implements IMessageComposer<ConstructorParameters<typeof ClaimEarningsRewardComposer>>
 {
-    private _data: ConstructorParameters<typeof ClaimEarningsRewardComposer>;
+    private _data: ConstructorParameters<typeof ClaimEarningsRewardComposer> | null;
 
     constructor(categoryKey: string)
     {
@@ -16,6 +16,8 @@ export class ClaimEarningsRewardComposer implements IMessageComposer<Constructor
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('ClaimEarningsRewardComposer is disposed');
+
         return this._data;
     }
 }

@@ -2,13 +2,13 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class NavigatorCategoryDataParser
 {
-    private _id: number;
-    private _name: string;
-    private _visible: boolean;
-    private _automatic: boolean;
-    private _automaticCategoryKey: string;
-    private _globalCategoryKey: string;
-    private _staffOnly: boolean;
+    private _id: number = -1;
+    private _name: string = '';
+    private _visible: boolean = false;
+    private _automatic: boolean = false;
+    private _automaticCategoryKey: string = '';
+    private _globalCategoryKey: string = '';
+    private _staffOnly: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -21,11 +21,11 @@ export class NavigatorCategoryDataParser
     public flush(): boolean
     {
         this._id = -1;
-        this._name = null;
+        this._name = '';
         this._visible = false;
         this._automatic = false;
-        this._automaticCategoryKey = null;
-        this._globalCategoryKey = null;
+        this._automaticCategoryKey = '';
+        this._globalCategoryKey = '';
         this._staffOnly = false;
 
         return true;

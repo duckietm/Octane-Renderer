@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UnloadGameMessageParser implements IMessageParser
 {
-    private _gameTypeId:number;
-    private _gameClientId:string;
+    private _gameTypeId: number = 0;
+    private _gameClientId: string = '';
 
     public flush(): boolean
     {

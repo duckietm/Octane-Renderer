@@ -10,8 +10,8 @@ export class RoomObjectSpriteVisualization implements IRoomObjectSpriteVisualiza
     private static VISUALIZATION_COUNTER: number = 0;
 
     private _id: number = RoomObjectSpriteVisualization.VISUALIZATION_COUNTER++;
-    private _object: IRoomObjectController = null;
-    private _asset: IGraphicAssetCollection = null;
+    private _object: IRoomObjectController | null = null;
+    private _asset: IGraphicAssetCollection | null = null;
     private _sprites: IRoomObjectSprite[] = [];
 
     protected _scale: number = -1;
@@ -37,32 +37,27 @@ export class RoomObjectSpriteVisualization implements IRoomObjectSpriteVisualiza
 
     public dispose(): void
     {
-        if(this._sprites)
+        while(this._sprites.length)
         {
-            while(this._sprites.length)
-            {
-                const sprite = (this._sprites[0] as RoomObjectSprite);
+            const sprite = (this._sprites[0] as RoomObjectSprite);
 
-                if(sprite) sprite.dispose();
+            if(sprite) sprite.dispose();
 
-                this._sprites.shift();
-            }
-
-            this._sprites = null;
+            this._sprites.shift();
         }
 
         this._object = null;
         this._asset = null;
     }
 
-    public getSprite(index: number): IRoomObjectSprite
+    public getSprite(index: number): IRoomObjectSprite | null
     {
         if((index >= 0) && (index < this._sprites.length)) return this._sprites[index];
 
         return null;
     }
 
-    public getSpriteList(): RoomObjectSpriteData[]
+    public getSpriteList(): RoomObjectSpriteData[] | null
     {
         return null;
     }
@@ -105,12 +100,12 @@ export class RoomObjectSpriteVisualization implements IRoomObjectSpriteVisualiza
         }
     }
 
-    public get image(): Texture
+    public get image(): Texture | null
     {
         return this.getImage();
     }
 
-    public getImage(): Texture
+    public getImage(): Texture | null
     {
         const boundingRectangle = this.getBoundingRectangle();
 
@@ -232,22 +227,22 @@ export class RoomObjectSpriteVisualization implements IRoomObjectSpriteVisualiza
         return this._id;
     }
 
-    public get object(): IRoomObjectController
+    public get object(): IRoomObjectController | null
     {
         return this._object;
     }
 
-    public set object(object: IRoomObjectController)
+    public set object(object: IRoomObjectController | null)
     {
         this._object = object;
     }
 
-    public get asset(): IGraphicAssetCollection
+    public get asset(): IGraphicAssetCollection | null
     {
         return this._asset;
     }
 
-    public set asset(asset: IGraphicAssetCollection)
+    public set asset(asset: IGraphicAssetCollection | null)
     {
         if(this._asset) this._asset.removeReference();
 

@@ -15,7 +15,7 @@ export class FurnitureFireworksLogic extends FurnitureLogic
     {
         super.initialize(asset);
 
-        if(asset.logic)
+        if(this.object && asset.logic)
         {
             if(asset.logic.particleSystems && asset.logic.particleSystems.length)
             {
@@ -28,7 +28,7 @@ export class FurnitureFireworksLogic extends FurnitureLogic
     {
         if(!event || !geometry || !this.object) return;
 
-        let objectEvent: RoomObjectEvent = null;
+        let objectEvent: RoomObjectEvent | null = null;
 
         switch(event.type)
         {

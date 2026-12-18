@@ -37,6 +37,9 @@ const play = (steps: Step[], options: Options = {}) =>
 {
     const instanceData = new RoomInstanceData(ROOM_ID);
     const camera = instanceData.roomCamera;
+
+    if(!camera) throw new Error('the room has no camera');
+
     const calls: string[] = [];
 
     camera.centeredLocX = true;

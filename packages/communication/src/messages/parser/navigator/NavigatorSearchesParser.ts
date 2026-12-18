@@ -3,7 +3,7 @@ import { NavigatorSavedSearch } from './utils';
 
 export class NavigatorSearchesParser implements IMessageParser
 {
-    private _searches: NavigatorSavedSearch[];
+    private _searches: NavigatorSavedSearch[] = [];
 
     public flush(): boolean
     {

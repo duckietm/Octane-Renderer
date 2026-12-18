@@ -61,7 +61,13 @@ describe('RoomSessionManager playtest mode (AIR WiredMenuController.setPlayTestM
         manager.startSession(session);
         (manager as unknown as { _viewerSession: IRoomSession })._viewerSession = session;
 
-        expect(manager.getActiveRoomSessionSnapshot().controllerLevel).toBe(RoomControllerLevel.ROOM_OWNER);
+        const before = manager.getActiveRoomSessionSnapshot();
+
+        expect(before).not.toBeNull();
+
+        if(!before) return;
+
+        expect(before.controllerLevel).toBe(RoomControllerLevel.ROOM_OWNER);
 
         GetEventDispatcher().addEventListener(OctaneEventType.ROOM_SESSION_UPDATED, updated);
         manager.setPlayTestMode(true);
@@ -70,7 +76,14 @@ describe('RoomSessionManager playtest mode (AIR WiredMenuController.setPlayTestM
         expect(manager.playTestMode).toBe(true);
         expect(session.playTestMode).toBe(true);
         expect(updated).toHaveBeenCalledTimes(1);
-        expect(manager.getActiveRoomSessionSnapshot().controllerLevel).toBe(RoomControllerLevel.NONE);
+
+        const after = manager.getActiveRoomSessionSnapshot();
+
+        expect(after).not.toBeNull();
+
+        if(!after) return;
+
+        expect(after.controllerLevel).toBe(RoomControllerLevel.NONE);
     });
 
     it('applies the kept preference to every session that starts (room enter)', () =>
@@ -80,7 +93,7 @@ describe('RoomSessionManager playtest mode (AIR WiredMenuController.setPlayTestM
         manager.setPlayTestMode(true);
 
         const session = startableSession();
-        let seenOnStart: boolean = null;
+        let seenOnStart: boolean | null = null;
         const onStarted = (event: RoomSessionEvent) => (seenOnStart = event.session.playTestMode);
 
         GetEventDispatcher().addEventListener(RoomSessionEvent.STARTED, onStarted);

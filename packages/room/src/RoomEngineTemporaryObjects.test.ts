@@ -73,12 +73,17 @@ const run = (objects: FakeObject[], options: Options = {}) =>
 
     for(const cached of options.cached ?? [])
     {
-        const texture = cached.same !== undefined ? null : makeTexture(`cached ${cached.key}`);
+        const same = cached.same;
 
-        if(texture) cache.set(cached.key, texture as never);
-        else textures.set(cached.same, makeTexture(`texture ${cached.same}`, !!cached.destroyed));
+        if(same === undefined)
+        {
+            cache.set(cached.key, makeTexture(`cached ${cached.key}`) as never);
 
-        if(!texture) cache.set(cached.key, textures.get(cached.same) as never);
+            continue;
+        }
+
+        textures.set(same, makeTexture(`texture ${same}`, !!cached.destroyed));
+        cache.set(cached.key, textures.get(same) as never);
     }
 
     const roomObjects = objects.map((object) =>
@@ -138,7 +143,7 @@ const run = (objects: FakeObject[], options: Options = {}) =>
     return {
         log,
         listenersLeft: [ ...callbacks.keys() ],
-        cache: [ ...(options.cached ?? []).map((cached) => cached.key), ...objects.map((object) => object.key).filter(Boolean) ]
+        cache: [ ...(options.cached ?? []).map((cached) => cached.key), ...objects.map((object) => object.key).filter((key): key is string => !!key) ]
             .filter((key, index, all) => all.indexOf(key) === index)
             .map((key) => `${key}: ${(cache.get(key)?.texture as unknown as { name: string })?.name ?? 'none'}`)
     };

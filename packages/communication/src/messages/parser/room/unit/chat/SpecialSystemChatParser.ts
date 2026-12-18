@@ -6,8 +6,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class SpecialSystemChatParser implements IMessageParser
 {
-    private _userIndex: number;
-    private _specialSystemType: number;
+    private _userIndex: number = 0;
+    private _specialSystemType: number = 0;
 
     public flush(): boolean
     {

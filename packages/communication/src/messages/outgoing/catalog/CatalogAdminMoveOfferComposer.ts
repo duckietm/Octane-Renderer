@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class CatalogAdminMoveOfferComposer implements IMessageComposer<ConstructorParameters<typeof CatalogAdminMoveOfferComposer>>
 {
-    private _data: ConstructorParameters<typeof CatalogAdminMoveOfferComposer>;
+    private _data: ConstructorParameters<typeof CatalogAdminMoveOfferComposer> | null;
 
     constructor(
         offerId: number,
@@ -24,6 +24,8 @@ export class CatalogAdminMoveOfferComposer implements IMessageComposer<Construct
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('CatalogAdminMoveOfferComposer is disposed');
+
         return this._data;
     }
 }

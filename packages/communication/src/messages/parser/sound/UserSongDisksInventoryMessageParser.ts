@@ -26,7 +26,7 @@ export class UserSongDisksInventoryMessageParser implements IMessageParser
     {
         if(((index >= 0) && (index < this._songDiskInventory.length)))
         {
-            return this._songDiskInventory.getKey(index);
+            return this._songDiskInventory.getKey(index) ?? -1;
         }
         return -1;
     }
@@ -35,7 +35,7 @@ export class UserSongDisksInventoryMessageParser implements IMessageParser
     {
         if(((index >= 0) && (index < this._songDiskInventory.length)))
         {
-            return this._songDiskInventory.getWithIndex(index);
+            return this._songDiskInventory.getWithIndex(index) ?? -1;
         }
         return -1;
     }

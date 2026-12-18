@@ -21,7 +21,7 @@ export interface IWindowReflectionUnitState
     origin: IVector3D;
     sizeX: number;
     sizeY: number;
-    roomId: string;
+    roomId: string | null;
     version: number;
 }
 
@@ -33,7 +33,7 @@ export interface IWindowReflectionAvatarState
     direction: number;
     location: IVector3D;
     verticalOffset: number;
-    roomId: string;
+    roomId: string | null;
     version: number;
 }
 
@@ -41,21 +41,21 @@ export class RoomWindowReflectionState
 {
     private static _avatars: Map<string, IWindowReflectionAvatarState> = new Map();
     private static _units: Map<string, IWindowReflectionUnitState> = new Map();
-    private static _zones: Map<object, { location: IVector3D; normal: IVector3D; roomId: string }> = new Map();
+    private static _zones: Map<object, { location: IVector3D; normal: IVector3D; roomId: string | null }> = new Map();
     private static _updateId: number = 0;
     private static _version: number = 0;
 
-    private static key(id: number, roomId: string): string
+    private static key(id: number, roomId: string | null): string
     {
         return ((roomId || '') + '|' + id);
     }
 
-    private static matchesRoom(entryRoomId: string, roomId: string): boolean
+    private static matchesRoom(entryRoomId: string | null, roomId: string | null): boolean
     {
         return (!roomId || !entryRoomId || (entryRoomId === roomId));
     }
 
-    public static registerZone(owner: object, location: IVector3D, normal: IVector3D, roomId: string = null): void
+    public static registerZone(owner: object, location: IVector3D, normal: IVector3D, roomId: string | null = null): void
     {
         this._zones.set(owner, { location, normal, roomId });
     }
@@ -81,7 +81,7 @@ export class RoomWindowReflectionState
         return Math.abs(dot / length);
     }
 
-    public static isNearAnyZone(location: IVector3D, roomId: string = null, range: number = 0.8): boolean
+    public static isNearAnyZone(location: IVector3D, roomId: string | null = null, range: number = 0.8): boolean
     {
         if(!location || !this._zones.size) return false;
 
@@ -95,7 +95,7 @@ export class RoomWindowReflectionState
         return false;
     }
 
-    public static getZoneNormalsNear(location: IVector3D, roomId: string = null, range: number = 0.8): IVector3D[]
+    public static getZoneNormalsNear(location: IVector3D, roomId: string | null = null, range: number = 0.8): IVector3D[]
     {
         const result: IVector3D[] = [];
 
@@ -153,7 +153,7 @@ export class RoomWindowReflectionState
         return [ exact, ((exact + 4) % 8) ];
     }
 
-    public static hasEntryNear(planeLocation: IVector3D, normal: IVector3D, roomId: string = null, range: number = 0.8): boolean
+    public static hasEntryNear(planeLocation: IVector3D, normal: IVector3D, roomId: string | null = null, range: number = 0.8): boolean
     {
         if(!planeLocation || !normal) return false;
 
@@ -174,7 +174,7 @@ export class RoomWindowReflectionState
         return false;
     }
 
-    public static getSignatureNear(planeLocation: IVector3D, normal: IVector3D, roomId: string = null, range: number = 0.8): string
+    public static getSignatureNear(planeLocation: IVector3D, normal: IVector3D, roomId: string | null = null, range: number = 0.8): string
     {
         if(!planeLocation || !normal) return '';
 
@@ -197,7 +197,7 @@ export class RoomWindowReflectionState
         return signature;
     }
 
-    public static setUnit(id: number, layers: IWindowReflectionUnitLayer[], layersByDirection: ReadonlyMap<number, IWindowReflectionUnitLayer[]>, direction: number, location: IVector3D, origin: IVector3D, roomId: string = null, sizeX: number = 1, sizeY: number = 1): void
+    public static setUnit(id: number, layers: IWindowReflectionUnitLayer[], layersByDirection: ReadonlyMap<number, IWindowReflectionUnitLayer[]>, direction: number, location: IVector3D, origin: IVector3D, roomId: string | null = null, sizeX: number = 1, sizeY: number = 1): void
     {
         if(!layers?.length || !location) return;
 
@@ -210,27 +210,27 @@ export class RoomWindowReflectionState
         this._updateId++;
     }
 
-    public static removeUnit(id: number, roomId: string = null): void
+    public static removeUnit(id: number, roomId: string | null = null): void
     {
         if(this._units.delete(this.key(id, roomId))) this._updateId++;
     }
 
-    public static getUnits(roomId: string = null): IWindowReflectionUnitState[]
+    public static getUnits(roomId: string | null = null): IWindowReflectionUnitState[]
     {
         return Array.from(this._units.values()).filter(unit => this.matchesRoom(unit.roomId, roomId));
     }
 
-    public static getUnit(id: number, roomId: string = null): IWindowReflectionUnitState
+    public static getUnit(id: number, roomId: string | null = null): IWindowReflectionUnitState | null
     {
         return (this._units.get(this.key(id, roomId)) || this._units.get(this.key(id, null)) || null);
     }
 
-    public static getAvatarLocation(id: number, roomId: string = null): IVector3D
+    public static getAvatarLocation(id: number, roomId: string | null = null): IVector3D | null
     {
         return ((this._avatars.get(this.key(id, roomId)) || this._avatars.get(this.key(id, null)))?.location || null);
     }
 
-    public static setAvatar(id: number, texture: Texture, mirrors: ReadonlyMap<number, Texture>, direction: number, location: IVector3D, verticalOffset: number = 0, roomId: string = null): void
+    public static setAvatar(id: number, texture: Texture, mirrors: ReadonlyMap<number, Texture>, direction: number, location: IVector3D, verticalOffset: number = 0, roomId: string | null = null): void
     {
         if(!texture || !location) return;
 
@@ -252,12 +252,12 @@ export class RoomWindowReflectionState
         this._updateId++;
     }
 
-    public static removeAvatar(id: number, roomId: string = null): void
+    public static removeAvatar(id: number, roomId: string | null = null): void
     {
         if(this._avatars.delete(this.key(id, roomId))) this._updateId++;
     }
 
-    public static getAvatars(roomId: string = null): IWindowReflectionAvatarState[]
+    public static getAvatars(roomId: string | null = null): IWindowReflectionAvatarState[]
     {
         return Array.from(this._avatars.values()).filter(avatar => this.matchesRoom(avatar.roomId, roomId));
     }
@@ -267,7 +267,7 @@ export class RoomWindowReflectionState
         return this._updateId;
     }
 
-    public static clearRoom(roomId: string): void
+    public static clearRoom(roomId: string | null): void
     {
         let removed = false;
 

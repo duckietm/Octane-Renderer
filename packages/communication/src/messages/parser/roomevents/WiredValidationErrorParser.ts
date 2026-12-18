@@ -13,12 +13,12 @@ export interface IWiredValidationErrorParameter
  */
 export class WiredValidationErrorParser implements IMessageParser
 {
-    private _info: string;
-    private _parameters: IWiredValidationErrorParameter[];
+    private _info: string = '';
+    private _parameters: IWiredValidationErrorParameter[] = [];
 
     public flush(): boolean
     {
-        this._info = null;
+        this._info = '';
         this._parameters = [];
 
         return true;

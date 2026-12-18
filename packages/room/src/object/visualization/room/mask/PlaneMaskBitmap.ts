@@ -5,7 +5,7 @@ export class PlaneMaskBitmap
     public static MIN_NORMAL_COORDINATE_VALUE: number = -1;
     public static MAX_NORMAL_COORDINATE_VALUE: number = 1;
 
-    private _asset: IGraphicAsset;
+    private _asset: IGraphicAsset | null;
     private _normalMinX: number;
     private _normalMaxX: number;
     private _normalMinY: number;
@@ -20,7 +20,7 @@ export class PlaneMaskBitmap
         this._asset = asset;
     }
 
-    public get asset(): IGraphicAsset
+    public get asset(): IGraphicAsset | null
     {
         return this._asset;
     }

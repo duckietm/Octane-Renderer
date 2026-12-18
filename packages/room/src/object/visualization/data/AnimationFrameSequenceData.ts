@@ -58,7 +58,7 @@ export class AnimationFrameSequenceData
         }
     }
 
-    public addFrame(id: number, x: number, y: number, randomX: number, randomY: number, directionalOffset: DirectionalOffsetData): void
+    public addFrame(id: number, x: number, y: number, randomX: number, randomY: number, directionalOffset: DirectionalOffsetData | null): void
     {
         let repeats = 1;
 
@@ -81,7 +81,7 @@ export class AnimationFrameSequenceData
         this._frameRepeats.push(1);
     }
 
-    public getFrame(frameCount: number): AnimationFrameData
+    public getFrame(frameCount: number): AnimationFrameData | null
     {
         if((!this._frames.length || (frameCount < 0)) || (frameCount >= this.frameCount)) return null;
 

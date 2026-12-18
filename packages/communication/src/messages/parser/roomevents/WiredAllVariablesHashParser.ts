@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class WiredAllVariablesHashParser implements IMessageParser
 {
-    private _allVariablesHash: number;
+    private _allVariablesHash: number = 0;
 
     public flush(): boolean
     {

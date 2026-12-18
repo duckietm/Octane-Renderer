@@ -6,11 +6,11 @@ export class RoomPlaneBitmapMaskData
     public static WINDOW: string = 'window';
     public static HOLE: string = 'hole';
 
-    private _loc: Vector3d;
-    private _type: string;
-    private _category: string;
+    private _loc: Vector3d | null = null;
+    private _type: string | null = '';
+    private _category: string = '';
 
-    constructor(type: string, loc: IVector3D, category: string)
+    constructor(type: string | null, loc: IVector3D | null, category: string)
     {
         this.type = type;
         this.loc = loc;
@@ -19,22 +19,24 @@ export class RoomPlaneBitmapMaskData
 
     public get loc(): IVector3D
     {
+        if(!this._loc) throw new Error('RoomPlaneBitmapMaskData is disposed');
+
         return this._loc;
     }
 
-    public set loc(location: IVector3D)
+    public set loc(location: IVector3D | null)
     {
         if(!this._loc) this._loc = new Vector3d();
 
         this._loc.assign(location);
     }
 
-    public get type(): string
+    public get type(): string | null
     {
         return this._type;
     }
 
-    public set type(type: string)
+    public set type(type: string | null)
     {
         this._type = type;
     }

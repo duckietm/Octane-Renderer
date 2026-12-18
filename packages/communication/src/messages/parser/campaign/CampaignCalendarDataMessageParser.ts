@@ -3,7 +3,7 @@ import { CampaignCalendarData } from './CampaignCalendarData';
 
 export class CampaignCalendarDataMessageParser implements IMessageParser
 {
-    private _calendarData: CampaignCalendarData;
+    private _calendarData: CampaignCalendarData | null = null;
 
     public flush(): boolean
     {
@@ -22,7 +22,7 @@ export class CampaignCalendarDataMessageParser implements IMessageParser
         return true;
     }
 
-    public get calendarData(): CampaignCalendarData
+    public get calendarData(): CampaignCalendarData | null
     {
         return this._calendarData;
     }

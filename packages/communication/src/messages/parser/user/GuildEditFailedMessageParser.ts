@@ -4,7 +4,7 @@ export class GuildEditFailedMessageParser implements IMessageParser
 {
     public static readonly INSUFFICIENT_SUBSCRIPTION_LEVEL: number = 2;
 
-    private _reason: number;
+    private _reason: number = -1;
 
     public flush(): boolean
     {

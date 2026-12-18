@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class GetRoomAdPurchaseInfoComposer implements IMessageComposer<ConstructorParameters<typeof GetRoomAdPurchaseInfoComposer>>
 {
-    private _data: ConstructorParameters<typeof GetRoomAdPurchaseInfoComposer>;
+    private _data: ConstructorParameters<typeof GetRoomAdPurchaseInfoComposer> | null;
 
     constructor()
     {
@@ -11,6 +11,8 @@ export class GetRoomAdPurchaseInfoComposer implements IMessageComposer<Construct
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('GetRoomAdPurchaseInfoComposer is disposed');
+
         return this._data;
     }
 

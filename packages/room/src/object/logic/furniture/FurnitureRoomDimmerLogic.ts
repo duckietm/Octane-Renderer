@@ -5,14 +5,7 @@ import { FurnitureLogic } from './FurnitureLogic';
 
 export class FurnitureRoomDimmerLogic extends FurnitureLogic
 {
-    private _roomColorUpdated: boolean;
-
-    constructor()
-    {
-        super();
-
-        this._roomColorUpdated = false;
-    }
+    private _roomColorUpdated: boolean = false;
 
     public getEventTypes(): string[]
     {
@@ -54,7 +47,7 @@ export class FurnitureRoomDimmerLogic extends FurnitureLogic
             {
                 const extra = message.data.getLegacyString();
 
-                const realRoomObject = this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT);
+                const realRoomObject = this.object ? this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) : null;
 
                 if(realRoomObject === 1) this.processDimmerData(extra);
 

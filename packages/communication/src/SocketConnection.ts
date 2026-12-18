@@ -27,10 +27,10 @@ export interface IEarlySocket
 
 export class SocketConnection implements IConnection
 {
-    private _socket: WebSocket = null;
+    private _socket: WebSocket | null = null;
     private _messages: MessageClassManager = new MessageClassManager();
     private _codec: ICodec = new EvaWireFormat();
-    private _dataBuffer: ArrayBuffer = null;
+    private _dataBuffer: ArrayBuffer = new ArrayBuffer(0);
     private _pendingChunks: Uint8Array[] = [];
     private _pendingBytes: number = 0;
     private _isReady: boolean = false;
@@ -38,14 +38,14 @@ export class SocketConnection implements IConnection
     private _pendingClientMessages: IMessageComposer<unknown[]>[] = [];
     private _pendingServerMessages: IMessageDataWrapper[] = [];
     private _isAuthenticated: boolean = false;
-    private _onOpenCallback: (event: Event) => void = null;
-    private _onCloseCallback: (event: Event) => void = null;
-    private _onErrorCallback: (event: Event) => void = null;
-    private _onMessageCallback: (event: MessageEvent) => void = null;
-    private _socketUrl: string = null;
+    private _onOpenCallback: ((event: Event) => void) | null = null;
+    private _onCloseCallback: ((event: Event) => void) | null = null;
+    private _onErrorCallback: ((event: Event) => void) | null = null;
+    private _onMessageCallback: ((event: Event) => void) | null = null;
+    private _socketUrl: string | null = null;
     private _reconnectAttempt: number = 0;
-    private _reconnectTimer: ReturnType<typeof setTimeout> = null;
-    private _connectTimer: ReturnType<typeof setTimeout> = null;
+    private _reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    private _connectTimer: ReturnType<typeof setTimeout> | null = null;
     private _isReconnecting: boolean = false;
     private _intentionalClose: boolean = false;
     private _wasAuthenticated: boolean = false;
@@ -59,9 +59,9 @@ export class SocketConnection implements IConnection
     private readonly _connectionState = new ConnectionStateStore(SocketConnection.MAX_RECONNECT_ATTEMPTS);
 
     private _cryptoState: CryptoState = 'disabled';
-    private _sessionKey: CryptoKey = null;
+    private _sessionKey: CryptoKey | null = null;
     /** Set when the server answered the version 2 subprotocol: a key and a counter per direction. */
-    private _directional: { keys: DirectionalKeys, sendCounter: number, receiveCounter: number } = null;
+    private _directional: { keys: DirectionalKeys, sendCounter: number, receiveCounter: number } | null = null;
     private _pendingEncryptedSends: ArrayBuffer[] = [];
     private _decryptChain: Promise<void> = Promise.resolve();
     private _encryptChain: Promise<void> = Promise.resolve();
@@ -118,7 +118,7 @@ export class SocketConnection implements IConnection
         this._onOpenCallback = () => this.onSocketOpened();
         this._onCloseCallback = (event: Event) => this.onSocketClosed(event as CloseEvent);
         this._onErrorCallback = () => this.onSocketError();
-        this._onMessageCallback = (event: MessageEvent) => this.onSocketMessage(event.data as ArrayBuffer);
+        this._onMessageCallback = (event: Event) => this.onSocketMessage((event as MessageEvent).data as ArrayBuffer);
         this._socket.addEventListener(WebSocketEventEnum.CONNECTION_OPENED, this._onOpenCallback);
         this._socket.addEventListener(WebSocketEventEnum.CONNECTION_CLOSED, this._onCloseCallback);
         this._socket.addEventListener(WebSocketEventEnum.CONNECTION_ERROR, this._onErrorCallback);
@@ -248,19 +248,25 @@ export class SocketConnection implements IConnection
         if(this._cryptoState === 'ready')
         {
             const frame = data;
+            // A frame of a socket replaced while it waited belongs to the old connection and its keys.
+            const socket = this._socket;
 
             this._decryptChain = this._decryptChain.then(async () =>
             {
-                if((this._cryptoState !== 'ready') || this._intentionalClose) return;
+                if((this._socket !== socket) || (this._cryptoState !== 'ready') || this._intentionalClose) return;
 
                 try
                 {
                     const plain = await this.decryptFrame(frame);
 
+                    if(this._socket !== socket) return;
+
                     this.enqueueAndProcess(plain);
                 }
                 catch (err)
                 {
+                    if(this._socket !== socket) return;
+
                     OctaneLogger.error('[ws-crypto] decrypt failed', err);
                     this._cryptoState = 'error';
                     this._intentionalClose = true;
@@ -361,6 +367,9 @@ export class SocketConnection implements IConnection
         // The handshake awaits several times; a reconnect in between replaces the socket, and the key worked out
         // for the old one must not be installed on, or answered through, the new one.
         const socket = this._socket;
+
+        if(!socket) throw new Error('server_hello arrived without a socket');
+
         const { pubkeySpki: serverPubkeySpki, signature } = parseServerHello(frame);
         const signingRequired = !!GetConfiguration().getValue<boolean>('crypto.ws.signing.enabled', false);
         if(signingRequired)
@@ -415,7 +424,7 @@ export class SocketConnection implements IConnection
             .catch(err => OctaneLogger.error('[ws-crypto] encrypt failed', err));
     }
 
-    private _cachedSigningPublicKey: CryptoKey = null;
+    private _cachedSigningPublicKey: CryptoKey | null = null;
     private async getSigningPublicKey(): Promise<CryptoKey>
     {
         if(this._cachedSigningPublicKey) return this._cachedSigningPublicKey;
@@ -457,6 +466,8 @@ export class SocketConnection implements IConnection
             return plain;
         }
 
+        if(!this._sessionKey) throw new Error('encrypted frame without a session key');
+
         return aesGcmDecrypt(this._sessionKey, nonce, ct);
     }
 
@@ -469,7 +480,10 @@ export class SocketConnection implements IConnection
         // time on the encrypt chain, and a packet that failed was never sent, so its nonce is not reused on the wire.
         const counter = directional ? directional.sendCounter : 0;
         const nonce = directional ? directionalNonce(DIRECTION_CLIENT_TO_SERVER, counter) : randomNonce();
-        const ct = await aesGcmEncrypt(directional ? directional.keys.send : this._sessionKey, nonce, plaintext);
+        const key = directional ? directional.keys.send : this._sessionKey;
+        // Thrown, not skipped: the encrypt chain logs it as before instead of dropping the packet unseen.
+        if(!key) throw new Error('encrypt without a session key');
+        const ct = await aesGcmEncrypt(key, nonce, plaintext);
         if(directional) directional.sendCounter = counter + 1;
         const framed = new Uint8Array(NONCE_LEN + ct.byteLength);
         framed.set(nonce, 0);
@@ -602,6 +616,8 @@ export class SocketConnection implements IConnection
 
             this.cleanupSocket();
 
+            if(!this._socketUrl) return;
+
             this.createSocket(this._socketUrl);
         }, delay);
     }
@@ -659,7 +675,7 @@ export class SocketConnection implements IConnection
         this._pendingServerMessages = [];
         this._pendingChunks = [];
         this._pendingBytes = 0;
-        this._dataBuffer = null;
+        this._dataBuffer = new ArrayBuffer(0);
         this._decryptChain = Promise.resolve();
 
         this.setConnectionState({
@@ -914,14 +930,14 @@ export class SocketConnection implements IConnection
         }
     }
 
-    private splitReceivedMessages(): IMessageDataWrapper[]
+    private splitReceivedMessages(): IMessageDataWrapper[] | null
     {
         if(!this._dataBuffer || !this._dataBuffer.byteLength) return null;
 
         return this._codec.decode(this);
     }
 
-    private getMessagesForWrapper(wrapper: IMessageDataWrapper): IMessageEvent[]
+    private getMessagesForWrapper(wrapper: IMessageDataWrapper): IMessageEvent[] | null
     {
         if(!wrapper) return null;
 

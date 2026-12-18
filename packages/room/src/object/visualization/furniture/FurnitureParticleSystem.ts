@@ -6,43 +6,40 @@ import { FurnitureParticleSystemEmitter } from './FurnitureParticleSystemEmitter
 
 export class FurnitureParticleSystem
 {
-    private _emitters: IAdvancedMap<number, FurnitureParticleSystemEmitter>;
+    private _emitters: IAdvancedMap<number, FurnitureParticleSystemEmitter> = new AdvancedMap();
     private _visualization: FurnitureAnimatedVisualization;
-    private _size: number;
+    private _size: number = 0;
     private _canvasId: number = -1;
-    private _offsetY: number;
-    private _currentEmitter: FurnitureParticleSystemEmitter;
-    private _canvasTexture: Texture;
-    private _roomSprite: IRoomObjectSprite;
+    private _offsetY: number = 0;
+    private _currentEmitter: FurnitureParticleSystemEmitter | null = null;
+    private _canvasTexture: Texture | null = null;
+    private _roomSprite: IRoomObjectSprite | null = null;
     private _hasIgnited: boolean = false;
     private _centerX: number = 0;
     private _centerY: number = 0;
     private _scaleMultiplier: number = 1;
-    private _blackOverlay: Graphics;
-    private _blackOverlayAlphaTransform: AlphaFilter;
-    private _particleColorTransform: AlphaFilter;
-    private _translationMatrix: Matrix;
+    private _blackOverlay: Graphics | null = null;
+    private _blackOverlayAlphaTransform: AlphaFilter = new AlphaFilter();
+    private _particleColorTransform: AlphaFilter = new AlphaFilter();
+    private _translationMatrix: Matrix = new Matrix();
     private _blend: number = 1;
-    private _emptySprite: Sprite;
-    private _particleSprite: Sprite;
+    private _emptySprite: Sprite | null = null;
+    private _particleSprite: Sprite = new Sprite();
     private _isDone: boolean = false;
 
     constructor(visualization: FurnitureAnimatedVisualization)
     {
-        this._emitters = new AdvancedMap();
         this._visualization = visualization;
-        this._blackOverlayAlphaTransform = new AlphaFilter();
         this._blackOverlayAlphaTransform.alpha = 1;
-        this._particleColorTransform = new AlphaFilter();
-        this._translationMatrix = new Matrix();
-        this._particleSprite = new Sprite();
     }
 
     public dispose(): void
     {
         for(const emitter of this._emitters.getValues()) emitter.dispose();
 
-        this._emitters = null;
+        this._emitters = new AdvancedMap();
+        this._currentEmitter = null;
+        this._roomSprite = null;
 
         if(this._canvasTexture)
         {
@@ -62,24 +59,9 @@ export class FurnitureParticleSystem
             this._emptySprite = null;
         }
 
-        if(this._particleSprite)
-        {
-            this._particleSprite.destroy();
-            this._particleSprite = null;
-        }
-
-        if(this._blackOverlayAlphaTransform)
-        {
-            this._blackOverlayAlphaTransform.destroy();
-            this._blackOverlayAlphaTransform = null;
-        }
-
-        if(this._particleColorTransform)
-        {
-            this._particleColorTransform.destroy();
-            this._particleColorTransform = null;
-        }
-        this._translationMatrix = null;
+        this._particleSprite.destroy();
+        this._blackOverlayAlphaTransform.destroy();
+        this._particleColorTransform.destroy();
     }
 
     public reset(): void
@@ -97,7 +79,7 @@ export class FurnitureParticleSystem
     {
         if(this._currentEmitter) this._currentEmitter.reset();
 
-        this._currentEmitter = this._emitters.getValue(id);
+        this._currentEmitter = (this._emitters.getValue(id) ?? null);
         this._hasIgnited = false;
         this._isDone = false;
 
@@ -156,7 +138,9 @@ export class FurnitureParticleSystem
 
         if(this._hasIgnited)
         {
-            if(this._currentEmitter.roomObjectSpriteId >= 0) this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId).visible = false;
+            const emitterSprite = ((this._currentEmitter.roomObjectSpriteId >= 0) ? this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId) : null);
+
+            if(emitterSprite) emitterSprite.visible = false;
         }
     }
 
@@ -174,14 +158,13 @@ export class FurnitureParticleSystem
 
         if(this._hasIgnited)
         {
-            if(this._currentEmitter.roomObjectSpriteId >= 0)
-            {
-                this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId).visible = false;
-            }
+            const emitterSprite = ((this._currentEmitter.roomObjectSpriteId >= 0) ? this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId) : null);
+
+            if(emitterSprite) emitterSprite.visible = false;
 
             if(!this._canvasTexture) this.updateCanvas();
 
-            this.clearCanvas();
+            const canvasTexture = this.clearCanvas();
 
             for(const particle of this._currentEmitter.particles)
             {
@@ -189,7 +172,7 @@ export class FurnitureParticleSystem
                 const ty = ((this._centerY - offsetY) + ((((particle.y + ((particle.x + particle.z) / 2)) * projectionScale) / 10) * this._scaleMultiplier));
                 const asset = particle.getAsset();
 
-                this._particleSprite.texture = null;
+                this._particleSprite.texture = Texture.EMPTY;
                 this._particleSprite.tint = 0xFFFFFF;
                 this._particleSprite.width = 1;
                 this._particleSprite.height = 1;
@@ -212,7 +195,7 @@ export class FurnitureParticleSystem
 
                         this._particleSprite.filters = [this._particleColorTransform];
 
-                        TextureUtils.writeToTexture(this._particleSprite, this._canvasTexture, false, this._translationMatrix);
+                        TextureUtils.writeToTexture(this._particleSprite, canvasTexture, false, this._translationMatrix);
                     }
                     else
                     {
@@ -221,7 +204,7 @@ export class FurnitureParticleSystem
                         this._particleSprite.x = point.x;
                         this._particleSprite.y = point.y;
 
-                        TextureUtils.writeToTexture(this._particleSprite, this._canvasTexture, false);
+                        TextureUtils.writeToTexture(this._particleSprite, canvasTexture, false);
                     }
                 }
                 else
@@ -232,7 +215,7 @@ export class FurnitureParticleSystem
                     this._particleSprite.width = 2;
                     this._particleSprite.height = 2;
 
-                    TextureUtils.writeToTexture(this._particleSprite, this._canvasTexture, false);
+                    TextureUtils.writeToTexture(this._particleSprite, canvasTexture, false);
                 }
             }
 
@@ -247,7 +230,7 @@ export class FurnitureParticleSystem
 
     public parseData(particleSystem: IParticleSystem): void
     {
-        this._size = particleSystem.size;
+        this._size = (particleSystem.size ?? 0);
         this._canvasId = ((particleSystem.canvasId !== undefined) ? particleSystem.canvasId : -1);
         this._offsetY = ((particleSystem.offsetY !== undefined) ? particleSystem.offsetY : 10);
         this._scaleMultiplier = (this._size / 64);
@@ -261,6 +244,11 @@ export class FurnitureParticleSystem
         for(const emitter of particleSystem.emitters)
         {
             const emitterId = emitter.id;
+            const simulation = emitter.simulation;
+
+            // An emitter without an id cannot be started, one without a simulation cannot move.
+            if((emitterId === undefined) || !simulation) continue;
+
             const emitterName = emitter.name;
             const emitterSpriteId = emitter.spriteId;
 
@@ -268,26 +256,28 @@ export class FurnitureParticleSystem
 
             this._emitters.add(emitterId, particleEmitter);
 
-            const maxNumParticles = emitter.maxNumParticles;
-            const particlesPerFrame = emitter.particlesPerFrame;
             const burstPulse = ((emitter.burstPulse !== undefined) ? emitter.burstPulse : 1);
-            const fuseTime = emitter.fuseTime;
-            const simulationForce = emitter.simulation.force;
-            const simulationDirection = emitter.simulation.direction;
-            const simulationGravity = emitter.simulation.gravity;
-            const simulationAirFriction = emitter.simulation.airFriction;
-            const simulationShape = emitter.simulation.shape;
-            const simulationEnergy = emitter.simulation.energy;
+            // Missing numbers stay NaN, as they always did (AIR's Number default).
+            const maxNumParticles = (emitter.maxNumParticles ?? NaN);
+            const particlesPerFrame = (emitter.particlesPerFrame ?? NaN);
+            const fuseTime = (emitter.fuseTime ?? NaN);
+            const simulationForce = (simulation.force ?? NaN);
+            const simulationDirection = (simulation.direction ?? NaN);
+            const simulationGravity = (simulation.gravity ?? NaN);
+            const simulationAirFriction = (simulation.airFriction ?? NaN);
+            const simulationShape = (simulation.shape ?? '');
+            const simulationEnergy = (simulation.energy ?? NaN);
 
-            for(const particle of emitter.particles)
+            for(const particle of (emitter.particles ?? []))
             {
                 const lifeTime = particle.lifeTime;
                 const isEmitter = (particle.isEmitter || false);
                 const fade = (particle.fade || false);
 
-                const frames: IGraphicAsset[] = [];
+                const frames: (IGraphicAsset | null)[] = [];
+                const assets = this._visualization.asset;
 
-                for(const name of particle.frames) frames.push(this._visualization.asset.getAsset(name));
+                for(const name of (particle.frames ?? [])) frames.push(assets ? assets.getAsset(name) : null);
 
                 particleEmitter.configureParticle(lifeTime, isEmitter, frames, fade);
             }
@@ -296,18 +286,20 @@ export class FurnitureParticleSystem
         }
     }
 
-    public copyStateFrom(particleSystem: FurnitureParticleSystem): void
+    /** Takes over the running burst of the system drawn at the previous zoom; without one it starts on emitter 0. */
+    public copyStateFrom(particleSystem: FurnitureParticleSystem | null): void
     {
+        const previousEmitter = (particleSystem ? particleSystem._currentEmitter : null);
         let emitterId = 0;
 
-        if(particleSystem._emitters && particleSystem._currentEmitter)
+        if(particleSystem && previousEmitter)
         {
-            emitterId = particleSystem._emitters.getKey(particleSystem._emitters.getValues().indexOf(particleSystem._currentEmitter));
+            emitterId = (particleSystem._emitters.getKey(particleSystem._emitters.getValues().indexOf(previousEmitter)) ?? 0);
         }
 
         this.setAnimation(emitterId);
 
-        if(this._currentEmitter) this._currentEmitter.copyStateFrom(particleSystem._currentEmitter, (particleSystem._size / this._size));
+        if(this._currentEmitter && particleSystem && previousEmitter) this._currentEmitter.copyStateFrom(previousEmitter, (particleSystem._size / this._size));
 
         if(this._canvasTexture)
         {
@@ -316,7 +308,7 @@ export class FurnitureParticleSystem
         }
     }
 
-    private clearCanvas(): void
+    private clearCanvas(): Texture | null
     {
         if(!this._emptySprite)
         {
@@ -326,11 +318,13 @@ export class FurnitureParticleSystem
 
         if(!this._canvasTexture)
         {
-            this._canvasTexture = TextureUtils.createRenderTexture(this._roomSprite.width, this._roomSprite.height);
+            if(this._roomSprite) this._canvasTexture = TextureUtils.createRenderTexture(this._roomSprite.width, this._roomSprite.height);
         }
         else
         {
             TextureUtils.writeToTexture(this._emptySprite, this._canvasTexture, true);
         }
+
+        return this._canvasTexture;
     }
 }

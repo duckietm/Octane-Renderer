@@ -13,7 +13,7 @@ export class GroupDataBadgePart
         this.position = 4;
     }
 
-    public get code(): string
+    public get code(): string | null
     {
         if(this.key === 0) return null;
 

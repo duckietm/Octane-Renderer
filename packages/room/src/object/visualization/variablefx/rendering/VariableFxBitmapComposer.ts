@@ -5,7 +5,7 @@ export const variableFxRect = (x: number, y: number, width: number, height: numb
 const clampOpacity = (opacity: number): number => ((opacity <= 0) ? 0 : ((opacity >= 255) ? 255 : opacity));
 
 /** An opacity as a colour transform; none at full opacity. */
-const opacityTransform = (opacity: number): IVariableFxColorTransform =>
+const opacityTransform = (opacity: number): IVariableFxColorTransform | null =>
 {
     const alpha = clampOpacity(opacity);
 
@@ -25,7 +25,7 @@ export const variableFxTintTransform = (argb: number, opacity: number = 255): IV
     };
 };
 
-const withOpacity = (transform: IVariableFxColorTransform, opacity: number): IVariableFxColorTransform =>
+const withOpacity = (transform: IVariableFxColorTransform | null, opacity: number): IVariableFxColorTransform | null =>
 {
     if(!transform) return opacityTransform(opacity);
 
@@ -61,7 +61,7 @@ export class VariableFxBitmapComposer
         this._bitmap.fillRect(bounds.left, bounds.top, (bounds.right - bounds.left), (bounds.bottom - bounds.top), argb);
     }
 
-    public drawLayer(image: IVariableFxImage, x: number, y: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect = null): void
+    public drawLayer(image: IVariableFxImage | null, x: number, y: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect | null = null): void
     {
         const alpha = clampOpacity(opacity);
 
@@ -71,7 +71,7 @@ export class VariableFxBitmapComposer
         this._bitmap.draw(image, 1, (x | 0), (y | 0), opacityTransform(alpha), blend, (clip ? variableFxRect(clip.x, clip.y, Math.max(0, clip.width), Math.max(0, clip.height)) : null));
     }
 
-    public drawTintedLayer(image: IVariableFxImage, x: number, y: number, argb: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect = null): void
+    public drawTintedLayer(image: IVariableFxImage | null, x: number, y: number, argb: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect | null = null): void
     {
         if(!image) return;
 
@@ -82,7 +82,7 @@ export class VariableFxBitmapComposer
      * Draws `image` at (`x`, `y`) with its alpha taken from the red channel of `mask` at
      * (`maskX`, `maskY`), inside `clip`.
      */
-    public drawMaskedLayer(image: IVariableFxImage, mask: IVariableFxImage, x: number, y: number, maskX: number, maskY: number, blend: VariableFxBlendMode, opacity: number, clip: IVariableFxRect = null): void
+    public drawMaskedLayer(image: IVariableFxImage | null, mask: IVariableFxImage | null, x: number, y: number, maskX: number, maskY: number, blend: VariableFxBlendMode, opacity: number, clip: IVariableFxRect | null = null): void
     {
         if(!image || !mask) return;
 
@@ -93,7 +93,7 @@ export class VariableFxBitmapComposer
      * Draws `image` `width` wide: its left `leftWidth` px as they are, the middle stretched, the
      * right `rightWidth` px as they are. A tint applies to all three parts.
      */
-    public drawThreeSlice(image: IVariableFxImage, leftWidth: number, rightWidth: number, width: number, x: number, y: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect = null, tintArgb: number = null): void
+    public drawThreeSlice(image: IVariableFxImage | null, leftWidth: number, rightWidth: number, width: number, x: number, y: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect | null = null, tintArgb: number | null = null): void
     {
         if(!image) return;
 
@@ -114,7 +114,7 @@ export class VariableFxBitmapComposer
     }
 
     /** As drawThreeSlice, with the middle tiled instead of stretched. */
-    public drawRepeatedThreeSlice(image: IVariableFxImage, leftWidth: number, rightWidth: number, width: number, x: number, y: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect = null): void
+    public drawRepeatedThreeSlice(image: IVariableFxImage | null, leftWidth: number, rightWidth: number, width: number, x: number, y: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect | null = null): void
     {
         if(!image) return;
 
@@ -134,7 +134,7 @@ export class VariableFxBitmapComposer
     }
 
     /** Repeats the `chunk` of `image` over the `width` x `height` rect at (`x`, `y`), inside `clip`. */
-    public drawTiledChunk(image: IVariableFxImage, chunk: IVariableFxRect, x: number, y: number, width: number, height: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect = null): void
+    public drawTiledChunk(image: IVariableFxImage | null, chunk: IVariableFxRect, x: number, y: number, width: number, height: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect | null = null): void
     {
         if(!image) return;
 
@@ -159,12 +159,12 @@ export class VariableFxBitmapComposer
     }
 
     /** Draws the `width` x `height` chunk of `image` at (`sourceX`, `sourceY`) to (`x`, `y`). */
-    public drawChunk(image: IVariableFxImage, sourceX: number, sourceY: number, width: number, height: number, x: number, y: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect = null, transform: IVariableFxColorTransform = null): void
+    public drawChunk(image: IVariableFxImage | null, sourceX: number, sourceY: number, width: number, height: number, x: number, y: number, blend: VariableFxBlendMode = VariableFxBlendMode.NORMAL, opacity: number = 255, clip: IVariableFxRect | null = null, transform: IVariableFxColorTransform | null = null): void
     {
         this.drawChunkWith(image, sourceX, sourceY, width, height, x, y, blend, clip, withOpacity(transform, opacity));
     }
 
-    private drawChunkWith(image: IVariableFxImage, sourceX: number, sourceY: number, width: number, height: number, x: number, y: number, blend: VariableFxBlendMode, clip: IVariableFxRect, transform: IVariableFxColorTransform): void
+    private drawChunkWith(image: IVariableFxImage | null, sourceX: number, sourceY: number, width: number, height: number, x: number, y: number, blend: VariableFxBlendMode, clip: IVariableFxRect | null, transform: IVariableFxColorTransform | null): void
     {
         const sx = (sourceX | 0);
         const sy = (sourceY | 0);
@@ -178,7 +178,7 @@ export class VariableFxBitmapComposer
         this._bitmap.draw(image, 1, (dx - sx), (dy - sy), transform, blend, area);
     }
 
-    private drawStretchedChunk(image: IVariableFxImage, sourceX: number, sourceWidth: number, height: number, x: number, y: number, width: number, blend: VariableFxBlendMode, clip: IVariableFxRect, transform: IVariableFxColorTransform): void
+    private drawStretchedChunk(image: IVariableFxImage | null, sourceX: number, sourceWidth: number, height: number, x: number, y: number, width: number, blend: VariableFxBlendMode, clip: IVariableFxRect | null, transform: IVariableFxColorTransform | null): void
     {
         const sx = (sourceX | 0);
         const sw = (sourceWidth | 0);

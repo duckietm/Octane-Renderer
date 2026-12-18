@@ -56,7 +56,9 @@ export class FurnitureHabboWheelVisualization extends FurnitureAnimatedVisualiza
     {
         if(this.getLastFramePlayed(1) && this.getLastFramePlayed(2) && this.getLastFramePlayed(3))
         {
-            if(this._stateQueue.length) super.setAnimation(this._stateQueue.shift());
+            const next = this._stateQueue.shift();
+
+            if(next !== undefined) super.setAnimation(next);
         }
 
         return super.updateAnimation(scale);

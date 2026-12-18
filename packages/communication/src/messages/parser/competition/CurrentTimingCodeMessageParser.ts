@@ -2,13 +2,13 @@
 
 export class CurrentTimingCodeMessageParser implements IMessageParser
 {
-    private _schedulingStr: string;
-    private _code: string;
+    private _schedulingStr: string = '';
+    private _code: string = '';
 
     public flush(): boolean
     {
-        this._schedulingStr = null;
-        this._code = null;
+        this._schedulingStr = '';
+        this._code = '';
 
         return true;
     }

@@ -24,25 +24,25 @@ export interface IWiredMonitorHistoryData
 
 export class WiredMonitorDataParser implements IMessageParser
 {
-    private _usageCurrentWindow: number;
-    private _usageLimitPerWindow: number;
-    private _isHeavy: boolean;
-    private _delayedEventsPending: number;
-    private _delayedEventsLimit: number;
-    private _averageExecutionMs: number;
-    private _peakExecutionMs: number;
-    private _recursionDepthCurrent: number;
-    private _recursionDepthLimit: number;
-    private _killedRemainingSeconds: number;
-    private _usageWindowMs: number;
-    private _overloadAverageThresholdMs: number;
-    private _overloadPeakThresholdMs: number;
-    private _heavyUsageThresholdPercent: number;
-    private _heavyConsecutiveWindowsThreshold: number;
-    private _overloadConsecutiveWindowsThreshold: number;
-    private _heavyDelayedThresholdPercent: number;
-    private _logs: IWiredMonitorLogData[];
-    private _history: IWiredMonitorHistoryData[];
+    private _usageCurrentWindow: number = 0;
+    private _usageLimitPerWindow: number = 0;
+    private _isHeavy: boolean = false;
+    private _delayedEventsPending: number = 0;
+    private _delayedEventsLimit: number = 0;
+    private _averageExecutionMs: number = 0;
+    private _peakExecutionMs: number = 0;
+    private _recursionDepthCurrent: number = 0;
+    private _recursionDepthLimit: number = 0;
+    private _killedRemainingSeconds: number = 0;
+    private _usageWindowMs: number = 0;
+    private _overloadAverageThresholdMs: number = 0;
+    private _overloadPeakThresholdMs: number = 0;
+    private _heavyUsageThresholdPercent: number = 0;
+    private _heavyConsecutiveWindowsThreshold: number = 0;
+    private _overloadConsecutiveWindowsThreshold: number = 0;
+    private _heavyDelayedThresholdPercent: number = 0;
+    private _logs: IWiredMonitorLogData[] = [];
+    private _history: IWiredMonitorHistoryData[] = [];
 
     public flush(): boolean
     {

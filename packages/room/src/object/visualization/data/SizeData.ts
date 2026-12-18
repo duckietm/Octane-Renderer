@@ -11,10 +11,10 @@ export class SizeData
     private _layerCount: number;
     private _angle: number;
 
-    private _defaultDirection: DirectionData;
+    private _defaultDirection: DirectionData | null;
     private _directions: Map<number, DirectionData>;
     private _colors: ColorData[];
-    private _lastDirectionData: DirectionData;
+    private _lastDirectionData: DirectionData | null;
     private _lastDirection: number;
 
     constructor(layerCount: number, angle: number)
@@ -121,7 +121,8 @@ export class SizeData
                 const layerId = parseInt(layer);
                 const colorId = colorLayer.color;
 
-                colorData.setColorLayer(layerId, colorId);
+                // A layer without a colour keeps the default one.
+                if(colorId !== undefined) colorData.setColorLayer(layerId, colorId);
             }
 
             this._colors[colorNumber] = colorData;
@@ -130,7 +131,7 @@ export class SizeData
         return true;
     }
 
-    private setDirectionLayers(directionData: DirectionData, layers: { [index: string]: IAssetVisualizationLayer }): boolean
+    private setDirectionLayers(directionData: DirectionData | null, layers: { [index: string]: IAssetVisualizationLayer } | undefined): boolean
     {
         if(!directionData || !layers) return false;
 
@@ -213,13 +214,11 @@ export class SizeData
         return 0;
     }
 
-    public getDirectionData(direction: number): DirectionData
+    public getDirectionData(direction: number): DirectionData | null
     {
         if(direction === this._lastDirection && this._lastDirectionData) return this._lastDirectionData;
 
-        let directionData = this._directions.get(direction);
-
-        if(!directionData) directionData = this._defaultDirection;
+        const directionData = (this._directions.get(direction) ?? this._defaultDirection);
 
         this._lastDirection = direction;
         this._lastDirectionData = directionData;

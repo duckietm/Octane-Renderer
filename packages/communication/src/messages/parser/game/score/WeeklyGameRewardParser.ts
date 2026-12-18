@@ -3,10 +3,10 @@ import { CatalogPageMessageProductData } from '../../catalog';
 
 export class WeeklyGameRewardParser implements IMessageParser
 {
-    private _gameTypeId: number;
-    private _products: CatalogPageMessageProductData[];
-    private _minutesUntilNextWeek: number;
-    private _rewardingOn: boolean;
+    private _gameTypeId: number = -1;
+    private _products: CatalogPageMessageProductData[] = [];
+    private _minutesUntilNextWeek: number = 0;
+    private _rewardingOn: boolean = true;
 
     public flush(): boolean
     {

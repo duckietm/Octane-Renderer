@@ -3,11 +3,11 @@ import { MessageData } from './MessageData';
 
 export class ThreadMessagesMessageParser implements IMessageParser
 {
-    private _groupId: number;
-    private _threadId: number;
-    private _startIndex: number;
-    private _amount: number;
-    private _messages: MessageData[];
+    private _groupId: number = -1;
+    private _threadId: number = -1;
+    private _startIndex: number = -1;
+    private _amount: number = 0;
+    private _messages: MessageData[] = [];
 
     public flush(): boolean
     {

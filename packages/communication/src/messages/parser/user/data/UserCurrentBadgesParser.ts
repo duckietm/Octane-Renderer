@@ -17,13 +17,13 @@ export interface IUserCurrentBadgeData
  */
 export class UserCurrentBadgesParser implements IMessageParser
 {
-    private _userId: number;
-    private _badges: string[];
-    private _badgeDetails: IUserCurrentBadgeData[];
+    private _userId: number = 0;
+    private _badges: string[] = [];
+    private _badgeDetails: IUserCurrentBadgeData[] = [];
 
     public flush(): boolean
     {
-        this._userId = null;
+        this._userId = 0;
         this._badges = [];
         this._badgeDetails = [];
 

@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class CatalogAdminSavePageIconComposer implements IMessageComposer<ConstructorParameters<typeof CatalogAdminSavePageIconComposer>>
 {
-    private _data: ConstructorParameters<typeof CatalogAdminSavePageIconComposer>;
+    private _data: ConstructorParameters<typeof CatalogAdminSavePageIconComposer> | null;
 
     constructor(
         pageId: number,
@@ -24,6 +24,8 @@ export class CatalogAdminSavePageIconComposer implements IMessageComposer<Constr
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('CatalogAdminSavePageIconComposer is disposed');
+
         return this._data;
     }
 }

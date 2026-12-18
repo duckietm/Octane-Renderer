@@ -26,7 +26,7 @@ export class FurnitureDiceLogic extends FurnitureLogic
     {
         if(!event || !geometry || !this.object) return;
 
-        let objectEvent: RoomObjectEvent = null;
+        let objectEvent: RoomObjectEvent | null = null;
 
         switch(event.type)
         {

@@ -17,6 +17,8 @@ export class AnimationManager implements IAnimationManager
 
         const animationData = animations[Object.keys(animations)[0]];
 
+        if(!animationData || !animationData.name) return false;
+
         const animation = new Animation(structure, animationData);
 
         this._animations.set(animationData.name, animation);
@@ -24,7 +26,7 @@ export class AnimationManager implements IAnimationManager
         return true;
     }
 
-    public getAnimation(animation: string): Animation
+    public getAnimation(animation: string): Animation | null
     {
         const existing = this._animations.get(animation);
 
@@ -33,7 +35,7 @@ export class AnimationManager implements IAnimationManager
         return existing;
     }
 
-    public getLayerData(animation: string, frameCount: number, spriteId: string): IAnimationLayerData
+    public getLayerData(animation: string, frameCount: number, spriteId: string): IAnimationLayerData | null
     {
         const existing = this.getAnimation(animation);
 

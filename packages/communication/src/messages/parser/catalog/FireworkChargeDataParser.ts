@@ -3,7 +3,7 @@ import { FireworkChargeData } from './FireworkChargeData';
 
 export class FireworkChargeDataParser implements IMessageParser
 {
-    private _fireworkChargeData: FireworkChargeData;
+    private _fireworkChargeData: FireworkChargeData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class FireworkChargeDataParser implements IMessageParser
         return true;
     }
 
-    public get fireworkChargeData(): FireworkChargeData
+    public get fireworkChargeData(): FireworkChargeData | null
     {
         return this._fireworkChargeData;
     }

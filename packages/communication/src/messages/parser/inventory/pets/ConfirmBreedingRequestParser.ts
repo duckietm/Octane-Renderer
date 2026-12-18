@@ -2,11 +2,11 @@
 
 export class ConfirmBreedingRequestParser implements IMessageParser
 {
-    private _nestId: number;
-    private _pet1: BreedingPetInfo;
-    private _pet2: BreedingPetInfo;
+    private _nestId: number = 0;
+    private _pet1: BreedingPetInfo | null = null;
+    private _pet2: BreedingPetInfo | null = null;
     private _rarityCategories: RarityCategoryData[] = [];
-    private _resultPetType: number;
+    private _resultPetType: number = 0;
 
     public flush(): boolean
     {
@@ -59,12 +59,12 @@ export class ConfirmBreedingRequestParser implements IMessageParser
         return this._nestId;
     }
 
-    public get pet1(): BreedingPetInfo
+    public get pet1(): BreedingPetInfo | null
     {
         return this._pet1;
     }
 
-    public get pet2(): BreedingPetInfo
+    public get pet2(): BreedingPetInfo | null
     {
         return this._pet2;
     }

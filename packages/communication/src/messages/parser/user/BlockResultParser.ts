@@ -9,8 +9,8 @@ export class BlockResultParser implements IMessageParser
     public static readonly UNBLOCKED: number = 0;
     public static readonly BLOCKED: number = 1;
 
-    private _result: number;
-    private _userId: number;
+    private _result: number = -1;
+    private _userId: number = -1;
 
     public flush(): boolean
     {

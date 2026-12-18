@@ -3,8 +3,8 @@ import { GameRewardWinnerEntry } from './GameRewardWinnerEntry';
 
 export class WeeklyGameRewardWinnersParser implements IMessageParser
 {
-    private _gameTypeId: number;
-    private _winners: GameRewardWinnerEntry[];
+    private _gameTypeId: number = -1;
+    private _winners: GameRewardWinnerEntry[] = [];
 
     public flush(): boolean
     {

@@ -29,6 +29,8 @@ export class FurnitureGuildCustomizedVisualization extends FurnitureAnimatedVisu
     {
         const flag = super.updateModel(scale);
 
+        if(!this.object) return flag;
+
         const assetName = this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_ASSET_NAME);
 
         if(assetName && assetName !== this._badgeAssetNameNormalScale)

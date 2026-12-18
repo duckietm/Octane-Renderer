@@ -42,8 +42,8 @@ describe('ConfirmBreedingRequestParser', () =>
 
         expect(parser.parse(wrapperOf(writer))).toBe(true);
         expect(parser.nestId).toBe(55);
-        expect(parser.pet1.name).toBe('Rex');
-        expect(parser.pet2.webId).toBe(2);
+        expect(parser.pet1?.name).toBe('Rex');
+        expect(parser.pet2?.webId).toBe(2);
         expect(parser.rarityCategories.map((category) => category.chance)).toEqual([80, 20]);
         expect(parser.rarityCategories[1].breeds).toEqual([9]);
         expect(parser.resultPetType).toBe(3);

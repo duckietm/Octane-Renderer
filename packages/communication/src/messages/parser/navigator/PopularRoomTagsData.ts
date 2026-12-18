@@ -3,7 +3,7 @@ import { PopularTagData } from './PopularTagData';
 
 export class PopularRoomTagsData
 {
-    private _tags: PopularTagData[];
+    private _tags: PopularTagData[] = [];
 
     constructor(wrapper: IMessageDataWrapper)
     {

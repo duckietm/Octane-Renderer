@@ -18,7 +18,7 @@ export class FurnitureWaterAreaVisualization extends FurnitureAnimatedVisualizat
     private _shoreSpriteIndex: number = -1;
     private _shoreSpriteIndexScale: number = -1;
     private _shoreSpriteIndexDirection: number = -1;
-    private _shoreMask: ShoreAlphaMask = null;
+    private _shoreMask: ShoreAlphaMask | null = null;
 
     public dispose(): void
     {
@@ -59,7 +59,7 @@ export class FurnitureWaterAreaVisualization extends FurnitureAnimatedVisualizat
     {
         if(!this.isMaskable || (scale === 1) || (layerId !== this.getShoreSpriteIndex(scale))) return super.getSpriteAssetName(scale, layerId);
 
-        if(!this._hasShore) return '';
+        if(!this._hasShore || !this.object) return '';
 
         const name = ShoreMaskCreatorUtility.getInstanceMaskName(this.object.instanceId, this.getValidSize(scale));
 
@@ -98,7 +98,7 @@ export class FurnitureWaterAreaVisualization extends FurnitureAnimatedVisualizat
         return this._shoreSpriteIndex;
     }
 
-    private getShoreAsset(scale: number): IGraphicAsset
+    private getShoreAsset(scale: number): IGraphicAsset | null
     {
         const layerId = this.getShoreSpriteIndex(scale);
 
@@ -119,6 +119,8 @@ export class FurnitureWaterAreaVisualization extends FurnitureAnimatedVisualizat
             this._sizeY = Math.trunc(model.getValue<number>(RoomObjectVariable.FURNITURE_SIZE_Y) ?? 0);
         }
 
+        if(!this.object) return;
+
         const shore = FurnitureWaterAreaVisualization.computeShoreBorders(this.object.getState(0), this._sizeX, this._sizeY);
 
         this._borders = shore.borders;
@@ -133,7 +135,7 @@ export class FurnitureWaterAreaVisualization extends FurnitureAnimatedVisualizat
         const collection = this.asset;
         const shore = this.getShoreAsset(scale);
 
-        if(!collection || !shore?.texture) return false;
+        if(!collection || !shore?.texture || !this.object) return false;
 
         const size = this.getValidSize(scale);
         const instanceMask = ShoreMaskCreatorUtility.getInstanceMask(this.object.instanceId, size, collection, shore);

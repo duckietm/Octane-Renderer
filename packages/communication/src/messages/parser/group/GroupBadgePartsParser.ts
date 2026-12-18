@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GroupBadgePartsParser implements IMessageParser
 {
-    private _bases: Map<number, string[]>;
-    private _symbols: Map<number, string[]>;
-    private _partColors: Map<number, string>;
-    private _colorsA: Map<number, string>;
-    private _colorsB: Map<number, string>;
+    private _bases: Map<number, string[]> = new Map();
+    private _symbols: Map<number, string[]> = new Map();
+    private _partColors: Map<number, string> = new Map();
+    private _colorsA: Map<number, string> = new Map();
+    private _colorsB: Map<number, string> = new Map();
 
     flush(): boolean
     {

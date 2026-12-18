@@ -3,7 +3,7 @@ import { NewUserExperienceGiftOptions } from '../../incoming/nux';
 
 export class NewUserExperienceGiftOfferMessageParser implements IMessageParser
 {
-    private _giftOptions: NewUserExperienceGiftOptions[];
+    private _giftOptions: NewUserExperienceGiftOptions[] = [];
 
     public flush(): boolean
     {

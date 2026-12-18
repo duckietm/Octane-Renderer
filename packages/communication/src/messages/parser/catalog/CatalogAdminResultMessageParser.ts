@@ -3,8 +3,8 @@ import { CatalogAdminSmartSaveResult, isCatalogAdminSmartSaveAction, parseCatalo
 
 export class CatalogAdminResultMessageParser implements IMessageParser
 {
-    private _success: boolean;
-    private _message: string;
+    private _success: boolean = false;
+    private _message: string = '';
     private _smartSaveResult: CatalogAdminSmartSaveResult | null = null;
 
     public flush(): boolean

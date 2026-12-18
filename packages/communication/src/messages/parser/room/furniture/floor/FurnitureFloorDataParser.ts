@@ -10,28 +10,28 @@ function parseLocaleFloat(value: string): number
 
 export class FurnitureFloorDataParser
 {
-    private _itemId: number;
-    private _spriteId: number;
-    private _spriteName: string;
-    private _x: number;
-    private _y: number;
-    private _direction: number;
-    private _z: number;
-    private _stackHeight: number;
-    private _extra: number;
-    private _data: IObjectData;
-    private _state: number;
-    private _expires: number;
-    private _usagePolicy: number;
-    private _userId: number;
-    private _username: string;
-    private _allowStack: boolean;
-    private _allowSit: boolean;
-    private _allowLay: boolean;
-    private _allowWalk: boolean;
-    private _dimensionsX: number;
-    private _dimensionsY: number;
-    private _teleportTargetId: number;
+    private _itemId: number = 0;
+    private _spriteId: number = 0;
+    private _spriteName: string | null = null;
+    private _x: number = 0;
+    private _y: number = 0;
+    private _direction: number = 0;
+    private _z: number = 0;
+    private _stackHeight: number = 0;
+    private _extra: number = 0;
+    private _data: IObjectData | null = null;
+    private _state: number = 0;
+    private _expires: number = 0;
+    private _usagePolicy: number = 0;
+    private _userId: number = 0;
+    private _username: string | null = null;
+    private _allowStack: boolean = false;
+    private _allowSit: boolean = false;
+    private _allowLay: boolean = false;
+    private _allowWalk: boolean = false;
+    private _dimensionsX: number = 0;
+    private _dimensionsY: number = 0;
+    private _teleportTargetId: number = 0;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -140,7 +140,7 @@ export class FurnitureFloorDataParser
         return this._extra;
     }
 
-    public get data(): IObjectData
+    public get data(): IObjectData | null
     {
         return this._data;
     }
@@ -165,7 +165,7 @@ export class FurnitureFloorDataParser
         return this._userId;
     }
 
-    public get username(): string
+    public get username(): string | null
     {
         return this._username;
     }
@@ -205,17 +205,17 @@ export class FurnitureFloorDataParser
         return this._teleportTargetId;
     }
 
-    public set username(username: string)
+    public set username(username: string | null)
     {
         this._username = username;
     }
 
-    public get spriteName(): string
+    public get spriteName(): string | null
     {
         return this._spriteName;
     }
 
-    public set spriteName(type: string)
+    public set spriteName(type: string | null)
     {
         this._spriteName = type;
     }

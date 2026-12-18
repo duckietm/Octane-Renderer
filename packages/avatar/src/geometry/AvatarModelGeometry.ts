@@ -130,7 +130,7 @@ export class AvatarModelGeometry
         return avatarSet.isMain;
     }
 
-    public getCanvas(scale: string, id: string): AvatarCanvas
+    public getCanvas(scale: string, id: string): AvatarCanvas | null
     {
         const canvas = this._canvases.get(scale);
 
@@ -139,40 +139,17 @@ export class AvatarModelGeometry
         return (canvas.get(id) || null);
     }
 
-    private typeExists(geometryType: string): boolean
-    {
-        const existing = this._geometryTypes.get(geometryType);
-
-        if(existing) return true;
-
-        return false;
-    }
-
-    private hasBodyPart(geometryType: string, bodyPartId: string): boolean
-    {
-        if(this.typeExists(geometryType))
-        {
-            const existing = this._geometryTypes.get(geometryType);
-
-            if(existing && existing.get(bodyPartId)) return true;
-        }
-
-        return false;
-    }
-
     private getBodyPartsOfType(geometryType: string): Map<string, GeometryBodyPart>
     {
-        if(this.typeExists(geometryType)) return this._geometryTypes.get(geometryType);
-
-        return new Map();
+        return (this._geometryTypes.get(geometryType) ?? new Map());
     }
 
-    public getBodyPart(geometryType: string, bodyPartId: string): GeometryBodyPart
+    public getBodyPart(geometryType: string, bodyPartId: string): GeometryBodyPart | null
     {
         return (this.getBodyPartsOfType(geometryType).get(bodyPartId) || null);
     }
 
-    public getBodyPartOfItem(geometryType: string, itemId: string, avatar: IAvatarImage): GeometryBodyPart
+    public getBodyPartOfItem(geometryType: string, itemId: string, avatar: IAvatarImage | null): GeometryBodyPart | null
     {
         const itemIds = this._itemIdToBodyPartMap.get(geometryType);
 
@@ -285,15 +262,12 @@ export class AvatarModelGeometry
 
     public getParts(geometryType: string, bodyPartId: string, direction: number, items: any[], avatar: IAvatarImage): string[]
     {
-        if(this.hasBodyPart(geometryType, bodyPartId))
-        {
-            const part = this.getBodyPartsOfType(geometryType).get(bodyPartId);
+        const part = this.getBodyPartsOfType(geometryType).get(bodyPartId);
 
-            this._transformation = Matrix4x4.getYRotationMatrix(direction);
+        if(!part) return [];
 
-            return part.getParts(this._transformation, this._camera, items, avatar);
-        }
+        this._transformation = Matrix4x4.getYRotationMatrix(direction);
 
-        return [];
+        return part.getParts(this._transformation, this._camera, items, avatar);
     }
 }

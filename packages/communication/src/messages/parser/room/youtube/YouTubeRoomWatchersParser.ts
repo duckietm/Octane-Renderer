@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class YouTubeRoomWatchersParser implements IMessageParser
 {
-    private _watcherIds: number[];
+    private _watcherIds: number[] = [];
 
     public flush(): boolean
     {

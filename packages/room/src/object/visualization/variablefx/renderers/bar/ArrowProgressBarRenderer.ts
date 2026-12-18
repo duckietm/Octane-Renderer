@@ -19,7 +19,7 @@ interface IArrowBarAssets
     chunk: IVariableFxImage;
     darkening: IVariableFxImage;
     lighting: IVariableFxImage;
-    metallic: IVariableFxImage;
+    metallic: IVariableFxImage | null;
     splitter: IVariableFxImage;
     splitterLeft: IVariableFxImage;
 }
@@ -28,7 +28,7 @@ interface IArrowBarPrebake
 {
     assets: IArrowBarAssets;
     background: VariableFxBitmap;
-    bar: VariableFxBitmap;
+    bar: VariableFxBitmap | null;
     foreground: VariableFxBitmap;
     iconLayout: VariableFxIconOverlayLayout;
     layout: IArrowBarLayout;
@@ -61,12 +61,12 @@ export class ArrowProgressBarRenderer extends BarVariableFxRendererBase
 
     private _assets: IArrowBarAssets;
     private _background: VariableFxBitmap;
-    private _barPrebake: VariableFxBitmap;
+    private _barPrebake: VariableFxBitmap | null;
     private _foreground: VariableFxBitmap;
     private _iconLayout: VariableFxIconOverlayLayout;
     private _layout: IArrowBarLayout;
     private _overlays: IVariableFxBarOverlay[];
-    private _dynamicBar: VariableFxBitmap = null;
+    private _dynamicBar: VariableFxBitmap | null = null;
     private _dynamicArgb: number = -1;
 
     constructor(context: VariableFxRendererContext)
@@ -119,12 +119,12 @@ export class ArrowProgressBarRenderer extends BarVariableFxRendererBase
         this._dynamicBar = null;
     }
 
-    public static resolveArrowCount(width: string, configExtra: Record<string, string>): number
+    public static resolveArrowCount(width: string | null, configExtra: Record<string, string>): number
     {
         return VariableFxSegmentedProgress.resolveSegmentCount(width, configExtra, ArrowProgressBarRenderer.resolveDefaultArrowCount);
     }
 
-    public static resolveDefaultArrowCount(width: string): number
+    public static resolveDefaultArrowCount(width: string | null): number
     {
         switch(width)
         {
@@ -136,7 +136,7 @@ export class ArrowProgressBarRenderer extends BarVariableFxRendererBase
         }
     }
 
-    public static resolveLayout(width: string, configExtra: Record<string, string>): IArrowBarLayout
+    public static resolveLayout(width: string | null, configExtra: Record<string, string>): IArrowBarLayout
     {
         const arrowCount = ArrowProgressBarRenderer.resolveArrowCount(width, configExtra);
         const fillWidth = (arrowCount * ArrowProgressBarRenderer.ARROW_WIDTH);
@@ -213,13 +213,13 @@ export class ArrowProgressBarRenderer extends BarVariableFxRendererBase
         });
     }
 
-    private barBitmap(): VariableFxBitmap
+    private barBitmap(): VariableFxBitmap | null
     {
         if(this._barPrebake) return this._barPrebake;
 
         const argb = this.fillArgb;
 
-        if(this._dynamicArgb !== (argb | 0))
+        if(this._dynamicBar && (this._dynamicArgb !== (argb | 0)))
         {
             this._dynamicArgb = (argb | 0);
 

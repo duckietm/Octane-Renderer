@@ -3,7 +3,7 @@ import { CategoriesWithVisitorCountData } from './utils';
 
 export class CategoriesWithVisitorCountParser implements IMessageParser
 {
-    private _data: CategoriesWithVisitorCountData;
+    private _data: CategoriesWithVisitorCountData | null = null;
 
     public flush(): boolean
     {
@@ -19,7 +19,7 @@ export class CategoriesWithVisitorCountParser implements IMessageParser
         return true;
     }
 
-    public get data(): CategoriesWithVisitorCountData
+    public get data(): CategoriesWithVisitorCountData | null
     {
         return this._data;
     }

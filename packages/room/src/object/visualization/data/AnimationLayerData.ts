@@ -60,7 +60,7 @@ export class AnimationLayerData
         }
     }
 
-    public getFrame(direction: number, frameCount: number): AnimationFrame
+    public getFrame(direction: number, frameCount: number): AnimationFrame | null
     {
         if(this._frameCount < 1) return null;
 
@@ -72,7 +72,7 @@ export class AnimationLayerData
             frameCount = Math.floor(frameCount % this._frameCount);
 
             let doesRepeat = false;
-            let sequence: AnimationFrameSequenceData = null;
+            let sequence: AnimationFrameSequenceData | null = null;
 
             if(((this._loopCount > 0) && (count >= this._loopCount)) || ((this._loopCount <= 0) && (this._frameCount === 1)))
             {
@@ -103,12 +103,12 @@ export class AnimationLayerData
         const sequenceId = Math.trunc(this._frameSequences.length * Math.random());
         const sequence = this._frameSequences[sequenceId];
 
-        if(sequence.frameCount < 1) return null;
+        if(!sequence || (sequence.frameCount < 1)) return null;
 
         return this.getFrameFromSpecificSequence(direction, sequence, sequenceId, 0, false);
     }
 
-    public getFrameFromSequence(direction: number, sequenceId: number, offset: number, frameCount: number): AnimationFrame
+    public getFrameFromSequence(direction: number, sequenceId: number, offset: number, frameCount: number): AnimationFrame | null
     {
         if((sequenceId < 0) || (sequenceId >= this._frameSequences.length)) return null;
 
@@ -121,7 +121,7 @@ export class AnimationLayerData
         return this.getFrameFromSpecificSequence(direction, sequence, sequenceId, offset, false);
     }
 
-    private getFrameFromSpecificSequence(direction: number, sequence: AnimationFrameSequenceData, sequenceId: number, offset: number, doesRepeat: boolean): AnimationFrame
+    private getFrameFromSpecificSequence(direction: number, sequence: AnimationFrameSequenceData | null, sequenceId: number, offset: number, doesRepeat: boolean): AnimationFrame | null
     {
         if(!sequence) return null;
 

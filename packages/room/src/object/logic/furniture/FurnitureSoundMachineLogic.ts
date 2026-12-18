@@ -32,6 +32,8 @@ export class FurnitureSoundMachineLogic extends FurnitureMultiStateLogic
     {
         super.processUpdateMessage(message);
 
+        if(!this.object) return;
+
         if(this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) !== 1) return;
 
         if(!this._isInitialized) this.requestInit();

@@ -6,19 +6,19 @@ export class MarketplaceOffer
     private readonly _furniId: number;
     private readonly _furniType: number;
     private readonly _extraData: string;
-    private readonly _stuffData: IObjectData;
+    private readonly _stuffData: IObjectData | null;
     private readonly _price: number;
     private readonly _status: number;
     private readonly _timeLeftMinutes: number = -1;
     private readonly _averagePrice: number;
     private readonly _offerCount: number;
-    private readonly _productCode: string;
+    private readonly _productCode: string | null;
     private readonly _nftFurniType: number;
 
     /** AIR's offer type of a collectible (an nft_* furni sold for emeralds). */
     public static readonly TYPE_NFT: number = 5;
 
-    constructor(offerId: number, furniId: number, furniType: number, extraData: string, stuffData: IObjectData, price: number, status: number, timeLeftMinutes: number, averagePrice: number, offerCount: number = -1, productCode: string = null, nftFurniType: number = 0)
+    constructor(offerId: number, furniId: number, furniType: number, extraData: string, stuffData: IObjectData | null, price: number, status: number, timeLeftMinutes: number, averagePrice: number, offerCount: number = -1, productCode: string | null = null, nftFurniType: number = 0)
     {
         this._productCode = productCode;
         this._nftFurniType = nftFurniType;
@@ -41,7 +41,7 @@ export class MarketplaceOffer
     }
 
     /** The collectible's product code: its furni class name. */
-    public get productCode(): string
+    public get productCode(): string | null
     {
         return this._productCode;
     }
@@ -71,7 +71,7 @@ export class MarketplaceOffer
         return this._extraData;
     }
 
-    public get stuffData(): IObjectData
+    public get stuffData(): IObjectData | null
     {
         return this._stuffData;
     }

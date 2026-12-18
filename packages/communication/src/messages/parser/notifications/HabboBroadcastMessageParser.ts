@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class HabboBroadcastMessageParser implements IMessageParser
 {
-    private _message: string;
+    private _message: string = '';
 
     public flush(): boolean
     {
-        this._message = null;
+        this._message = '';
 
         return true;
     }

@@ -13,21 +13,22 @@ export interface ISessionDataManager
     mergeFurnitureDataFromUrl(url: string): Promise<IFurnitureData[]>;
     applyFurnitureDataOverrides(url: string): Promise<void>;
     clearFurnitureDataOverrides(): void;
-    getFloorItemData(id: number): IFurnitureData;
-    getFloorItemDataByName(name: string): IFurnitureData;
-    getWallItemData(id: number): IFurnitureData;
-    getWallItemDataByName(name: string): IFurnitureData;
-    getProductData(type: string): IProductData;
-    getBadgeUrl(name: string): string;
-    getGroupBadgeUrl(name: string): string;
-    getBadgeImage(name: string): Texture;
-    getUserTags(roomUnitId: number): string[];
-    loadBadgeImage(name: string): string;
+    getFloorItemData(id: number): IFurnitureData | null;
+    getFloorItemDataByName(name: string): IFurnitureData | null;
+    getWallItemData(id: number): IFurnitureData | null;
+    getWallItemDataByName(name: string): IFurnitureData | null;
+    getProductData(type: string): IProductData | undefined;
+    getBadgeUrl(name: string): string | null;
+    getGroupBadgeUrl(name: string): string | null;
+    getBadgeImage(name: string): Texture | null;
+    /** Asks the server for the tags; they arrive with UserTagsMessageEvent. */
+    getUserTags(roomUnitId: number): void;
+    loadBadgeImage(name: string): string | null;
     /** `allowServerImage` false draws the badge here even with a badge imager (badge editor previews). */
-    getGroupBadgeImage(name: string, allowServerImage?: boolean): Texture;
+    getGroupBadgeImage(name: string, allowServerImage?: boolean): Texture | null;
     /** One image URL per group badge for the interface; null until BadgeImageReadyEvent says it is ready. */
-    getGroupBadgeImageUrl(name: string, allowServerImage?: boolean): string;
-    loadGroupBadgeImage(name: string): string;
+    getGroupBadgeImageUrl(name: string, allowServerImage?: boolean): string | null;
+    loadGroupBadgeImage(name: string): string | null;
     hasSecurity(level: number): boolean;
     hasPermission(key: string, fallbackLevel: number): boolean;
     giveRespect(userId: number): void;

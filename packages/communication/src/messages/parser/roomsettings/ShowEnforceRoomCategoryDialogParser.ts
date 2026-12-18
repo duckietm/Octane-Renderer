@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ShowEnforceRoomCategoryDialogParser implements IMessageParser
 {
-    private _selectionType: number;
+    private _selectionType: number = 0;
 
     public flush(): boolean
     {

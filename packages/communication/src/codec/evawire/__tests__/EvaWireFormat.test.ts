@@ -11,7 +11,7 @@ describe('EvaWireFormat string length', () =>
     {
         const text = 'w'.repeat(BinaryWriter.MAX_STRING_BYTES);
         const encoded = new EvaWireFormat().encode(1, [ text, 7 ]);
-        const reader = new BinaryReader(encoded.getBuffer());
+        const reader = new BinaryReader(encoded?.getBuffer() ?? new ArrayBuffer(0));
 
         reader.readInt();
 
@@ -43,7 +43,7 @@ describe('EvaWireFormat missing fields', () =>
     it('still writes null as an empty string', () =>
     {
         const encoded = new EvaWireFormat().encode(1, [ null, 7 ]);
-        const reader = new BinaryReader(encoded.getBuffer());
+        const reader = new BinaryReader(encoded?.getBuffer() ?? new ArrayBuffer(0));
 
         reader.readInt();
 

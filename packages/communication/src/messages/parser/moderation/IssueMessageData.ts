@@ -14,20 +14,20 @@ export class IssueMessageData
     private _priority: number;
     private _groupingId: number;
     private _reporterUserId: number;
-    private _reporterUserName: string;
+    private _reporterUserName: string | null;
     private _reportedUserId: number;
-    private _reportedUserName: string;
+    private _reportedUserName: string | null;
     private _pickerUserId: number;
     private _pickerUserName: string;
-    private _message: string;
+    private _message: string | null;
     private _chatRecordId: number;
     private _patterns: PatternMatchData[];
     private _disposed: boolean = false;
     private _creationTimeInMilliseconds: number;
 
     constructor(issueId: number, state: number, categoryId: number, reportedCategoryId: number,
-        issueAgeinMs: number, priority: number, groupingId: number, reporterUserId: number, reporterUsername: string,
-        reportedUserId: number, reportedUsername: string, pickerUserId: number, pickerUsername: string, message: string,
+        issueAgeinMs: number, priority: number, groupingId: number, reporterUserId: number, reporterUsername: string | null,
+        reportedUserId: number, reportedUsername: string | null, pickerUserId: number, pickerUsername: string, message: string | null,
         chatRecordId: number, patterns: PatternMatchData[])
     {
         this._issueId = issueId;
@@ -89,7 +89,7 @@ export class IssueMessageData
         return this._reporterUserId;
     }
 
-    public get reporterUserName(): string
+    public get reporterUserName(): string | null
     {
         return this._reporterUserName;
     }
@@ -99,7 +99,7 @@ export class IssueMessageData
         return this._reportedUserId;
     }
 
-    public get reportedUserName(): string
+    public get reportedUserName(): string | null
     {
         return this._reportedUserName;
     }
@@ -114,7 +114,7 @@ export class IssueMessageData
         return this._pickerUserName;
     }
 
-    public get message(): string
+    public get message(): string | null
     {
         return this._message;
     }

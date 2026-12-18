@@ -6,12 +6,12 @@ import { IAvatarAddition } from './IAvatarAddition';
 
 export class TypingBubbleAddition implements IAvatarAddition
 {
-    private _asset: Texture = null;
+    private _asset: Texture | null = null;
     private _relativeDepth: number = 0;
 
     constructor(
         private _id: number,
-        private _visualization: AvatarVisualization)
+        private _visualization: AvatarVisualization | null)
     {}
 
     public dispose(): void
@@ -20,7 +20,7 @@ export class TypingBubbleAddition implements IAvatarAddition
         this._asset = null;
     }
 
-    public update(sprite: IRoomObjectSprite, scale: number): void
+    public update(sprite: IRoomObjectSprite | null, scale: number): void
     {
         if(!sprite) return;
 
@@ -49,12 +49,12 @@ export class TypingBubbleAddition implements IAvatarAddition
             offsetY = -83;
         }
 
-        if(this._visualization.posture === AvatarAction.POSTURE_SIT)
+        if(this._visualization?.posture === AvatarAction.POSTURE_SIT)
         {
             offsetY += (additionScale / 2);
         }
 
-        else if(this._visualization.posture === AvatarAction.POSTURE_LAY)
+        else if(this._visualization?.posture === AvatarAction.POSTURE_LAY)
         {
             offsetY += scale;
         }
@@ -68,7 +68,7 @@ export class TypingBubbleAddition implements IAvatarAddition
         }
     }
 
-    public animate(sprite: IRoomObjectSprite): boolean
+    public animate(sprite: IRoomObjectSprite | null): boolean
     {
         if(this._asset && sprite)
         {

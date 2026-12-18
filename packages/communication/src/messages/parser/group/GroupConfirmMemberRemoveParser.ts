@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GroupConfirmMemberRemoveParser implements IMessageParser
 {
-    private _userId: number;
-    private _furnitureCount: number;
+    private _userId: number = 0;
+    private _furnitureCount: number = 0;
 
     flush(): boolean
     {

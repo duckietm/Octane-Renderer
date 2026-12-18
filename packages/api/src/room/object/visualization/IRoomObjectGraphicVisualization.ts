@@ -3,5 +3,5 @@ import { IRoomObjectVisualization } from './IRoomObjectVisualization';
 
 export interface IRoomObjectGraphicVisualization extends IRoomObjectVisualization
 {
-    asset: IGraphicAssetCollection;
+    asset: IGraphicAssetCollection | null;
 }

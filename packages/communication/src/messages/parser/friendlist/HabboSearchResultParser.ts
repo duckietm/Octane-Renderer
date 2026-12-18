@@ -3,8 +3,8 @@ import { HabboSearchResultData } from './HabboSearchResultData';
 
 export class HabboSearchResultParser implements IMessageParser
 {
-    private _friends: HabboSearchResultData[];
-    private _others: HabboSearchResultData[];
+    private _friends: HabboSearchResultData[] = [];
+    private _others: HabboSearchResultData[] = [];
 
     public flush(): boolean
     {

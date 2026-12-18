@@ -2,9 +2,9 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class NavigatorEventCategoryDataParser
 {
-    private _id: number;
-    private _name: string;
-    private _visible: boolean;
+    private _id: number = -1;
+    private _name: string = '';
+    private _visible: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -17,7 +17,7 @@ export class NavigatorEventCategoryDataParser
     public flush(): boolean
     {
         this._id = -1;
-        this._name = null;
+        this._name = '';
         this._visible = false;
 
         return true;

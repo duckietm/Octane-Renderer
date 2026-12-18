@@ -6,9 +6,9 @@ export class GuestRoomSearchResultData
 {
     private _searchType: number;
     private _searchParam: string;
-    private _rooms: RoomDataParser[];
-    private _ad: OfficialRoomEntryData;
-    private _disposed: boolean;
+    private _rooms: RoomDataParser[] | null;
+    private _ad: OfficialRoomEntryData | null = null;
+    private _disposed: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -66,10 +66,12 @@ export class GuestRoomSearchResultData
 
     public get rooms(): RoomDataParser[]
     {
+        if(!this._rooms) throw new Error('GuestRoomSearchResultData is disposed');
+
         return this._rooms;
     }
 
-    public get ad(): OfficialRoomEntryData
+    public get ad(): OfficialRoomEntryData | null
     {
         return this._ad;
     }

@@ -3,7 +3,7 @@ import { GuestRoomSearchResultData } from './utils';
 
 export class GuestRoomSearchResultMessageParser implements IMessageParser
 {
-    _data: GuestRoomSearchResultData;
+    _data: GuestRoomSearchResultData | null = null;
 
     public flush(): boolean
     {
@@ -20,7 +20,7 @@ export class GuestRoomSearchResultMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): GuestRoomSearchResultData
+    public get data(): GuestRoomSearchResultData | null
     {
         return this._data;
     }

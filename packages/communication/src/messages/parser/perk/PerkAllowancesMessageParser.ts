@@ -3,7 +3,7 @@ import { PerkData } from './common';
 
 export class PerkAllowancesMessageParser implements IMessageParser
 {
-    private _perks: PerkData[];
+    private _perks: PerkData[] = [];
 
     public flush(): boolean
     {

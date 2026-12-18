@@ -6,7 +6,7 @@ import { IMessageComposer } from '@octane/api';
  */
 export class GetSnowWarGameTokensOfferComposer implements IMessageComposer<ConstructorParameters<typeof GetSnowWarGameTokensOfferComposer>>
 {
-    private _data: ConstructorParameters<typeof GetSnowWarGameTokensOfferComposer>;
+    private _data: ConstructorParameters<typeof GetSnowWarGameTokensOfferComposer> | null;
 
     constructor()
     {
@@ -15,6 +15,8 @@ export class GetSnowWarGameTokensOfferComposer implements IMessageComposer<Const
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('GetSnowWarGameTokensOfferComposer is disposed');
+
         return this._data;
     }
 

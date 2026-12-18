@@ -3,15 +3,15 @@ import { YoutubeDisplayPlaylist } from './YoutubeDisplayPlaylist';
 
 export class YoutubeDisplayPlaylistsMessageParser implements IMessageParser
 {
-    private _furniId: number;
-    private _playlists: YoutubeDisplayPlaylist[];
-    private _selectedPlaylistId: string;
+    private _furniId: number = -1;
+    private _playlists: YoutubeDisplayPlaylist[] = [];
+    private _selectedPlaylistId: string = '';
 
     flush(): boolean
     {
         this._furniId = -1;
-        this._playlists = null;
-        this._selectedPlaylistId = null;
+        this._playlists = [];
+        this._selectedPlaylistId = '';
         return true;
     }
 

@@ -3,13 +3,13 @@ import { IssueMessageData } from './IssueMessageData';
 
 export class IssuePickFailedMessageParser implements IMessageParser
 {
-    private _issues: IssueMessageData[];
-    private _retryEnabled: boolean;
-    private _retryCount: number;
+    private _issues: IssueMessageData[] = [];
+    private _retryEnabled: boolean = false;
+    private _retryCount: number = 0;
 
     public flush(): boolean
     {
-        this._issues = null;
+        this._issues = [];
         return true;
     }
 

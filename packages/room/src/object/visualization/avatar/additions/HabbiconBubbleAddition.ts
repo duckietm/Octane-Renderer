@@ -19,7 +19,7 @@ export class HabbiconBubbleAddition implements IAvatarAddition
     private static ROOM_SMALL_STACK_BOTTOM_Y: number = -45;
     private static DEFAULT_RELATIVE_DEPTH: number = -0.2;
 
-    private _runtime: HabbiconRuntimeAsset = null;
+    private _runtime: HabbiconRuntimeAsset | null = null;
     private _scale: number = 64;
     private _startedAt: number = 0;
     private _sourceHideAt: number = 0;
@@ -39,13 +39,13 @@ export class HabbiconBubbleAddition implements IAvatarAddition
     private _mirrored: boolean = false;
     private _partOfStack: boolean = false;
     /** The composed texture this bubble shows, held so the shared cache does not destroy it under the sprite. */
-    private _heldTexture: Texture = null;
+    private _heldTexture: Texture | null = null;
 
     constructor(
         private _id: number,
         private _habbiconId: number,
         private _triggerSequence: number,
-        private _visualization: AvatarVisualization)
+        private _visualization: AvatarVisualization | null)
     {}
 
     public dispose(): void
@@ -55,7 +55,7 @@ export class HabbiconBubbleAddition implements IAvatarAddition
         this._visualization = null;
     }
 
-    public update(sprite: IRoomObjectSprite, scale: number): void
+    public update(sprite: IRoomObjectSprite | null, scale: number): void
     {
         if(!sprite) return;
 
@@ -82,7 +82,7 @@ export class HabbiconBubbleAddition implements IAvatarAddition
         }
     }
 
-    public animate(sprite: IRoomObjectSprite): boolean
+    public animate(sprite: IRoomObjectSprite | null): boolean
     {
         if(!sprite) return false;
 
@@ -179,13 +179,13 @@ export class HabbiconBubbleAddition implements IAvatarAddition
 
         let offsetY = small ? HabbiconBubbleAddition.ROOM_SMALL_STACK_BOTTOM_Y : HabbiconBubbleAddition.ROOM_LARGE_STACK_BOTTOM_Y;
 
-        if(this._visualization.posture === AvatarAction.POSTURE_SIT) offsetY += (additionScale / 2);
-        else if(this._visualization.posture === AvatarAction.POSTURE_LAY) offsetY += additionScale;
+        if(this._visualization?.posture === AvatarAction.POSTURE_SIT) offsetY += (additionScale / 2);
+        else if(this._visualization?.posture === AvatarAction.POSTURE_LAY) offsetY += additionScale;
 
         sprite.offsetY = offsetY - this._bitmapHeight + this.getIntroOffsetY(elapsed);
     }
 
-    private applyFrame(sprite: IRoomObjectSprite, texture: Texture): void
+    private applyFrame(sprite: IRoomObjectSprite, texture: Texture | null): void
     {
         if(!texture) return;
 
@@ -196,7 +196,7 @@ export class HabbiconBubbleAddition implements IAvatarAddition
         this._composed = true;
     }
 
-    private resolveTexture(sourceAlpha: number, backgroundAlpha: number): Texture
+    private resolveTexture(sourceAlpha: number, backgroundAlpha: number): Texture | null
     {
         const small = this._scale < 48;
         const source = HabbiconAssetManager.getInstance().getSourceCanvas(this._habbiconId, this._frameIndex, small);
@@ -255,7 +255,7 @@ export class HabbiconBubbleAddition implements IAvatarAddition
         sprite.visible = false;
     }
 
-    private holdTexture(texture: Texture): void
+    private holdTexture(texture: Texture | null): void
     {
         if(texture === this._heldTexture) return;
 
@@ -290,7 +290,7 @@ export class HabbiconBubbleAddition implements IAvatarAddition
         return Math.max(0, Math.min(step.sourceFrame, this._runtime.frames.length - 1));
     }
 
-    private getCurrentStep(elapsed: number): { sourceFrame: number, durationMs: number }
+    private getCurrentStep(elapsed: number): { sourceFrame: number, durationMs: number } | null
     {
         if(!this._runtime?.steps?.length) return null;
 

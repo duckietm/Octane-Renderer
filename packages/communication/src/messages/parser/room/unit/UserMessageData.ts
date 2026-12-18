@@ -22,6 +22,7 @@ export class UserMessageData
     private _displayOrder: string = 'icon-prefix-name';
     private _activityPoints: number = 0;
     private _badgesRank: number = -1;
+    private _roomGroupRole: number = 0;
     private _background: number = 0;
     private _stand: number = 0;
     private _overlay: number = 0;
@@ -199,6 +200,20 @@ export class UserMessageData
         if(!this._isReadOnly)
         {
             this._badgesRank = value;
+        }
+    }
+
+    /** The user's role in the group of the room (AIR roomGroupRole): 0 not a member, 1 admin, 2 owner, 3 member. */
+    public get roomGroupRole(): number
+    {
+        return this._roomGroupRole;
+    }
+
+    public set roomGroupRole(value: number)
+    {
+        if(!this._isReadOnly)
+        {
+            this._roomGroupRole = value;
         }
     }
 

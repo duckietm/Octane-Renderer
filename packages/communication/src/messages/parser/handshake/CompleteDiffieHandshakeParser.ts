@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CompleteDiffieHandshakeParser implements IMessageParser
 {
-    private _encryptedPublicKey: string = null;
+    private _encryptedPublicKey: string = '';
     private _serverClientEncryption: boolean = false;
 
     public flush(): boolean

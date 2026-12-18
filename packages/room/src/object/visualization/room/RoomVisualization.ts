@@ -25,12 +25,12 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
     private static LANDSCAPE_COLOR_BOTTOM: number = 0x999999;
     private static ROOM_DEPTH_OFFSET: number = 2000;
 
-    protected _data: RoomVisualizationData = null;
+    protected _data: RoomVisualizationData | null = null;
 
     private _roomPlaneParser: RoomPlaneParser = new RoomPlaneParser();
     private _roomPlaneBitmapMaskParser: RoomPlaneBitmapMaskParser = new RoomPlaneBitmapMaskParser();
     private _geometryUpdateId: number = -1;
-    private _boundingRectangle: Rectangle = null;
+    private _boundingRectangle: Rectangle | null = null;
     private _directionX: number = 0;
     private _directionY: number = 0;
     private _directionZ: number = 0;
@@ -46,19 +46,19 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
     private _redColor: number = 0xFFFFFF;
     private _greenColor: number = 0xFFFFFF;
     private _blueColor: number = 0xFFFFFF;
-    private _wallType: string = null;
-    private _floorType: string = null;
-    private _landscapeType: string = null;
+    private _wallType: string | null = null;
+    private _floorType: string | null = null;
+    private _landscapeType: string | null = null;
     private _typeVisibility: boolean[] = [];
     private _assetUpdateCounter: number = 0;
-    private _maskData: RoomMapMaskData = null;
+    private _maskData: RoomMapMaskData | null = null;
     private _isPlaneSet: boolean = false;
 
     private _highlightAreaX: number = 0;
     private _highlightAreaY: number = 0;
     private _highlightAreaWidth: number = 0;
     private _highlightAreaHeight: number = 0;
-    private _highlightFilter: Filter = null;
+    private _highlightFilter: Filter | null = null;
     private _highlightPlaneOffsets: number[] = [];
 
     constructor()
@@ -79,7 +79,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
         super.initialize(data);
 
-        this._data.setGraphicAssetCollection(this.asset);
+        data.setGraphicAssetCollection(this.asset);
 
         return true;
     }
@@ -90,24 +90,14 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
         this.clearPlanes();
 
-        this._planes = null;
-        this._visiblePlanes = null;
-        this._visiblePlaneSpriteNumbers = null;
+        this._planes = [];
+        this._visiblePlanes = [];
+        this._visiblePlaneSpriteNumbers = [];
         this._highlightPlaneOffsets = [];
 
-        if(this._roomPlaneParser)
-        {
-            this._roomPlaneParser.dispose();
-
-            this._roomPlaneParser = null;
-        }
-
-        if(this._roomPlaneBitmapMaskParser)
-        {
-            this._roomPlaneBitmapMaskParser.dispose();
-
-            this._roomPlaneBitmapMaskParser = null;
-        }
+        // The parsers are kept (disposed): update() stops once the object is gone, so nothing reads them again.
+        this._roomPlaneParser.dispose();
+        this._roomPlaneBitmapMaskParser.dispose();
 
 
         if(this._data)
@@ -358,13 +348,17 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
     private createPlanesAndSprites(offset: number = 0): void
     {
+        const object = this.object;
+
+        if(!object) return;
+
         const maxX = this.getLandscapeWidth();
         const maxY = this.getLandscapeHeight();
 
         let landscapeOffsetX = 0;
-        let randomSeed = this.object.model.getValue<number>(RoomObjectVariable.ROOM_RANDOM_SEED);
+        let randomSeed = object.model.getValue<number>(RoomObjectVariable.ROOM_RANDOM_SEED);
         let index = offset;
-        let lastWall: RoomPlane = null;
+        let lastWall: RoomPlane | null = null;
 
         while(index < this._roomPlaneParser.planeCount)
         {
@@ -375,7 +369,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
             const secondaryNormals = this._roomPlaneParser.getPlaneSecondaryNormals(index);
             const planeType = this._roomPlaneParser.getPlaneType(index);
 
-            let plane: RoomPlane = null;
+            let plane: RoomPlane | null = null;
 
             if(location && leftSide && rightSide)
             {
@@ -391,14 +385,14 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
                     const textureOffsetX = (Math.trunc(rawX) - rawX);
                     const textureOffsetY = (Math.trunc(rawY) - rawY);
 
-                    plane = new RoomPlane(this.object.getLocation(), location, leftSide, rightSide, RoomPlane.TYPE_FLOOR, true, secondaryNormals, randomSeed, -(textureOffsetX), -(textureOffsetY));
+                    plane = new RoomPlane(object.getLocation(), location, leftSide, rightSide, RoomPlane.TYPE_FLOOR, true, secondaryNormals, randomSeed, -(textureOffsetX), -(textureOffsetY));
 
                     plane.color = (normal.z !== 0) ? RoomVisualization.FLOOR_COLOR : ((normal.x !== 0) ? RoomVisualization.FLOOR_COLOR_RIGHT : RoomVisualization.FLOOR_COLOR_LEFT);
                 }
 
                 else if(planeType === RoomPlaneData.PLANE_WALL)
                 {
-                    plane = new RoomPlane(this.object.getLocation(), location, leftSide, rightSide, RoomPlane.TYPE_WALL, true, secondaryNormals, randomSeed);
+                    plane = new RoomPlane(object.getLocation(), location, leftSide, rightSide, RoomPlane.TYPE_WALL, true, secondaryNormals, randomSeed);
 
                     if((leftSide.length < 1) || (rightSide.length < 1)) plane.hasTexture = false;
 
@@ -407,7 +401,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
                 else if(planeType === RoomPlaneData.PLANE_LANDSCAPE)
                 {
-                    plane = new RoomPlane(this.object.getLocation(), location, leftSide, rightSide, RoomPlane.TYPE_LANDSCAPE, true, secondaryNormals, randomSeed, landscapeOffsetX, 0, maxX, maxY);
+                    plane = new RoomPlane(object.getLocation(), location, leftSide, rightSide, RoomPlane.TYPE_LANDSCAPE, true, secondaryNormals, randomSeed, landscapeOffsetX, 0, maxX, maxY);
 
                     if((leftSide.length < 1) || (rightSide.length < 1)) plane.hasTexture = false;
 
@@ -422,8 +416,8 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
                 if(plane)
                 {
-                    plane.maskManager = this._data.maskManager;
-                    plane.roomId = this.object.model?.getValue<string>(RoomObjectVariable.OBJECT_ROOM_ID);
+                    plane.maskManager = (this._data?.maskManager ?? null);
+                    plane.roomId = object.model?.getValue<string>(RoomObjectVariable.OBJECT_ROOM_ID);
 
                     let i = 0;
 
@@ -599,7 +593,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
             {
                 const vector = this._roomPlaneParser.getPlaneLeftSide(index);
 
-                length += vector.length;
+                if(vector) length += vector.length;
             }
 
             index++;
@@ -621,7 +615,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
             {
                 const vector = this._roomPlaneParser.getPlaneRightSide(index);
 
-                if(vector.length > length) length = vector.length;
+                if(vector && (vector.length > length)) length = vector.length;
             }
 
             index++;
@@ -632,7 +626,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
         return length;
     }
 
-    protected updatePlaneTypes(floorType: string, wallType: string, landscapeType: string): boolean
+    protected updatePlaneTypes(floorType: string | null, wallType: string | null, landscapeType: string | null): boolean
     {
         if(floorType !== this._floorType) this._floorType = floorType;
         else floorType = null;
@@ -822,7 +816,8 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
             const maskLocation = this._roomPlaneBitmapMaskParser.getMaskLocation(mask);
             const maskCategory = this._roomPlaneBitmapMaskParser.getMaskCategory(mask);
 
-            if(maskLocation)
+            // getMaskType is null only for a missing mask, and these come from the parser's own map.
+            if(maskLocation && (maskType !== null))
             {
                 let i = 0;
 
@@ -909,9 +904,16 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
     public getBoundingRectangle(): Rectangle
     {
-        if(!this._boundingRectangle) this._boundingRectangle = super.getBoundingRectangle();
+        let rectangle = this._boundingRectangle;
 
-        return new Rectangle(this._boundingRectangle.x, this._boundingRectangle.y, this._boundingRectangle.width, this._boundingRectangle.height);
+        if(!rectangle)
+        {
+            rectangle = super.getBoundingRectangle();
+
+            this._boundingRectangle = rectangle;
+        }
+
+        return new Rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
     }
 
     public get planes(): IRoomPlane[]

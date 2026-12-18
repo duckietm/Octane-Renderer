@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class IssueCloseNotificationMessageParser implements IMessageParser
 {
-    private _closeReason: number;
-    private _messageText: string;
+    private _closeReason: number = 0;
+    private _messageText: string = '';
 
     public flush(): boolean
     {

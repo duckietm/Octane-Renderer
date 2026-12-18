@@ -3,11 +3,11 @@ import { ObjectStateUpdateMessage } from './ObjectStateUpdateMessage';
 export class ObjectAvatarFigureUpdateMessage extends ObjectStateUpdateMessage
 {
     private _figure: string;
-    private _gender: string;
-    private _subType: string;
+    private _gender: string | null;
+    private _subType: string | null;
     private _isRiding: boolean;
 
-    constructor(figure: string, gender: string = null, subType: string = null, isRiding: boolean = false)
+    constructor(figure: string, gender: string | null = null, subType: string | null = null, isRiding: boolean = false)
     {
         super();
 
@@ -22,12 +22,12 @@ export class ObjectAvatarFigureUpdateMessage extends ObjectStateUpdateMessage
         return this._figure;
     }
 
-    public get gender(): string
+    public get gender(): string | null
     {
         return this._gender;
     }
 
-    public get subType(): string
+    public get subType(): string | null
     {
         return this._subType;
     }

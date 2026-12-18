@@ -19,13 +19,13 @@ export interface ISnowWarArenaData
  */
 export class SnowWarLobbyTeamsParser implements IMessageParser
 {
-    private _teamCount: number;
-    private _players: SnowWarPlayerData[];
-    private _leaderUserId: number;
-    private _selectedArenaId: number;
-    private _arenas: ISnowWarArenaData[];
-    private _mode: number;
-    private _cooperativeAvailable: boolean;
+    private _teamCount: number = 0;
+    private _players: SnowWarPlayerData[] = [];
+    private _leaderUserId: number = 0;
+    private _selectedArenaId: number = 0;
+    private _arenas: ISnowWarArenaData[] = [];
+    private _mode: number = 0;
+    private _cooperativeAvailable: boolean = false;
 
     public flush(): boolean
     {

@@ -2,23 +2,23 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CatalogAdminOfferDetailsMessageParser implements IMessageParser
 {
-    private _offerId: number;
-    private _pageId: number;
-    private _itemIds: string;
-    private _catalogName: string;
-    private _costCredits: number;
-    private _costPoints: number;
-    private _pointsType: number;
-    private _amount: number;
-    private _clubOnly: boolean;
-    private _extradata: string;
-    private _haveOffer: boolean;
-    private _offerIdGroup: number;
-    private _limitedStack: number;
-    private _limitedSells: number;
-    private _orderNumber: number;
-    private _songId: number;
-    private _catalogMode: string;
+    private _offerId: number = -1;
+    private _pageId: number = -1;
+    private _itemIds: string = '';
+    private _catalogName: string = '';
+    private _costCredits: number = 0;
+    private _costPoints: number = 0;
+    private _pointsType: number = 0;
+    private _amount: number = 1;
+    private _clubOnly: boolean = false;
+    private _extradata: string = '';
+    private _haveOffer: boolean = true;
+    private _offerIdGroup: number = 0;
+    private _limitedStack: number = 0;
+    private _limitedSells: number = 0;
+    private _orderNumber: number = 0;
+    private _songId: number = 0;
+    private _catalogMode: string = 'NORMAL';
 
     public flush(): boolean
     {

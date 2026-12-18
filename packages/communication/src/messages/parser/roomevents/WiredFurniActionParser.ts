@@ -3,7 +3,7 @@ import { WiredActionDefinition } from './WiredActionDefinition';
 
 export class WiredFurniActionParser implements IMessageParser
 {
-    private _definition: WiredActionDefinition;
+    private _definition: WiredActionDefinition | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class WiredFurniActionParser implements IMessageParser
         return true;
     }
 
-    public get definition(): WiredActionDefinition
+    public get definition(): WiredActionDefinition | null
     {
         return this._definition;
     }

@@ -3,9 +3,9 @@ import { QuestMessageData } from './QuestMessageData';
 
 export class QuestDailyMessageParser implements IMessageParser
 {
-    private _quest: QuestMessageData;
-    private _easyQuestCount: number;
-    private _hardQuestCount: number;
+    private _quest: QuestMessageData | null = null;
+    private _easyQuestCount: number | null = null;
+    private _hardQuestCount: number | null = null;
 
     public flush(): boolean
     {
@@ -27,17 +27,17 @@ export class QuestDailyMessageParser implements IMessageParser
         return true;
     }
 
-    public get quest(): QuestMessageData
+    public get quest(): QuestMessageData | null
     {
         return this._quest;
     }
 
-    public get easyQuestCount(): number
+    public get easyQuestCount(): number | null
     {
         return this._easyQuestCount;
     }
 
-    public get hardQuestCount(): number
+    public get hardQuestCount(): number | null
     {
         return this._hardQuestCount;
     }

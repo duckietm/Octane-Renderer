@@ -5,8 +5,8 @@ import { CallForHelpTopicData } from './CallForHelpTopicData';
 export class CallForHelpCategoryData implements INamed, IDisposable
 {
     private _name: string;
-    private _topics: CallForHelpTopicData[];
-    private _disposed: boolean;
+    private _topics: CallForHelpTopicData[] | null;
+    private _disposed: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -43,6 +43,8 @@ export class CallForHelpCategoryData implements INamed, IDisposable
 
     public get topics(): CallForHelpTopicData[]
     {
+        if(!this._topics) throw new Error('CallForHelpCategoryData is disposed');
+
         return this._topics;
     }
 }

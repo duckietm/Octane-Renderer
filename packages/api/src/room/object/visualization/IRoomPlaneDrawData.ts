@@ -27,7 +27,7 @@ export interface IRoomPlaneDrawData
     height: number;
     // False for planes drawn only from patches (landscapes, or a plane with too many masks).
     direct: boolean;
-    tileTexture: Texture;
+    tileTexture: Texture | null;
     // The tile covers its whole texture source: Pixi tiles it with a repeat sampler, not the tiling shader.
     tileSimple: boolean;
     // Plane pixel -> TilingSprite position normalised to 0..1 (the inverse of the bake's skew matrix).

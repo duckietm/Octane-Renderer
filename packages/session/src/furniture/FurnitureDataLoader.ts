@@ -33,7 +33,7 @@ export class FurnitureDataLoader
         }
         catch (err)
         {
-            throw new Error(`Could not load furniture data from "${ url }" — check "furnidata.url" in renderer-config.json (${ err?.message || err })`);
+            throw new Error(`Could not load furniture data from "${ url }" — check "furnidata.url" in renderer-config.json (${ ((err instanceof Error) && err.message) || err })`);
         }
 
         if(responseData.roomitemtypes) this.parseFloorItems(responseData.roomitemtypes, !lazyLocalization, false);

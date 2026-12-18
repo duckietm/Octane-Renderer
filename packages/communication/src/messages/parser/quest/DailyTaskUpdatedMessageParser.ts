@@ -4,10 +4,10 @@ import { DailyTaskData } from './DailyTaskData';
 /** DailyTaskUpdated (9450): the repeats and status of one task changed. */
 export class DailyTaskUpdatedMessageParser implements IMessageParser
 {
-    private _taskId: number;
-    private _repeats: number;
-    private _status: number;
-    private _secondsLeft: number;
+    private _taskId: number = 0;
+    private _repeats: number = 0;
+    private _status: number = 0;
+    private _secondsLeft: number = 0;
 
     public flush(): boolean
     {

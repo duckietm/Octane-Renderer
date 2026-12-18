@@ -8,7 +8,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class PurchasableChatStylesMessageParser implements IMessageParser
 {
-    private _chatStyleIds: number[];
+    private _chatStyleIds: number[] = [];
 
     public flush(): boolean
     {

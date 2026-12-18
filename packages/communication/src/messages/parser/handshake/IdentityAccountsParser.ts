@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class IdentityAccountsParser implements IMessageParser
 {
-    private _accounts: Map<number, string>;
+    private _accounts: Map<number, string> = new Map();
 
     public flush(): boolean
     {

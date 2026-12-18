@@ -16,16 +16,16 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     private static SLOW_ENTER_MS: number = 10;
     private static SLOW_LEAVE_MS: number = 6;
 
-    private _geometry: RoomGeometry;
+    private _geometry: RoomGeometry | null;
     private _animationFPS: number;
     private _renderTimestamp: number = 0;
     private _totalTimeRunning: number = 0;
     private _lastFrame: number = 0;
 
-    private _master: Container = null;
-    private _display: Container = null;
-    private _mask: Graphics = null;
-    private _boundaryMask: Graphics = null;
+    private _master: Container | null = null;
+    private _display: Container | null = null;
+    private _mask: Graphics | null = null;
+    private _boundaryMask: Graphics | null = null;
     private _lastBoundaryOffsetX: number = NaN;
     private _lastBoundaryOffsetY: number = NaN;
     private _lastBoundaryGeometryId: number = -1;
@@ -63,10 +63,10 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
     private _shaking: boolean = false;
     private _rotation: number = 0;
-    private _rotationOrigin: Vector3d = null;
+    private _rotationOrigin: Vector3d | null = null;
     private _rotationRodLength: number = 0;
-    private _effectDirection: Vector3d;
-    private _effectLocation: Vector3d;
+    private _effectDirection: Vector3d | null = null;
+    private _effectLocation: Vector3d | null = null;
     private _shakeTick: number = 0;
 
     private _noSpriteVisibilityChecking: boolean = false;
@@ -75,9 +75,10 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     private _canvasUpdated: boolean = false;
     private _spriteColor: number = 0xFFFFFF;
 
-    private _objectCache: RoomObjectCache;
+    private _objectCache: RoomObjectCache | null;
 
-    private _mouseListener: IRoomCanvasMouseListener = null;
+    private _mouseListener: IRoomCanvasMouseListener | null = null;
+    private _disposed: boolean = false;
 
     constructor(
         private _id: number,
@@ -124,6 +125,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     {
         this.cleanSprites(0, true);
 
+        this._disposed = true;
+
         if(this._geometry)
         {
             this._geometry.dispose();
@@ -161,29 +164,16 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         this._display = null;
         this._sortableSprites = [];
 
-        if(this._mouseActiveObjects)
-        {
-            this._mouseActiveObjects.clear();
+        this._mouseActiveObjects.clear();
 
-            this._mouseActiveObjects = null;
+        for(const sprite of this._spritePool)
+        {
+            this.cleanSprite(sprite, true);
         }
 
-        if(this._spritePool)
-        {
-            for(const sprite of this._spritePool)
-            {
-                this.cleanSprite(sprite, true);
-            }
+        this._spritePool = [];
 
-            this._spritePool = [];
-        }
-
-        if(this._eventCache)
-        {
-            this._eventCache.clear();
-
-            this._eventCache = null;
-        }
+        this._eventCache.clear();
 
         this._mouseListener = null;
     }
@@ -234,7 +224,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     // Both masks are white Graphics in the master container. Pixi only hides a stencil mask
     // while it is assigned; once replaced it draws again, as a white shape over the room.
     // So the mask that is not in use is hidden here.
-    private setDisplayMask(mask: Graphics): void
+    private setDisplayMask(mask: Graphics | null): void
     {
         if(!this._display) return;
 
@@ -270,9 +260,11 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         {
             this._usesMask = true;
 
-            if(this._mask && (this._mask.parent !== this._master))
+            const master = this._master;
+
+            if(this._mask && master && (this._mask.parent !== master))
             {
-                this._master.addChild(this._mask);
+                master.addChild(this._mask);
 
                 this.setDisplayMask(this._mask);
             }
@@ -282,28 +274,30 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         {
             this._usesMask = false;
 
-            if(this._mask && (this._mask.parent === this._master))
+            const master = this._master;
+
+            if(this._mask && master && (this._mask.parent === master))
             {
-                this._master.removeChild(this._mask);
+                master.removeChild(this._mask);
 
                 this.setDisplayMask(null);
             }
         }
     }
 
-    public setScale(scale: number, point: PointData = null, offsetPoint: PointData = null, isFlipForced: boolean = false): void
+    public setScale(scale: number, point: PointData | null = null, offsetPoint: PointData | null = null, isFlipForced: boolean = false): void
     {
         // The zoom scale is always positive; the flip is a separate flag so it
         // can be toggled back and zooming keeps working while flipped.
         this.setTransform(Math.abs(scale), this._isFlipped, point, offsetPoint);
     }
 
-    public setFlip(flag: boolean, point: PointData = null, offsetPoint: PointData = null): void
+    public setFlip(flag: boolean, point: PointData | null = null, offsetPoint: PointData | null = null): void
     {
         this.setTransform(this._scale, flag, point, offsetPoint);
     }
 
-    private setTransform(scale: number, isFlipped: boolean, point: PointData, offsetPoint: PointData): void
+    private setTransform(scale: number, isFlipped: boolean, point: PointData | null, offsetPoint: PointData | null): void
     {
         if(!this._master || !this._display) return;
 
@@ -480,7 +474,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
         if(time === -1) time = (this._renderTimestamp + 1);
 
-        if(!this._container || !this._geometry) return;
+        if(!this._container || !this._geometry || !this._display) return;
 
         const startedAt = performance.now();
 
@@ -602,17 +596,17 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
     public getSortableSpriteList(): RoomObjectSpriteData[]
     {
-        return this._objectCache.getSortableSpriteList();
+        return this.objectCache.getSortableSpriteList();
     }
 
     public getPlaneSortableSprites(): SortableSprite[]
     {
-        return this._objectCache.getPlaneSortableSprites();
+        return this.objectCache.getPlaneSortableSprites();
     }
 
     public removeFromCache(identifier: string): void
     {
-        this._objectCache.removeObjectCache(Number(identifier));
+        this.objectCache.removeObjectCache(Number(identifier));
 
         this._sortableSpritesDirty = true;
     }
@@ -638,7 +632,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         const locationCache = cache.location;
         const sortableCache = cache.sprites;
 
-        const vector = locationCache.updateLocation(object, this._geometry);
+        const geometry = this.roomGeometry;
+        const vector = locationCache.updateLocation(object, geometry);
 
         if(!vector)
         {
@@ -647,7 +642,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
             return 0;
         }
 
-        if(updateVisuals) visualization.update(this._geometry, time, (!sortableCache.isEmpty || update), (this._skipObjectUpdate && this._runningSlow), !sortableCache.isEmpty);
+        if(updateVisuals) visualization.update(geometry, time, (!sortableCache.isEmpty || update), (this._skipObjectUpdate && this._runningSlow), !sortableCache.isEmpty);
 
         if(locationCache.locationChanged) update = true;
 
@@ -757,11 +752,11 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         return spriteCount;
     }
 
-    private getExtendedSprite(index: number): ExtendedSprite
+    private getExtendedSprite(index: number): ExtendedSprite | null
     {
         if((index < 0) || (index >= this._spriteCount)) return null;
 
-        const sprite = (this._display.getChildAt(index));
+        const sprite = (this.display.getChildAt(index));
 
         if(!sprite) return null;
 
@@ -795,7 +790,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         {
             if(extendedSprite.varyingDepth && !objectSprite.varyingDepth)
             {
-                this._display.removeChildAt(index);
+                this.display.removeChildAt(index);
 
                 this._spritePool.push(extendedSprite);
 
@@ -858,16 +853,14 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
         if(!sprite) return;
 
-        let extendedSprite: ExtendedSprite = null;
-
-        if(this._spritePool.length > 0) extendedSprite = this._spritePool.pop();
+        let extendedSprite: ExtendedSprite | null = (this._spritePool.pop() ?? null);
 
         let textureSet = false;
 
         if(!extendedSprite)
         {
             extendedSprite = new ExtendedSprite({
-                texture: sprite.texture
+                texture: (sprite.texture ?? Texture.EMPTY)
             });
 
             textureSet = true;
@@ -906,13 +899,13 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
         if((index < 0) || (index >= this._spriteCount))
         {
-            this._display.addChild(extendedSprite);
+            this.display.addChild(extendedSprite);
 
             this._spriteCount++;
         }
         else
         {
-            this._display.addChildAt(extendedSprite, index);
+            this.display.addChildAt(extendedSprite, index);
         }
 
         // After attaching, so the display's zoom and flip are known.
@@ -973,7 +966,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         }
     }
 
-    private cleanSprite(sprite: ExtendedSprite, destroy: boolean): void
+    private cleanSprite(sprite: ExtendedSprite | null, destroy: boolean): void
     {
         if(!sprite) return;
 
@@ -1001,19 +994,19 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         this._eventId++;
     }
 
-    public setMouseListener(listener: IRoomCanvasMouseListener): void
+    public setMouseListener(listener: IRoomCanvasMouseListener | null): void
     {
         this._mouseListener = listener;
     }
 
     private getCacheItem(id: number): RoomObjectCacheItem
     {
-        return this._objectCache.getObjectCache(id);
+        return this.objectCache.getObjectCache(id);
     }
 
     private removeObjectCache(id: number): void
     {
-        this._objectCache.removeObjectCache(id);
+        this.objectCache.removeObjectCache(id);
 
         this._sortableSpritesDirty = true;
     }
@@ -1115,7 +1108,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         checkedSprites.clear();
 
         let didHitSprite = false;
-        let mouseEvent: IRoomSpriteMouseEvent = null;
+        let mouseEvent: IRoomSpriteMouseEvent | null = null;
         let spriteId = (this._activeSpriteCount - 1);
 
         const hitPoint = RoomSpriteCanvas.SCRATCH_MOUSE_POINT;
@@ -1229,11 +1222,14 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
     protected processMouseEvents(): void
     {
-        if(!this._container || !this._eventCache) return;
+        const geometry = this._geometry;
+
+        if(!this._container || !geometry) return;
 
         for(const [key, event] of this._eventCache.entries())
         {
-            if(!this._eventCache) return;
+            // A listener can dispose the canvas.
+            if(this._disposed) return;
 
             if(!event) continue;
 
@@ -1243,7 +1239,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
             if(this._mouseListener)
             {
-                this._mouseListener.processRoomCanvasMouseEvent(event, roomObject, this._geometry);
+                this._mouseListener.processRoomCanvasMouseEvent(event, roomObject, geometry);
             }
             else
             {
@@ -1251,15 +1247,15 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
                 if(logic)
                 {
-                    logic.mouseEvent(event, this._geometry);
+                    logic.mouseEvent(event, geometry);
                 }
             }
         }
 
-        if(this._eventCache) this._eventCache.clear();
+        this._eventCache.clear();
     }
 
-    public getDisplayAsTexture(): Texture
+    public getDisplayAsTexture(): Texture | null
     {
         this._noSpriteVisibilityChecking = true;
 
@@ -1278,8 +1274,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
         this.setDisplayMask(null);
 
-        const bounds = this._display.getBounds();
-        const texture = TextureUtils.createAndWriteRenderTexture(this._display.width, this._display.height, this._display, new Matrix(1, 0, 0, 1, -(bounds.x), -(bounds.y)));
+        const display = this.display;
+        const bounds = display.getBounds();
+        const texture = TextureUtils.createAndWriteRenderTexture(display.width, display.height, display, new Matrix(1, 0, 0, 1, -(bounds.x), -(bounds.y)));
 
         this.setDisplayMask(this._mask);
 
@@ -1295,15 +1292,15 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
     private doMagic(): void
     {
-        const geometry = (this.geometry as RoomGeometry);
+        const geometry = this.roomGeometry;
+        const effectDirection = this._effectDirection;
 
-        if(this._rotation !== 0)
+        // A rotation always starts from a direction kept by changeRotation.
+        if((this._rotation !== 0) && effectDirection)
         {
-            let direction = this._effectDirection;
+            geometry.direction = new Vector3d((effectDirection.x + this._rotation), effectDirection.y, effectDirection.z);
 
-            geometry.direction = new Vector3d((direction.x + this._rotation), direction.y, direction.z);
-
-            direction = (geometry.direction as Vector3d);
+            const direction = geometry.direction;
 
             geometry.setDepthVector(new Vector3d(direction.x, direction.y, 5));
 
@@ -1357,7 +1354,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
         if(this._shaking)
         {
-            const direction = this.geometry.direction;
+            const direction = this.roomGeometry.direction;
 
             this._effectDirection = new Vector3d(direction.x, direction.y, direction.z);
         }
@@ -1367,7 +1364,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     {
         if(this._shaking) return;
 
-        const geometry = (this.geometry as RoomGeometry);
+        const geometry = this._geometry;
 
         if(!geometry) return;
 
@@ -1386,7 +1383,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
             if(intersection !== null)
             {
                 this._rotationOrigin = new Vector3d(intersection.x, intersection.y, intersection.z);
-                this._rotationRodLength = Vector3d.dif(intersection, location).length;
+                this._rotationRodLength = new Vector3d((intersection.x - location.x), (intersection.y - location.y), (intersection.z - location.z)).length;
                 this._rotation = 1;
             }
 
@@ -1397,7 +1394,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
         geometry.location = this._effectLocation;
         geometry.direction = this._effectDirection;
-        geometry.setDepthVector(new Vector3d(this._effectDirection.x, this._effectDirection.y, 5));
+
+        if(this._effectDirection) geometry.setDepthVector(new Vector3d(this._effectDirection.x, this._effectDirection.y, 5));
     }
 
     public moveLeft(): void
@@ -1416,7 +1414,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
             return;
         }
 
-        const geometry = (this.geometry as RoomGeometry);
+        const geometry = this.roomGeometry;
         const direction = (((geometry.direction.x - 90) / 180) * Math.PI);
 
         geometry.location = Vector3d.sum(geometry.location, new Vector3d((Math.cos(direction) * Math.sqrt(2)), (Math.sin(direction) * Math.sqrt(2))));
@@ -1438,7 +1436,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
             return;
         }
 
-        const geometry = (this.geometry as RoomGeometry);
+        const geometry = this.roomGeometry;
         const direction = (((geometry.direction.x + 90) / 180) * Math.PI);
 
         geometry.location = Vector3d.sum(geometry.location, new Vector3d((Math.cos(direction) * Math.sqrt(2)), (Math.sin(direction) * Math.sqrt(2))));
@@ -1448,7 +1446,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     {
         if(this._rotation !== 0) return;
 
-        const geometry = (this.geometry as RoomGeometry);
+        const geometry = this.roomGeometry;
         const direction = ((geometry.direction.x / 180) * Math.PI);
 
         geometry.location = Vector3d.sum(geometry.location, new Vector3d((Math.cos(direction) * Math.sqrt(2)), (Math.sin(direction) * Math.sqrt(2))));
@@ -1458,7 +1456,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     {
         if(this._rotation !== 0) return;
 
-        const geometry = (this.geometry as RoomGeometry);
+        const geometry = this.roomGeometry;
         const direction = (((geometry.direction.x + 180) / 180) * Math.PI);
 
         geometry.location = Vector3d.sum(geometry.location, new Vector3d((Math.cos(direction) * Math.sqrt(2)), (Math.sin(direction) * Math.sqrt(2))));
@@ -1469,18 +1467,36 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         return this._id;
     }
 
+    private get roomGeometry(): RoomGeometry
+    {
+        if(!this._geometry) throw new Error('RoomSpriteCanvas is disposed');
+
+        return this._geometry;
+    }
+
+    private get objectCache(): RoomObjectCache
+    {
+        if(!this._objectCache) throw new Error('RoomSpriteCanvas is disposed');
+
+        return this._objectCache;
+    }
+
     public get geometry(): IRoomGeometry
     {
-        return this._geometry;
+        return this.roomGeometry;
     }
 
     public get master(): Container
     {
+        if(!this._master) throw new Error('RoomSpriteCanvas is disposed');
+
         return this._master;
     }
 
     public get display(): Container
     {
+        if(!this._display) throw new Error('RoomSpriteCanvas is disposed');
+
         return this._display;
     }
 

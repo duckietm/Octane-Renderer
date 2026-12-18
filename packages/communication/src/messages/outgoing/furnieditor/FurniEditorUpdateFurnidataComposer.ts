@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class FurniEditorUpdateFurnidataComposer implements IMessageComposer<ConstructorParameters<typeof FurniEditorUpdateFurnidataComposer>>
 {
-    private _data: ConstructorParameters<typeof FurniEditorUpdateFurnidataComposer>;
+    private _data: ConstructorParameters<typeof FurniEditorUpdateFurnidataComposer> | null;
 
     constructor(itemId: number, jsonFields: string)
     {
@@ -16,6 +16,8 @@ export class FurniEditorUpdateFurnidataComposer implements IMessageComposer<Cons
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('FurniEditorUpdateFurnidataComposer is disposed');
+
         return this._data;
     }
 }

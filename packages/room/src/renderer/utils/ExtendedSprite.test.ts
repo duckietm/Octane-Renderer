@@ -105,7 +105,7 @@ describe('ExtendedSprite hit maps', () =>
     {
         const drawFramebuffer = {};
         const textureFramebuffer = {};
-        const state = { bound: drawFramebuffer, reads: 0, lastRead: null as number[] };
+        const state = { bound: drawFramebuffer, reads: 0, lastRead: null as number[] | null };
         const gl = {
             FRAMEBUFFER: 1,
             FRAMEBUFFER_BINDING: 2,
@@ -182,7 +182,7 @@ describe('ExtendedSprite hit maps', () =>
 
         expect(sprite.containsPoint(new Point(3, 5))).toBe(true);
         expect(state.lastRead).toEqual([ 17, 33, 8, 12 ]);
-        expect(GetRegionHitMap(cell).pixels).toHaveLength(8 * 12 * 4);
+        expect(GetRegionHitMap(cell)?.pixels).toHaveLength(8 * 12 * 4);
         // The whole page was never read back.
         expect(page.hitMap).toBeUndefined();
 
@@ -191,13 +191,22 @@ describe('ExtendedSprite hit maps', () =>
         expect(state.reads).toBe(1);
 
         MarkRegionHitMapDirty(cell);
-        GetRegionHitMap(cell).time = 0;
+
+        const regionHitMap = GetRegionHitMap(cell);
+
+        if(!regionHitMap) throw new Error('the cell has no hit map');
+
+        regionHitMap.time = 0;
 
         expect(sprite.containsPoint(new Point(1, 1))).toBe(true);
         expect(state.reads).toBe(2);
 
         // A transparent pixel of the cell does not hit.
-        GetRegionHitMap(cell).pixels[((2 + (4 * 8)) * 4) + 3] = 0;
+        const pixels = regionHitMap.pixels;
+
+        if(!pixels) throw new Error('the cell was not read back');
+
+        pixels[((2 + (4 * 8)) * 4) + 3] = 0;
 
         expect(sprite.containsPoint(new Point(2, 4))).toBe(false);
 
@@ -245,7 +254,7 @@ describe('ExtendedSprite hit maps', () =>
         expect(readHitMap(source)).toBe(true);
         expect(drawn).toEqual([ bitmap ]);
         expect(state.reads).toBe(0);
-        expect(source.hitMap[3]).toBe(128);
+        expect(source.hitMap?.[3]).toBe(128);
         source.destroy();
     });
 });

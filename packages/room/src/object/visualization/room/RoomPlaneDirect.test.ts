@@ -3,7 +3,13 @@ import { Rectangle, Texture, TextureSource } from 'pixi.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaneMaskManager, RoomGeometry, RoomObjectSprite, RoomPlane, RoomPlaneContainsPoint } from '@octane/room';
 
-const { rendererState, tileTexture } = vi.hoisted(() => ({ rendererState: { value: null }, tileTexture: { value: null } }));
+const { rendererState, tileTexture } = vi.hoisted(() =>
+{
+    const rendererState: { value: { render: (...args: unknown[]) => void } | null } = { value: null };
+    const tileTexture: { value: Texture | null } = { value: null };
+
+    return { rendererState, tileTexture };
+});
 
 vi.mock('@octane/utils', async importOriginal => ({
     ...(await importOriginal<object>()),
@@ -97,6 +103,8 @@ describe('RoomPlane direct drawing (room.planes.direct)', () =>
 
         const data = plane.drawData;
 
+        if(!data) throw new Error('the plane has no draw data');
+
         expect(data.direct).toBe(true);
         expect(data.width).toBeGreaterThan(0);
         expect(data.height).toBeGreaterThan(0);
@@ -104,7 +112,7 @@ describe('RoomPlane direct drawing (room.planes.direct)', () =>
         expect(data.patches).toEqual([]);
         expect(data.blackIsTransparent).toBe(false);
         // Nothing baked.
-        expect(rendererState.value.render).not.toHaveBeenCalled();
+        expect(rendererState.value?.render).not.toHaveBeenCalled();
 
         // A static plane is not rebuilt.
         const version = data.version;
@@ -123,6 +131,8 @@ describe('RoomPlane direct drawing (room.planes.direct)', () =>
 
         const data = plane.drawData;
 
+        if(!data) throw new Error('the plane has no draw data');
+
         expect(data.direct).toBe(true);
         expect(data.blackIsTransparent).toBe(true);
         expect(data.patches).toHaveLength(1);
@@ -134,7 +144,7 @@ describe('RoomPlane direct drawing (room.planes.direct)', () =>
         expect(patch.y + patch.height).toBeLessThanOrEqual(data.height);
         expect(patch.texture.width).toBe(patch.width);
         // The patch was drawn through the plane's skew, moved to its corner.
-        expect(rendererState.value.render).toHaveBeenCalledWith(expect.objectContaining({ target: patch.texture, clear: true }));
+        expect(rendererState.value?.render).toHaveBeenCalledWith(expect.objectContaining({ target: patch.texture, clear: true }));
     });
 
     it('gives the camera scene the same drawing data in both modes', () =>
@@ -160,12 +170,14 @@ describe('RoomPlane direct drawing (room.planes.direct)', () =>
 
         plane.update(geometry(), 0, true);
 
-        const patch = plane.drawData.patches[0].texture;
+        const patch = plane.drawData?.patches[0].texture;
+
+        if(!patch) throw new Error('the plane has no patch');
 
         plane.canBeVisible = false;
         plane.update(geometry(), 1);
 
-        expect(plane.drawData.patches).toEqual([]);
+        expect(plane.drawData?.patches).toEqual([]);
         // Destroyed a frame late: a canvas display may still draw it this frame.
         GetTexturePool().flushReleased();
         expect(patch.destroyed).toBe(false);
@@ -175,7 +187,7 @@ describe('RoomPlane direct drawing (room.planes.direct)', () =>
         plane.canBeVisible = true;
 
         expect(plane.update(geometry(), 2)).toBe(true);
-        expect(plane.drawData.patches).toHaveLength(1);
+        expect(plane.drawData?.patches).toHaveLength(1);
     });
 
     it('merges overlapping patches and gives up past the shader limit', () =>
@@ -193,6 +205,8 @@ describe('RoomPlane direct drawing (room.planes.direct)', () =>
         plane.update(geometry(), 0, true);
 
         const data = plane.drawData;
+
+        if(!data) throw new Error('the plane has no draw data');
         const patch = data.patches[0];
 
         vi.spyOn(TextureUtils, 'getPixels').mockImplementation((options: unknown) =>
@@ -236,7 +250,7 @@ describe('RoomObjectSprite plane draw data', () =>
     it('takes its size from the draw data and counts an update per new version', () =>
     {
         const sprite = new RoomObjectSprite();
-        const data = { version: 1, width: 120, height: 80 } as RoomObjectSprite['planeDrawData'];
+        const data = { version: 1, width: 120, height: 80 } as NonNullable<RoomObjectSprite['planeDrawData']>;
         const counter = sprite.updateCounter;
 
         sprite.planeDrawData = data;

@@ -3,8 +3,8 @@ import { BotData } from './BotData';
 
 export class BotAddedToInventoryParser implements IMessageParser
 {
-    private _item: BotData;
-    private _openInventory: boolean;
+    private _item: BotData | null = null;
+    private _openInventory: boolean = false;
 
     public flush(): boolean
     {
@@ -24,7 +24,7 @@ export class BotAddedToInventoryParser implements IMessageParser
         return true;
     }
 
-    public get item(): BotData
+    public get item(): BotData | null
     {
         return this._item;
     }

@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class InterstitialMessageParser implements IMessageParser
 {
-    private _canShowInterstitial: boolean;
+    private _canShowInterstitial: boolean = false;
 
     public flush(): boolean
     {

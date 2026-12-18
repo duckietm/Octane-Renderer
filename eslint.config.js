@@ -210,4 +210,14 @@ export default tseslint.config(
             ]
         }
     },
+    {
+        // An event whose parser adds no members to IMessageParser needs its "as XParser" cast under strict mode, but
+        // the type-aware rule sees the two types as the same and --fix deleted the cast, breaking the strict build.
+        files: ['packages/communication/src/messages/incoming/**/*.ts'],
+        rules: {
+            '@typescript-eslint/no-unnecessary-type-assertion': [
+                'off'
+            ]
+        }
+    },
 );

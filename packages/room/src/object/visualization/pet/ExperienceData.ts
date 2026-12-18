@@ -3,20 +3,17 @@ import { Container, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 
 export class ExperienceData
 {
-    private _sprite: Sprite;
-    private _texture: Texture;
-    private _amount: number;
-    private _alpha: number;
+    private _sprite: Sprite | null;
+    private _texture: Texture | null = null;
+    private _amount: number = -1;
+    private _alpha: number = 0;
 
     constructor(texture: Texture)
     {
         this._sprite = new Sprite(texture);
-        this._texture = null;
-        this._amount = -1;
-        this._alpha = 0;
     }
 
-    public renderBubble(amount: number): Texture
+    public renderBubble(amount: number): Texture | null
     {
         if(!this._sprite) return null;
 

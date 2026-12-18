@@ -14,13 +14,13 @@ export interface IWiredLogEntry
 
 export class WiredLogPageParser implements IMessageParser
 {
-    private _totalEntries: number;
-    private _currentPage: number;
-    private _amount: number;
-    private _entries: IWiredLogEntry[];
-    private _logLevelFilter: number;
-    private _logSourceFilter: number;
-    private _query: string;
+    private _totalEntries: number = 0;
+    private _currentPage: number = 0;
+    private _amount: number = 0;
+    private _entries: IWiredLogEntry[] = [];
+    private _logLevelFilter: number = -1;
+    private _logSourceFilter: number = -1;
+    private _query: string | null = null;
 
     public flush(): boolean
     {
@@ -95,7 +95,7 @@ export class WiredLogPageParser implements IMessageParser
         return this._logSourceFilter;
     }
 
-    public get query(): string
+    public get query(): string | null
     {
         return this._query;
     }

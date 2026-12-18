@@ -3,7 +3,7 @@ import { AdvancedMap } from '@octane/utils';
 
 export class UnseenItemsParser implements IMessageParser
 {
-    private _items: IAdvancedMap<number, number[]>;
+    private _items: IAdvancedMap<number, number[]> = new AdvancedMap();
 
     public flush(): boolean
     {
@@ -40,7 +40,7 @@ export class UnseenItemsParser implements IMessageParser
         return true;
     }
 
-    public getItemsByCategory(category: number): number[]
+    public getItemsByCategory(category: number): number[] | undefined
     {
         return this._items.getValue(category);
     }

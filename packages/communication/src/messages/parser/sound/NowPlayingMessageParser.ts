@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class NowPlayingMessageParser implements IMessageParser
 {
-    private _currentSongId: number;
-    private _currentPosition: number;
-    private _nextSongId: number;
-    private _nextPosition: number;
-    private _syncCount: number;
+    private _currentSongId: number = -1;
+    private _currentPosition: number = -1;
+    private _nextSongId: number = -1;
+    private _nextPosition: number = -1;
+    private _syncCount: number = -1;
 
     flush(): boolean
     {

@@ -2,23 +2,23 @@
 
 export class GuildForumThread
 {
-    private _threadId: number;
-    private _authorId: number;
-    private _authorName: string;
-    private _creationTimeAsSecondsAgo: number;
-    private _header: string;
-    private _totalMessages: number;
-    private _unreadMessagesCount: number;
-    private _lastMessageId: number;
-    private _lastUserId: number;
-    private _lastUserName: string;
-    private _lastCommentTime: number;
-    private _state: number;
-    private _adminId: number;
-    private _adminName: string;
-    private _adminOperationTimeAsSecondsAgo: number;
-    private _isPinned: boolean;
-    private _isLocked: boolean;
+    private _threadId: number = 0;
+    private _authorId: number = 0;
+    private _authorName: string = '';
+    private _creationTimeAsSecondsAgo: number = 0;
+    private _header: string = '';
+    private _totalMessages: number = 0;
+    private _unreadMessagesCount: number = 0;
+    private _lastMessageId: number = 0;
+    private _lastUserId: number = 0;
+    private _lastUserName: string = '';
+    private _lastCommentTime: number = 0;
+    private _state: number = 0;
+    private _adminId: number = 0;
+    private _adminName: string = '';
+    private _adminOperationTimeAsSecondsAgo: number = 0;
+    private _isPinned: boolean = false;
+    private _isLocked: boolean = false;
 
     public static parse(wrapper: IMessageDataWrapper): GuildForumThread
     {

@@ -6,7 +6,7 @@ export interface IStructureData
 {
     parse(data: any): boolean;
     appendJSON(data: any): boolean;
-    getSetType(type: string): ISetType;
-    getPalette(paletteId: number): IPalette;
-    getFigurePartSet(id: number): IFigurePartSet;
+    getSetType(type: string): ISetType | null;
+    getPalette(paletteId: number): IPalette | null;
+    getFigurePartSet(id: number): IFigurePartSet | null;
 }

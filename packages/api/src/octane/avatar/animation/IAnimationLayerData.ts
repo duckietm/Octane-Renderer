@@ -3,7 +3,7 @@
 export interface IAnimationLayerData
 {
     id: string;
-    action: IActiveActionData;
+    action: IActiveActionData | null;
     animationFrame: number;
     dx: number;
     dy: number;

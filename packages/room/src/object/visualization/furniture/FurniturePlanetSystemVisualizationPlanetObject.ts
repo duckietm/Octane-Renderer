@@ -5,7 +5,7 @@ export class FurniturePlanetSystemVisualizationPlanetObject
 {
     private static SYSTEM_TEMPO: number = 30;
 
-    private _name: string;
+    private _name: string | undefined;
     private _index: number;
     private _radius: number;
     private _arcSpeed: number;
@@ -15,7 +15,7 @@ export class FurniturePlanetSystemVisualizationPlanetObject
     private _positionVector: IVector3D;
     private _children: FurniturePlanetSystemVisualizationPlanetObject[];
 
-    constructor(name: string, index: number, radius: number, arcSpeed: number, arcOffset: number, height: number)
+    constructor(name: string | undefined, index: number, radius: number, arcSpeed: number, arcOffset: number, height: number)
     {
         this._name = name;
         this._index = index;
@@ -30,12 +30,9 @@ export class FurniturePlanetSystemVisualizationPlanetObject
 
     public dispose(): void
     {
-        while(this._children.length > 0)
-        {
-            const child = this._children.shift();
+        for(const child of this._children) child.dispose();
 
-            child.dispose();
-        }
+        this._children = [];
     }
 
     public update(offsets: IVector3D[], rootPosition: IVector3D, scale: number): void
@@ -68,12 +65,12 @@ export class FurniturePlanetSystemVisualizationPlanetObject
         this._children.push(planetObject);
     }
 
-    public hasChild(name: string): boolean
+    public hasChild(name: string | undefined): boolean
     {
         return !!this.getChild(name);
     }
 
-    public getChild(name: string): FurniturePlanetSystemVisualizationPlanetObject
+    public getChild(name: string | undefined): FurniturePlanetSystemVisualizationPlanetObject | null
     {
         for(const child of this._children)
         {
@@ -85,7 +82,7 @@ export class FurniturePlanetSystemVisualizationPlanetObject
         return null;
     }
 
-    public get name(): string
+    public get name(): string | undefined
     {
         return this._name;
     }

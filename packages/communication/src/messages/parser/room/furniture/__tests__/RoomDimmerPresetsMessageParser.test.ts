@@ -22,7 +22,7 @@ describe('RoomDimmerPresetsMessageParser', () =>
 
         expect(parser.selectedPresetId).toBe(2);
         expect(parser.presetCount).toBe(2);
-        expect(parser.getPreset(1).color).toBe(0x0053F7);
+        expect(parser.getPreset(1)?.color).toBe(0x0053F7);
         expect(parser.isOn).toBe(true);
         expect(parser.itemId).toBe(812);
     });

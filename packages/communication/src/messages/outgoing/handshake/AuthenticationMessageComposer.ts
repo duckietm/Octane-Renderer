@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class AuthenticationMessageComposer implements IMessageComposer<string[]>
 {
-    private _data: string[];
+    private _data: string[] | null = null;
 
     constructor(type: string, keys: string[], values: string[])
     {
@@ -19,6 +19,8 @@ export class AuthenticationMessageComposer implements IMessageComposer<string[]>
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('AuthenticationMessageComposer has keys and values of different lengths');
+
         return this._data;
     }
 

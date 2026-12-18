@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FavouritesMessageParser implements IMessageParser
 {
-    private _limit: number;
-    private _favouriteRoomIds: number[];
+    private _limit: number = 0;
+    private _favouriteRoomIds: number[] = [];
 
     public flush(): boolean
     {

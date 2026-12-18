@@ -11,10 +11,10 @@ export interface IRoomObjectEventHandler extends IRoomObjectMouseHandler
     processUpdateMessage(message: IRoomObjectUpdateMessage): void;
     getEventTypes(): string[];
     useObject(): void;
-    setObject(object: IRoomObjectController): void;
+    setObject(object: IRoomObjectController | null): void;
     tearDown(): void;
-    object: IRoomObjectController;
-    eventDispatcher: IEventDispatcher;
-    widget: string;
-    contextMenu: string;
+    object: IRoomObjectController | null;
+    eventDispatcher: IEventDispatcher | null;
+    widget: string | null;
+    contextMenu: string | null;
 }

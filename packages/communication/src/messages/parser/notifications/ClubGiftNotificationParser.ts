@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ClubGiftNotificationParser implements IMessageParser
 {
-    private _numGifts: number;
+    private _numGifts: number = 0;
 
     public flush(): boolean
     {

@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IRoomPlaneDrawData } from '@octane/api';
 import { ExtendedSprite, RoomEngine, RoomPlane, RoomPlaneDisplay } from '@octane/room';
 
-const { rendererState } = vi.hoisted(() => ({ rendererState: { value: null } }));
+const { rendererState } = vi.hoisted(() =>
+{
+    const rendererState: { value: object | null } = { value: null };
+
+    return { rendererState };
+});
 
 vi.mock('@octane/utils', async importOriginal => ({
     ...(await importOriginal<object>()),
@@ -62,12 +67,12 @@ describe('RoomPlaneDisplay', () =>
 
         display.setData(data);
 
-        expect(display.shader.resources.uPatch0).toBe(patch.source);
-        expect(display.shader.resources.uPatch1).toBe(Texture.EMPTY.source);
+        expect(display.shader?.resources.uPatch0).toBe(patch.source);
+        expect(display.shader?.resources.uPatch1).toBe(Texture.EMPTY.source);
 
         display.setData(makeData({ width: 0 }));
 
-        expect(display.shader.resources.uPatch0).toBe(Texture.EMPTY.source);
+        expect(display.shader?.resources.uPatch0).toBe(Texture.EMPTY.source);
 
         display.destroy();
     });

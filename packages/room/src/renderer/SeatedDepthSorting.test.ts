@@ -57,7 +57,7 @@ const sortDepth = (geometry: RoomGeometry, object: IRoomObject, relativeDepth: n
 {
     const screen = geometry.getScreenPosition(object.getLocation());
 
-    expect(screen).not.toBeNull();
+    if(!screen) throw new Error('the location is off screen');
 
     return (screen.z - getObjectAltitudeDepth(object)) + relativeDepth;
 };
@@ -121,6 +121,8 @@ describe('seated avatar depth sorting', () =>
         const geometry = createGeometry();
         const sizeData = createSofaSizeData();
         const screen = geometry.getScreenPosition(new Vector3d(9, 5, 2));
+
+        if(!screen) throw new Error('the seat is off screen');
 
         // weighting nothing at all leaves the sofa pushed 0.2 forward by the
         // step the sitter is then not pushed forward by, so the seat back -

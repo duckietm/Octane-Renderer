@@ -4,7 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RoomObjectSprite } from './RoomObjectSprite';
 import { isWiredHighlightSource, WIRED_HIGHLIGHT_DEPTH_STEP, WIRED_HIGHLIGHT_PADDING, WIRED_HIGHLIGHT_TAG, WiredHighlightSilhouette } from './WiredHighlightSilhouette';
 
-const { rendererState } = vi.hoisted(() => ({ rendererState: { value: null } }));
+const { rendererState } = vi.hoisted(() =>
+{
+    const rendererState: { value: object | null } = { value: null };
+
+    return { rendererState };
+});
 
 vi.mock('@octane/utils', () => ({ GetRenderer: () => rendererState.value }));
 
@@ -68,8 +73,8 @@ describe('WiredHighlightSilhouette', () =>
         expect(sprite.alphaTolerance).toBe(AlphaTolerance.MATCH_NOTHING);
         expect(sprite.skipMouseHandling).toBe(true);
         // Textures grow in steps of 32: 40 + 64 wide, 40 + 64 high.
-        expect(sprite.texture.width).toBe(128);
-        expect(sprite.texture.height).toBe(128);
+        expect(sprite.texture?.width).toBe(128);
+        expect(sprite.texture?.height).toBe(128);
         // One silhouette pass, one glow pass.
         expect(renderer.render).toHaveBeenCalledTimes(2);
     });
@@ -144,6 +149,8 @@ describe('WiredHighlightSilhouette', () =>
         silhouette.update([ layer(100, 100, 0, 0) ], glow, 255);
 
         const big = silhouette.sprite.texture;
+
+        if(!big) throw new Error('nothing was drawn');
 
         silhouette.update([ layer(10, 10, 0, 0) ], glow, 255);
         expect(silhouette.sprite.texture).toBe(big);

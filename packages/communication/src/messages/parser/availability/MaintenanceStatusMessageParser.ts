@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class MaintenanceStatusMessageParser implements IMessageParser
 {
-    private _isInMaintenance: boolean;
-    private _minutesUntilMaintenance: number;
-    private _duration: number;
+    private _isInMaintenance: boolean = false;
+    private _minutesUntilMaintenance: number = 0;
+    private _duration: number = 15;
 
     public flush(): boolean
     {

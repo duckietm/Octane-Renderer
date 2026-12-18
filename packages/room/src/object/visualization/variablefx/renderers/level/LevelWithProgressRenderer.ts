@@ -33,9 +33,9 @@ export class LevelWithProgressRenderer implements IVariableFxRenderer
     private _frame: VariableFxFrame = new VariableFxFrame();
     private _animator: LevelProgressPathAnimator = new LevelProgressPathAnimator();
     private _prebake: LevelRendererPrebake;
-    private _bar: IVariableFxRenderer = null;
-    private _barConfig: VariableFxConfig = null;
-    private _badge: ILevelBadgeRender = null;
+    private _bar: IVariableFxRenderer | null = null;
+    private _barConfig: VariableFxConfig | null = null;
+    private _badge: ILevelBadgeRender | null = null;
     private _badgeKey: string = '';
     private _renderedSignature: string = '';
     private _initialized: boolean = false;
@@ -58,7 +58,7 @@ export class LevelWithProgressRenderer implements IVariableFxRenderer
         return (!!this._bar && this._bar.isContinuous);
     }
 
-    public get bar(): IVariableFxRenderer
+    public get bar(): IVariableFxRenderer | null
     {
         return this._bar;
     }
@@ -187,10 +187,12 @@ export class LevelWithProgressRenderer implements IVariableFxRenderer
 
         this.disposeBadge();
 
-        this._badge = this._prebake.badgePainter.createRender(digits, argb);
+        const badge = this._prebake.badgePainter.createRender(digits, argb);
+
+        this._badge = badge;
         this._badgeKey = key;
 
-        return this._badge;
+        return badge;
     }
 
     private disposeBadge(): void
@@ -226,18 +228,20 @@ export class LevelWithProgressRenderer implements IVariableFxRenderer
 
         const color = ((context.config.color === VariableFxPaintColor.DYNAMIC_LEVELLING) ? VariableFxPaintColor.DYNAMIC_DELEGATED : context.config.color);
 
-        this._barConfig = this._prebake.getOrCreateSubConfig(() => VariableFxConfig.forSubRenderer(context.config, name, id, color, context.config.extra));
-        this._bar = factory(this.barContext());
+        const barConfig = this._prebake.getOrCreateSubConfig(() => VariableFxConfig.forSubRenderer(context.config, name, id, color, context.config.extra));
+
+        this._barConfig = barConfig;
+        this._bar = factory(this.barContext(barConfig));
     }
 
     private updateBar(now: number): void
     {
-        if(this._bar) this._bar.updateData(this.barContext(), now);
+        if(this._bar && this._barConfig) this._bar.updateData(this.barContext(this._barConfig), now);
     }
 
-    private barContext(): VariableFxRendererContext
+    private barContext(barConfig: VariableFxConfig): VariableFxRendererContext
     {
-        return createLevelBarContext(this._context, this._barConfig, this._animator.progress, createLevelBarStatusExtra(this._barConfig, this._context.status.extra, this.displayedFrameArgb));
+        return createLevelBarContext(this._context, barConfig, this._animator.progress, createLevelBarStatusExtra(barConfig, this._context.status.extra, this.displayedFrameArgb));
     }
 
     private createPrebake(context: VariableFxRendererContext): LevelRendererPrebake

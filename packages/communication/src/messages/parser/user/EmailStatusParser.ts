@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class EmailStatusParser implements IMessageParser
 {
-    private _email: string;
-    private _isVerified: boolean;
-    private _allowChange: boolean;
+    private _email: string = '';
+    private _isVerified: boolean = false;
+    private _allowChange: boolean = false;
 
     public flush(): boolean
     {
-        this._email = null;
+        this._email = '';
         this._isVerified = false;
         this._allowChange = false;
 

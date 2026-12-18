@@ -10,7 +10,7 @@ export class PlaceHolderAvatarImage extends AvatarImage
 {
     // The render manager passes the shared frame cache, and with the atlas the compositor and the placeholder figure's share.
     constructor(structure: AvatarStructure, assets: AssetAliasCollection, figure: AvatarFigureContainer, scale: string, effectManager: EffectAssetDownloadManager,
-        frameTextures: AvatarFrameTextureCache = null, compositor: AvatarAtlasCompositor = null, figureShare: AvatarFigureShare = null)
+        frameTextures: AvatarFrameTextureCache | null = null, compositor: AvatarAtlasCompositor | null = null, figureShare: AvatarFigureShare | null = null)
     {
         super(structure, assets, figure, scale, effectManager, null, frameTextures, compositor, figureShare);
     }

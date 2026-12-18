@@ -3,7 +3,7 @@ import { NewUserExperienceGetGiftsSelection } from './NewUserExperienceGetGiftsS
 
 export class NewUserExperienceGetGiftsComposer implements IMessageComposer<ConstructorParameters<typeof NewUserExperienceGetGiftsComposer>>
 {
-    private _data: any;
+    private _data: any | null;
 
     constructor(...data: NewUserExperienceGetGiftsSelection[])
     {
@@ -23,6 +23,8 @@ export class NewUserExperienceGetGiftsComposer implements IMessageComposer<Const
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('NewUserExperienceGetGiftsComposer is disposed');
+
         return this._data;
     }
 }

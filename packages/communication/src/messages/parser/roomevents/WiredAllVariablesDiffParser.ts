@@ -10,10 +10,10 @@ export interface IWiredVariableDiffEntry
 
 export class WiredAllVariablesDiffParser implements IMessageParser
 {
-    private _allVariablesHash: number;
-    private _isLastChunk: boolean;
-    private _removedVariables: string[];
-    private _addedOrUpdated: IWiredVariableDiffEntry[];
+    private _allVariablesHash: number = 0;
+    private _isLastChunk: boolean = false;
+    private _removedVariables: string[] = [];
+    private _addedOrUpdated: IWiredVariableDiffEntry[] = [];
 
     public flush(): boolean
     {

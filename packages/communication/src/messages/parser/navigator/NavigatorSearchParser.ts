@@ -3,7 +3,7 @@ import { NavigatorSearchResultSet } from './utils';
 
 export class NavigatorSearchParser implements IMessageParser
 {
-    private _result: NavigatorSearchResultSet;
+    private _result: NavigatorSearchResultSet | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class NavigatorSearchParser implements IMessageParser
         return true;
     }
 
-    public get result(): NavigatorSearchResultSet
+    public get result(): NavigatorSearchResultSet | null
     {
         return this._result;
     }

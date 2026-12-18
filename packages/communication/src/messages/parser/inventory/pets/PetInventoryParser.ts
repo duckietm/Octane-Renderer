@@ -3,13 +3,13 @@ import { PetData } from './PetData';
 
 export class PetInventoryParser implements IMessageParser
 {
-    protected _totalFragments: number;
-    protected _fragmentNumber: number;
-    private _fragment: Map<number, PetData>;
+    protected _totalFragments: number = 0;
+    protected _fragmentNumber: number = 0;
+    private _fragment: Map<number, PetData> = new Map();
 
     public flush(): boolean
     {
-        this._fragment = null;
+        this._fragment = new Map();
 
         return true;
     }

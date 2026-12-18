@@ -53,7 +53,7 @@ export class FurnitureBadgeDisplayLogic extends FurnitureLogic
     {
         if(badgeId === '') return;
 
-        if(this.eventDispatcher)
+        if(this.eventDispatcher && this.object)
         {
             this.object.model.setValue(RoomObjectVariable.FURNITURE_BADGE_IMAGE_STATUS, -1);
 

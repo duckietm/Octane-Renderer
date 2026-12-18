@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GroupDetailsChangedMessageParser implements IMessageParser
 {
-    private _groupId: number;
+    private _groupId: number = -1;
 
     public flush(): boolean
     {

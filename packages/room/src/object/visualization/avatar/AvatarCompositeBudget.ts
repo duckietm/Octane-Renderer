@@ -1,14 +1,6 @@
 import { GetAvatarRenderManager } from '@octane/avatar';
 import { GetTickerTime } from '@octane/utils';
 
-/**
- * Time the room may spend each frame on mouth and eye frames of avatars that do not walk. When a
- * crowd talks and blinks at once, those avatars take turns by object id instead of slowing the
- * frame down. Walking, turning, posture and zoom changes never wait.
- *
- * Ported from plus-emulator/volt-renderer (AvatarCompositeBudget, by Dennis, GPL-3.0). A redraw is charged
- * what the avatar's own compositing took, plus its share of the atlas flush while the atlas is on.
- */
 export class AvatarCompositeBudget
 {
     // room.avatar.redraw.budget: off, every avatar redraws at once, on or off screen, as before.

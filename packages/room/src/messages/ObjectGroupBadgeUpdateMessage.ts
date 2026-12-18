@@ -5,9 +5,9 @@ export class ObjectGroupBadgeUpdateMessage extends RoomObjectUpdateMessage
     public static BADGE_LOADED: string = 'ROGBUM_BADGE_LOADED';
 
     private _badgeId: string;
-    private _assetName: string;
+    private _assetName: string | null;
 
-    constructor(badgeId: string, assetName: string)
+    constructor(badgeId: string, assetName: string | null)
     {
         super(null, null);
 
@@ -20,7 +20,7 @@ export class ObjectGroupBadgeUpdateMessage extends RoomObjectUpdateMessage
         return this._badgeId;
     }
 
-    public get assetName(): string
+    public get assetName(): string | null
     {
         return this._assetName;
     }

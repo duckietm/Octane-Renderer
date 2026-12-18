@@ -10,7 +10,7 @@ export interface IAvatarRenderManager
     init(): Promise<void>;
     createFigureContainer(figure: string): IAvatarFigureContainer;
     isFigureContainerReady(container: IAvatarFigureContainer): boolean;
-    createAvatarImage(figure: string, size: string, gender: string, listener?: IAvatarImageListener, effectListener?: IAvatarEffectListener): IAvatarImage;
+    createAvatarImage(figure: string, size: string, gender: string | null, listener?: IAvatarImageListener | null, effectListener?: IAvatarEffectListener | null): IAvatarImage;
     /** The grey placeholder silhouette, also used for blocked users. */
     createPlaceholderAvatarImage(size: string): IAvatarImage;
     downloadAvatarFigure(container: IAvatarFigureContainer, listener: IAvatarImageListener): void;
@@ -18,7 +18,7 @@ export interface IAvatarRenderManager
     isValidFigureSetForGender(setId: number, gender: string): boolean;
     getFigureStringWithFigureIds(figure: string, gender: string, figureIds: number[]): string;
     getMandatoryAvatarPartSetIds(gender: string, clubLevel: number): string[];
-    getAssetByName(name: string): IGraphicAsset;
+    getAssetByName(name: string): IGraphicAsset | null;
     /** Whether new avatar images draw into the shared avatar atlas (always, unless a developer switched it off). */
     atlasEnabled: boolean;
     /** How long the last atlas flush took (ms) and how many avatars it drew. */

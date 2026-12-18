@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GuideSessionRequesterRoomMessageParser implements IMessageParser
 {
-    private _requesterRoomId: number;
+    private _requesterRoomId: number = 0;
 
     public flush(): boolean
     {

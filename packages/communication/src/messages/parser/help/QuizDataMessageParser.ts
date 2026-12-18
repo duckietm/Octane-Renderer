@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class QuizDataMessageParser implements IMessageParser
 {
-    private _quizCode: string;
-    private _questionIds: number[];
+    private _quizCode: string = '';
+    private _questionIds: number[] = [];
 
     public flush(): boolean
     {
-        this._quizCode = null;
+        this._quizCode = '';
         this._questionIds = [];
 
         return true;

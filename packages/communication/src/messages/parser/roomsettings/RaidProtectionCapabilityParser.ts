@@ -3,8 +3,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** AIR package_230/class_4062 (2671): whether the viewer may manage the room's raid protection. */
 export class RaidProtectionCapabilityParser implements IMessageParser
 {
-    private _roomId: number;
-    private _canManage: boolean;
+    private _roomId: number = 0;
+    private _canManage: boolean = false;
 
     public flush(): boolean
     {

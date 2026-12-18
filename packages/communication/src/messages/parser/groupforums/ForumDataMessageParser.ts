@@ -3,7 +3,7 @@ import { ExtendedForumData } from './ExtendedForumData';
 
 export class ForumDataMessageParser implements IMessageParser
 {
-    private _extendedForumData: ExtendedForumData;
+    private _extendedForumData: ExtendedForumData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class ForumDataMessageParser implements IMessageParser
         return true;
     }
 
-    public get extendedForumData(): ExtendedForumData
+    public get extendedForumData(): ExtendedForumData | null
     {
         return this._extendedForumData;
     }

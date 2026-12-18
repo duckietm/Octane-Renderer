@@ -3,8 +3,8 @@ import { BotSkillData } from './BotSkillData';
 
 export class BotSkillListUpdateParser implements IMessageParser
 {
-    private _botId: number;
-    private _skillList: BotSkillData[];
+    private _botId: number = -1;
+    private _skillList: BotSkillData[] = [];
 
     public flush(): boolean
     {

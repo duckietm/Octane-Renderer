@@ -4,11 +4,11 @@ import { RoomObjectUpdateMessage } from './RoomObjectUpdateMessage';
 export class ObjectTileCursorUpdateMessage extends RoomObjectUpdateMessage
 {
     private _height: number;
-    private _sourceEventId: string;
+    private _sourceEventId: string | null;
     private _visible: boolean;
     private _toggleVisibility: boolean;
 
-    constructor(location: IVector3D, height: number, visible: boolean, sourceEventId: string, toggleVisibility: boolean = false)
+    constructor(location: IVector3D | null, height: number, visible: boolean, sourceEventId: string | null, toggleVisibility: boolean = false)
     {
         super(location, null);
 
@@ -28,7 +28,7 @@ export class ObjectTileCursorUpdateMessage extends RoomObjectUpdateMessage
         return this._visible;
     }
 
-    public get sourceEventId(): string
+    public get sourceEventId(): string | null
     {
         return this._sourceEventId;
     }

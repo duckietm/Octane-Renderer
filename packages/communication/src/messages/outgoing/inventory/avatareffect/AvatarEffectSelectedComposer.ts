@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class AvatarEffectSelectedComposer implements IMessageComposer<ConstructorParameters<typeof AvatarEffectSelectedComposer>>
 {
-    private _data: ConstructorParameters<typeof AvatarEffectSelectedComposer>;
+    private _data: ConstructorParameters<typeof AvatarEffectSelectedComposer> | null;
 
     constructor(type: number)
     {
@@ -16,6 +16,8 @@ export class AvatarEffectSelectedComposer implements IMessageComposer<Constructo
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('AvatarEffectSelectedComposer is disposed');
+
         return this._data;
     }
 }

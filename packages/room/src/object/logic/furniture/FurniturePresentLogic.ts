@@ -23,7 +23,7 @@ export class FurniturePresentLogic extends FurnitureLogic
     {
         super.initialize(asset);
 
-        if(asset.logic)
+        if(this.object && asset.logic)
         {
             if(asset.logic.particleSystems && asset.logic.particleSystems.length)
             {
@@ -36,9 +36,11 @@ export class FurniturePresentLogic extends FurnitureLogic
     {
         super.processUpdateMessage(message);
 
+        if(!this.object) return;
+
         if(message instanceof ObjectDataUpdateMessage)
         {
-            message.data.writeRoomObjectModel(this.object.model);
+            if(message.data) message.data.writeRoomObjectModel(this.object.model);
 
             this.updateStuffData();
         }
@@ -82,7 +84,7 @@ export class FurniturePresentLogic extends FurnitureLogic
 
     private writeToModel(key: string, value: string): void
     {
-        if(!value) return;
+        if(!value || !this.object) return;
 
         this.object.model.setValue(key, value);
     }
@@ -94,10 +96,10 @@ export class FurniturePresentLogic extends FurnitureLogic
         switch(event.type)
         {
             case MouseEventType.ROLL_OVER:
-                this.eventDispatcher.dispatchEvent(new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.MOUSE_BUTTON, this.object));
+                if(this.eventDispatcher) this.eventDispatcher.dispatchEvent(new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.MOUSE_BUTTON, this.object));
                 break;
             case MouseEventType.ROLL_OUT:
-                this.eventDispatcher.dispatchEvent(new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.MOUSE_ARROW, this.object));
+                if(this.eventDispatcher) this.eventDispatcher.dispatchEvent(new RoomObjectFurnitureActionEvent(RoomObjectFurnitureActionEvent.MOUSE_ARROW, this.object));
                 break;
         }
 

@@ -3,7 +3,7 @@ import { RoomVisitsData } from './RoomVisitsData';
 
 export class RoomVisitsMessageParser implements IMessageParser
 {
-    private _data: RoomVisitsData;
+    private _data: RoomVisitsData | null = null;
 
     public flush(): boolean
     {
@@ -16,7 +16,7 @@ export class RoomVisitsMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): RoomVisitsData
+    public get data(): RoomVisitsData | null
     {
         return this._data;
     }

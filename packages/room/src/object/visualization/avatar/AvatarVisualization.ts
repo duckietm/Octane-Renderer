@@ -45,19 +45,19 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     // Large effect art resampled for the zoomed-out room when it is not pixel art (AIR resampleBitmapData).
     private static HALF_SIZE_EFFECT_TEXTURES: HalfSizeTextureCache = new HalfSizeTextureCache(512);
 
-    protected _data: AvatarVisualizationData;
+    protected _data: AvatarVisualizationData | null;
 
-    private _avatarImage: IAvatarImage;
+    private _avatarImage: IAvatarImage | null;
     private _updatesUntilPurge: number = 200 + Math.floor(Math.random() * 200);
     private _cachedAvatars: IAdvancedMap<string, IAvatarImage>;
     private _cachedAvatarEffects: IAdvancedMap<string, IAvatarImage>;
-    private _shadow: IGraphicAsset;
+    private _shadow: IGraphicAsset | null;
     private _lastUpdate: number;
     private _disposed: boolean;
 
-    private _figure: string;
+    private _figure: string | null;
     private _isBlocked: boolean = false;
-    private _gender: string;
+    private _gender: string | null;
     private _direction: number;
     private _headDirection: number;
     private _posture: string;
@@ -86,12 +86,12 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     private _wiredVisibility: number;
     private _wiredClickThrough: boolean;
     private _wiredHighlight: WiredHighlightFilterCache;
-    private _wiredHighlightSilhouette: WiredHighlightSilhouette = null;
-    private _spritesWithGlow: IRoomObjectSprite[] = null;
-    private _spritesWithGlowBase: IRoomObjectSprite[] = null;
+    private _wiredHighlightSilhouette: WiredHighlightSilhouette | null = null;
+    private _spritesWithGlow: IRoomObjectSprite[] | null = null;
+    private _spritesWithGlowBase: IRoomObjectSprite[] | null = null;
     private _spritesWithGlowLength: number = -1;
     private _wiredHighlightBodyRevision: number = -1;
-    private _wiredHighlightBodyImage: IAvatarImage = null;
+    private _wiredHighlightBodyImage: IAvatarImage | null = null;
     private _dance: number;
     private _effect: number;
     private _carryObject: number;
@@ -99,7 +99,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     private _ownUser: boolean;
     private _habbiconTriggerSequence: number;
     /** The habbicon bubble last started; kept after it finished so the same trigger is not shown twice. */
-    private _habbicon: HabbiconBubbleAddition = null;
+    private _habbicon: HabbiconBubbleAddition | null = null;
     private _habbiconSpinOffset: number;
 
     private _isLaying: boolean;
@@ -116,9 +116,9 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
     private _avatarTextureRenderVersion: number;
     // The image shown before a zoom or effect change, until the new one has a texture: its kept atlas frames go back then.
-    private _previousAvatarImage: IAvatarImage = null;
+    private _previousAvatarImage: IAvatarImage | null = null;
     private _windowReflectionPushed: boolean;
-    private _lastReflectionPushedTexture: Texture;
+    private _lastReflectionPushedTexture: Texture | null;
     private _lastReflectionPushedDirection: number;
     private _lastReflectionPushedLocation: Vector3d;
 
@@ -561,12 +561,13 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
                         // .hab effects ship only large art: draw it as a real half-size sprite when zoomed out.
                         const largeAssetName = ('h_' + spriteData.member + '_' + dd + '_' + frameNumber);
                         const largeAsset = ((!asset && (scale < 48)) ? this._avatarImage.getAsset(largeAssetName) : null);
-                        const halfTexture = (isPixelArtTexture(largeAsset?.texture) ? getHalfSizeTexture(largeAsset.texture, halfSizePadding(largeAsset.offsetX), halfSizePadding(largeAsset.offsetY)) : null);
+                        const largeTexture = (largeAsset?.texture ?? null);
+                        const halfTexture = ((largeAsset && largeTexture && isPixelArtTexture(largeTexture)) ? getHalfSizeTexture(largeTexture, halfSizePadding(largeAsset.offsetX), halfSizePadding(largeAsset.offsetY)) : null);
                         // Art that is not pixel art (or cannot be halved by blocks) is resampled as AIR does, off the render path.
-                        const resamplable = (!halfTexture && !!largeAsset?.texture && !largeAsset.texture.destroyed);
-                        const resampledTexture = (resamplable ? AvatarVisualization.HALF_SIZE_EFFECT_TEXTURES.getTexture(largeAssetName, largeAsset.texture) : null);
+                        const resamplable = (!halfTexture && !!largeTexture && !largeTexture.destroyed);
+                        const resampledTexture = ((resamplable && largeTexture) ? AvatarVisualization.HALF_SIZE_EFFECT_TEXTURES.getTexture(largeAssetName, largeTexture) : null);
 
-                        if(!asset && !halfTexture && !resampledTexture && resamplable && !AvatarVisualization.HALF_SIZE_EFFECT_TEXTURES.hasFailed(largeAsset.texture))
+                        if(!asset && !halfTexture && !resampledTexture && resamplable && largeTexture && !AvatarVisualization.HALF_SIZE_EFFECT_TEXTURES.hasFailed(largeTexture))
                         {
                             // The half-size art is not ready yet: keep the sprite as it is and redraw until it is.
                             this._forcedAnimFrames = AvatarVisualization.ANIMATION_FRAME_UPDATE_INTERVAL;
@@ -590,14 +591,14 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
                             sprite.offsetY = (asset.offsetY + offsetY);
                             sprite.flipH = asset.flipH;
                         }
-                        else if(halfTexture)
+                        else if(halfTexture && largeAsset)
                         {
                             sprite.texture = halfTexture;
                             sprite.offsetX = ((halfSizeOffset(largeAsset.offsetX, largeAsset.flipH) - (scale / 2)) + offsetX);
                             sprite.offsetY = (halfSizeOffset(largeAsset.offsetY, false) + offsetY);
                             sprite.flipH = largeAsset.flipH;
                         }
-                        else
+                        else if(largeAsset)
                         {
                             sprite.texture = resampledTexture;
                             sprite.offsetX = (((largeAsset.offsetX / 2) - (scale / 2)) + offsetX);
@@ -647,8 +648,12 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         }
     }
 
-    private createAvatarImage(scale: number, effectId: number): IAvatarImage
+    private createAvatarImage(scale: number, effectId: number): IAvatarImage | null
     {
+        const data = this._data;
+
+        if(!data) return null;
+
         // Like Habbo, a blocked user is an anonymous ghost: the placeholder silhouette, no effects.
         if(this._isBlocked)
         {
@@ -657,7 +662,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
             if(!blockedImage)
             {
-                blockedImage = this._data.createBlockedAvatarImage(scale);
+                blockedImage = data.createBlockedAvatarImage(scale);
 
                 if(blockedImage) this._cachedAvatars.add(blockedName, blockedImage);
             }
@@ -665,23 +670,24 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
             return blockedImage;
         }
 
-        let cachedImage: IAvatarImage = null;
+        let cachedImage: IAvatarImage | null = null;
         let imageName = 'avatarImage' + scale.toString();
 
         if(!effectId)
         {
-            cachedImage = this._cachedAvatars.getValue(imageName);
+            cachedImage = (this._cachedAvatars.getValue(imageName) ?? null);
         }
         else
         {
             imageName += '-' + effectId;
 
-            cachedImage = this._cachedAvatarEffects.getValue(imageName);
+            cachedImage = (this._cachedAvatarEffects.getValue(imageName) ?? null);
         }
 
         if(!cachedImage)
         {
-            cachedImage = this._data.createAvatarImage(this._figure, scale, this._gender, this, this);
+            // AvatarFigureContainer reads a missing figure as an empty one.
+            cachedImage = data.createAvatarImage((this._figure ?? ''), scale, this._gender, this, this);
 
             if(cachedImage)
             {
@@ -697,6 +703,9 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
                         for(let i = 0; i < this._cachedAvatarEffects.length; i++)
                         {
                             const key = this._cachedAvatarEffects.getKey(i);
+
+                            if(key === null) continue;
+
                             const candidate = this._cachedAvatarEffects.getValue(key);
 
                             if(candidate === this._avatarImage) continue;
@@ -754,7 +763,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
             direction = (direction - (135 - 22.5));
             direction = ((direction + 360) % 360);
 
-            this._avatarImage.setDirectionAngle(AvatarSetType.FULL, direction);
+            this._avatarImage?.setDirectionAngle(AvatarSetType.FULL, direction);
         }
 
         if((headDirection !== this._headAngle) || force)
@@ -770,13 +779,13 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
                 headDirection = (headDirection - (135 - 22.5));
                 headDirection = ((headDirection + 360) % 360);
 
-                this._avatarImage.setDirectionAngle(AvatarSetType.HEAD, headDirection);
+                this._avatarImage?.setDirectionAngle(AvatarSetType.HEAD, headDirection);
             }
         }
 
         this._geometryUpdateCounter = geometry.updateId;
 
-        this.updateObjectCounter = this.object.updateCounter;
+        this.updateObjectCounter = object.updateCounter;
 
         return update;
     }
@@ -1285,7 +1294,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
             this._spritesWithGlow = [ ...sprites, glow ];
         }
 
-        return this._spritesWithGlow;
+        return (this._spritesWithGlow ?? sprites);
     }
 
     protected setDirection(direction: number): void
@@ -1327,7 +1336,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         }
     }
 
-    private processActionsForAvatar(avatar: IAvatarImage): void
+    private processActionsForAvatar(avatar: IAvatarImage | null): void
     {
         if(!avatar) return;
 
@@ -1335,19 +1344,19 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
         avatar.appendAction(AvatarAction.POSTURE, this._posture, this._postureParameter);
 
-        if(this._gesture > 0) this._avatarImage.appendAction(AvatarAction.GESTURE, AvatarAction.getGesture(this._gesture));
+        if(this._gesture > 0) avatar.appendAction(AvatarAction.GESTURE, AvatarAction.getGesture(this._gesture));
 
-        if(this._dance > 0) this._avatarImage.appendAction(AvatarAction.DANCE, this._dance);
+        if(this._dance > 0) avatar.appendAction(AvatarAction.DANCE, this._dance);
 
-        if(this._sign > -1) this._avatarImage.appendAction(AvatarAction.SIGN, this._sign);
+        if(this._sign > -1) avatar.appendAction(AvatarAction.SIGN, this._sign);
 
-        if(this._carryObject > 0) this._avatarImage.appendAction(AvatarAction.CARRY_OBJECT, this._carryObject);
+        if(this._carryObject > 0) avatar.appendAction(AvatarAction.CARRY_OBJECT, this._carryObject);
 
-        if(this._useObject > 0) this._avatarImage.appendAction(AvatarAction.USE_OBJECT, this._useObject);
+        if(this._useObject > 0) avatar.appendAction(AvatarAction.USE_OBJECT, this._useObject);
 
-        if(this._talk) this._avatarImage.appendAction(AvatarAction.TALK);
+        if(this._talk) avatar.appendAction(AvatarAction.TALK);
 
-        if(this._sleep || this._blink) this._avatarImage.appendAction(AvatarAction.SLEEP);
+        if(this._sleep || this._blink) avatar.appendAction(AvatarAction.SLEEP);
 
         if(this._expression > 0)
         {
@@ -1358,16 +1367,16 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
                 switch(expression)
                 {
                     case AvatarAction.DANCE:
-                        this._avatarImage.appendAction(AvatarAction.DANCE, (this._expression === AvatarAction.EXPRESSION_SIX_SEVEN_ID) ? AvatarAction.DANCE_SIX_SEVEN : 2);
+                        avatar.appendAction(AvatarAction.DANCE, (this._expression === AvatarAction.EXPRESSION_SIX_SEVEN_ID) ? AvatarAction.DANCE_SIX_SEVEN : 2);
                         break;
                     default:
-                        this._avatarImage.appendAction(expression);
+                        avatar.appendAction(expression);
                         break;
                 }
             }
         }
 
-        if(this._effect > 0) this._avatarImage.appendAction(AvatarAction.EFFECT, this._effect);
+        if(this._effect > 0) avatar.appendAction(AvatarAction.EFFECT, this._effect);
 
         avatar.endActionAppends();
 
@@ -1375,7 +1384,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
         let spriteCount = AvatarVisualization.INITIAL_RESERVED_SPRITES;
 
-        for(const sprite of this._avatarImage.getSprites())
+        for(const sprite of avatar.getSprites())
         {
             if(sprite.id !== AvatarVisualization.AVATAR) spriteCount++;
         }
@@ -1411,7 +1420,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         this.clearAvatar();
     }
 
-    private cloneTexture(texture: Texture, reuse: Texture = null): Texture
+    private cloneTexture(texture: Texture | null, reuse: Texture | null = null): Texture | null
     {
         if(!texture) return null;
 
@@ -1432,7 +1441,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
         container.addChild(sprite);
 
-        GetRenderer().render({
+        GetRenderer()?.render({
             target,
             container,
             clear: true
@@ -1576,7 +1585,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     }
 
     // The image copies the sprites' pixels at once, so atlas cells still waiting for the flush are drawn first.
-    public getImage(): Texture
+    public getImage(): Texture | null
     {
         GetAvatarRenderManager().flushCompositions();
 
@@ -1600,7 +1609,11 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
         if(!RoomWindowReflectionState.hasZones) return true;
 
-        return !RoomWindowReflectionState.isNearAnyZone(this.object.getLocation(), this.object.model?.getValue<string>(RoomObjectVariable.OBJECT_ROOM_ID));
+        const object = this.object;
+
+        if(!object) return true;
+
+        return !RoomWindowReflectionState.isNearAnyZone(object.getLocation(), object.model?.getValue<string>(RoomObjectVariable.OBJECT_ROOM_ID));
     }
 
     private clearAvatar(): void
@@ -1634,7 +1647,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         this._lastReflectionPushedDirection = -1;
     }
 
-    private getAddition(id: number): IAvatarAddition
+    private getAddition(id: number): IAvatarAddition | null
     {
         if(!this._additions) return null;
 
@@ -1645,11 +1658,11 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         return existing;
     }
 
-    private addAddition(addition: IAvatarAddition): IAvatarAddition
+    private addAddition(addition: IAvatarAddition): IAvatarAddition | null
     {
         const existing = this.getAddition(addition.id);
 
-        if(existing) return;
+        if(existing) return null;
 
         this._additions.set(addition.id, addition);
 
@@ -1674,11 +1687,13 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
      * effect sprites and the shadow are lifted by the avatar body layer's own offset (its direction offset and
      * animation dy), so an effect that moves the body keeps its sprites and shadow on the figure in a photo.
      */
-    public getSpriteList(): RoomObjectSpriteData[]
+    public getSpriteList(): RoomObjectSpriteData[] | null
     {
-        if(!this._avatarImage) return null;
+        const avatarImage = this._avatarImage;
 
-        let shadowData: RoomObjectSpriteData = null;
+        if(!avatarImage) return null;
+
+        let shadowData: RoomObjectSpriteData | null = null;
         const shadowSprite = this.getSprite(AvatarVisualization.SHADOW_LAYER_ID);
 
         // AIR always adds the shadow sprite; we leave it out while it is hidden (sitting, laying).
@@ -1697,19 +1712,19 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
             shadowData.z = shadowSprite.relativeDepth - (bodySprite ? bodySprite.relativeDepth : 0);
         }
 
-        const spriteList = this._avatarImage.getServerRenderData() || [];
-        const direction = this._avatarImage.getDirection();
+        const spriteList = avatarImage.getServerRenderData() || [];
+        const direction = avatarImage.getDirection();
         // AIR always places the effect sprites for the 64 scale.
         const scale = 64;
-        const bodyOffsetY = this.getBodyLayerOffsetY(direction);
+        const bodyOffsetY = this.getBodyLayerOffsetY(avatarImage, direction);
 
         if(shadowData) shadowData.y -= bodyOffsetY;
 
-        for(const spriteData of (this._avatarImage.getSprites() || []))
+        for(const spriteData of (avatarImage.getSprites() || []))
         {
             if(spriteData.id === AvatarVisualization.AVATAR) continue;
 
-            const layerData = this._avatarImage.getLayerData(spriteData);
+            const layerData = avatarImage.getLayerData(spriteData);
 
             let frameNumber = 0;
             let offsetX = spriteData.getDirectionOffsetX(direction);
@@ -1728,8 +1743,8 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
             if(dd < 0) dd += 8;
             else if(dd > 7) dd -= 8;
 
-            const assetName = (this._avatarImage.getScale() + '_' + spriteData.member + '_' + dd + '_' + frameNumber);
-            const asset = this._avatarImage.getAsset(assetName);
+            const assetName = (avatarImage.getScale() + '_' + spriteData.member + '_' + dd + '_' + frameNumber);
+            const asset = avatarImage.getAsset(assetName);
 
             if(!asset) continue;
 
@@ -1756,7 +1771,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         }
 
         // A grayscale effect palette tints every part but the effect and shadow sprites with its first red.
-        const avatarData = (this._avatarImage as unknown as { avatarSpriteData?: { paletteIsGrayscale: boolean, reds: number[] } }).avatarSpriteData;
+        const avatarData = (avatarImage as unknown as { avatarSpriteData?: { paletteIsGrayscale: boolean, reds: number[] } }).avatarSpriteData;
 
         if(avatarData && avatarData.paletteIsGrayscale && avatarData.reds && avatarData.reds.length)
         {
@@ -1764,7 +1779,9 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
             for(const data of spriteList)
             {
-                if((data.name.indexOf('h_std_fx') === -1) && (data.name.indexOf('h_std_sd') === -1)) data.color = color;
+                const name = (data.name ?? '');
+
+                if((name.indexOf('h_std_fx') === -1) && (name.indexOf('h_std_sd') === -1)) data.color = color;
             }
         }
 
@@ -1774,19 +1791,19 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     }
 
     /** The y offset of the avatar body layer itself (AIR leaves it out while the avatar sits where it can stand up). */
-    private getBodyLayerOffsetY(direction: number): number
+    private getBodyLayerOffsetY(avatarImage: IAvatarImage, direction: number): number
     {
         if(this._canStandUp) return 0;
 
         let offsetY = 0;
 
-        for(const spriteData of (this._avatarImage.getSprites() || []))
+        for(const spriteData of (avatarImage.getSprites() || []))
         {
             if(spriteData.id !== AvatarVisualization.AVATAR) continue;
 
             offsetY += spriteData.getDirectionOffsetY(direction);
 
-            const layerData = this._avatarImage.getLayerData(spriteData);
+            const layerData = avatarImage.getLayerData(spriteData);
 
             if(layerData) offsetY += layerData.dy;
         }

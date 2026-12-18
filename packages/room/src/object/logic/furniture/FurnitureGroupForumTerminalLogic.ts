@@ -27,6 +27,8 @@ export class FurnitureGroupForumTerminalLogic extends FurnitureGuildCustomizedLo
     {
         super.updateGroupId(id);
 
+        if(!this.object) return;
+
         this.object.model.setValue(RoomObjectVariable.FURNITURE_INTERNAL_LINK, `groupforum/${id}`);
     }
 

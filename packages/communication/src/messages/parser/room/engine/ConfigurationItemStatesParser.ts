@@ -9,10 +9,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class ConfigurationItemStatesParser implements IMessageParser
 {
-    private _isHanditemControlBlocked: boolean;
-    private _chooserDisabled: boolean;
-    private _freeFurniMovementsEnabled: boolean;
-    private _invisibleFurni: boolean;
+    private _isHanditemControlBlocked: boolean = false;
+    private _chooserDisabled: boolean = false;
+    private _freeFurniMovementsEnabled: boolean = false;
+    private _invisibleFurni: boolean = false;
 
     public flush(): boolean
     {

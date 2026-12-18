@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class IsOfferGiftableMessageParser implements IMessageParser
 {
-    private _offerId: number;
-    private _isGiftable: boolean;
+    private _offerId: number = 0;
+    private _isGiftable: boolean = false;
 
     public flush(): boolean
     {

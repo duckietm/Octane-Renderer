@@ -12,7 +12,7 @@ export class SpecialRoomEventParser implements IMessageParser
     public static readonly EFFECT_ZOOM = 2;
     public static readonly EFFECT_DISCO = 3;
 
-    private _effectId: number;
+    private _effectId: number = -1;
 
     public flush(): boolean
     {

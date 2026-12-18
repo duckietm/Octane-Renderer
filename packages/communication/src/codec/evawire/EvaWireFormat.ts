@@ -24,7 +24,7 @@ export class EvaWireFormat implements ICodec
         return (length >= EvaWireFormat.MIN_MESSAGE_LENGTH) && (length <= EvaWireFormat.MAX_MESSAGE_LENGTH);
     }
 
-    public encode(header: number, messages: any[]): IBinaryWriter
+    public encode(header: number, messages: any[]): IBinaryWriter | null
     {
         try
         {
@@ -40,7 +40,7 @@ export class EvaWireFormat implements ICodec
         }
     }
 
-    private encodeMessage(header: number, messages: any[]): IBinaryWriter
+    private encodeMessage(header: number, messages: any[]): IBinaryWriter | null
     {
         const writer = new BinaryWriter();
 
@@ -99,7 +99,7 @@ export class EvaWireFormat implements ICodec
         return new BinaryWriter().writeInt(buffer.byteLength).writeBytes(buffer);
     }
 
-    public decode(connection: IConnection): IMessageDataWrapper[]
+    public decode(connection: IConnection): IMessageDataWrapper[] | null
     {
         if(!connection || !connection.dataBuffer || !connection.dataBuffer.byteLength) return null;
 

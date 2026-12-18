@@ -29,9 +29,9 @@ describe('GroupMemberUpdateParser', () =>
 
         expect(parser.parse(wrapperOf(body))).toBe(true);
         expect(parser.groupId).toBe(7);
-        expect(parser.member.id).toBe(42);
-        expect(parser.member.name).toBe('Bob');
-        expect(parser.member.rank).toBe(GroupRank.ADMIN);
+        expect(parser.member?.id).toBe(42);
+        expect(parser.member?.name).toBe('Bob');
+        expect(parser.member?.rank).toBe(GroupRank.ADMIN);
     });
 
     it('rejects an empty frame instead of reading past the end', () =>

@@ -11,7 +11,7 @@ export const recordConnectionStates = (
     subscribe: (listener: () => void) => () => void): ConnectionStateRecorder =>
 {
     const states: Readonly<IConnectionStateSnapshot>[] = [];
-    let lastSnapshot: Readonly<IConnectionStateSnapshot> = null;
+    let lastSnapshot: Readonly<IConnectionStateSnapshot> | null = null;
 
     const record = () =>
     {

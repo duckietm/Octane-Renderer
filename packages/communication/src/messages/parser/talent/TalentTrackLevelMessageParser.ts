@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class TalentTrackLevelMessageParser implements IMessageParser
 {
-    private _talentTrackName: string;
-    private _level: number;
-    private _maxLevel: number;
+    private _talentTrackName: string = '';
+    private _level: number = -1;
+    private _maxLevel: number = -1;
 
     public flush(): boolean
     {
-        this._talentTrackName = null;
+        this._talentTrackName = '';
         this._level = -1;
         this._maxLevel = -1;
 

@@ -4,13 +4,13 @@ import { AssetAlias } from './AssetAlias';
 
 export class AssetAliasCollection
 {
-    private _assets: IAssetManager;
+    private _assets: IAssetManager | null;
     private _aliases: Map<string, AssetAlias>;
     private _processedCollections: WeakSet<object> = new WeakSet();
     // Bumped whenever an alias is added, so a cached name resolution can tell it may be out of date.
     private _aliasRevision: number = 0;
 
-    constructor(avatarRenderManager: AvatarRenderManager, assets: IAssetManager)
+    constructor(avatarRenderManager: AvatarRenderManager | null, assets: IAssetManager)
     {
         this._aliases = new Map();
         this._assets = assets;
@@ -19,7 +19,7 @@ export class AssetAliasCollection
     public dispose(): void
     {
         this._assets = null;
-        this._aliases = null;
+        this._aliases.clear();
     }
 
     public reset(): void
@@ -29,6 +29,8 @@ export class AssetAliasCollection
 
     public init(): void
     {
+        if(!this._assets) return;
+
         for(const collection of this._assets.collections.values())
         {
             if(!collection || this._processedCollections.has(collection)) continue;
@@ -91,7 +93,7 @@ export class AssetAliasCollection
         return resolvedName;
     }
 
-    public getAsset(name: string): IGraphicAsset
+    public getAsset(name: string): IGraphicAsset | null
     {
         if(!this._assets) return null;
 

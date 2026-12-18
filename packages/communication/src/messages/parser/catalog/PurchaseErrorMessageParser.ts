@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class PurchaseErrorMessageParser implements IMessageParser
 {
-    private _code: number;
+    private _code: number = 0;
 
     public flush(): boolean
     {

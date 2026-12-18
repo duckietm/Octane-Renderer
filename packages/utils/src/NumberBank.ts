@@ -1,7 +1,7 @@
 ﻿export class NumberBank
 {
-    private _reservedNumbers: number[];
-    private _freeNumbers: number[];
+    private _reservedNumbers: number[] | null;
+    private _freeNumbers: number[] | null;
 
     constructor(count: number)
     {
@@ -26,13 +26,28 @@
         this._freeNumbers = null;
     }
 
+    /** dispose() releases both arrays; reserving or freeing after that throws, as it always has. */
+    private get reserved(): number[]
+    {
+        if(!this._reservedNumbers) throw new Error('The number bank is disposed');
+
+        return this._reservedNumbers;
+    }
+
+    private get free(): number[]
+    {
+        if(!this._freeNumbers) throw new Error('The number bank is disposed');
+
+        return this._freeNumbers;
+    }
+
     public reserveNumber(): number
     {
-        if(this._freeNumbers.length > 0)
-        {
-            const number = this._freeNumbers.pop();
+        const number = this.free.pop();
 
-            this._reservedNumbers.push(number);
+        if(number !== undefined)
+        {
+            this.reserved.push(number);
 
             return number;
         }
@@ -42,13 +57,13 @@
 
     public freeNumber(number: number): void
     {
-        const index = this._reservedNumbers.indexOf(number);
+        const index = this.reserved.indexOf(number);
 
         if(index >= 0)
         {
-            this._reservedNumbers.splice(index, 1);
+            this.reserved.splice(index, 1);
 
-            this._freeNumbers.push(number);
+            this.free.push(number);
         }
     }
 }

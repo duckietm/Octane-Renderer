@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class HabboGroupDeactivatedMessageParser implements IMessageParser
 {
-    private _groupId: number;
+    private _groupId: number = 0;
 
     public flush(): boolean
     {

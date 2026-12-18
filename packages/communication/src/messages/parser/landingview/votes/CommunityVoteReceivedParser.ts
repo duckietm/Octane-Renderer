@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CommunityVoteReceivedParser implements IMessageParser
 {
-    private _acknowledged: boolean;
+    private _acknowledged: boolean = false;
 
     public flush(): boolean
     {

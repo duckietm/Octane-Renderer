@@ -13,7 +13,7 @@ export class RoomObjectVisualizationFactory implements IRoomObjectVisualizationF
         this._visualizationDatas = new Map();
     }
 
-    public getVisualization(type: string): IRoomObjectGraphicVisualization
+    public getVisualization(type: string): IRoomObjectGraphicVisualization | null
     {
         const visualization = this.getVisualizationType(type);
 
@@ -22,11 +22,11 @@ export class RoomObjectVisualizationFactory implements IRoomObjectVisualizationF
         return new visualization();
     }
 
-    public getVisualizationType(type: string): typeof RoomObjectSpriteVisualization
+    public getVisualizationType(type: string): typeof RoomObjectSpriteVisualization | null
     {
         if(!type) return null;
 
-        let visualization: typeof RoomObjectSpriteVisualization = null;
+        let visualization: typeof RoomObjectSpriteVisualization | null = null;
 
         switch(type)
         {
@@ -166,13 +166,13 @@ export class RoomObjectVisualizationFactory implements IRoomObjectVisualizationF
         return visualization;
     }
 
-    public getVisualizationData(type: string, visualization: string, asset: IAssetData): IObjectVisualizationData
+    public getVisualizationData(type: string, visualization: string, asset: IAssetData | null): IObjectVisualizationData | null
     {
         const existing = this._visualizationDatas.get(type);
 
         if(existing) return existing;
 
-        let visualizationData: IObjectVisualizationData = null;
+        let visualizationData: IObjectVisualizationData | null = null;
 
         switch(visualization)
         {

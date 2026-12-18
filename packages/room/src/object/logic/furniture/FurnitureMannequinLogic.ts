@@ -20,9 +20,9 @@ export class FurnitureMannequinLogic extends FurnitureLogic
     {
         super.processUpdateMessage(message);
 
-        if(message instanceof ObjectDataUpdateMessage)
+        if(this.object && (message instanceof ObjectDataUpdateMessage))
         {
-            message.data.writeRoomObjectModel(this.object.model);
+            if(message.data) message.data.writeRoomObjectModel(this.object.model);
 
             this.processObjectData();
         }

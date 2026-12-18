@@ -7,28 +7,15 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
 {
     protected static THUMBNAIL: string = 'THUMBNAIL';
 
-    private _thumbnailImageNormal: Texture;
+    private _thumbnailImageNormal: Texture | null = null;
     private _thumbnailImageOwned: boolean = false;
-    private _thumbnailDirection: number;
-    private _thumbnailSize: number;
-    private _thumbnailChanged: boolean;
-    private _thumbnailLayerId: number;
-    private _thumbnailTexture: Texture;
-    private _photoUrl: string;
-    protected _hasOutline: boolean;
-
-    constructor()
-    {
-        super();
-
-        this._thumbnailImageNormal = null;
-        this._thumbnailDirection = -1;
-        this._thumbnailSize = -1;
-        this._thumbnailChanged = false;
-        this._thumbnailLayerId = -1;
-        this._thumbnailTexture = null;
-        this._photoUrl = null;
-    }
+    private _thumbnailDirection: number = -1;
+    private _thumbnailSize: number = -1;
+    private _thumbnailChanged: boolean = false;
+    private _thumbnailLayerId: number = -1;
+    private _thumbnailTexture: Texture | null = null;
+    private _photoUrl: string | null = null;
+    protected _hasOutline: boolean = false;
 
     public dispose(): void
     {
@@ -55,7 +42,7 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
         return !(this._thumbnailImageNormal == null);
     }
 
-    public setThumbnailImages(texture: Texture, url?: string, owned: boolean = false): void
+    public setThumbnailImages(texture: Texture | null, url?: string, owned: boolean = false): void
     {
         if(this._thumbnailImageOwned && this._thumbnailImageNormal && (this._thumbnailImageNormal !== texture) && !this._thumbnailImageNormal.destroyed)
         {
@@ -68,7 +55,7 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
         this._thumbnailChanged = true;
     }
 
-    public getPhotoUrl(): string
+    public getPhotoUrl(): string | null
     {
         return this._photoUrl;
     }
@@ -127,7 +114,11 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
             {
                 this._thumbnailLayerId = layerId;
 
-                const assetName = (this.cacheSpriteAssetName(scale, layerId, false) + this.getFrameNumber(scale, layerId));
+                const baseName = this.cacheSpriteAssetName(scale, layerId, false);
+
+                if(!baseName) return;
+
+                const assetName = (baseName + this.getFrameNumber(scale, layerId));
                 const asset = this.getAsset(assetName, layerId);
 
                 if(asset)
@@ -161,9 +152,9 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
         }
     }
 
-    protected generateTransformedThumbnail(texture: Texture, asset: IGraphicAsset): Texture
+    protected generateTransformedThumbnail(texture: Texture, asset: IGraphicAsset): Texture | null
     {
-        let outlineTexture: RenderTexture = null;
+        let outlineTexture: RenderTexture | null = null;
 
         if(this._hasOutline)
         {
@@ -233,7 +224,7 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
         container.addChild(background, imageSprite);
 
         const outlineTexture = RenderTexture.create({ width: bgWidth, height: bgHeight, resolution: 1 });
-        GetRenderer().render({ container, target: outlineTexture, clear: true });
+        GetRenderer()?.render({ container, target: outlineTexture, clear: true });
 
         return outlineTexture;
     }
@@ -271,7 +262,7 @@ export class IsometricImageFurniVisualization extends FurnitureAnimatedVisualiza
         transformedSprite.setFromMatrix(matrix);
 
         const renderTexture = RenderTexture.create({ width: renderWidth, height: renderHeight, resolution: 1 });
-        GetRenderer().render({ container: transformedSprite, target: renderTexture, clear: true });
+        GetRenderer()?.render({ container: transformedSprite, target: renderTexture, clear: true });
 
         return renderTexture;
     }

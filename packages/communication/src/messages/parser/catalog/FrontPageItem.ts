@@ -6,14 +6,14 @@ export class FrontPageItem
     public static ITEM_PRODUCT_OFFER: number = 1;
     public static ITEM_IAP: number = 2;
 
-    private _type: number;
-    private _position: number;
-    private _itemName: string;
-    private _itemPromoImage: string;
-    private _catalogPageLocation: string;
-    private _productCode: string;
-    private _productOfferId: number;
-    private _expirationTime: number;
+    private _type: number = -1;
+    private _position: number = 0;
+    private _itemName: string = '';
+    private _itemPromoImage: string = '';
+    private _catalogPageLocation: string | null = null;
+    private _productCode: string | null = null;
+    private _productOfferId: number = 0;
+    private _expirationTime: number = 0;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -26,9 +26,9 @@ export class FrontPageItem
     public flush(): boolean
     {
         this._type = -1;
-        this._position = null;
-        this._itemName = null;
-        this._itemPromoImage = null;
+        this._position = 0;
+        this._itemName = '';
+        this._itemPromoImage = '';
         this._catalogPageLocation = null;
         this._productCode = null;
         this._productOfferId = 0;
@@ -86,12 +86,12 @@ export class FrontPageItem
         return this._itemPromoImage;
     }
 
-    public get catalogPageLocation(): string
+    public get catalogPageLocation(): string | null
     {
         return this._catalogPageLocation;
     }
 
-    public get productCode(): string
+    public get productCode(): string | null
     {
         return this._productCode;
     }

@@ -3,10 +3,10 @@ import { Motion } from './Motion';
 
 export class Interval extends Motion
 {
-    private _startTimeMs: number;
+    private _startTimeMs: number = 0;
     private _duration: number;
 
-    constructor(target: HTMLElement, duration: number)
+    constructor(target: HTMLElement | null, duration: number)
     {
         super(target);
 

@@ -7,9 +7,9 @@ import { PlaneDrawingData } from './object/visualization/room/PlaneDrawingData';
 export interface IRoomRenderSceneEngine
 {
     activeRoomId: number;
-    getRoomObject(roomId: number, objectId: number, category: number): IRoomObject;
+    getRoomObject(roomId: number, objectId: number, category: number): IRoomObject | null;
     getRoomObjects(roomId: number, category: number): IRoomObject[];
-    getRoomObjectScreenLocation(roomId: number, objectId: number, objectType: number, canvasId?: number): Point;
+    getRoomObjectScreenLocation(roomId: number, objectId: number, objectType: number, canvasId?: number): Point | null;
 }
 
 export interface IRoomRenderSceneOptions
@@ -17,7 +17,7 @@ export interface IRoomRenderSceneOptions
     imageLibraryUrl?: string;
     groupBadgeUrl?: string;
     // The palette's source attribute for a "<asset>@<palette>" sprite of this object type (AIR getPaletteXML(..).@source).
-    getPaletteSource?: (objectType: string, paletteName: string) => string;
+    getPaletteSource?: (objectType: string, paletteName: string) => string | null | undefined;
 }
 
 interface ISortedPlane
@@ -62,7 +62,7 @@ export class RoomRenderScene
     }
 
     /** True when group.badge.url points at a badge imager: a URL with %imagerdata% in it, not the bare placeholder. */
-    public static hasGroupBadgeImager(groupBadgeUrl: string): boolean
+    public static hasGroupBadgeImager(groupBadgeUrl: string | undefined): groupBadgeUrl is string
     {
         if(!groupBadgeUrl) return false;
 
@@ -80,7 +80,7 @@ export class RoomRenderScene
         else if(((p2.x < p1.x) && (p2.y > p1.y)) || ((p2.x > p1.x) && (p2.y < p1.y))) points.push(p1, p3, p2, p4);
         else points.push(p1, p2, p3, p4);
 
-        let swap: Point = null;
+        let swap: Point | null = null;
 
         if(points[0].x < points[1].x)
         {
@@ -120,7 +120,7 @@ export class RoomRenderScene
         return RoomRenderScene.intersects(bounds, rect);
     }
 
-    private static getSpriteList(object: IRoomObject): RoomObjectSpriteData[]
+    private static getSpriteList(object: IRoomObject): RoomObjectSpriteData[] | null
     {
         const visualization = (object && object.visualization) as unknown as IRoomObjectSpriteVisualization;
 
@@ -146,7 +146,7 @@ export class RoomRenderScene
                     {
                         part.x = toInt(part.x + sprite.x + (sprite.width / 2) + MANNEQUIN_MAGIC_X_OFFSET);
                         part.y = toInt(part.y + sprite.y + sprite.height + MANNEQUIN_MAGIC_Y_OFFSET);
-                        part.z = (part.z + sprite.z);
+                        part.z = ((part.z ?? NaN) + (sprite.z ?? NaN));
 
                         result.push(part);
                     }
@@ -188,7 +188,7 @@ export class RoomRenderScene
             {
                 if(sprite.name === ('avatar_' + unit.id))
                 {
-                    z = sprite.z;
+                    z = (sprite.z ?? NaN);
                     y = toInt((sprite.y + sprite.height) - (canvas.geometry.scale / 4));
                     break;
                 }
@@ -204,7 +204,7 @@ export class RoomRenderScene
             {
                 part.x = toInt(part.x + (location.x - toInt(canvas.screenOffsetX)));
                 part.y = toInt(part.y + y);
-                part.z = (part.z + z);
+                part.z = ((part.z ?? NaN) + z);
 
                 if(part.name && ((part.name.indexOf('h_std_fx29_') === 0) || (part.name.indexOf('h_std_fx185_') === 0))) part.y += AVATAR_WATER_EFFECT_MAGIC_Y_OFFSET;
 
@@ -221,6 +221,9 @@ export class RoomRenderScene
             {
                 const az = a.sprite.z;
                 const bz = b.sprite.z;
+
+                // A missing depth compares as neither nearer nor farther, as undefined does in AS3 and JS.
+                if((az === undefined) || (bz === undefined)) return (a.index - b.index);
 
                 if(az < bz) return 1;
                 if(az > bz) return -1;
@@ -243,7 +246,7 @@ export class RoomRenderScene
 
             result.push(this.getSpriteDataObject(sprite, rect, canvas));
 
-            if(!this._firstSpriteZ) this._firstSpriteZ = sprite.z;
+            if(!this._firstSpriteZ) this._firstSpriteZ = (sprite.z ?? NaN);
 
             this._spriteCount++;
         }
@@ -260,8 +263,8 @@ export class RoomRenderScene
     {
         const data: Record<string, unknown> = {};
 
-        let name = sprite.name;
-        let paletteName: string = null;
+        let name = (sprite.name ?? '');
+        let paletteName: string | null = null;
 
         if(name.indexOf('@') !== -1)
         {

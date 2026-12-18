@@ -1,6 +1,7 @@
 import { IFurnitureStackingHeightMap, ILegacyWallGeometry, ISelectedRoomObjectData, ITileObjectMap } from '@octane/api';
 import { LegacyWallGeometry } from './LegacyWallGeometry';
 import { RoomCamera } from './RoomCamera';
+import { RoomCinematicCamera } from './RoomCinematicCamera';
 import { RoomFurnitureData } from './RoomFurnitureData';
 import { TileObjectMap } from './TileObjectMap';
 
@@ -8,33 +9,22 @@ export class RoomInstanceData
 {
     private _roomId: number;
 
-    private _modelName: string;
-    private _legacyGeometry: ILegacyWallGeometry;
-    private _tileObjectMap: ITileObjectMap;
-    private _roomCamera: RoomCamera;
-    private _selectedObject: ISelectedRoomObjectData;
-    private _placedObject: ISelectedRoomObjectData;
-    private _furnitureStackingHeightMap: IFurnitureStackingHeightMap;
+    private _modelName: string | null = null;
+    private _legacyGeometry: ILegacyWallGeometry | null = new LegacyWallGeometry();
+    private _tileObjectMap: ITileObjectMap | null = null;
+    private _roomCamera: RoomCamera | null = new RoomCamera();
+    private _cinematicCamera: RoomCinematicCamera | null = null;
+    private _selectedObject: ISelectedRoomObjectData | null = null;
+    private _placedObject: ISelectedRoomObjectData | null = null;
+    private _furnitureStackingHeightMap: IFurnitureStackingHeightMap | null = null;
 
-    private _floorStack: Map<number, RoomFurnitureData>;
-    private _wallStack: Map<number, RoomFurnitureData>;
-    private _mouseButtonCursorOwners: string[];
+    private _floorStack: Map<number, RoomFurnitureData> = new Map();
+    private _wallStack: Map<number, RoomFurnitureData> = new Map();
+    private _mouseButtonCursorOwners: string[] = [];
 
     constructor(roomId: number)
     {
         this._roomId = roomId;
-
-        this._modelName = null;
-        this._legacyGeometry = new LegacyWallGeometry();
-        this._tileObjectMap = null;
-        this._roomCamera = new RoomCamera();
-        this._selectedObject = null;
-        this._placedObject = null;
-        this._furnitureStackingHeightMap = null;
-
-        this._floorStack = new Map();
-        this._wallStack = new Map();
-        this._mouseButtonCursorOwners = [];
     }
 
     public dispose(): void
@@ -63,15 +53,9 @@ export class RoomInstanceData
             this._tileObjectMap = null;
         }
 
-        if(this._legacyGeometry)
-        {
-            this._legacyGeometry = null;
-        }
-
-        if(this._roomCamera)
-        {
-            this._roomCamera = null;
-        }
+        this._legacyGeometry = null;
+        this._roomCamera = null;
+        this._cinematicCamera = null;
 
         this._floorStack.clear();
         this._wallStack.clear();
@@ -79,12 +63,12 @@ export class RoomInstanceData
         this._modelName = null;
     }
 
-    public setModelName(name: string): void
+    public setModelName(name: string | null): void
     {
         this._modelName = name;
     }
 
-    public setSelectedObject(data: ISelectedRoomObjectData): void
+    public setSelectedObject(data: ISelectedRoomObjectData | null): void
     {
         if(this._selectedObject)
         {
@@ -94,7 +78,7 @@ export class RoomInstanceData
         this._selectedObject = data;
     }
 
-    public setPlacedObject(data: ISelectedRoomObjectData): void
+    public setPlacedObject(data: ISelectedRoomObjectData | null): void
     {
         if(this._placedObject)
         {
@@ -104,7 +88,7 @@ export class RoomInstanceData
         this._placedObject = data;
     }
 
-    public setFurnitureStackingHeightMap(heightMap: IFurnitureStackingHeightMap): void
+    public setFurnitureStackingHeightMap(heightMap: IFurnitureStackingHeightMap | null): void
     {
         if(this._furnitureStackingHeightMap) this._furnitureStackingHeightMap.dispose();
 
@@ -112,10 +96,8 @@ export class RoomInstanceData
 
         if(this._tileObjectMap) this._tileObjectMap.dispose();
 
-        if(this._furnitureStackingHeightMap)
-        {
-            this._tileObjectMap = new TileObjectMap(this._furnitureStackingHeightMap.width, this._furnitureStackingHeightMap.height);
-        }
+        // Without a height map there is no tile map either, rather than the one just disposed.
+        this._tileObjectMap = heightMap ? new TileObjectMap(heightMap.width, heightMap.height) : null;
     }
 
     public addPendingFurnitureFloor(data: RoomFurnitureData): void
@@ -126,7 +108,7 @@ export class RoomInstanceData
         this._floorStack.set(data.id, data);
     }
 
-    public removePendingFunitureFloor(id: number): RoomFurnitureData
+    public removePendingFunitureFloor(id: number): RoomFurnitureData | null
     {
         const existing = this._floorStack.get(id);
 
@@ -137,7 +119,7 @@ export class RoomInstanceData
         return existing;
     }
 
-    public getPendingFurnitureFloor(id: number): RoomFurnitureData
+    public getPendingFurnitureFloor(id: number): RoomFurnitureData | null
     {
         const existing = this._floorStack.get(id);
 
@@ -149,18 +131,22 @@ export class RoomInstanceData
     }
 
     /** The waiting entry of a floor item, left in the list (getPendingFurnitureFloor takes it out). */
-    public peekPendingFurnitureFloor(id: number): RoomFurnitureData
+    public peekPendingFurnitureFloor(id: number): RoomFurnitureData | null
     {
         return this._floorStack.get(id) ?? null;
     }
 
-    public getNextPendingFurnitureFloor(): RoomFurnitureData
+    public getNextPendingFurnitureFloor(): RoomFurnitureData | null
     {
         if(!this._floorStack.size) return null;
 
         const keys = this._floorStack.keys();
 
-        return this.getPendingFurnitureFloor(keys.next().value as number);
+        const next = keys.next();
+
+        if(next.done) return null;
+
+        return this.getPendingFurnitureFloor(next.value);
     }
 
     public addPendingFurnitureWall(data: RoomFurnitureData): void
@@ -171,7 +157,7 @@ export class RoomInstanceData
         this._wallStack.set(data.id, data);
     }
 
-    public removePendingFurnitureWall(id: number): RoomFurnitureData
+    public removePendingFurnitureWall(id: number): RoomFurnitureData | null
     {
         const existing = this._wallStack.get(id);
 
@@ -182,7 +168,7 @@ export class RoomInstanceData
         return existing;
     }
 
-    public getPendingFurnitureWall(id: number): RoomFurnitureData
+    public getPendingFurnitureWall(id: number): RoomFurnitureData | null
     {
         const existing = this._wallStack.get(id);
 
@@ -194,18 +180,22 @@ export class RoomInstanceData
     }
 
     /** The waiting entry of a wall item, left in the list (getPendingFurnitureWall takes it out). */
-    public peekPendingFurnitureWall(id: number): RoomFurnitureData
+    public peekPendingFurnitureWall(id: number): RoomFurnitureData | null
     {
         return this._wallStack.get(id) ?? null;
     }
 
-    public getNextPendingFurnitureWall(): RoomFurnitureData
+    public getNextPendingFurnitureWall(): RoomFurnitureData | null
     {
         if(!this._wallStack.size) return null;
 
         const keys = this._wallStack.keys();
 
-        return this.getPendingFurnitureWall(keys.next().value as number);
+        const next = keys.next();
+
+        if(next.done) return null;
+
+        return this.getPendingFurnitureWall(next.value);
     }
 
     public addButtonMouseCursorOwner(owner: string): boolean
@@ -246,37 +236,48 @@ export class RoomInstanceData
         return this._roomId;
     }
 
-    public get modelName(): string
+    public get modelName(): string | null
     {
         return this._modelName;
     }
 
-    public get legacyGeometry(): ILegacyWallGeometry
+    public get legacyGeometry(): ILegacyWallGeometry | null
     {
         return this._legacyGeometry;
     }
 
-    public get tileObjectMap(): ITileObjectMap
+    public get tileObjectMap(): ITileObjectMap | null
     {
         return this._tileObjectMap;
     }
 
-    public get roomCamera(): RoomCamera
+    public get roomCamera(): RoomCamera | null
     {
         return this._roomCamera;
     }
 
-    public get selectedObject(): ISelectedRoomObjectData
+    /** The wired cinematic camera while it drives (or zooms back) this room's canvas; null otherwise. */
+    public get cinematicCamera(): RoomCinematicCamera | null
+    {
+        return this._cinematicCamera;
+    }
+
+    public set cinematicCamera(camera: RoomCinematicCamera | null)
+    {
+        this._cinematicCamera = camera;
+    }
+
+    public get selectedObject(): ISelectedRoomObjectData | null
     {
         return this._selectedObject;
     }
 
-    public get placedObject(): ISelectedRoomObjectData
+    public get placedObject(): ISelectedRoomObjectData | null
     {
         return this._placedObject;
     }
 
-    public get furnitureStackingHeightMap(): IFurnitureStackingHeightMap
+    public get furnitureStackingHeightMap(): IFurnitureStackingHeightMap | null
     {
         return this._furnitureStackingHeightMap;
     }

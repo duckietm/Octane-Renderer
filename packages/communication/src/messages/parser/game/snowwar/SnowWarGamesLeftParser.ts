@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class SnowWarGamesLeftParser implements IMessageParser
 {
-    private _gamesLeft: number;
+    private _gamesLeft: number = -1;
 
     public flush(): boolean
     {

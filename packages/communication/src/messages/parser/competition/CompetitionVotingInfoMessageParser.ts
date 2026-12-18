@@ -3,15 +3,15 @@ import { CompetitionVotingInfoResult } from './CompetitionVotingInfoResult';
 
 export class CompetitionVotingInfoMessageParser implements IMessageParser
 {
-    private _goalId: number;
-    private _goalCode: string;
-    private _resultCode: number;
-    private _votesRemaining: number;
+    private _goalId: number = 0;
+    private _goalCode: string = '';
+    private _resultCode: number = 0;
+    private _votesRemaining: number = 0;
 
     public flush(): boolean
     {
         this._goalId = 0;
-        this._goalCode = null;
+        this._goalCode = '';
         this._resultCode = 0;
         this._votesRemaining = 0;
 

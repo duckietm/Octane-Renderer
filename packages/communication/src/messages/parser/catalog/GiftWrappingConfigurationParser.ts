@@ -3,20 +3,20 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 export class GiftWrappingConfigurationParser implements IMessageParser
 {
     private _isEnabled: boolean = false;
-    private _price: number = null;
-    private _giftWrappers: number[] = null;
-    private _boxTypes: number[] = null;
-    private _ribbonTypes: number[] = null;
-    private _giftFurnis: number[] = null;
+    private _price: number = 0;
+    private _giftWrappers: number[] = [];
+    private _boxTypes: number[] = [];
+    private _ribbonTypes: number[] = [];
+    private _giftFurnis: number[] = [];
 
     public flush(): boolean
     {
-        this._boxTypes = null;
-        this._giftFurnis = null;
-        this._giftWrappers = null;
-        this._ribbonTypes = null;
-        this._isEnabled = null;
-        this._price = null;
+        this._boxTypes = [];
+        this._giftFurnis = [];
+        this._giftWrappers = [];
+        this._ribbonTypes = [];
+        this._isEnabled = false;
+        this._price = 0;
         return true;
     }
 

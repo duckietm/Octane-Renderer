@@ -5,15 +5,15 @@ import { SnowWarPlayerData } from './SnowWarPlayerData';
 
 export class SnowWarLevelDataParser implements IMessageParser
 {
-    private _gameLengthSeconds: number;
-    private _mapId: number;
-    private _teamCount: number;
-    private _players: SnowWarPlayerData[];
-    private _heightmap: string;
-    private _items: SnowWarLevelItemData[];
-    private _machines: SnowWarMachineData[];
-    private _canEditRoom: boolean;
-    private _arenaName: string;
+    private _gameLengthSeconds: number = 0;
+    private _mapId: number = -1;
+    private _teamCount: number = 0;
+    private _players: SnowWarPlayerData[] = [];
+    private _heightmap: string = '';
+    private _items: SnowWarLevelItemData[] = [];
+    private _machines: SnowWarMachineData[] = [];
+    private _canEditRoom: boolean = false;
+    private _arenaName: string = '';
 
     public flush(): boolean
     {

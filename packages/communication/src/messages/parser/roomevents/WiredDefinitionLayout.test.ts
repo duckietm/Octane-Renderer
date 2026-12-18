@@ -47,7 +47,7 @@ class TestWrapper
 
 const body = (hex: string) =>
 {
-    const bytes = new Uint8Array(hex.match(/../g).map(pair => parseInt(pair, 16))).slice(6);
+    const bytes = new Uint8Array((hex.match(/../g) ?? []).map(pair => parseInt(pair, 16))).slice(6);
     const reader = new BinaryReader(bytes.buffer);
 
     return { wrapper: new TestWrapper(reader) as any, reader };

@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class Game2AccountGameStatusMessageParser implements IMessageParser
 {
-    private _gameTypeId:number;
-    private _freeGamesLeft:number;
-    private _gamesPlayedTotal:number;
+    private _gameTypeId: number = 0;
+    private _freeGamesLeft: number = 0;
+    private _gamesPlayedTotal: number = 0;
 
     public flush(): boolean
     {

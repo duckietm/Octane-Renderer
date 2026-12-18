@@ -10,18 +10,10 @@ export class AnimationData
 
     public static DEFAULT_FRAME_NUMBER: number = 0;
 
-    private _layers: Map<number, AnimationLayerData>;
-    private _frameCount: number;
-    private _randomStart: boolean;
-    private _immediateChanges: number[];
-
-    constructor()
-    {
-        this._layers = new Map();
-        this._frameCount = -1;
-        this._randomStart = false;
-        this._immediateChanges = null;
-    }
+    private _layers: Map<number, AnimationLayerData> = new Map();
+    private _frameCount: number = -1;
+    private _randomStart: boolean = false;
+    private _immediateChanges: number[] | null = null;
 
     public static getTransitionToAnimationId(animationId: number): number
     {
@@ -57,7 +49,7 @@ export class AnimationData
         this._immediateChanges = null;
     }
 
-    public setImmediateChanges(changes: number[]): void
+    public setImmediateChanges(changes: number[] | null): void
     {
         this._immediateChanges = changes;
     }
@@ -131,7 +123,7 @@ export class AnimationData
                             return false;
                         }
 
-                        frame.addFrame(animationFrame.id, (animationFrame.x || 0), (animationFrame.y || 0), (animationFrame.randomX || 0), (animationFrame.randomY || 0), this.readDirectionalOffsets(animationFrame));
+                        frame.addFrame((animationFrame.id ?? 0), (animationFrame.x || 0), (animationFrame.y || 0), (animationFrame.randomX || 0), (animationFrame.randomY || 0), this.readDirectionalOffsets(animationFrame));
                     }
                 }
 
@@ -150,9 +142,9 @@ export class AnimationData
         return true;
     }
 
-    private readDirectionalOffsets(frame: IAssetVisualAnimationSequenceFrame): DirectionalOffsetData
+    private readDirectionalOffsets(frame: IAssetVisualAnimationSequenceFrame): DirectionalOffsetData | null
     {
-        let directionalOffset: DirectionalOffsetData = null;
+        let directionalOffset: DirectionalOffsetData | null = null;
 
         if(frame && frame.offsets)
         {
@@ -164,14 +156,15 @@ export class AnimationData
 
                 if(!directionalOffset) directionalOffset = new DirectionalOffsetData();
 
-                directionalOffset.setDirection(offset.direction, offset.x, offset.y);
+                // An offset without a direction is never read back.
+                if(offset.direction !== undefined) directionalOffset.setDirection(offset.direction, offset.x, offset.y);
             }
         }
 
         return directionalOffset;
     }
 
-    public getFrame(direction: number, layerId: number, frameCount: number): AnimationFrame
+    public getFrame(direction: number, layerId: number, frameCount: number): AnimationFrame | null
     {
         const layer = this._layers.get(layerId);
 
@@ -180,7 +173,7 @@ export class AnimationData
         return layer.getFrame(direction, frameCount);
     }
 
-    public getFrameFromSequence(direction: number, layerId: number, sequenceId: number, offset: number, frameCount: number): AnimationFrame
+    public getFrameFromSequence(direction: number, layerId: number, sequenceId: number, offset: number, frameCount: number): AnimationFrame | null
     {
         const layer = this._layers.get(layerId);
 

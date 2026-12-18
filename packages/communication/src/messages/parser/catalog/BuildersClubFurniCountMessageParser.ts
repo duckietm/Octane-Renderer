@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class BuildersClubFurniCountMessageParser implements IMessageParser
 {
-    private _furniCount: number;
+    private _furniCount: number = 0;
 
     public flush(): boolean
     {

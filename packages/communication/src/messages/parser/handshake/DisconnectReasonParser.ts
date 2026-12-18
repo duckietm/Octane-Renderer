@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class DisconnectReasonParser implements IMessageParser
 {
-    private _reason: number;
+    private _reason: number = -1;
 
     public flush(): boolean
     {

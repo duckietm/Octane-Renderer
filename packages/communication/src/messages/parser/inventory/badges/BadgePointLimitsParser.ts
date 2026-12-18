@@ -3,7 +3,7 @@ import { BadgeAndPointLimit } from './BadgeAndPointLimit';
 
 export class BadgePointLimitsParser implements IMessageParser
 {
-    private _data: BadgeAndPointLimit[];
+    private _data: BadgeAndPointLimit[] = [];
 
     public flush(): boolean
     {

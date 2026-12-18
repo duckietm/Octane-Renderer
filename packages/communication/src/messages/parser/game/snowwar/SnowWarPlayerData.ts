@@ -8,7 +8,7 @@ export class SnowWarPlayerData
     private _name: string;
     private _figure: string;
     private _gender: string;
-    private _skillLevel: number = undefined;
+    private _skillLevel: number | undefined = undefined;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -51,7 +51,7 @@ export class SnowWarPlayerData
     }
 
     /** AIR GameLobbyPlayerData.skillLevel (1-30); undefined when the server did not send it. */
-    public get skillLevel(): number
+    public get skillLevel(): number | undefined
     {
         return this._skillLevel;
     }

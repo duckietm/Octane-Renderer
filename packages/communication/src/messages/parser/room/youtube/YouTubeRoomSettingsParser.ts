@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class YouTubeRoomSettingsParser implements IMessageParser
 {
-    private _youtubeEnabled: boolean;
+    private _youtubeEnabled: boolean = false;
 
     public flush(): boolean
     {

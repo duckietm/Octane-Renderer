@@ -4,10 +4,10 @@ import { FurniDetailData } from './FurniDetailData';
 
 export class FurniEditorDetailResultMessageParser implements IMessageParser
 {
-    private _item: FurniDetailData;
-    private _catalogItems: CatalogRefData[];
-    private _furniDataJson: string;
-    private _furniDataDiagnosticJson: string;
+    private _item: FurniDetailData | null = null;
+    private _catalogItems: CatalogRefData[] = [];
+    private _furniDataJson: string = '';
+    private _furniDataDiagnosticJson: string = '';
 
     public flush(): boolean
     {
@@ -43,7 +43,7 @@ export class FurniEditorDetailResultMessageParser implements IMessageParser
         return true;
     }
 
-    public get item(): FurniDetailData
+    public get item(): FurniDetailData | null
     {
         return this._item;
     }

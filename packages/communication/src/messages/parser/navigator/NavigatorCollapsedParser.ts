@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class NavigatorCollapsedParser implements IMessageParser
 {
-    private _categories: string[];
+    private _categories: string[] = [];
 
     public flush(): boolean
     {

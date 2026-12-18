@@ -228,3 +228,18 @@ describe('LocalizationManager badge limits and loading', () =>
         await expect(new LocalizationManager().init()).rejects.toThrow('Missing "external.texts.url"');
     });
 });
+
+// Badge levels above 30 printed "undefined" where the badge name has %roman%.
+describe('LocalizationManager roman numerals', () =>
+{
+    it('writes levels beyond the listed thirty', () =>
+    {
+        const localization = new LocalizationManager();
+
+        expect(localization.getRomanNumeral(1)).toBe('I');
+        expect(localization.getRomanNumeral(30)).toBe('XXX');
+        expect(localization.getRomanNumeral(31)).toBe('XXXI');
+        expect(localization.getRomanNumeral(49)).toBe('XLIX');
+        expect(localization.getRomanNumeral(100)).toBe('C');
+    });
+});

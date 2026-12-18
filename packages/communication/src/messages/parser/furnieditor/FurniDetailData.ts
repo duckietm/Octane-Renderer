@@ -3,19 +3,19 @@ import { FurniItemData } from './FurniItemData';
 
 export class FurniDetailData extends FurniItemData
 {
-    public allowGift: boolean;
-    public allowTrade: boolean;
-    public allowRecycle: boolean;
-    public allowMarketplaceSell: boolean;
-    public allowInventoryStack: boolean;
-    public vendingIds: string;
-    public customparams: string;
-    public effectIdMale: number;
-    public effectIdFemale: number;
-    public clothingOnWalk: string;
-    public multiheight: string;
-    public description: string;
-    public usageCount: number;
+    public allowGift: boolean | null = null;
+    public allowTrade: boolean | null = null;
+    public allowRecycle: boolean | null = null;
+    public allowMarketplaceSell: boolean | null = null;
+    public allowInventoryStack: boolean | null = null;
+    public vendingIds: string | null = null;
+    public customparams: string | null = null;
+    public effectIdMale: number | null = null;
+    public effectIdFemale: number | null = null;
+    public clothingOnWalk: string | null = null;
+    public multiheight: string | null = null;
+    public description: string | null = null;
+    public usageCount: number | null = null;
 
     public override parse(wrapper: IMessageDataWrapper): void
     {

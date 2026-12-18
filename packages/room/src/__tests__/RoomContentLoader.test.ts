@@ -66,8 +66,8 @@ describe('RoomContentLoader', () =>
         vi.stubGlobal('Image', class
         {
             public src = '';
-            public onload: () => void = null;
-            public onerror: () => void = null;
+            public onload: (() => void) | null = null;
+            public onerror: (() => void) | null = null;
 
             constructor()
             {

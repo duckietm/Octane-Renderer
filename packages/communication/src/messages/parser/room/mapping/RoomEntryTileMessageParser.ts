@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomEntryTileMessageParser implements IMessageParser
 {
-    private _x: number;
-    private _y: number;
-    private _direction: number;
+    private _x: number = 0;
+    private _y: number = 0;
+    private _direction: number = 0;
 
     public flush(): boolean
     {

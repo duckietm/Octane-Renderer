@@ -1,11 +1,12 @@
-import { IMessageDataWrapper, IMessageParser, IObjectData, LegacyDataType, ObjectDataFactory } from '@octane/api';
+import { IMessageDataWrapper, IMessageParser, IObjectData, LegacyDataType } from '@octane/api';
+import { FurnitureDataParser } from '../room';
 import { MarketplaceOffer } from './MarketplaceOffer';
 
 export class MarketplaceOwnOffersParser implements IMessageParser
 {
     private static MAX_LIST_LENGTH = 500;
-    private _offers: MarketplaceOffer[];
-    private _creditsWaiting: number;
+    private _offers: MarketplaceOffer[] = [];
+    private _creditsWaiting: number = 0;
 
 
     public flush(): boolean
@@ -29,15 +30,15 @@ export class MarketplaceOwnOffersParser implements IMessageParser
             const status = wrapper.readInt();
             let furniType = wrapper.readInt();
 
-            let furniId: number;
-            let extraData: string;
-            let stuffData: IObjectData;
-            let productCode: string = null;
+            let furniId = -1;
+            let extraData = '';
+            let stuffData: IObjectData | null = null;
+            let productCode: string | null = null;
             let nftFurniType = 0;
             if(furniType === 1)
             {
                 furniId = wrapper.readInt();
-                stuffData = this.getStuffData(wrapper);
+                stuffData = FurnitureDataParser.parseObjectData(wrapper);
             }
             else
             {
@@ -49,9 +50,11 @@ export class MarketplaceOwnOffersParser implements IMessageParser
                 else if(furniType === 3)
                 {
                     furniId = wrapper.readInt();
-                    stuffData = ObjectDataFactory.getData(LegacyDataType.FORMAT_KEY);
-                    stuffData.uniqueNumber = wrapper.readInt();
-                    stuffData.uniqueSeries = wrapper.readInt();
+                    const keyData = new LegacyDataType();
+
+                    keyData.uniqueNumber = wrapper.readInt();
+                    keyData.uniqueSeries = wrapper.readInt();
+                    stuffData = keyData;
                     furniType = 1;
                 }
                 // A collectible: its product code, the furni and its kind (1 floor, 2 wall).
@@ -92,13 +95,5 @@ export class MarketplaceOwnOffersParser implements IMessageParser
     public get creditsWaiting(): number
     {
         return this._creditsWaiting;
-    }
-
-    private getStuffData(wrapper: IMessageDataWrapper): IObjectData
-    {
-        const local2 = wrapper.readInt();
-        const local3 = ObjectDataFactory.getData(local2);
-        local3.parseWrapper(wrapper);
-        return local3;
     }
 }

@@ -2,14 +2,14 @@
 
 export class ImageData
 {
-    private _texture: Texture;
-    private _container: Container;
+    private _texture: Texture | null;
+    private _container: Container | null;
     private _rect: Rectangle;
     private _regPoint: Point;
     private _flipH: boolean;
-    private _colorTransform: number;
+    private _colorTransform: number | null;
 
-    constructor(texture: Texture, rectangle: Rectangle, regPoint: Point, flipH: boolean, color: number, container: Container = null)
+    constructor(texture: Texture | null, rectangle: Rectangle, regPoint: Point, flipH: boolean, color: number | null, container: Container | null = null)
     {
         this._texture = texture;
         this._container = container;
@@ -30,16 +30,15 @@ export class ImageData
         }
 
         this._texture = null;
-        this._regPoint = null;
         this._colorTransform = null;
     }
 
-    public get texture(): Texture
+    public get texture(): Texture | null
     {
         return this._texture;
     }
 
-    public get container(): Container
+    public get container(): Container | null
     {
         return this._container;
     }
@@ -59,7 +58,7 @@ export class ImageData
         return this._flipH;
     }
 
-    public get colorTransform(): number
+    public get colorTransform(): number | null
     {
         return this._colorTransform;
     }

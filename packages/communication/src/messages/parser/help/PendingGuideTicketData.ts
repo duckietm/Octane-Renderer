@@ -16,10 +16,10 @@ export class PendingGuideTicketData
     private _type: number;
     private _secondsAgo: number;
     private _isGuide: boolean;
-    private _otherPartyName: string = null;
-    private _otherPartyFigure: string = null;
-    private _description: string = null;
-    private _roomName: string = null;
+    private _otherPartyName: string | null = null;
+    private _otherPartyFigure: string | null = null;
+    private _description: string | null = null;
+    private _roomName: string | null = null;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -64,22 +64,22 @@ export class PendingGuideTicketData
         return this._isGuide;
     }
 
-    public get otherPartyName(): string
+    public get otherPartyName(): string | null
     {
         return this._otherPartyName;
     }
 
-    public get otherPartyFigure(): string
+    public get otherPartyFigure(): string | null
     {
         return this._otherPartyFigure;
     }
 
-    public get description(): string
+    public get description(): string | null
     {
         return this._description;
     }
 
-    public get roomName(): string
+    public get roomName(): string | null
     {
         return this._roomName;
     }

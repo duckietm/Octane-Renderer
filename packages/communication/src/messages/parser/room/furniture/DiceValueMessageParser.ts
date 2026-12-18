@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class DiceValueMessageParser implements IMessageParser
 {
-    private _itemId: number;
-    private _value: number;
+    private _itemId: number = 0;
+    private _value: number = 0;
 
     public flush(): boolean
     {

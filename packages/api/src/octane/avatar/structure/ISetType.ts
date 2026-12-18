@@ -3,7 +3,7 @@ import { IFigurePartSet } from './IFigurePartSet';
 
 export interface ISetType
 {
-    getPartSet(id: number): IFigurePartSet;
+    getPartSet(id: number): IFigurePartSet | null;
     isMandatory(gender: string, clubLevel: number): boolean;
     optionalFromClubLevel(gender: string): number;
     type: string;

@@ -37,7 +37,7 @@ export class AvatarAnimationData implements IFigureSetData
         return true;
     }
 
-    public getAction(action: IActionDefinition): AnimationAction
+    public getAction(action: IActionDefinition): AnimationAction | null
     {
         const existing = this._actions.get(action.id);
 

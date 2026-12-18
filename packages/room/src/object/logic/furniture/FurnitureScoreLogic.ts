@@ -7,18 +7,9 @@ export class FurnitureScoreLogic extends FurnitureLogic
     private static UPDATE_INTERVAL: number = 50;
     private static MAX_UPDATE_TIME: number = 3000;
 
-    private _score: number;
-    private _scoreIncreaser: number;
-    private _scoreTimer: number;
-
-    constructor()
-    {
-        super();
-
-        this._score = 0;
-        this._scoreIncreaser = 50;
-        this._scoreTimer = 0;
-    }
+    private _score: number = 0;
+    private _scoreIncreaser: number = 50;
+    private _scoreTimer: number = 0;
 
     public processUpdateMessage(message: RoomObjectUpdateMessage): void
     {
@@ -35,6 +26,8 @@ export class FurnitureScoreLogic extends FurnitureLogic
     private updateScore(count: number): void
     {
         this._score = count;
+
+        if(!this.object) return;
 
         const currentScore = this.object.getState(0);
 
@@ -54,6 +47,8 @@ export class FurnitureScoreLogic extends FurnitureLogic
     public update(time: number): void
     {
         super.update(time);
+
+        if(!this.object) return;
 
         const currentScore = this.object.getState(0);
 

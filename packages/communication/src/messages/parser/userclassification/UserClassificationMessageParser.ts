@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserClassificationMessageParser implements IMessageParser
 {
-    private _classifiedUsersNames: Map<number, string>;
-    private _classifiedUsersClass: Map<number, string>;
+    private _classifiedUsersNames: Map<number, string> = new Map();
+    private _classifiedUsersClass: Map<number, string> = new Map();
 
     public flush(): boolean
     {

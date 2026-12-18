@@ -7,30 +7,24 @@ export class RoomRenderer implements IRoomRenderer, IRoomSpriteCanvasContainer
     private _canvases: Map<number, IRoomRenderingCanvas> = new Map();
 
     private _disposed: boolean = false;
-    private _roomObjectVariableAccurateZ: string = null;
+    // Read as `accurateZ || ''` by the location cache, so empty is unset.
+    private _roomObjectVariableAccurateZ: string = '';
 
     public dispose(): void
     {
         if(this._disposed) return;
 
-        if(this._canvases)
+        for(const [key, canvas] of this._canvases.entries())
         {
-            for(const [key, canvas] of this._canvases.entries())
-            {
-                this._canvases.delete(key);
+            this._canvases.delete(key);
 
-                if(!canvas) continue;
+            if(!canvas) continue;
 
-                canvas.dispose();
-            }
-
-            this._canvases = null;
+            canvas.dispose();
         }
 
-        if(this._objects)
-        {
-            this._objects = null;
-        }
+        this._canvases.clear();
+        this._objects.clear();
 
         this._disposed = true;
     }
@@ -47,9 +41,9 @@ export class RoomRenderer implements IRoomRenderer, IRoomSpriteCanvasContainer
         return object.instanceId;
     }
 
-    public getRoomObject(instanceId: number): IRoomObject
+    public getRoomObject(instanceId: number): IRoomObject | null
     {
-        return this._objects.get(instanceId);
+        return this._objects.get(instanceId) ?? null;
     }
 
     public addObject(object: IRoomObject): void
@@ -77,21 +71,21 @@ export class RoomRenderer implements IRoomRenderer, IRoomSpriteCanvasContainer
 
     public render(time: number, update: boolean = false): void
     {
-        if(!this._canvases || !this._canvases.size) return;
+        if(!this._canvases.size) return;
 
         for(const canvas of this._canvases.values()) canvas && canvas.render(time, update);
     }
 
     public update(time: number, update: boolean = false): void
     {
-        if(!this._canvases || !this._canvases.size) return;
+        if(!this._canvases.size) return;
 
         this.render(time, update);
 
         for(const canvas of this._canvases.values()) canvas && canvas.update();
     }
 
-    public getCanvas(id: number): IRoomRenderingCanvas
+    public getCanvas(id: number): IRoomRenderingCanvas | null
     {
         const existing = this._canvases.get(id);
 
@@ -114,8 +108,6 @@ export class RoomRenderer implements IRoomRenderer, IRoomSpriteCanvasContainer
         }
 
         const canvas = this.createSpriteCanvas(id, width, height, scale);
-
-        if(!canvas) return;
 
         this._canvases.set(id, canvas);
 

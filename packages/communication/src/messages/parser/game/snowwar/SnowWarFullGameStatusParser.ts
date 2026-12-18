@@ -3,10 +3,10 @@ import { SnowWarGameObjectData } from './SnowWarGameObjectData';
 
 export class SnowWarFullGameStatusParser implements IMessageParser
 {
-    private _turn: number;
-    private _checksum: number;
-    private _totalSecondsLeft: number;
-    private _objects: SnowWarGameObjectData[];
+    private _turn: number = -1;
+    private _checksum: number = 0;
+    private _totalSecondsLeft: number = 0;
+    private _objects: SnowWarGameObjectData[] = [];
 
     public flush(): boolean
     {

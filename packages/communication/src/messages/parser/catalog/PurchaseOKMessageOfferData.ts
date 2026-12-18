@@ -3,16 +3,16 @@ import { CatalogPageMessageProductData } from './CatalogPageMessageProductData';
 
 export class PurchaseOKMessageOfferData
 {
-    private _offerId: number;
-    private _localizationId: string;
-    private _rent: boolean;
-    private _priceCredits: number;
-    private _priceActivityPoints: number;
-    private _priceActivityPointsType: number;
-    private _clubLevel: number;
-    private _giftable: boolean;
-    private _bundlePurchaseAllowed: boolean;
-    private _products: CatalogPageMessageProductData[];
+    private _offerId: number = -1;
+    private _localizationId: string = '';
+    private _rent: boolean = false;
+    private _priceCredits: number = 0;
+    private _priceActivityPoints: number = 0;
+    private _priceActivityPointsType: number = 0;
+    private _clubLevel: number = 0;
+    private _giftable: boolean = false;
+    private _bundlePurchaseAllowed: boolean = false;
+    private _products: CatalogPageMessageProductData[] = [];
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -25,7 +25,7 @@ export class PurchaseOKMessageOfferData
     public flush(): boolean
     {
         this._offerId = -1;
-        this._localizationId = null;
+        this._localizationId = '';
         this._rent = false;
         this._priceCredits = 0;
         this._priceActivityPoints = 0;

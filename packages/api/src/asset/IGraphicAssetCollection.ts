@@ -9,16 +9,16 @@ export interface IGraphicAssetCollection
     addReference(): void;
     removeReference(): void;
     define(data: IAssetData): void;
-    getAsset(name: string): IGraphicAsset;
-    getAssetWithPalette(name: string, paletteName: string): IGraphicAsset;
-    getTexture(name: string): Texture;
+    getAsset(name: string): IGraphicAsset | null;
+    getAssetWithPalette(name: string, paletteName: string): IGraphicAsset | null;
+    getTexture(name: string): Texture | null;
     getPaletteNames(): string[];
-    getPaletteColors(paletteName: string): number[];
-    getPalette(name: string): IGraphicAssetPalette;
+    getPaletteColors(paletteName: string): number[] | null;
+    getPalette(name: string): IGraphicAssetPalette | null;
     addAsset(name: string, texture: Texture, override: boolean, x?: number, y?: number, flipH?: boolean, flipV?: boolean): boolean;
     disposeAsset(name: string): void;
     referenceCount: number;
     name: string;
-    textureSource: TextureSource;
+    textureSource: TextureSource | null;
     data: IAssetData;
 }

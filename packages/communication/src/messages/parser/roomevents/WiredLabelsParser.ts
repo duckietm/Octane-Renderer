@@ -4,7 +4,7 @@ import { IWiredLabel, readWiredLabelEntry } from './WiredLabelData';
 /** Official furniture labels and regions (AIR 2237): every label this player may see. */
 export class WiredLabelsParser implements IMessageParser
 {
-    private _labels: IWiredLabel[];
+    private _labels: IWiredLabel[] = [];
 
     public flush(): boolean
     {

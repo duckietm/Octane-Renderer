@@ -29,7 +29,7 @@ export class VariableFxStackEntry
     public createdAt: number = 0;
     public configId: number = 0;
     public variableId: string = '';
-    public visualizer: IRoomObjectVariableFxVisualizer = null;
+    public visualizer: IRoomObjectVariableFxVisualizer | null = null;
 
     public readonly y: VariableFxStackMotion = new VariableFxStackMotion(0.003, 0.35, 0.01, 0.004);
 
@@ -223,7 +223,7 @@ export class VariableFxStackEntry
         return (this.y.value !== before);
     }
 
-    public get frame(): IRoomObjectVariableFxFrame
+    public get frame(): IRoomObjectVariableFxFrame | null
     {
         return (this.visualizer?.frame ?? null);
     }

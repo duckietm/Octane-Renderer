@@ -6,7 +6,7 @@ import { IMessageComposer } from '@octane/api';
  */
 export class RecolorFurniComposer implements IMessageComposer<ConstructorParameters<typeof RecolorFurniComposer>>
 {
-    private _data: ConstructorParameters<typeof RecolorFurniComposer>;
+    private _data: ConstructorParameters<typeof RecolorFurniComposer> | null;
 
     constructor(furniId: number, scope: number, red: number, green: number, blue: number)
     {
@@ -15,6 +15,8 @@ export class RecolorFurniComposer implements IMessageComposer<ConstructorParamet
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('RecolorFurniComposer is disposed');
+
         return this._data;
     }
 

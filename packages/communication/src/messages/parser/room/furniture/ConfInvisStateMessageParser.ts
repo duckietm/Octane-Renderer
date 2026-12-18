@@ -3,7 +3,7 @@ import { ConfInvisStateMessageData } from '../engine';
 
 export class ConfInvisStateMessageParser implements IMessageParser
 {
-    private _stateData: ConfInvisStateMessageData;
+    private _stateData: ConfInvisStateMessageData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class ConfInvisStateMessageParser implements IMessageParser
         return true;
     }
 
-    public get stateData(): ConfInvisStateMessageData
+    public get stateData(): ConfInvisStateMessageData | null
     {
         return this._stateData;
     }

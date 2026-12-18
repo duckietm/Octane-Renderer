@@ -2,29 +2,29 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class FurnitureWallDataParser
 {
-    private _itemId: number;
-    private _spriteId: number;
-    private _location: string;
-    private _stuffData: string;
-    private _state: number;
-    private _secondsToExpiration: number;
-    private _usagePolicy: number;
-    private _userId: number;
-    private _username: string;
-    private _allowStack: boolean;
-    private _allowSit: boolean;
-    private _allowLay: boolean;
-    private _allowWalk: boolean;
-    private _dimensionsX: number;
-    private _dimensionsY: number;
-    private _teleportTargetId: number;
+    private _itemId: number = 0;
+    private _spriteId: number = 0;
+    private _location: string = '';
+    private _stuffData: string = '';
+    private _state: number = 0;
+    private _secondsToExpiration: number = 0;
+    private _usagePolicy: number = -1;
+    private _userId: number = 0;
+    private _username: string | null = null;
+    private _allowStack: boolean = false;
+    private _allowSit: boolean = false;
+    private _allowLay: boolean = false;
+    private _allowWalk: boolean = false;
+    private _dimensionsX: number = 0;
+    private _dimensionsY: number = 0;
+    private _teleportTargetId: number = 0;
 
-    private _width: number;
-    private _height: number;
-    private _localX: number;
-    private _localY: number;
-    private _direction: string;
-    private _isOldFormat: boolean;
+    private _width: number = 0;
+    private _height: number = 0;
+    private _localX: number = 0;
+    private _localY: number = 0;
+    private _direction: string | null = null;
+    private _isOldFormat: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -38,8 +38,8 @@ export class FurnitureWallDataParser
     {
         this._itemId = 0;
         this._spriteId = 0;
-        this._location = null;
-        this._stuffData = null;
+        this._location = '';
+        this._stuffData = '';
         this._state = 0;
         this._secondsToExpiration = 0;
         this._usagePolicy = -1;
@@ -203,7 +203,7 @@ export class FurnitureWallDataParser
         return this._userId;
     }
 
-    public get username(): string
+    public get username(): string | null
     {
         return this._username;
     }
@@ -243,7 +243,7 @@ export class FurnitureWallDataParser
         return this._teleportTargetId;
     }
 
-    public set username(username: string)
+    public set username(username: string | null)
     {
         this._username = username;
     }
@@ -268,7 +268,7 @@ export class FurnitureWallDataParser
         return this._localY;
     }
 
-    public get direction(): string
+    public get direction(): string | null
     {
         return this._direction;
     }

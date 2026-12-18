@@ -2,24 +2,24 @@ import { IMessageDataWrapper } from '@octane/api';
 
 export class UserInfoDataParser
 {
-    private _userId: number;
-    private _username: string;
-    private _figure: string;
-    private _gender: string;
-    private _motto: string;
-    private _realName: string;
-    private _directMail: boolean;
-    private _respectsReceived: number;
-    private _respectsRemaining: number;
-    private _respectsPetRemaining: number;
-    private _streamPublishingAllowed: boolean;
-    private _lastAccessDate: string;
-    private _canChangeName: boolean;
-    private _safetyLocked: boolean;
-    private _accountTradeLocked: boolean;
-    private _nameColor: string;
-    private _respectReplenishesLeft: number;
-    private _maxRespectPerDay: number;
+    private _userId: number = 0;
+    private _username: string = '';
+    private _figure: string = '';
+    private _gender: string = '';
+    private _motto: string = '';
+    private _realName: string = '';
+    private _directMail: boolean = false;
+    private _respectsReceived: number = 0;
+    private _respectsRemaining: number = 0;
+    private _respectsPetRemaining: number = 0;
+    private _streamPublishingAllowed: boolean = false;
+    private _lastAccessDate: string = '';
+    private _canChangeName: boolean = false;
+    private _safetyLocked: boolean = false;
+    private _accountTradeLocked: boolean = false;
+    private _nameColor: string = '';
+    private _respectReplenishesLeft: number = 0;
+    private _maxRespectPerDay: number = 3;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -32,17 +32,17 @@ export class UserInfoDataParser
     public flush(): boolean
     {
         this._userId = 0;
-        this._username = null;
-        this._figure = null;
-        this._gender = null;
-        this._motto = null;
-        this._realName = null;
+        this._username = '';
+        this._figure = '';
+        this._gender = '';
+        this._motto = '';
+        this._realName = '';
         this._directMail = false;
         this._respectsReceived = 0;
         this._respectsRemaining = 0;
         this._respectsPetRemaining = 0;
         this._streamPublishingAllowed = false;
-        this._lastAccessDate = null;
+        this._lastAccessDate = '';
         this._canChangeName = false;
         this._safetyLocked = false;
         this._accountTradeLocked = false;

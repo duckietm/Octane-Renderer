@@ -9,9 +9,9 @@ export class NftMarketplaceBuyResultParser implements IMessageParser
     public static readonly RESULT_SUCCESS: string = 'SUCCESS';
     public static readonly RESULT_NOT_ENOUGH_EMERALDS: string = 'NOT_ENOUGH_EMERALDS';
 
-    private _result: string;
-    private _offerId: number;
-    private _price: number;
+    private _result: string = '';
+    private _offerId: number = 0;
+    private _price: number = 0;
 
     public flush(): boolean
     {

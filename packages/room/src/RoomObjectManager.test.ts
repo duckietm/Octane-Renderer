@@ -10,7 +10,8 @@ describe('RoomObjectManager', () =>
         const logic = new RoomObjectLogicBase();
         const tearDown = vi.spyOn(logic, 'tearDown');
 
-        manager.createObject(1, 1, 'furni').setLogic(logic);
+        manager.createObject(1, 1, 'furni')?.setLogic(logic);
+        expect(manager.getObject(1)).not.toBeNull();
         manager.removeAllObjects();
 
         expect(tearDown).toHaveBeenCalledOnce();

@@ -8,10 +8,10 @@ export class FurniturePartyBeamerVisualization extends FurnitureAnimatedVisualiz
     private static ANIM_SPEED_FAST: number = 2;
     private static ANIM_SPEED_SLOW: number = 1;
 
-    private _animPhaseIndex: number[];
-    private _animDirectionIndex: number[];
-    private _animSpeedIndex: number[];
-    private _animFactorIndex: number[];
+    private _animPhaseIndex: number[] = [];
+    private _animDirectionIndex: number[] = [];
+    private _animSpeedIndex: number[] = [];
+    private _animFactorIndex: number[] = [];
     private _animOffsetIndex: Point[];
 
     constructor()
@@ -23,7 +23,7 @@ export class FurniturePartyBeamerVisualization extends FurnitureAnimatedVisualiz
 
     protected updateAnimation(scale: number): number
     {
-        if(!this._animSpeedIndex) this.initItems(scale);
+        if(!this._animSpeedIndex.length) this.initItems(scale);
 
         let sprite = this.getSprite(2);
 

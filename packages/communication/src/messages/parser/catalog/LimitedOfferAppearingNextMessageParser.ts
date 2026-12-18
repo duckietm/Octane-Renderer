@@ -2,10 +2,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class LimitedOfferAppearingNextMessageParser implements IMessageParser
 {
-    private _appearsInSeconds: number;
-    private _pageId: number;
-    private _offerId: number;
-    private _productType: string;
+    private _appearsInSeconds: number = -1;
+    private _pageId: number = -1;
+    private _offerId: number = -1;
+    private _productType: string = '';
 
     public flush(): boolean
     {

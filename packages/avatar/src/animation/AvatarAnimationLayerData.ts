@@ -7,7 +7,7 @@ export class AvatarAnimationLayerData implements IAnimationLayerData
     public static FX: string = 'fx';
 
     private _id: string;
-    private _action: IActiveActionData;
+    private _action: IActiveActionData | null = null;
     private _animationFrame: number;
     private _usesFrameCounter: boolean;
     private _dx: number;
@@ -18,9 +18,9 @@ export class AvatarAnimationLayerData implements IAnimationLayerData
     private _base: string;
     private _items: Map<string, string>;
 
-    constructor(framePart: IAssetAnimationFramePart, type: string, action: IActionDefinition)
+    constructor(framePart: IAssetAnimationFramePart, type: string, action: IActionDefinition | null)
     {
-        this._id = framePart.id;
+        this._id = (framePart.id ?? '');
         this._animationFrame = (framePart.frame || 0);
         this._usesFrameCounter = (framePart.frameSource === 'counter');
         this._dx = (framePart.dx || 0);
@@ -31,7 +31,13 @@ export class AvatarAnimationLayerData implements IAnimationLayerData
         this._base = (framePart.base || '');
         this._items = new Map();
 
-        if(framePart.items) for(const item of framePart.items) this._items.set(item.id, item.base);
+        if(framePart.items)
+        {
+            for(const item of framePart.items)
+            {
+                if(item.id !== undefined) this._items.set(item.id, (item.base ?? ''));
+            }
+        }
 
         if(action)
         {
@@ -91,7 +97,7 @@ export class AvatarAnimationLayerData implements IAnimationLayerData
         return this._base;
     }
 
-    public get action(): IActiveActionData
+    public get action(): IActiveActionData | null
     {
         return this._action;
     }

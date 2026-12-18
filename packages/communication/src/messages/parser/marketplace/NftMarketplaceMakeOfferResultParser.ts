@@ -3,7 +3,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** AIR's Collectibles marketplace make-offer result, with the furni marketplace's codes (1 posted, 2 error, 3 disabled). */
 export class NftMarketplaceMakeOfferResultParser implements IMessageParser
 {
-    private _result: number;
+    private _result: number = 0;
 
     public flush(): boolean
     {

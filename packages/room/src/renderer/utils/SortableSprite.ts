@@ -4,26 +4,14 @@ export class SortableSprite implements ISortableSprite
 {
     public static Z_INFINITY: number = 100000000;
 
-    private _name: string;
-    private _sprite: IRoomObjectSprite;
+    private _name: string = '';
+    private _sprite: IRoomObjectSprite | null = null;
 
-    private _x: number;
-    private _y: number;
-    private _z: number;
-    private _isBadge: boolean;
-    private _isAvatar: boolean;
-
-    constructor()
-    {
-        this._name = '';
-        this._sprite = null;
-
-        this._x = 0;
-        this._y = 0;
-        this._z = 0;
-        this._isBadge = false;
-        this._isAvatar = false;
-    }
+    private _x: number = 0;
+    private _y: number = 0;
+    private _z: number = 0;
+    private _isBadge: boolean = false;
+    private _isAvatar: boolean = false;
 
     public dispose(): void
     {
@@ -43,12 +31,12 @@ export class SortableSprite implements ISortableSprite
         this._name = name;
     }
 
-    public get sprite(): IRoomObjectSprite
+    public get sprite(): IRoomObjectSprite | null
     {
         return this._sprite;
     }
 
-    public set sprite(sprite: IRoomObjectSprite)
+    public set sprite(sprite: IRoomObjectSprite | null)
     {
         this._sprite = sprite;
     }

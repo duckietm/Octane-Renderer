@@ -2,25 +2,26 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserSettingsParser implements IMessageParser
 {
-    private _volumeSystem: number;
-    private _volumeFurni: number;
-    private _volumeTrax: number;
-    private _volumeSoundboard: number;
-    private _oldChat: boolean;
-    private _roomInvites: boolean;
-    private _cameraFollow: boolean;
-    private _flags: number;
-    private _chatType: number;
-    private _onlineStatusVisible: boolean;
-    private _friendsCanFollow: boolean;
-    private _friendRequestsAllowed: boolean;
-    private _wiredWhisperDisabled: boolean;
-    private _chatMode: number;
-    private _chatBubbleWidth: number;
-    private _chatScrollSpeed: number;
-    private _onlineIndicatorPreference: number;
-    private _profileVisible: boolean;
-    private _wiredMenuPreferences: string;
+    private _volumeSystem: number = 0;
+    private _volumeFurni: number = 0;
+    private _volumeTrax: number = 0;
+    private _volumeSoundboard: number = 80;
+    private _oldChat: boolean = false;
+    private _roomInvites: boolean = false;
+    private _cameraFollow: boolean = false;
+    private _flags: number = 0;
+    private _chatType: number = 0;
+    private _onlineStatusVisible: boolean = true;
+    private _friendsCanFollow: boolean = true;
+    private _friendRequestsAllowed: boolean = true;
+    private _wiredWhisperDisabled: boolean = false;
+    private _chatMode: number = 0;
+    private _chatBubbleWidth: number = 1;
+    private _chatScrollSpeed: number = 1;
+    private _onlineIndicatorPreference: number = 0;
+    private _profileVisible: boolean = true;
+    private _wiredMenuPreferences: string = '';
+    private _volumeWired: number = 100;
 
     public flush(): boolean
     {
@@ -43,6 +44,7 @@ export class UserSettingsParser implements IMessageParser
         this._onlineIndicatorPreference = 0;
         this._profileVisible = true;
         this._wiredMenuPreferences = '';
+        this._volumeWired = 100;
 
         return true;
     }
@@ -74,6 +76,8 @@ export class UserSettingsParser implements IMessageParser
         this._profileVisible = wrapper.bytesAvailable ? wrapper.readBoolean() : true;
         // The wired menu preferences the server stored ("menu,inspect,playtest,showAll,style"), or ''.
         this._wiredMenuPreferences = wrapper.bytesAvailable ? wrapper.readString() : '';
+        // The WIRED volume (official `wiredVolume`, the last field); full volume when the server does not say.
+        this._volumeWired = wrapper.bytesAvailable ? wrapper.readInt() : 100;
 
         return true;
     }
@@ -96,6 +100,12 @@ export class UserSettingsParser implements IMessageParser
     public get volumeSoundboard(): number
     {
         return this._volumeSoundboard;
+    }
+
+    /** The WIRED sample volume, 0-100 (100 when the server sends none). */
+    public get volumeWired(): number
+    {
+        return this._volumeWired;
     }
 
     public get oldChat(): boolean

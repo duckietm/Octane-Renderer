@@ -30,7 +30,7 @@ export class RoomContentLoader implements IRoomContentLoader
     // floor_editor is not used at boot; it still loads when asked for.
     public static MANDATORY_LIBRARIES: string[] = [...RoomContentLoader.LOCAL_MANDATORY_LIBRARIES, RoomContentLoader.LANDSCAPE];
 
-    private _iconListener: IRoomContentListener;
+    private _iconListener: IRoomContentListener | null = null;
     private _images: Map<string, HTMLImageElement> = new Map();
     // Downloads on their way, with every object waiting for each: the same image was downloaded once per request.
     private _imageWaiters: Map<string, number[]> = new Map();
@@ -50,8 +50,8 @@ export class RoomContentLoader implements IRoomContentLoader
     private _objectAliases: Map<string, string> = new Map();
 
     private _pendingContentTypes: string[] = [];
-    private _mandatoryLoad: Promise<void> = null;
-    private _landscapeLoad: Promise<void> = null;
+    private _mandatoryLoad: Promise<void> | null = null;
+    private _landscapeLoad: Promise<void> | null = null;
     private _furnitureDataProcessed: boolean = false;
 
     /**
@@ -159,7 +159,7 @@ export class RoomContentLoader implements IRoomContentLoader
 
             const existingRevision = this._furniRevisions.get(name);
 
-            if(revision > existingRevision)
+            if((existingRevision !== undefined) && (revision > existingRevision))
             {
                 this._furniRevisions.delete(name);
                 this._furniRevisions.set(name, revision);
@@ -173,14 +173,14 @@ export class RoomContentLoader implements IRoomContentLoader
         return this._activeObjectTypeIds.get(name) ?? -1;
     }
 
-    public getFurnitureFloorNameForTypeId(typeId: number): string
+    public getFurnitureFloorNameForTypeId(typeId: number): string | null
     {
         const type = this._activeObjectTypes.get(typeId);
 
         return this.removeColorIndex(type);
     }
 
-    public getFurnitureWallNameForTypeId(typeId: number, extra: string = null): string
+    public getFurnitureWallNameForTypeId(typeId: number, extra: string | null = null): string | null
     {
         let type = this._wallItemTypes.get(typeId);
 
@@ -218,7 +218,7 @@ export class RoomContentLoader implements IRoomContentLoader
         return parseInt(name.substr(index + 1));
     }
 
-    private removeColorIndex(name: string): string
+    private removeColorIndex(name: string | undefined): string | null
     {
         if(!name) return null;
 
@@ -238,13 +238,13 @@ export class RoomContentLoader implements IRoomContentLoader
         return value;
     }
 
-    public getPetColorResult(petIndex: number, paletteIndex: number): IPetColorResult
+    public getPetColorResult(petIndex: number, paletteIndex: number): IPetColorResult | null
     {
         const colorResults = this._petColors.get(petIndex);
 
         if(!colorResults) return null;
 
-        return colorResults.get(paletteIndex);
+        return colorResults.get(paletteIndex) ?? null;
     }
 
     public getPetColorResultsForTag(petIndex: number, tagName: string): IPetColorResult[]
@@ -263,12 +263,12 @@ export class RoomContentLoader implements IRoomContentLoader
         return results;
     }
 
-    public getCollection(name: string): IGraphicAssetCollection
+    public getCollection(name: string): IGraphicAssetCollection | null
     {
         return GetAssetManager().getCollection(name);
     }
 
-    public getImage(name: string): HTMLImageElement
+    public getImage(name: string): HTMLImageElement | null
     {
         if(!name) return null;
 
@@ -305,7 +305,7 @@ export class RoomContentLoader implements IRoomContentLoader
         }
     }
 
-    public getCategoryForType(type: string): number
+    public getCategoryForType(type: string | null): number
     {
         if(!type) return RoomObjectCategory.MINIMUM;
 
@@ -332,7 +332,7 @@ export class RoomContentLoader implements IRoomContentLoader
         return RoomObjectCategory.MINIMUM;
     }
 
-    public getPetNameForType(type: number): string
+    public getPetNameForType(type: number): string | null
     {
         return (GetConfiguration().getValue<string[]>('pet.types') ?? [])[type] || null;
     }
@@ -346,11 +346,11 @@ export class RoomContentLoader implements IRoomContentLoader
         return true;
     }
 
-    public downloadImage(id: number, type: string, param: string, events: IEventDispatcher = null): boolean
+    public downloadImage(id: number, type: string, param: string, events: IEventDispatcher | null = null): boolean
     {
         const key = buildContentImageKey(type, param);
-        let typeName: string = null;
-        let assetUrls: string[] = [];
+        let typeName: string | null = null;
+        let assetUrls: string[] | null = [];
 
         if(type && (type.indexOf(',') >= 0))
         {
@@ -387,6 +387,8 @@ export class RoomContentLoader implements IRoomContentLoader
 
                 this._imageWaiters.delete(key);
 
+                if(!this._iconListener) return;
+
                 for(const waitingId of ids) this._iconListener.onRoomContentLoaded(waitingId, key, loaded);
             };
 
@@ -401,7 +403,14 @@ export class RoomContentLoader implements IRoomContentLoader
                 this._images.delete(key);
                 this._images.set(key, image);
 
-                while(this._images.size > RoomContentLoader.MAX_CACHED_IMAGES) this._images.delete(this._images.keys().next().value);
+                while(this._images.size > RoomContentLoader.MAX_CACHED_IMAGES)
+                {
+                    const oldest = this._images.keys().next().value;
+
+                    if(oldest === undefined) break;
+
+                    this._images.delete(oldest);
+                }
 
                 finish(true);
             };
@@ -437,7 +446,7 @@ export class RoomContentLoader implements IRoomContentLoader
 
     public async downloadAsset(type: string): Promise<void>
     {
-        const assetUrl: string = this.getAssetUrls(type)?.[0];
+        const assetUrl: string | undefined = this.getAssetUrls(type)?.[0];
 
         if(!assetUrl || !assetUrl.length) return;
 
@@ -471,16 +480,19 @@ export class RoomContentLoader implements IRoomContentLoader
 
         const petIndex = this._pets[type];
 
-        if(petIndex !== undefined)
+        const collection = ((petIndex !== undefined) ? this.getCollection(type) : null);
+
+        if((petIndex !== undefined) && collection)
         {
-            const collection = this.getCollection(type);
             const keys = collection.getPaletteNames();
             const palettes: Map<number, IPetColorResult> = new Map();
 
             for(const key of keys)
             {
                 const palette = collection.getPalette(key);
-                const paletteData = collection.data.palettes[key];
+                const paletteData = collection.data.palettes?.[key];
+
+                if(!palette || !paletteData) continue;
 
                 const primaryColor = palette.primaryColor;
                 const secondaryColor = palette.secondaryColor;
@@ -512,8 +524,11 @@ export class RoomContentLoader implements IRoomContentLoader
         this._objectAliases.set(name, originalName);
     }
 
-    public getAssetUrls(type: string, param: string = null, icon: boolean = false): string[]
+    public getAssetUrls(type: string | null, param: string | null = null, icon: boolean = false): string[] | null
     {
+        // No type is no library: getCategoryForType gives it no category.
+        if(!type) return null;
+
         switch(type)
         {
             case RoomContentLoader.PLACE_HOLDER:
@@ -563,10 +578,10 @@ export class RoomContentLoader implements IRoomContentLoader
         }
     }
 
-    public getAssetIconUrl(type: string, colorIndex: string): string
+    public getAssetIconUrl(type: string | null, colorIndex: string): string | null
     {
-        let assetName: string = null;
-        let assetUrls: string[] = [];
+        let assetName: string | null = null;
+        let assetUrls: string[] | null = [];
 
         if(type && (type.indexOf(',') >= 0))
         {

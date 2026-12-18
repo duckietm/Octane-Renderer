@@ -3,8 +3,8 @@ import { QuestMessageData } from './QuestMessageData';
 
 export class QuestsMessageParser implements IMessageParser
 {
-    private _quests: QuestMessageData[];
-    private _openWindow: boolean;
+    private _quests: QuestMessageData[] = [];
+    private _openWindow: boolean = false;
 
 
     public flush(): boolean

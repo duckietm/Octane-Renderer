@@ -19,7 +19,7 @@ interface IBlockBarAssets
 {
     background: IVariableFxImage;
     bar: IVariableFxImage;
-    metallic: IVariableFxImage;
+    metallic: IVariableFxImage | null;
     splitters: IVariableFxImage;
     overlays: IVariableFxBarOverlay[];
 }
@@ -28,7 +28,7 @@ interface IBlockBarPrebake
 {
     assets: IBlockBarAssets;
     background: VariableFxBitmap;
-    bar: VariableFxBitmap;
+    bar: VariableFxBitmap | null;
     foreground: VariableFxBitmap;
     iconLayout: VariableFxIconOverlayLayout;
     layout: IBlockBarLayout;
@@ -60,11 +60,11 @@ export class BlockProgressBarRenderer extends BarVariableFxRendererBase
 
     private _assets: IBlockBarAssets;
     private _background: VariableFxBitmap;
-    private _barPrebake: VariableFxBitmap;
+    private _barPrebake: VariableFxBitmap | null;
     private _foreground: VariableFxBitmap;
     private _iconLayout: VariableFxIconOverlayLayout;
     private _layout: IBlockBarLayout;
-    private _dynamicBar: VariableFxBitmap = null;
+    private _dynamicBar: VariableFxBitmap | null = null;
     private _dynamicArgb: number = -1;
 
     constructor(context: VariableFxRendererContext)
@@ -116,12 +116,12 @@ export class BlockProgressBarRenderer extends BarVariableFxRendererBase
         this._dynamicBar = null;
     }
 
-    public static resolveBlockCount(width: string, configExtra: Record<string, string>): number
+    public static resolveBlockCount(width: string | null, configExtra: Record<string, string>): number
     {
         return VariableFxSegmentedProgress.resolveSegmentCount(width, configExtra, BlockProgressBarRenderer.resolveDefaultBlockCount);
     }
 
-    public static resolveDefaultBlockCount(width: string): number
+    public static resolveDefaultBlockCount(width: string | null): number
     {
         switch(width)
         {
@@ -133,7 +133,7 @@ export class BlockProgressBarRenderer extends BarVariableFxRendererBase
         }
     }
 
-    public static resolveLayout(width: string, configExtra: Record<string, string>): IBlockBarLayout
+    public static resolveLayout(width: string | null, configExtra: Record<string, string>): IBlockBarLayout
     {
         const blockCount = BlockProgressBarRenderer.resolveBlockCount(width, configExtra);
         const fillWidth = ((blockCount * BlockProgressBarRenderer.BLOCK_WIDTH) + ((blockCount - 1) * BlockProgressBarRenderer.SPLITTER_WIDTH));
@@ -201,13 +201,13 @@ export class BlockProgressBarRenderer extends BarVariableFxRendererBase
         });
     }
 
-    private barBitmap(): VariableFxBitmap
+    private barBitmap(): VariableFxBitmap | null
     {
         if(this._barPrebake) return this._barPrebake;
 
         const argb = this.fillArgb;
 
-        if(this._dynamicArgb !== (argb | 0))
+        if(this._dynamicBar && (this._dynamicArgb !== (argb | 0)))
         {
             this._dynamicArgb = (argb | 0);
 

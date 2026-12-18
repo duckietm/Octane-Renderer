@@ -36,7 +36,9 @@ export class FurnitureQueueTileVisualization extends FurnitureAnimatedVisualizat
 
         if(!this._animationCounter)
         {
-            if(this._stateQueue.length) super.setAnimation(this._stateQueue.shift());
+            const next = this._stateQueue.shift();
+
+            if(next !== undefined) super.setAnimation(next);
         }
 
         return super.updateAnimation(scale);

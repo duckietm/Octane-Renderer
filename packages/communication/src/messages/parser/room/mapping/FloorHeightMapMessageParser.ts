@@ -7,22 +7,21 @@ export class FloorHeightMapMessageParser implements IMessageParser
 
     public static TILE_BLOCKED: number = -110;
 
-    private _model: string;
-    private _width: number;
-    private _height: number;
-    private _heightMap: number[][];
-    private _wallHeight: number;
-    private _scale: number;
+    private _model: string = '';
+    private _width: number = 0;
+    private _height: number = 0;
+    private _heightMap: number[][] = [];
+    private _wallHeight: number = -1;
+    private _scale: number = 64;
 
     public flush(): boolean
     {
-        this._model = null;
         this._width = 0;
         this._height = 0;
         this._wallHeight = -1;
         this._heightMap = [];
         this._scale = 64;
-        this._model = null;
+        this._model = '';
 
         return true;
     }

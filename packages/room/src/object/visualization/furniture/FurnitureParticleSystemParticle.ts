@@ -3,33 +3,36 @@ import { Vector3d } from '@octane/utils';
 
 export class FurnitureParticleSystemParticle
 {
-    private _x: number;
-    private _y: number;
-    private _z: number;
-    private _lastX: number;
-    private _lastY: number;
-    private _lastZ: number;
+    private _x: number = 0;
+    private _y: number = 0;
+    private _z: number = 0;
+    private _lastX: number = 0;
+    private _lastY: number = 0;
+    private _lastZ: number = 0;
     private _hasMoved: boolean = false;
-    private _particleDirection: IVector3D;
+    private _particleDirection: IVector3D | null = null;
     private _age: number = 0;
-    private _lifeTime: number;
+    private _lifeTime: number = 0;
     private _isEmitter: boolean = false;
     private _fade: boolean = false;
-    private _fadeTime: number;
+    private _fadeTime: number = 0;
     private _alphaMultiplier: number = 1;
-    private _frames: IGraphicAsset[];
+    private _frames: (IGraphicAsset | null)[] | null = null;
 
-    public init(x: number, y: number, z: number, direction: IVector3D, energy: number, timeStep: number, lifeTime: number, isEmitter: boolean = false, frames: IGraphicAsset[] = null, fade: boolean = false): void
+    public init(x: number, y: number, z: number, direction: IVector3D, energy: number, timeStep: number, lifeTime: number, isEmitter: boolean = false, frames: (IGraphicAsset | null)[] | null = null, fade: boolean = false): void
     {
+        const particleDirection = new Vector3d(direction.x, direction.y, direction.z);
+
+        particleDirection.multiply(energy);
+
         this._x = x;
         this._y = y;
         this._z = z;
-        this._particleDirection = new Vector3d(direction.x, direction.y, direction.z);
-        this._particleDirection.multiply(energy);
+        this._particleDirection = particleDirection;
 
-        this._lastX = (this._x - (this._particleDirection.x * timeStep));
-        this._lastY = (this._y - (this._particleDirection.y * timeStep));
-        this._lastZ = (this._z - (this._particleDirection.z * timeStep));
+        this._lastX = (this._x - (particleDirection.x * timeStep));
+        this._lastY = (this._y - (particleDirection.y * timeStep));
+        this._lastZ = (this._z - (particleDirection.z * timeStep));
         this._age = 0;
         this._hasMoved = false;
         this._lifeTime = lifeTime;
@@ -60,11 +63,11 @@ export class FurnitureParticleSystemParticle
         }
     }
 
-    public getAsset(): IGraphicAsset
+    public getAsset(): IGraphicAsset | null
     {
         if(((this._frames) && (this._frames.length > 0)))
         {
-            return this._frames[(this._age % this._frames.length)];
+            return (this._frames[(this._age % this._frames.length)] ?? null);
         }
         return null;
     }
@@ -83,7 +86,7 @@ export class FurnitureParticleSystemParticle
         return this._alphaMultiplier;
     }
 
-    public get direction(): IVector3D
+    public get direction(): IVector3D | null
     {
         return this._particleDirection;
     }

@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FurnitureStackHeightParser implements IMessageParser
 {
-    private _furniId: number;
-    private _height: number;
+    private _furniId: number = -1;
+    private _height: number = 0;
 
     public flush(): boolean
     {

@@ -9,11 +9,11 @@ export class ChatReviewSessionVotingStatusMessageParser implements IMessageParse
     public static readonly NO_VOTE = 4;
     public static readonly FINDING_NEW_VOTER = 5;
 
-    private _status: number[];
+    private _status: number[] = [];
 
     flush(): boolean
     {
-        this._status = null;
+        this._status = [];
         return true;
     }
 

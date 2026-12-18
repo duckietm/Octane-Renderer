@@ -82,8 +82,8 @@ describe('MovingObjectLogic projectile trajectory', () =>
         expect(farthest).toBeGreaterThan(3.5);
         expect(farthest).toBeLessThanOrEqual(4);
         // Same speed: the target is crossed around 400ms, the far end around 800ms.
-        expect(samples.find(sample => sample.x >= 2).time).toBeGreaterThanOrEqual(400);
-        expect(samples.find(sample => sample.x >= 2).time).toBeLessThan(450);
+        expect(samples.find(sample => sample.x >= 2)?.time).toBeGreaterThanOrEqual(400);
+        expect(samples.find(sample => sample.x >= 2)?.time).toBeLessThan(450);
         expect(object.location.x).toBe(2);
         expect(model.store.get(RoomObjectVariable.FURNITURE_MOVE_OVERSHOOT)).toBe(0);
     });
@@ -94,7 +94,7 @@ describe('MovingObjectLogic projectile trajectory', () =>
             { [RoomObjectVariable.FURNITURE_MOVE_OVERSHOOT]: -2 },
             new Vector3d(0, 0, 0), new Vector3d(4, 0, 0), 400, 600);
 
-        expect(samples.find(sample => sample.time === 160).x).toBeLessThanOrEqual(2);
+        expect(samples.find(sample => sample.time === 160)?.x).toBeLessThanOrEqual(2);
         expect(object.location.x).toBe(4);
     });
 

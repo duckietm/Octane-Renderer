@@ -4,9 +4,9 @@ import { AvatarImageActionCache } from './AvatarImageActionCache';
 export class AvatarImageBodyPartCache
 {
     private _cache: Map<string, AvatarImageActionCache>;
-    private _currentAction: IActiveActionData;
-    private _currentDirection: number;
-    private _disposed: boolean;
+    private _currentAction: IActiveActionData | null = null;
+    private _currentDirection: number = 0;
+    private _disposed: boolean = false;
 
     constructor()
     {
@@ -28,20 +28,17 @@ export class AvatarImageBodyPartCache
     {
         if(!this._disposed)
         {
-            if(!this._cache) return;
-
             this.disposeActions(0, 2147483647);
 
             this._cache.clear();
 
-            this._cache = null;
             this._disposed = true;
         }
     }
 
     public disposeActions(maxAge: number, time: number): void
     {
-        if(!this._cache || this._disposed) return;
+        if(this._disposed) return;
 
         for(const [key, cache] of this._cache.entries())
         {
@@ -58,7 +55,7 @@ export class AvatarImageBodyPartCache
         }
     }
 
-    public getAction(): IActiveActionData
+    public getAction(): IActiveActionData | null
     {
         return this._currentAction;
     }
@@ -73,15 +70,15 @@ export class AvatarImageBodyPartCache
         return this._currentDirection;
     }
 
-    public getActionCache(action: IActiveActionData = null): AvatarImageActionCache
+    public getActionCache(action: IActiveActionData | null = null): AvatarImageActionCache | null
     {
         if(!this._currentAction) return null;
 
         if(!action) action = this._currentAction;
 
-        if(action.overridingAction) return this._cache.get(action.overridingAction);
+        if(action.overridingAction) return (this._cache.get(action.overridingAction) ?? null);
 
-        return this._cache.get(action.id);
+        return (this._cache.get(action.id) ?? null);
     }
 
     public updateActionCache(action: IActiveActionData, actionCache: AvatarImageActionCache): void

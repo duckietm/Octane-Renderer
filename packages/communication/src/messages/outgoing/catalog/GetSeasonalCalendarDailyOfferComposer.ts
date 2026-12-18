@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class GetSeasonalCalendarDailyOfferComposer implements IMessageComposer<ConstructorParameters<typeof GetSeasonalCalendarDailyOfferComposer>>
 {
-    private _data: ConstructorParameters<typeof GetSeasonalCalendarDailyOfferComposer>;
+    private _data: ConstructorParameters<typeof GetSeasonalCalendarDailyOfferComposer> | null;
 
     constructor()
     {
@@ -11,6 +11,8 @@ export class GetSeasonalCalendarDailyOfferComposer implements IMessageComposer<C
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('GetSeasonalCalendarDailyOfferComposer is disposed');
+
         return this._data;
     }
 

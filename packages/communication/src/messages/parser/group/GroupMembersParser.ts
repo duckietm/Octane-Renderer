@@ -3,31 +3,31 @@ import { GroupMemberParser } from './utils';
 
 export class GroupMembersParser implements IMessageParser
 {
-    private _groupId: number;
-    private _groupTitle: string;
-    private _roomId: number;
-    private _badge: string;
-    private _totalMembersCount: number;
-    private _result: GroupMemberParser[];
-    private _admin: boolean;
-    private _pageSize: number;
-    private _pageIndex: number;
-    private _level: number;
-    private _query: string;
+    private _groupId: number = 0;
+    private _groupTitle: string = '';
+    private _roomId: number = 0;
+    private _badge: string = '';
+    private _totalMembersCount: number = 0;
+    private _result: GroupMemberParser[] = [];
+    private _admin: boolean = false;
+    private _pageSize: number = 0;
+    private _pageIndex: number = 0;
+    private _level: number = 0;
+    private _query: string = '';
 
     public flush(): boolean
     {
         this._groupId = 0;
-        this._groupTitle = null;
+        this._groupTitle = '';
         this._roomId = 0;
-        this._badge = null;
+        this._badge = '';
         this._totalMembersCount = 0;
         this._result = [];
         this._admin = false;
         this._pageSize = 0;
         this._pageIndex = 0;
         this._level = 0;
-        this._query = null;
+        this._query = '';
 
         return true;
     }

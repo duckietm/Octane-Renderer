@@ -4,9 +4,9 @@ import { RewardTrackData } from './RewardTrackData';
 /** RewardTracks (2327): every active track; `disabled` wipes them, `reload` rebuilds the windows. */
 export class RewardTracksMessageParser implements IMessageParser
 {
-    private _disabled: boolean;
-    private _tracks: RewardTrackData[];
-    private _reload: boolean;
+    private _disabled: boolean = false;
+    private _tracks: RewardTrackData[] = [];
+    private _reload: boolean = false;
 
     public flush(): boolean
     {

@@ -2,24 +2,24 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CampaignCalendarDoorOpenedMessageParser implements IMessageParser
 {
-    private _doorOpened: boolean;
-    private _productName: string;
-    private _customImage: string;
-    private _furnitureClassName: string;
-    private _badgeCode: string;
-    private _credits: number;
-    private _pixels: number;
-    private _points: number;
-    private _pointsType: number;
-    private _subscriptionType: string;
-    private _subscriptionDays: number;
+    private _doorOpened: boolean = false;
+    private _productName: string = '';
+    private _customImage: string = '';
+    private _furnitureClassName: string = '';
+    private _badgeCode: string = '';
+    private _credits: number = 0;
+    private _pixels: number = 0;
+    private _points: number = 0;
+    private _pointsType: number = 0;
+    private _subscriptionType: string = '';
+    private _subscriptionDays: number = 0;
 
     public flush(): boolean
     {
         this._doorOpened = false;
-        this._productName = null;
-        this._customImage = null;
-        this._furnitureClassName = null;
+        this._productName = '';
+        this._customImage = '';
+        this._furnitureClassName = '';
         this._badgeCode = '';
         this._credits = 0;
         this._pixels = 0;

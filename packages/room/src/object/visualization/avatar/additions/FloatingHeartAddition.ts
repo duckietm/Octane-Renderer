@@ -12,16 +12,18 @@ export class FloatingHeartAddition extends ExpressionAddition
     private static STATE_FLOAT: number = 2;
     private static STATE_COMPLETE: number = 3;
 
-    private _asset: Texture = null;
+    private _asset: Texture | null = null;
     private _startTime: number = GetTickerTime();
     private _delta: number = 0;
     private _offsetY: number = 0;
     private _scale: number = 0;
     private _state: number = 0;
 
-    public update(sprite: IRoomObjectSprite, scale: number): void
+    public update(sprite: IRoomObjectSprite | null, scale: number): void
     {
-        if(!sprite) return;
+        const visualization = this.visualization;
+
+        if(!sprite || !visualization) return;
 
         this._scale = scale;
 
@@ -32,12 +34,12 @@ export class FloatingHeartAddition extends ExpressionAddition
         {
             this._asset = GetAssetManager().getTexture('avatar_addition_user_blowkiss_small');
 
-            if((this.visualization.angle === 90) || (this.visualization.angle === 270))
+            if((visualization.angle === 90) || (visualization.angle === 270))
             {
                 offsetX = 0;
             }
 
-            else if((this.visualization.angle === 135) || (this.visualization.angle === 180) || (this.visualization.angle === 225))
+            else if((visualization.angle === 135) || (visualization.angle === 180) || (visualization.angle === 225))
             {
                 offsetX = 6;
             }
@@ -52,12 +54,12 @@ export class FloatingHeartAddition extends ExpressionAddition
         {
             this._asset = GetAssetManager().getTexture('avatar_addition_user_blowkiss');
 
-            if((this.visualization.angle === 90) || (this.visualization.angle === 270))
+            if((visualization.angle === 90) || (visualization.angle === 270))
             {
                 offsetX = -3;
             }
 
-            else if((this.visualization.angle === 135) || (this.visualization.angle === 180) || (this.visualization.angle === 225))
+            else if((visualization.angle === 135) || (visualization.angle === 180) || (visualization.angle === 225))
             {
                 offsetX = 22;
             }
@@ -67,12 +69,12 @@ export class FloatingHeartAddition extends ExpressionAddition
             this._offsetY = -70;
         }
 
-        if(this.visualization.posture === AvatarAction.POSTURE_SIT)
+        if(visualization.posture === AvatarAction.POSTURE_SIT)
         {
             this._offsetY += (additionScale / 2);
         }
 
-        else if(this.visualization.posture === AvatarAction.POSTURE_LAY)
+        else if(visualization.posture === AvatarAction.POSTURE_LAY)
         {
             this._offsetY += additionScale;
         }
@@ -93,7 +95,7 @@ export class FloatingHeartAddition extends ExpressionAddition
         }
     }
 
-    public animate(sprite: IRoomObjectSprite): boolean
+    public animate(sprite: IRoomObjectSprite | null): boolean
     {
         if(!sprite) return false;
 

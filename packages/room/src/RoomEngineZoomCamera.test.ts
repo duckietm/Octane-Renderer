@@ -36,6 +36,6 @@ describe('RoomEngine zoom camera synchronization', () =>
 
         engine.setRoomInstanceRenderingCanvasScale(roomId, 1, 2);
 
-        expect(instanceData.roomCamera.location).toMatchObject({ x: 200, y: 75, z: 0 });
+        expect(instanceData.roomCamera?.location).toMatchObject({ x: 200, y: 75, z: 0 });
     });
 });

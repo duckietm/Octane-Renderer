@@ -4,6 +4,6 @@ import { IMessageDataWrapper } from './IMessageDataWrapper';
 
 export interface ICodec
 {
-    encode(header: number, messages: any[]): IBinaryWriter;
-    decode(connection: IConnection): IMessageDataWrapper[];
+    encode(header: number, messages: any[]): IBinaryWriter | null;
+    decode(connection: IConnection): IMessageDataWrapper[] | null;
 }

@@ -25,7 +25,7 @@ export class GroupBadgePart
         this.position = position;
     }
 
-    public get code(): string
+    public get code(): string | null
     {
         if(this.key === 0) return null;
 

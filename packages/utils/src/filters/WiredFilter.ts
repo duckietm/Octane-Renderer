@@ -114,7 +114,7 @@ export class WiredFilter extends Filter
         });
 
         super({
-            gpuProgram: null,
+            gpuProgram: undefined,
             glProgram,
             resources: {
                 planeMaskUniforms: {
@@ -122,8 +122,8 @@ export class WiredFilter extends Filter
                     uColor: { value: new Float32Array(3), type: 'vec3<f32>' },
                     uMix: { value: options.mix, type: 'f32' },
                     uReplaceLine: { value: options.replaceLine ? 1 : 0, type: 'f32' },
-                    uScale: { value: new Float32Array(options.scale), type: 'vec3<f32>' },
-                    uOffset: { value: new Float32Array(options.offset), type: 'vec3<f32>' },
+                    uScale: { value: new Float32Array(options.scale ?? [ 1, 1, 1 ]), type: 'vec3<f32>' },
+                    uOffset: { value: new Float32Array(options.offset ?? [ 0, 0, 0 ]), type: 'vec3<f32>' },
                     uAlpha: { value: options.alpha, type: 'f32' }
                 },
             },
@@ -149,7 +149,7 @@ export class WiredFilter extends Filter
         filterManager.applyFilter(this, input, output, clearMode);
     }
 
-    public get lineColor(): ColorSource
+    public get lineColor(): ColorSource | null
     {
         return this._lineColor.value;
     }
@@ -165,7 +165,7 @@ export class WiredFilter extends Filter
         this.uniforms.uLineColor[2] = b;
     }
 
-    public get color(): ColorSource
+    public get color(): ColorSource | null
     {
         return this._color.value;
     }

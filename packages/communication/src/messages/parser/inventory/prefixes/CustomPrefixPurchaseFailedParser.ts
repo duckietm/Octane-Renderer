@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CustomPrefixPurchaseFailedParser implements IMessageParser
 {
-    private _message: string;
+    private _message: string = '';
 
     public flush(): boolean
     {

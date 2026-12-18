@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CraftingRecipesAvailableMessageParser implements IMessageParser
 {
-    private _hasRecipes: boolean;
-    private _count: number;
+    private _hasRecipes: boolean = false;
+    private _count: number = 0;
 
     public parse(wrapper: IMessageDataWrapper): boolean
     {

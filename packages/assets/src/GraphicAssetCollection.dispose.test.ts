@@ -34,7 +34,7 @@ describe('GraphicAssetCollection.disposeAsset', () =>
         assets.disposeAsset('bb_0');
         assets.addAsset('bb_0', second, true);
 
-        expect(assets.getAsset('bb_0').texture).toBe(second);
+        expect(assets.getAsset('bb_0')?.texture).toBe(second);
         expect(assets.textures.get('bb_0')).toBe(second);
     });
 
@@ -51,7 +51,7 @@ describe('GraphicAssetCollection.disposeAsset', () =>
 
         const asset = assets.getAssetWithPalette('pet_head', '1');
 
-        expect(asset.texture).toBe(recoloured);
+        expect(asset?.texture).toBe(recoloured);
 
         assets.disposeAsset('pet_head@1');
 
@@ -69,6 +69,9 @@ describe('GraphicAssetCollection.disposeAsset', () =>
 
         const asset = assets.getAsset('brand_0');
 
+        expect(asset).not.toBeNull();
+        if(!asset) return;
+
         expect(asset.texture).toBe(second);
         expect(asset.flipH).toBe(true);
         expect(asset.x).toBe(-10);
@@ -82,7 +85,7 @@ describe('GraphicAssetCollection.disposeAsset', () =>
         assets.addAsset('brand_0', first, false);
 
         expect(assets.addAsset('brand_0', new Texture(), false)).toBe(false);
-        expect(assets.getAsset('brand_0').texture).toBe(first);
+        expect(assets.getAsset('brand_0')?.texture).toBe(first);
         expect(assets.textures.get('brand_0')).toBe(first);
     });
 });

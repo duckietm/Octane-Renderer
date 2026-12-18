@@ -7,11 +7,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class DiscordPreferencesParser implements IMessageParser
 {
-    private _version: number;
-    private _showHabbo: boolean;
-    private _shareActivity: boolean;
-    private _hideInHiddenRooms: boolean;
-    private _allowJoining: boolean;
+    private _version: number = 0;
+    private _showHabbo: boolean = false;
+    private _shareActivity: boolean = false;
+    private _hideInHiddenRooms: boolean = false;
+    private _allowJoining: boolean = false;
 
     public flush(): boolean
     {

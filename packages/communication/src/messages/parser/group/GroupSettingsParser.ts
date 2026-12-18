@@ -3,33 +3,33 @@ import { GroupDataBadgePart } from './utils';
 
 export class GroupSettingsParser implements IMessageParser
 {
-    private _roomId: number;
-    private _roomName: string;
-    private _id: number;
-    private _title: string;
-    private _description: string;
-    private _colorA: number;
-    private _colorB: number;
-    private _state: number;
-    private _canMembersDecorate: boolean;
-    private _badgeParts: Map<number, GroupDataBadgePart>;
-    private _badgeCode: string;
-    private _membersCount: number;
-    private _hasForum: boolean;
+    private _roomId: number = 0;
+    private _roomName: string | null = null;
+    private _id: number = 0;
+    private _title: string = '';
+    private _description: string = '';
+    private _colorA: number = 0;
+    private _colorB: number = 0;
+    private _state: number = 0;
+    private _canMembersDecorate: boolean = false;
+    private _badgeParts: Map<number, GroupDataBadgePart> = new Map();
+    private _badgeCode: string = '';
+    private _membersCount: number = 0;
+    private _hasForum: boolean = false;
 
     public flush(): boolean
     {
         this._roomId = 0;
         this._roomName = null;
         this._id = 0;
-        this._title = null;
-        this._description = null;
+        this._title = '';
+        this._description = '';
         this._colorA = 0;
         this._colorB = 0;
         this._state = 0;
         this._canMembersDecorate = false;
         this._badgeParts = new Map();
-        this._badgeCode = null;
+        this._badgeCode = '';
         this._membersCount = 0;
         this._hasForum = false;
 
@@ -71,7 +71,7 @@ export class GroupSettingsParser implements IMessageParser
         if(rooms.has(homeRoomId))
         {
             this._roomId = homeRoomId;
-            this._roomName = rooms.get(homeRoomId);
+            this._roomName = rooms.get(homeRoomId) ?? null;
         }
 
         this._colorA = wrapper.readInt();
@@ -112,7 +112,7 @@ export class GroupSettingsParser implements IMessageParser
         return this._roomId;
     }
 
-    public get roomName(): string
+    public get roomName(): string | null
     {
         return this._roomName;
     }

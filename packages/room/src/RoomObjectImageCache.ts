@@ -4,28 +4,32 @@ import { Texture } from 'pixi.js';
 
 export interface DisposableTexture { destroyed?: boolean; destroy(destroyBase?: boolean): void; }
 
-export const buildRoomObjectImageKey = (type: string, value: string, direction: IVector3D, scale: number, extras: string | null, objectData: IObjectData | null, state: number, frameCount: number, posture: string | null): string =>
+export const buildRoomObjectImageKey = (type: string, value: string | null, direction: IVector3D, scale: number, extras: string | null, objectData: IObjectData | null, state: number, frameCount: number, posture: string | null): string =>
     [ type, value ?? '', `${direction?.x ?? 0},${direction?.y ?? 0},${direction?.z ?? 0}`, scale, extras ?? '', objectData?.getLegacyString() ?? '', state, frameCount, posture ?? '' ].join('|');
 
 /** One cached render: the texture and the single extraction every consumer shares. */
 export class RoomObjectImageCacheEntry
 {
-    private _imagePromise: Promise<HTMLImageElement> | null = null;
+    private _imagePromise: Promise<HTMLImageElement | null> | null = null;
 
     constructor(public readonly texture: Texture)
     {}
 
-    public getImage(): Promise<HTMLImageElement>
+    public getImage(): Promise<HTMLImageElement | null>
     {
-        if(this._imagePromise === null)
+        let promise = this._imagePromise;
+
+        if(promise === null)
         {
-            this._imagePromise = TextureUtils.generateImage(this.texture).then(image =>
+            promise = TextureUtils.generateImage(this.texture).then(image =>
             {
                 if(!image) this._imagePromise = null;
                 return image;
             });
+
+            this._imagePromise = promise;
         }
-        return this._imagePromise;
+        return promise;
     }
 
     public destroy(): void
@@ -105,7 +109,7 @@ export class RoomObjectImageCache
 /** An IImageResult over a cache entry: every holder of the same entry shares one extraction. */
 export class SharedImageResult implements IImageResult
 {
-    public image: HTMLImageElement = null;
+    public image: HTMLImageElement | null = null;
     public readonly data: Texture;
 
     constructor(private readonly _entry: RoomObjectImageCacheEntry, public id: number = 0)
@@ -113,7 +117,7 @@ export class SharedImageResult implements IImageResult
         this.data = _entry.texture;
     }
 
-    public getImage(): Promise<HTMLImageElement>
+    public getImage(): Promise<HTMLImageElement | null>
     {
         if(this.image) return Promise.resolve(this.image);
 

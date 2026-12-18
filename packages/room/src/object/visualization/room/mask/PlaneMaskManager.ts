@@ -8,7 +8,7 @@ import { PlaneMaskVisualization } from './PlaneMaskVisualization';
 export class PlaneMaskManager
 {
     private _masks: Map<string, PlaneMask>;
-    private _data: IAssetPlaneMaskData;
+    private _data: IAssetPlaneMaskData | null;
 
     constructor()
     {
@@ -16,7 +16,7 @@ export class PlaneMaskManager
         this._data = null;
     }
 
-    public get data(): IAssetPlaneMaskData
+    public get data(): IAssetPlaneMaskData | null
     {
         return this._data;
     }
@@ -43,14 +43,14 @@ export class PlaneMaskManager
         this._data = data;
     }
 
-    public initializeAssetCollection(assetCollection: IGraphicAssetCollection): void
+    public initializeAssetCollection(assetCollection: IGraphicAssetCollection | null): void
     {
         if(!this.data) return;
 
         this.parseMasks(this.data, assetCollection);
     }
 
-    private parseMasks(maskData: IAssetPlaneMaskData, assetCollection: IGraphicAssetCollection): void
+    private parseMasks(maskData: IAssetPlaneMaskData, assetCollection: IGraphicAssetCollection | null): void
     {
         if(!maskData || !assetCollection) return;
 
@@ -62,12 +62,12 @@ export class PlaneMaskManager
             {
                 const mask = maskData.masks[index];
 
-                if(mask)
-                {
-                    const id = mask.id;
-                    const existing = this._masks.get(id);
+                // A mask without an id cannot be looked up, and a repeated id keeps the first mask. The repeat used to
+                // `continue` before the index moved on, which looped forever.
+                const id = mask?.id;
 
-                    if(existing) continue;
+                if(mask && (id !== undefined) && !this._masks.has(id))
+                {
 
                     const newMask = new PlaneMask();
 
@@ -79,16 +79,18 @@ export class PlaneMaskManager
                         {
                             const visualization = mask.visualizations[visualIndex];
 
-                            if(visualization)
+                            const size = visualization?.size;
+
+                            if(visualization && (size !== undefined))
                             {
-                                const size = visualization.size;
                                 const maskVisualization = newMask.createMaskVisualization(size);
 
                                 if(maskVisualization)
                                 {
                                     const assetName = this.parseMaskBitmaps(visualization.bitmaps, maskVisualization, assetCollection);
 
-                                    newMask.setAssetName(size, assetName);
+                                    // getAssetName reads a missing name as null.
+                                    if(assetName !== null) newMask.setAssetName(size, assetName);
                                 }
                             }
 
@@ -104,20 +106,20 @@ export class PlaneMaskManager
         }
     }
 
-    private parseMaskBitmaps(bitmaps: IAssetPlaneTextureBitmap[], maskVisualization: PlaneMaskVisualization, assetCollection: IGraphicAssetCollection): string
+    private parseMaskBitmaps(bitmaps: IAssetPlaneTextureBitmap[] | undefined, maskVisualization: PlaneMaskVisualization, assetCollection: IGraphicAssetCollection): string | null
     {
         if(!bitmaps || !bitmaps.length) return null;
 
-        let graphicName: string = null;
+        let graphicName: string | null = null;
 
         for(const bitmap of bitmaps)
         {
             if(!bitmap) continue;
 
             const assetName = bitmap.assetName;
-            const asset = assetCollection.getAsset(assetName);
+            const asset = (assetName ? assetCollection.getAsset(assetName) : null);
 
-            if(!asset) continue;
+            if(!assetName || !asset) continue;
 
             let normalMinX = PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE;
             let normalMaxX = PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE;
@@ -137,7 +139,7 @@ export class PlaneMaskManager
         return graphicName;
     }
 
-    public addMaskToContainer(container: Container, type: string, scale: number, normal: IVector3D, posX: number, posY: number): boolean
+    public addMaskToContainer(container: Container, type: string, scale: number, normal: IVector3D | null, posX: number, posY: number): boolean
     {
         const mask = this._masks.get(type);
 
@@ -151,7 +153,7 @@ export class PlaneMaskManager
 
         if(!texture) return true;
 
-        const { texture: maskTexture, matrix } = this.getMaskPlacement(asset, scale, mask.getVisualizationSize(scale), posX, posY);
+        const { texture: maskTexture, matrix } = this.getMaskPlacement(asset, texture, scale, mask.getVisualizationSize(scale), posX, posY);
 
         const sprite = new Sprite(maskTexture);
 
@@ -162,7 +164,7 @@ export class PlaneMaskManager
         return true;
     }
 
-    public writeMaskToTexture(targetTexture: Texture, type: string, scale: number, normal: IVector3D, posX: number, posY: number): boolean
+    public writeMaskToTexture(targetTexture: Texture, type: string, scale: number, normal: IVector3D | null, posX: number, posY: number): boolean
     {
         const mask = this._masks.get(type);
 
@@ -176,11 +178,11 @@ export class PlaneMaskManager
 
         if(!texture) return true;
 
-        const { texture: maskTexture, matrix } = this.getMaskPlacement(asset, scale, mask.getVisualizationSize(scale), posX, posY);
+        const { texture: maskTexture, matrix } = this.getMaskPlacement(asset, texture, scale, mask.getVisualizationSize(scale), posX, posY);
 
         const sprite = new Sprite(maskTexture);
 
-        GetRenderer().render({
+        GetRenderer()?.render({
             target: targetTexture,
             container: sprite,
             clear: false,
@@ -193,9 +195,9 @@ export class PlaneMaskManager
     }
 
     /** Where a mask is drawn; zoomed out it uses a real half-size mask on whole pixels, cut like the window furni. */
-    private getMaskPlacement(asset: IGraphicAsset, scale: number, maskSize: number, posX: number, posY: number): { texture: Texture; matrix: Matrix }
+    private getMaskPlacement(asset: IGraphicAsset, assetTexture: Texture, scale: number, maskSize: number, posX: number, posY: number): { texture: Texture; matrix: Matrix }
     {
-        let texture = asset.texture;
+        let texture = assetTexture;
         let ratio = ((maskSize > 0) ? (scale / maskSize) : 1);
         let offsetX = (asset.offsetX * ratio);
         let offsetY = (asset.offsetY * ratio);
@@ -246,7 +248,7 @@ export class PlaneMaskManager
         return { texture, matrix };
     }
 
-    public getMask(type: string): PlaneMask
+    public getMask(type: string): PlaneMask | null
     {
         if(!this._masks || !this._masks.size) return null;
 

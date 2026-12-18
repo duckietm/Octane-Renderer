@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomVisualizationSettingsParser implements IMessageParser
 {
-    private _hideWalls: boolean;
-    private _thicknessWall: number;
-    private _thicknessFloor: number;
+    private _hideWalls: boolean = false;
+    private _thicknessWall: number = 0;
+    private _thicknessFloor: number = 0;
 
     public flush(): boolean
     {

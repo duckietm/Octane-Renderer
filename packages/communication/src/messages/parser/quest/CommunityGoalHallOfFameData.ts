@@ -4,7 +4,7 @@ import { HallOfFameEntryData } from './HallOfFameEntryData';
 export class CommunityGoalHallOfFameData implements IDisposable
 {
     private _goalCode: string;
-    private _hof: HallOfFameEntryData[];
+    private _hof: HallOfFameEntryData[] | null;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -31,6 +31,8 @@ export class CommunityGoalHallOfFameData implements IDisposable
 
     public get hof(): HallOfFameEntryData[]
     {
+        if(!this._hof) throw new Error('CommunityGoalHallOfFameData is disposed');
+
         return this._hof;
     }
 

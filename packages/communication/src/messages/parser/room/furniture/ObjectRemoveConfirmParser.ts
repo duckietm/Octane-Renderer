@@ -11,17 +11,17 @@ export class ObjectRemoveConfirmParser implements IMessageParser
     public static readonly CATEGORY_FLOOR = 10;
     public static readonly CATEGORY_WALL = 20;
 
-    private _category: number;
-    private _id: number;
-    private _confirmTitle: string;
-    private _confirmBody: string;
+    private _category: number = 0;
+    private _id: number = 0;
+    private _confirmTitle: string = '';
+    private _confirmBody: string = '';
 
     public flush(): boolean
     {
         this._category = 0;
         this._id = 0;
-        this._confirmTitle = null;
-        this._confirmBody = null;
+        this._confirmTitle = '';
+        this._confirmBody = '';
 
         return true;
     }

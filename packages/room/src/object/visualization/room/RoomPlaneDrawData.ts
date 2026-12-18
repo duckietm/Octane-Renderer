@@ -7,7 +7,7 @@ export class RoomPlaneDrawData implements IRoomPlaneDrawData
     public width: number = 0;
     public height: number = 0;
     public direct: boolean = false;
-    public tileTexture: Texture = null;
+    public tileTexture: Texture | null = null;
     public tileSimple: boolean = false;
     public planeToTile: Matrix = new Matrix();
     public textureTransform: Matrix = new Matrix();

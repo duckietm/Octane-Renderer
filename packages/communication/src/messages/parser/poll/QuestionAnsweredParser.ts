@@ -2,15 +2,15 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class QuestionAnsweredParser implements IMessageParser
 {
-    private _userId: number;
-    private _value: string;
-    private _answerCounts: Map<string, number>;
+    private _userId: number = -1;
+    private _value: string = '';
+    private _answerCounts: Map<string, number> = new Map();
 
     flush(): boolean
     {
         this._userId = -1;
         this._value = '';
-        this._answerCounts = null;
+        this._answerCounts = new Map();
         return true;
     }
 

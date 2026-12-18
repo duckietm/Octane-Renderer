@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RespectReceivedParser implements IMessageParser
 {
-    private _userId: number;
-    private _respectsReceived: number;
+    private _userId: number = 0;
+    private _respectsReceived: number = 0;
 
     public flush(): boolean
     {

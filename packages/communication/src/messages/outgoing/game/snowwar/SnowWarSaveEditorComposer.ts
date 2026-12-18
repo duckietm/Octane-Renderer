@@ -25,7 +25,7 @@ export interface ISnowWarEditorItem
  */
 export class SnowWarSaveEditorComposer implements IMessageComposer<(string | number)[]>
 {
-    private _data: (string | number)[];
+    private _data: (string | number)[] | null;
 
     constructor(
         mapId: number,
@@ -67,6 +67,8 @@ export class SnowWarSaveEditorComposer implements IMessageComposer<(string | num
 
     public getMessageArray(): (string | number)[]
     {
+        if(this._data === null) throw new Error('SnowWarSaveEditorComposer is disposed');
+
         return this._data;
     }
 }

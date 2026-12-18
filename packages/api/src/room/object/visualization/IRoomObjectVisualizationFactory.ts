@@ -4,6 +4,6 @@ import { IObjectVisualizationData } from './IRoomObjectVisualizationData';
 
 export interface IRoomObjectVisualizationFactory
 {
-    getVisualization(type: string): IRoomObjectGraphicVisualization;
-    getVisualizationData(type: string, visualization: string, asset: IAssetData): IObjectVisualizationData;
+    getVisualization(type: string): IRoomObjectGraphicVisualization | null;
+    getVisualizationData(type: string, visualization: string, asset: IAssetData | null): IObjectVisualizationData | null;
 }

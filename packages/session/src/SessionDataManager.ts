@@ -18,21 +18,22 @@ import { ProductDataLoader } from './product/ProductDataLoader';
 export class SessionDataManager implements ISessionDataManager
 {
     private _messageEvents: IMessageEvent[] = [];
-    private _settingsEventCallback: (event: OctaneSettingsEvent) => void = null;
-    private _pendingRespectsDropCallback: () => void = null;
-    private _userId: number;
-    private _name: string;
-    private _figure: string;
-    private _gender: string;
-    private _realName: string;
-    private _respectsReceived: number;
-    private _respectsLeft: number;
-    private _respectsPetLeft: number;
+    private _settingsEventCallback: ((event: OctaneSettingsEvent) => void) | null = null;
+    private _pendingRespectsDropCallback: (() => void) | null = null;
+    // Empty until the user info arrives (they used to be null then): every reader treats both as "not known".
+    private _userId: number = 0;
+    private _name: string = '';
+    private _figure: string = '';
+    private _gender: string = '';
+    private _realName: string = '';
+    private _respectsReceived: number = 0;
+    private _respectsLeft: number = 0;
+    private _respectsPetLeft: number = 0;
     /** Official `respectReplenishesLeft` / `maxRespectPerDay` of the user object (2661). */
     private _respectReplenishesLeft: number = 0;
     private _maxRespectPerDay: number = 3;
-    private _canChangeName: boolean;
-    private _safetyLocked: boolean;
+    private _canChangeName: boolean = false;
+    private _safetyLocked: boolean = false;
 
     private _ignoredUsersManager: IgnoredUsersManager = new IgnoredUsersManager();
     private _blockedUsersManager: BlockedUsersManager = new BlockedUsersManager();
@@ -295,10 +296,10 @@ export class SessionDataManager implements ISessionDataManager
     private resetUserInfo(): void
     {
         this._userId = 0;
-        this._name = null;
-        this._figure = null;
-        this._gender = null;
-        this._realName = null;
+        this._name = '';
+        this._figure = '';
+        this._gender = '';
+        this._realName = '';
         this._canChangeName = false;
         this._safetyLocked = false;
     }
@@ -597,7 +598,7 @@ export class SessionDataManager implements ISessionDataManager
         this.invalidateUserDataSnapshot();
     }
 
-    public getFloorItemData(id: number): IFurnitureData
+    public getFloorItemData(id: number): IFurnitureData | null
     {
         const existing = this._floorItems.get(id);
 
@@ -606,7 +607,7 @@ export class SessionDataManager implements ISessionDataManager
         return this.applyFurnitureOverrides(existing, this._floorItemOverrides);
     }
 
-    public getFloorItemDataByName(name: string): IFurnitureData
+    public getFloorItemDataByName(name: string): IFurnitureData | null
     {
         if(!name || !this._floorItems || !this._floorItems.size) return null;
 
@@ -620,7 +621,7 @@ export class SessionDataManager implements ISessionDataManager
         return null;
     }
 
-    public getWallItemData(id: number): IFurnitureData
+    public getWallItemData(id: number): IFurnitureData | null
     {
         const existing = this._wallItems.get(id);
 
@@ -629,7 +630,7 @@ export class SessionDataManager implements ISessionDataManager
         return this.applyFurnitureOverrides(existing, this._wallItemOverrides);
     }
 
-    public getWallItemDataByName(name: string): IFurnitureData
+    public getWallItemDataByName(name: string): IFurnitureData | null
     {
         if(!name || !this._wallItems || !this._wallItems.size) return null;
 
@@ -643,7 +644,7 @@ export class SessionDataManager implements ISessionDataManager
         return null;
     }
 
-    public getProductData(type: string): IProductData
+    public getProductData(type: string): IProductData | undefined
     {
         return this._products.get(type);
     }
@@ -671,8 +672,6 @@ export class SessionDataManager implements ISessionDataManager
 
     private applyFurnitureOverrides(item: IFurnitureData, overrides: Map<string, Partial<IFurnitureData>>): IFurnitureData
     {
-        if(!item) return null;
-
         const override = overrides.get(item.className);
 
         if(!override) return item;
@@ -724,44 +723,45 @@ export class SessionDataManager implements ISessionDataManager
         if(typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('octane-localization-updated'));
     }
 
-    public getBadgeUrl(name: string): string
+    public getBadgeUrl(name: string): string | null
     {
         return this._badgeImageManager.getBadgeUrl(name);
     }
 
-    public getGroupBadgeUrl(name: string): string
+    public getGroupBadgeUrl(name: string): string | null
     {
         return this._badgeImageManager.getBadgeUrl(name, BadgeImageManager.GROUP_BADGE);
     }
 
-    public getBadgeImage(name: string): Texture
+    public getBadgeImage(name: string): Texture | null
     {
         return this._badgeImageManager.getBadgeImage(name);
     }
 
-    public getGroupBadgeImage(name: string, allowServerImage: boolean = true): Texture
+    public getGroupBadgeImage(name: string, allowServerImage: boolean = true): Texture | null
     {
         return this._badgeImageManager.getBadgeImage(name, BadgeImageManager.GROUP_BADGE, true, allowServerImage);
     }
 
-    public getGroupBadgeImageUrl(name: string, allowServerImage: boolean = true): string
+    public getGroupBadgeImageUrl(name: string, allowServerImage: boolean = true): string | null
     {
         return this._badgeImageManager.getGroupBadgeImageUrl(name, allowServerImage);
     }
 
-    public getUserTags(roomUnitId: number): string[]
+    // Only asks the server: the tags come back with UserTagsMessageEvent, nothing was ever returned here.
+    public getUserTags(roomUnitId: number): void
     {
         if(roomUnitId < 0) return;
 
         this.send(new GetUserTagsComposer(roomUnitId));
     }
 
-    public loadBadgeImage(name: string): string
+    public loadBadgeImage(name: string): string | null
     {
         return this._badgeImageManager.loadBadgeImage(name);
     }
 
-    public loadGroupBadgeImage(name: string): string
+    public loadGroupBadgeImage(name: string): string | null
     {
         return this._badgeImageManager.loadBadgeImage(name, BadgeImageManager.GROUP_BADGE);
     }
@@ -787,7 +787,7 @@ export class SessionDataManager implements ISessionDataManager
 
     private _pendingRespects: number[] = [];
     private _nextRespectAt: number = 0;
-    private _respectTimer: ReturnType<typeof setTimeout> = null;
+    private _respectTimer: ReturnType<typeof setTimeout> | null = null;
 
     /**
      * The server drops a respect that arrives within its handler ratelimit and
@@ -831,6 +831,8 @@ export class SessionDataManager implements ISessionDataManager
         }
 
         const userId = this._pendingRespects.shift();
+
+        if(userId === undefined) return;
 
         this.send(new UserRespectComposer(userId));
 

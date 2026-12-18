@@ -102,7 +102,7 @@ export class FurnitureCreditLogic extends FurnitureLogic
      * word after its amount names (`BCL_1000_belcredits` credits, `XX_50_diamonds` diamonds). Null when
      * nothing in the type says what it pays.
      */
-    public static redeemFromType(type: string, currencies: Readonly<Record<string, number>> = CREDIT_FURNI_CURRENCY_NAMES): ICreditFurniRedeem | null
+    public static redeemFromType(type: string | null | undefined, currencies: Readonly<Record<string, number>> = CREDIT_FURNI_CURRENCY_NAMES): ICreditFurniRedeem | null
     {
         if(!type) return null;
 
@@ -140,9 +140,11 @@ export class FurnitureCreditLogic extends FurnitureLogic
     {
         super.initialize(asset);
 
+        if(!this.object) return;
+
         // The server pays by the type's name, so its amount and currency win; the asset's own value
         // only stands in, as credits, for a type the name rules do not cover.
-        const redeem = FurnitureCreditLogic.redeemFromType(this.object?.type, configuredCurrencyNames());
+        const redeem = FurnitureCreditLogic.redeemFromType(this.object.type, configuredCurrencyNames());
         const assetValue = parseInt(asset?.logic?.credits ?? '', 10);
 
         this.object.model.setValue(RoomObjectVariable.FURNITURE_CREDIT_VALUE, redeem ? redeem.amount : (Number.isFinite(assetValue) ? assetValue : 0));

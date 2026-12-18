@@ -13,9 +13,9 @@ export class FigurePart implements IFigurePart
     {
         if(!data) throw new Error('invalid_data');
 
-        this._id = data.id;
-        this._type = data.type;
-        this._index = data.index;
+        this._id = (data.id ?? 0);
+        this._type = (data.type ?? '');
+        this._index = (data.index ?? 0);
         this._colorLayerIndex = (data.colorindex ?? -1);
         this._paletteMapId = -1;
         this._breed = -1;

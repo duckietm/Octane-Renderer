@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ChatReviewSessionStartedMessageParser implements IMessageParser
 {
-    private _votingTimeout: number;
-    private _chatRecord: string;
+    private _votingTimeout: number = 0;
+    private _chatRecord: string = '';
 
     flush(): boolean
     {

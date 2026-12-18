@@ -1,6 +1,6 @@
 class RgTernaryDelegate
 {
-    private _entry: RgEntry = null;
+    private _entry: RgEntry | null = null;
 
     public parse(wrapper: Wrapper): boolean
     {
@@ -63,7 +63,7 @@ class RgConditionalInsideDelegate
 
 class RgDeclaredTypeReceiver
 {
-    private _item: RgParsable = null;
+    private declare _item: RgParsable;
 
     public parse(wrapper: Wrapper): boolean
     {

@@ -3,8 +3,8 @@ import { PlayListEntry } from './PlayListEntry';
 
 export class PlayListMessageParser implements IMessageParser
 {
-    private _synchronizationCount: number;
-    private _playlist: PlayListEntry[];
+    private _synchronizationCount: number = -1;
+    private _playlist: PlayListEntry[] = [];
 
     flush(): boolean
     {

@@ -3,7 +3,7 @@ import { TriggerDefinition } from './TriggerDefinition';
 
 export class WiredFurniTriggerParser implements IMessageParser
 {
-    private _definition: TriggerDefinition;
+    private _definition: TriggerDefinition | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class WiredFurniTriggerParser implements IMessageParser
         return true;
     }
 
-    public get definition(): TriggerDefinition
+    public get definition(): TriggerDefinition | null
     {
         return this._definition;
     }

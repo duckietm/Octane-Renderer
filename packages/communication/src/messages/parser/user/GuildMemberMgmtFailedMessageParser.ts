@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GuildMemberMgmtFailedMessageParser implements IMessageParser
 {
-    private _guildId: number;
-    private _reason: number;
+    private _guildId: number = -1;
+    private _reason: number = -1;
 
     public flush(): boolean
     {

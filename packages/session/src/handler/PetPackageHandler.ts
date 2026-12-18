@@ -25,7 +25,7 @@ export class PetPackageHandler extends BaseHandler
 
         if(!session) return;
 
-        GetEventDispatcher().dispatchEvent(new RoomSessionPetPackageEvent(RoomSessionPetPackageEvent.RSOPPE_OPEN_PET_PACKAGE_REQUESTED, session, parser.objectId, parser.figureData, 0, null));
+        GetEventDispatcher().dispatchEvent(new RoomSessionPetPackageEvent(RoomSessionPetPackageEvent.RSOPPE_OPEN_PET_PACKAGE_REQUESTED, session, parser.objectId, parser.figureData, 0, ''));
     }
 
     private onOpenPetPackageResult(event: OpenPetPackageResultMessageEvent): void

@@ -344,12 +344,12 @@ export class RewardTrackData
         return this._prizes;
     }
 
-    public getTask(taskId: string): RewardTrackTaskData
+    public getTask(taskId: string): RewardTrackTaskData | null
     {
         return this._tasks.find(task => task.id === taskId) ?? null;
     }
 
-    public getPrize(prizeId: string): RewardTrackPrizeData
+    public getPrize(prizeId: string): RewardTrackPrizeData | null
     {
         return this._prizes.find(prize => prize.id === prizeId) ?? null;
     }

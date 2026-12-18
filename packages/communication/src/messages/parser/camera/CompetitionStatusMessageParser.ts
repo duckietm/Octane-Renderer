@@ -3,12 +3,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 export class CompetitionStatusMessageParser implements IMessageParser
 {
     private _ok: boolean = false;
-    private _errorReason: string = null;
+    private _errorReason: string = '';
 
     public flush(): boolean
     {
         this._ok = false;
-        this._errorReason = null;
+        this._errorReason = '';
 
         return true;
     }

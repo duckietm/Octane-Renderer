@@ -11,7 +11,7 @@ export interface IMaskedHeartAssets
     bar: IVariableFxImage;
     endPointer: IVariableFxImage;
     mask: IVariableFxImage;
-    metallic: IVariableFxImage;
+    metallic: IVariableFxImage | null;
     overlays: IVariableFxBarOverlay[];
 }
 
@@ -59,6 +59,8 @@ export class MaskedHeartFillFramePrebake implements IVariableFxPrebake
             {
                 const oldest = this._frames.keys().next().value;
 
+                if(oldest === undefined) break;
+
                 this._frames.get(oldest)?.dispose();
                 this._frames.delete(oldest);
             }
@@ -72,7 +74,6 @@ export class MaskedHeartFillFramePrebake implements IVariableFxPrebake
         for(const frame of this._frames.values()) frame.dispose();
 
         this._frames.clear();
-        this._assets = null;
     }
 
     private createFrame(argb: number, width: number): VariableFxBitmap

@@ -8,6 +8,7 @@ export class OctaneSettingsEvent extends OctaneEvent
     private _volumeFurni!: number;
     private _volumeTrax!: number;
     private _volumeSoundboard: number = 80;
+    private _volumeWired: number = 100;
     private _oldChat!: boolean;
     private _roomInvites!: boolean;
     private _cameraFollow!: boolean;
@@ -35,6 +36,7 @@ export class OctaneSettingsEvent extends OctaneEvent
         clone._volumeFurni = this._volumeFurni;
         clone._volumeTrax = this._volumeTrax;
         clone._volumeSoundboard = this._volumeSoundboard;
+        clone._volumeWired = this._volumeWired;
         clone._oldChat = this._oldChat;
         clone._roomInvites = this._roomInvites;
         clone._cameraFollow = this._cameraFollow;
@@ -90,6 +92,17 @@ export class OctaneSettingsEvent extends OctaneEvent
     public set volumeSoundboard(volume: number)
     {
         this._volumeSoundboard = volume;
+    }
+
+    /** The WIRED sample volume, 0-100. */
+    public get volumeWired(): number
+    {
+        return this._volumeWired;
+    }
+
+    public set volumeWired(volume: number)
+    {
+        this._volumeWired = volume;
     }
 
     public get oldChat(): boolean

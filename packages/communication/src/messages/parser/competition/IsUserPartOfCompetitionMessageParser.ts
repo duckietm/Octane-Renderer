@@ -2,8 +2,8 @@
 
 export class IsUserPartOfCompetitionMessageParser implements IMessageParser
 {
-    private _isPartOf: boolean;
-    private _targetId: number;
+    private _isPartOf: boolean = false;
+    private _targetId: number = 0;
 
     public flush(): boolean
     {

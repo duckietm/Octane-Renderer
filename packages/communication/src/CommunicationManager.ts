@@ -17,10 +17,10 @@ export class CommunicationManager implements ICommunicationManager
 
     private _pongInterval: any = null;
     private _messageEvents: IMessageEvent[] = [];
-    private _socketClosedCallback: () => void = null;
-    private _socketOpenedCallback: () => void = null;
-    private _socketErrorCallback: () => void = null;
-    private _socketReconnectedCallback: () => void = null;
+    private _socketClosedCallback: (() => void) | null = null;
+    private _socketOpenedCallback: (() => void) | null = null;
+    private _socketErrorCallback: (() => void) | null = null;
+    private _socketReconnectedCallback: (() => void) | null = null;
 
     private _machineIdPromise: Promise<string> | null = null;
     // The remembered fingerprint sent at login; checked against a fresh one once the client is idle.
@@ -30,7 +30,7 @@ export class CommunicationManager implements ICommunicationManager
     private _initResolved: boolean = false;
     private _listenersRegistered: boolean = false;
     private _connectionStarted: boolean = false;
-    private _initAttempt: { resolve: () => void; reject: (error: Error) => void } = null;
+    private _initAttempt: { resolve: () => void; reject: (error: Error) => void } | null = null;
     private _recoveryToken: string = '';
 
     private readCachedMachineID(): string | null
@@ -152,7 +152,8 @@ export class CommunicationManager implements ICommunicationManager
         // has the machineId available when it processes the login in Habbo.connect().
         this._connection.send(new UniqueIDMessageComposer(machineId, '', ''));
         this._connection.send(new SSOTicketMessageComposer(
-            GetConfiguration().getValue('sso.ticket', null),
+            // No ticket goes out as an empty string, the same two zero bytes a null wrote.
+            GetConfiguration().getValue<string>('sso.ticket', ''),
             GetTickerTime(),
             this._recoveryToken));
     }
@@ -281,7 +282,7 @@ export class CommunicationManager implements ICommunicationManager
                 this._connection.ready();
             }
 
-            event.connection.send(new InfoRetrieveMessageComposer());
+            event.connection?.send(new InfoRetrieveMessageComposer());
 
             if(!isReconnect) this.scheduleMachineIDVerification();
 

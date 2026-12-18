@@ -25,7 +25,7 @@ export class FurnitureAchievementResolutionLogic extends FurnitureBadgeDisplayLo
 
         if(message instanceof ObjectGroupBadgeUpdateMessage)
         {
-            if(message.assetName !== 'loading_icon')
+            if(this.object && (message.assetName !== 'loading_icon'))
             {
                 this.object.model.setValue(RoomObjectVariable.FURNITURE_BADGE_VISIBLE_IN_STATE, FurnitureAchievementResolutionLogic.BADGE_VISIBLE_IN_STATE);
             }
@@ -43,7 +43,7 @@ export class FurnitureAchievementResolutionLogic extends FurnitureBadgeDisplayLo
     {
         if(!this.object || !this.eventDispatcher) return;
 
-        let event: RoomObjectEvent = null;
+        let event: RoomObjectEvent | null = null;
 
         switch(this.object.getState(0))
         {

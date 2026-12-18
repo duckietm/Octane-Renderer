@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class SnowWarQueuePositionParser implements IMessageParser
 {
-    private _position: number;
-    private _queueSize: number;
+    private _position: number = -1;
+    private _queueSize: number = -1;
 
     public flush(): boolean
     {

@@ -18,7 +18,7 @@ const makeEngine = (downloads: boolean = true) =>
 
     Object.assign(engine, {
         _roomManager: { getRoomInstance: () => ({}) },
-        _roomContentLoader: { getImage: (): HTMLImageElement => null, downloadImage },
+        _roomContentLoader: { getImage: (): HTMLImageElement | null => null, downloadImage },
         _thumbnailObjectIdBank: bank,
         _thumbnailCallbacks: new Map(),
         _thumbnailRequestIds: new Map()
@@ -38,6 +38,8 @@ describe('RoomEngine thumbnail request ids', () =>
         const first = engine.getGenericRoomObjectThumbnail('chair', '0', listener());
         const second = engine.getGenericRoomObjectThumbnail('chair', '0', listener());
 
+        if(!first || !second) throw new Error('no thumbnail result');
+
         expect(downloadImage).toHaveBeenCalledTimes(1);
         expect(second.id).toBe(first.id);
 
@@ -54,7 +56,7 @@ describe('RoomEngine thumbnail request ids', () =>
 
         const result = engine.getGenericRoomObjectThumbnail('chair', '0', listener());
 
-        expect(result.id).toBe(0);
+        expect(result?.id).toBe(0);
         expect(bank.reserveNumber()).toBeGreaterThanOrEqual(0);
         expect(bank.reserveNumber()).toBeGreaterThanOrEqual(0);
 
@@ -62,6 +64,21 @@ describe('RoomEngine thumbnail request ids', () =>
         bank.freeNumber(0);
         bank.freeNumber(1);
 
-        expect(engine.getGenericRoomObjectThumbnail('chair', '0', listener()).id).toBe(0);
+        expect(engine.getGenericRoomObjectThumbnail('chair', '0', listener())?.id).toBe(0);
+    });
+
+    it('tells every waiting listener when the download fails', () =>
+    {
+        const { engine } = makeEngine();
+        const waiting = listener();
+
+        const result = engine.getGenericRoomObjectThumbnail('chair', '0', waiting);
+
+        if(!result) throw new Error('no thumbnail result');
+
+        engine.onRoomContentLoaded(result.id, 'chair_0', false);
+
+        expect(waiting.imageFailed).toHaveBeenCalledWith(result.id);
+        expect(waiting.imageReady).not.toHaveBeenCalled();
     });
 });

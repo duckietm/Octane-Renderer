@@ -5,7 +5,7 @@ export class ObjectHeightUpdateMessage extends RoomObjectUpdateMessage
 {
     private _height: number;
 
-    constructor(location: IVector3D, direction: IVector3D, height: number)
+    constructor(location: IVector3D | null, direction: IVector3D | null, height: number)
     {
         super(location, direction);
 

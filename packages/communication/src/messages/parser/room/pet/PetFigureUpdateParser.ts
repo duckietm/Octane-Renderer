@@ -3,11 +3,11 @@ import { PetFigureDataParser } from '../../inventory';
 
 export class PetFigureUpdateParser implements IMessageParser
 {
-    private _roomIndex: number;
-    private _petId: number;
-    private _figureData: PetFigureDataParser;
-    private _hasSaddle: boolean;
-    private _isRiding: boolean;
+    private _roomIndex: number = 0;
+    private _petId: number = 0;
+    private _figureData: PetFigureDataParser | null = null;
+    private _hasSaddle: boolean = false;
+    private _isRiding: boolean = false;
 
     public flush(): boolean
     {
@@ -37,7 +37,7 @@ export class PetFigureUpdateParser implements IMessageParser
         return this._petId;
     }
 
-    public get figureData(): PetFigureDataParser
+    public get figureData(): PetFigureDataParser | null
     {
         return this._figureData;
     }

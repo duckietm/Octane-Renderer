@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class BuildHeightAvailableParser implements IMessageParser
 {
-    private _available: boolean;
-    private _minHeight: number;
-    private _maxHeight: number;
+    private _available: boolean = false;
+    private _minHeight: number = 0;
+    private _maxHeight: number = 0;
 
     public flush(): boolean
     {

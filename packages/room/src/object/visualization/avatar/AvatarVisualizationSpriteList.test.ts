@@ -40,7 +40,7 @@ const spriteList = (canStandUp: boolean) =>
     });
     Object.defineProperty(visualization, 'spriteCount', { value: 2 });
 
-    const list = visualization.getSpriteList();
+    const list = (visualization.getSpriteList() ?? []);
 
     return { effect: list.find(data => data.name === 'h_fx_0_0'), shadow: list.find(data => data.name === 'sh_std_sd_1_0_0') };
 };
@@ -52,20 +52,20 @@ describe('AvatarVisualization getSpriteList', () =>
         const { effect, shadow } = spriteList(false);
 
         // Body layer: direction offset 4 + animation dy 3.
-        expect(effect.y).toBe(-20 + 2 - 7);
-        expect(shadow.y).toBe(-8 - 7);
+        expect(effect?.y).toBe(-20 + 2 - 7);
+        expect(shadow?.y).toBe(-8 - 7);
     });
 
     it('leaves the offset out while the avatar sits where it can stand up', () =>
     {
         const { effect, shadow } = spriteList(true);
 
-        expect(effect.y).toBe(-20 + 2);
-        expect(shadow.y).toBe(-8);
+        expect(effect?.y).toBe(-20 + 2);
+        expect(shadow?.y).toBe(-8);
     });
 
     it('gives the shadow a depth relative to the body sprite', () =>
     {
-        expect(spriteList(false).shadow.z).toBe(0.5);
+        expect(spriteList(false).shadow?.z).toBe(0.5);
     });
 });

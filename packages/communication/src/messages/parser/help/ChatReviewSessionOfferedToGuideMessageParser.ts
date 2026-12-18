@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ChatReviewSessionOfferedToGuideMessageParser implements IMessageParser
 {
-    private _acceptanceTimeout: number;
+    private _acceptanceTimeout: number = -1;
 
     flush(): boolean
     {

@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class GetNextTargetedOfferComposer implements IMessageComposer<ConstructorParameters<typeof GetNextTargetedOfferComposer>>
 {
-    private _data: ConstructorParameters<typeof GetNextTargetedOfferComposer>;
+    private _data: ConstructorParameters<typeof GetNextTargetedOfferComposer> | null;
 
     constructor(offerId: number)
     {
@@ -11,6 +11,8 @@ export class GetNextTargetedOfferComposer implements IMessageComposer<Constructo
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('GetNextTargetedOfferComposer is disposed');
+
         return this._data;
     }
 

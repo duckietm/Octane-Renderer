@@ -5,5 +5,5 @@ export interface ISortableSprite
     x: number;
     y: number;
     z: number;
-    sprite: IRoomObjectSprite;
+    sprite: IRoomObjectSprite | null;
 }

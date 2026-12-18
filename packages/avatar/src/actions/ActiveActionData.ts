@@ -4,9 +4,9 @@ export class ActiveActionData implements IActiveActionData
 {
     private _actionType: string;
     private _actionParameter: string;
-    private _definition: IActionDefinition;
+    private _definition: IActionDefinition | null;
     private _startFrame: number;
-    private _overridingAction: string;
+    private _overridingAction: string | null;
 
     constructor(action: string, parameter: string = '', startFrame: number = 0)
     {
@@ -19,8 +19,8 @@ export class ActiveActionData implements IActiveActionData
 
     public dispose(): void
     {
-        this._actionType = null;
-        this._actionParameter = null;
+        this._actionType = '';
+        this._actionParameter = '';
         this._definition = null;
     }
 
@@ -46,12 +46,12 @@ export class ActiveActionData implements IActiveActionData
         this._actionParameter = parameter;
     }
 
-    public get definition(): IActionDefinition
+    public get definition(): IActionDefinition | null
     {
         return this._definition;
     }
 
-    public set definition(definition: IActionDefinition)
+    public set definition(definition: IActionDefinition | null)
     {
         this._definition = definition;
     }
@@ -61,12 +61,12 @@ export class ActiveActionData implements IActiveActionData
         return this._startFrame;
     }
 
-    public get overridingAction(): string
+    public get overridingAction(): string | null
     {
         return this._overridingAction;
     }
 
-    public set overridingAction(action: string)
+    public set overridingAction(action: string | null)
     {
         this._overridingAction = action;
     }

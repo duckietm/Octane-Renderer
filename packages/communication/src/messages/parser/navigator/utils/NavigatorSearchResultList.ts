@@ -3,12 +3,12 @@ import { RoomDataParser } from '../../room';
 
 export class NavigatorSearchResultList
 {
-    private _code: string;
-    private _data: string;
-    private _action: number;
-    private _closed: boolean;
-    private _mode: number;
-    private _rooms: RoomDataParser[];
+    private _code: string = '';
+    private _data: string = '';
+    private _action: number = -1;
+    private _closed: boolean = false;
+    private _mode: number = -1;
+    private _rooms: RoomDataParser[] = [];
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -20,8 +20,8 @@ export class NavigatorSearchResultList
 
     public flush(): boolean
     {
-        this._code = null;
-        this._data = null;
+        this._code = '';
+        this._data = '';
         this._action = -1;
         this._closed = false;
         this._mode = -1;

@@ -35,7 +35,7 @@ export class MusicController implements IMusicController
     private _roomItemPlaylist: IPlaylistController | undefined;
     private _musicPlayer: MusicPlayer | undefined;
 
-    private _songIdPlaying: number = 1;
+    private _songIdPlaying: number = -1;
     private _previousNotifiedSongId: number = -1;
     private _previousNotificationTime: number = -1;
     private _messageEvents: IMessageEvent[] = [];
@@ -87,7 +87,7 @@ export class MusicController implements IMusicController
     {
         if(((index >= 0) && (index < this._songDiskInventory.length)))
         {
-            return this._songDiskInventory.getKey(index);
+            return (this._songDiskInventory.getKey(index) ?? -1);
         }
         return -1;
     }
@@ -96,7 +96,7 @@ export class MusicController implements IMusicController
     {
         if(((index >= 0) && (index < this._songDiskInventory.length)))
         {
-            return this._songDiskInventory.getWithIndex(index);
+            return (this._songDiskInventory.getWithIndex(index) ?? -1);
         }
         return -1;
     }

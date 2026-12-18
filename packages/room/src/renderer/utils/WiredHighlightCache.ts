@@ -8,12 +8,13 @@ const TOTAL_PIXEL_BUDGET = (4 * 1024 * 1024);
 
 export interface IWiredHighlight
 {
-    readonly texture: Texture;
+    // Null once the drawing is dropped (its source went away); a highlight acquire() hands out holds one.
+    readonly texture: Texture | null;
 }
 
 interface Entry extends IWiredHighlight
 {
-    texture: RenderTexture;
+    texture: RenderTexture | null;
     sourceTexture: Texture;
     filter: WiredFilter;
     uniforms: Float32Array;
@@ -35,9 +36,9 @@ export class WiredHighlightCache
     private static _texturesBySource: Map<TextureSource, Set<Texture>> = new Map();
     private static _trackedSources: Map<Texture, TextureSource> = new Map();
     private static _totalPixels: number = 0;
-    private static _renderer: Renderer = null;
+    private static _renderer: Renderer | null = null;
 
-    public static getFilter(filters: Filter[]): WiredFilter
+    public static getFilter(filters: Filter[] | null): WiredFilter | null
     {
         if(!filters || (filters.length !== 1)) return null;
 
@@ -46,7 +47,7 @@ export class WiredHighlightCache
         return (filter instanceof WiredFilter) ? filter : null;
     }
 
-    public static acquire(texture: Texture, filter: WiredFilter): IWiredHighlight
+    public static acquire(texture: Texture | null, filter: WiredFilter | null): IWiredHighlight | null
     {
         const renderer = GetRenderer();
 
@@ -72,9 +73,11 @@ export class WiredHighlightCache
                 this.remove(oldest);
             }
 
-            entry = { texture: null, sourceTexture: texture, filter, uniforms: new Float32Array(6), refs: 0, dirty: false, pixels: 0 };
+            const created: Entry = { texture: null, sourceTexture: texture, filter, uniforms: new Float32Array(6), refs: 0, dirty: false, pixels: 0 };
 
-            if(!this.draw(renderer, entry)) return null;
+            if(!this.draw(renderer, created)) return null;
+
+            entry = created;
 
             if(!filters)
             {
@@ -87,7 +90,7 @@ export class WiredHighlightCache
                 this.trackSource(texture, texture.source);
             }
 
-            filters.set(filter, entry);
+            filters.set(filter, created);
         }
 
         else if(!this.isEligibleSource(texture.source))
@@ -106,7 +109,7 @@ export class WiredHighlightCache
         return entry;
     }
 
-    public static release(highlight: IWiredHighlight): void
+    public static release(highlight: IWiredHighlight | null): void
     {
         const entry = highlight as Entry;
 
@@ -130,7 +133,7 @@ export class WiredHighlightCache
 
     // Run before every render of a sprite showing a drawing: redraws it in place when its source
     // changed, the context came back, or the filter colours were changed on the filter itself.
-    public static validate(highlight: IWiredHighlight): void
+    public static validate(highlight: IWiredHighlight | null): void
     {
         const entry = highlight as Entry;
 
@@ -157,7 +160,7 @@ export class WiredHighlightCache
 
         if(entry.dirty)
         {
-            this.draw(GetRenderer(), entry);
+            this.draw(renderer, entry);
 
             return;
         }
@@ -168,7 +171,7 @@ export class WiredHighlightCache
         if((drawn[0] === uniforms.uLineColor[0]) && (drawn[1] === uniforms.uLineColor[1]) && (drawn[2] === uniforms.uLineColor[2])
             && (drawn[3] === uniforms.uColor[0]) && (drawn[4] === uniforms.uColor[1]) && (drawn[5] === uniforms.uColor[2])) return;
 
-        this.draw(GetRenderer(), entry);
+        this.draw(renderer, entry);
     }
 
     // Only loaded images: their pixels do not change behind our back. Render textures (avatars,
@@ -231,7 +234,7 @@ export class WiredHighlightCache
         return { width, height, resolution, pixels: (Math.ceil(width * resolution) * Math.ceil(height * resolution)) };
     }
 
-    private static draw(renderer: Renderer, entry: Entry): boolean
+    private static draw(renderer: Renderer | null, entry: Entry): boolean
     {
         if(!renderer) return false;
 
@@ -267,14 +270,17 @@ export class WiredHighlightCache
             }
         }
 
-        if(!entry.texture)
+        let target = entry.texture;
+
+        if(!target)
         {
-            entry.texture = RenderTexture.create({ width, height, resolution, scaleMode: 'nearest' });
+            target = RenderTexture.create({ width, height, resolution, scaleMode: 'nearest' });
+            entry.texture = target;
         }
 
-        else if((entry.texture.width !== width) || (entry.texture.height !== height) || (entry.texture.source.resolution !== resolution))
+        else if((target.width !== width) || (target.height !== height) || (target.source.resolution !== resolution))
         {
-            entry.texture.source.resize(width, height, resolution);
+            target.source.resize(width, height, resolution);
         }
 
         entry.pixels = pixels;
@@ -288,7 +294,7 @@ export class WiredHighlightCache
         sprite.anchor.set(0);
         sprite.filters = [ entry.filter ];
 
-        renderer.render({ container: sprite, target: entry.texture, clear: true });
+        renderer.render({ container: sprite, target, clear: true });
 
         sprite.destroy();
 
@@ -398,7 +404,7 @@ export class WiredHighlightCache
         }
     }
 
-    private static watchRenderer(renderer: Renderer): void
+    private static watchRenderer(renderer: Renderer | null): void
     {
         if(this._renderer === renderer) return;
 

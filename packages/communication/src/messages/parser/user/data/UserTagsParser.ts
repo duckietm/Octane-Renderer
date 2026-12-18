@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserTagsParser implements IMessageParser
 {
-    private _roomUnitId: number;
-    private _tags: string[];
+    private _roomUnitId: number = -1;
+    private _tags: string[] = [];
 
     public flush(): boolean
     {

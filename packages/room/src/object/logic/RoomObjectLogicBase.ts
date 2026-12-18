@@ -3,8 +3,8 @@ import { RoomSpriteMouseEvent } from '@octane/events';
 
 export class RoomObjectLogicBase implements IRoomObjectEventHandler
 {
-    private _events: IEventDispatcher = null;
-    private _object: IRoomObjectController = null;
+    private _events: IEventDispatcher | null = null;
+    private _object: IRoomObjectController | null = null;
     private _time: number = 0;
 
     public initialize(data: unknown): void
@@ -24,12 +24,12 @@ export class RoomObjectLogicBase implements IRoomObjectEventHandler
         return;
     }
 
-    public processUpdateMessage(message: IRoomObjectUpdateMessage): void
+    public processUpdateMessage(message: IRoomObjectUpdateMessage | null): void
     {
         if(!message || !this._object) return;
 
-        this._object.setLocation(message.location);
-        this._object.setDirection(message.direction);
+        if(message.location) this._object.setLocation(message.location);
+        if(message.direction) this._object.setDirection(message.direction);
     }
 
     public getEventTypes(): string[]
@@ -61,7 +61,7 @@ export class RoomObjectLogicBase implements IRoomObjectEventHandler
         return;
     }
 
-    public setObject(object: IRoomObjectController): void
+    public setObject(object: IRoomObjectController | null): void
     {
         if(this._object === object) return;
 
@@ -88,27 +88,27 @@ export class RoomObjectLogicBase implements IRoomObjectEventHandler
         return;
     }
 
-    public get object(): IRoomObjectController
+    public get object(): IRoomObjectController | null
     {
         return this._object;
     }
 
-    public get eventDispatcher(): IEventDispatcher
+    public get eventDispatcher(): IEventDispatcher | null
     {
         return this._events;
     }
 
-    public set eventDispatcher(events: IEventDispatcher)
+    public set eventDispatcher(events: IEventDispatcher | null)
     {
         this._events = events;
     }
 
-    public get widget(): string
+    public get widget(): string | null
     {
         return null;
     }
 
-    public get contextMenu(): string
+    public get contextMenu(): string | null
     {
         return null;
     }

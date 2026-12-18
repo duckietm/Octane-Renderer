@@ -32,6 +32,10 @@ describe('RegionHitMap', () =>
 
         const region = GetRegionHitMap(texture);
 
+        expect(region).not.toBeNull();
+
+        if(!region) return;
+
         region.dirty = false;
 
         MarkRegionHitMapDirty(other);

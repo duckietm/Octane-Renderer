@@ -18,19 +18,16 @@ export class RoomObjectCache
 
     public dispose(): void
     {
-        if(this._data)
+        for(const [key, item] of this._data.entries())
         {
-            for(const [key, item] of this._data.entries())
-            {
-                if(!item) continue;
+            if(!item) continue;
 
-                this._data.delete(key);
+            this._data.delete(key);
 
-                item.dispose();
-            }
-
-            this._data = null;
+            item.dispose();
         }
+
+        this._data.clear();
     }
 
     public getObjectCache(id: number): RoomObjectCacheItem
@@ -133,7 +130,7 @@ export class RoomObjectCache
         {
             for(const sprite of item.sprites.sprites)
             {
-                if(sprite.sprite.spriteType === RoomObjectSpriteType.ROOM_PLANE) sprites.push(sprite);
+                if(sprite.sprite && (sprite.sprite.spriteType === RoomObjectSpriteType.ROOM_PLANE)) sprites.push(sprite);
             }
         }
 

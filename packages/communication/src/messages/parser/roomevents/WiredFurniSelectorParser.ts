@@ -3,7 +3,7 @@ import { WiredSelectorDefinition } from './WiredSelectorDefinition';
 
 export class WiredFurniSelectorParser implements IMessageParser
 {
-    private _definition: WiredSelectorDefinition;
+    private _definition: WiredSelectorDefinition | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class WiredFurniSelectorParser implements IMessageParser
         return true;
     }
 
-    public get definition(): WiredSelectorDefinition
+    public get definition(): WiredSelectorDefinition | null
     {
         return this._definition;
     }

@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class YouTubeRoomBroadcastParser implements IMessageParser
 {
-    private _videoId: string;
-    private _senderName: string;
-    private _playlist: string[];
+    private _videoId: string = '';
+    private _senderName: string = '';
+    private _playlist: string[] = [];
 
     public flush(): boolean
     {

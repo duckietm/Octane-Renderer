@@ -2,12 +2,12 @@
 
 export class SecondsUntilMessageParser implements IMessageParser
 {
-    private _timeStr: string;
-    private _secondsUntil: number;
+    private _timeStr: string = '';
+    private _secondsUntil: number = 0;
 
     public flush(): boolean
     {
-        this._timeStr = null;
+        this._timeStr = '';
         this._secondsUntil = 0;
 
         return true;

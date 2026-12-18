@@ -4,9 +4,9 @@ import { IssueMessageData } from './IssueMessageData';
 
 export class ModeratorInitData
 {
-    private _messageTemplates: string[];
-    private _roomMessageTemplates: string[];
-    private _issues: IssueMessageData[];
+    private _messageTemplates: string[] | null;
+    private _roomMessageTemplates: string[] | null;
+    private _issues: IssueMessageData[] | null;
     private _cfhPermission: boolean;
     private _chatlogsPermission: boolean;
     private _alertPermission: boolean;
@@ -28,7 +28,7 @@ export class ModeratorInitData
         let i = 0;
         while(i < local3)
         {
-            if(local2.parse(wrapper))
+            if(local2.parse(wrapper) && local2.issueData)
             {
                 this._issues.push(local2.issueData);
             }
@@ -87,16 +87,22 @@ export class ModeratorInitData
 
     public get messageTemplates(): string[]
     {
+        if(!this._messageTemplates) throw new Error('ModeratorInitData is disposed');
+
         return this._messageTemplates;
     }
 
     public get roomMessageTemplates(): string[]
     {
+        if(!this._roomMessageTemplates) throw new Error('ModeratorInitData is disposed');
+
         return this._roomMessageTemplates;
     }
 
     public get issues(): IssueMessageData[]
     {
+        if(!this._issues) throw new Error('ModeratorInitData is disposed');
+
         return this._issues;
     }
 

@@ -3,7 +3,7 @@ import { NavigatorTopLevelContext } from './utils';
 
 export class NavigatorMetadataParser implements IMessageParser
 {
-    private _topLevelContexts: NavigatorTopLevelContext[];
+    private _topLevelContexts: NavigatorTopLevelContext[] = [];
 
     public flush(): boolean
     {

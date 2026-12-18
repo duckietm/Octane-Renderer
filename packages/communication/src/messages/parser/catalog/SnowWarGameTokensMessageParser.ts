@@ -7,7 +7,7 @@ import { SnowWarGameTokenOffer } from './SnowWarGameTokenOffer';
  */
 export class SnowWarGameTokensMessageParser implements IMessageParser
 {
-    private _offers: SnowWarGameTokenOffer[];
+    private _offers: SnowWarGameTokenOffer[] = [];
 
     public flush(): boolean
     {

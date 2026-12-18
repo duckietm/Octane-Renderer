@@ -137,19 +137,21 @@ export function getHalfSizeTexture(texture: Texture, padX: number, padY: number)
     let variants = halfSizeTextures.get(texture);
     const key = (padX + (padY * 2));
 
-    if(variants?.has(key)) return variants.get(key);
+    if(variants?.has(key)) return (variants.get(key) ?? null);
 
     if(!variants)
     {
-        variants = new Map();
-        halfSizeTextures.set(texture, variants);
+        const created = new Map<number, Texture | null>();
+
+        variants = created;
+        halfSizeTextures.set(texture, created);
 
         // The half-size textures live as long as the sprite sheet they were made from.
         texture.source.once?.('destroy', () =>
         {
-            for(const half of variants.values()) half?.destroy(true);
+            for(const half of created.values()) half?.destroy(true);
 
-            variants.clear();
+            created.clear();
         });
     }
 

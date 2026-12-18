@@ -11,7 +11,7 @@ type PartAsset = { texture: Texture, rect: Rectangle, x: number, y: number, flip
 
 let textures: Texture[] = [];
 
-const makeTexture = (width: number, height: number, trim: Rectangle = null): Texture =>
+const makeTexture = (width: number, height: number, trim: Rectangle | null = null): Texture =>
 {
     const source = new TextureSource({ width: 64, height: 64 });
     const texture = trim
@@ -66,9 +66,9 @@ const legacyUnionImage = (images: ImageData[], isFlipped: boolean): ImageData =>
             matrix.ty = (regPoint.y - data.rect.y);
         }
 
-        const sprite = new Sprite(data.texture);
+        const sprite = new Sprite(data.texture ?? undefined);
 
-        sprite.tint = data.colorTransform;
+        sprite.tint = (data.colorTransform ?? 0xFFFFFF);
         sprite.setFromMatrix(matrix);
 
         container.addChild(sprite);
@@ -150,11 +150,16 @@ describe('avatar body part layers', () =>
 
             // The Pixi tree built from the layers on first use is the tree the cache used to build.
             const image = part.image;
+            const legacyContainer = legacy.container;
 
-            expect(image.children).toHaveLength(legacy.container.children.length);
-            expect(childMatrices(image)).toEqual(childMatrices(legacy.container));
-            expect(image.children.map(child => (child as Sprite).texture)).toEqual(legacy.container.children.map(child => (child as Sprite).texture));
-            expect(image.children.map(child => child.tint)).toEqual(legacy.container.children.map(child => child.tint));
+            expect(image).not.toBeNull();
+            expect(legacyContainer).not.toBeNull();
+            if(!image || !legacyContainer) return;
+
+            expect(image.children).toHaveLength(legacyContainer.children.length);
+            expect(childMatrices(image)).toEqual(childMatrices(legacyContainer));
+            expect(image.children.map(child => (child as Sprite).texture)).toEqual(legacyContainer.children.map(child => (child as Sprite).texture));
+            expect(image.children.map(child => child.tint)).toEqual(legacyContainer.children.map(child => child.tint));
             expect(rectangle(image.getLocalBounds().rectangle)).toEqual(rectangle(legacy.rect));
             expect(part.image).toBe(image);
 
@@ -167,8 +172,13 @@ describe('avatar body part layers', () =>
             const assets = makeAssets();
             const { result, layers } = union(assets, isFlipped);
             const part = new AvatarImageBodyPartContainer(layers, result.width, result.height, new Point(), true, result.rect);
+            const image = part.image;
+
+            expect(image).not.toBeNull();
+            if(!image) return;
+
             // Child 0 is the sizing sprite.
-            const sprites = part.image.children.slice(1) as Sprite[];
+            const sprites = image.children.slice(1) as Sprite[];
             const layerQuad = (AvatarAtlasGl as unknown as { layerQuad(layer: AvatarPartLayer): { left: number, right: number, top: number, bottom: number, color: number } }).layerQuad;
 
             layers.forEach((layer, index) =>
@@ -218,9 +228,15 @@ describe('avatar body part layers', () =>
 
         const first = part.image;
 
+        expect(first).not.toBeNull();
+        if(!first) return;
+
         first.destroy({ children: true });
 
         const second = part.image;
+
+        expect(second).not.toBeNull();
+        if(!second) return;
 
         expect(second).not.toBe(first);
         expect(second.destroyed).toBe(false);

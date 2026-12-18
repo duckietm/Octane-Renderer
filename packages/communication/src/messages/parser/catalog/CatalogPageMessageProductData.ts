@@ -2,13 +2,13 @@ import { FurnitureType, IMessageDataWrapper } from '@octane/api';
 
 export class CatalogPageMessageProductData
 {
-    private _productType: FurnitureType;
-    private _furniClassId: number;
-    private _extraParam: string;
-    private _productCount: number;
-    private _uniqueLimitedItem: boolean;
-    private _uniqueLimitedItemSeriesSize: number;
-    private _uniqueLimitedItemsLeft: number;
+    private _productType: FurnitureType | null = null;
+    private _furniClassId: number = -1;
+    private _extraParam: string | null = null;
+    private _productCount: number = 0;
+    private _uniqueLimitedItem: boolean = false;
+    private _uniqueLimitedItemSeriesSize: number = 0;
+    private _uniqueLimitedItemsLeft: number = 0;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -57,7 +57,7 @@ export class CatalogPageMessageProductData
         }
     }
 
-    public get productType(): FurnitureType
+    public get productType(): FurnitureType | null
     {
         return this._productType;
     }
@@ -67,7 +67,7 @@ export class CatalogPageMessageProductData
         return this._furniClassId;
     }
 
-    public get extraParam(): string
+    public get extraParam(): string | null
     {
         return this._extraParam;
     }

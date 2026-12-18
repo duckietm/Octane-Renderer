@@ -5,8 +5,8 @@ import { FurniturePlanetSystemVisualizationPlanetObject } from './FurniturePlane
 
 export class FurniturePlanetSystemVisualization extends FurnitureAnimatedVisualization
 {
-    private _planetIndex: FurniturePlanetSystemVisualizationPlanetObject[];
-    private _planetNameIndex: string[];
+    private _planetIndex: FurniturePlanetSystemVisualizationPlanetObject[] | null = null;
+    private _planetNameIndex: (string | undefined)[] = [];
     private _offsetArray: IVector3D[];
     private _rootPosition: IVector3D;
 
@@ -22,16 +22,11 @@ export class FurniturePlanetSystemVisualization extends FurnitureAnimatedVisuali
     {
         if(this._planetIndex)
         {
-            while(this._planetIndex.length > 0)
-            {
-                const planet = this._planetIndex.shift();
-
-                planet.dispose();
-            }
+            for(const planet of this._planetIndex) planet.dispose();
         }
 
         this._planetIndex = null;
-        this._planetNameIndex = null;
+        this._planetNameIndex = [];
 
         // The furniture clean-up (window reflection, variable fx textures, wired highlight, animation data, sprites)
         // was skipped: the only furniture visualization that left its parent's dispose out.
@@ -87,7 +82,7 @@ export class FurniturePlanetSystemVisualization extends FurnitureAnimatedVisuali
 
     private processPlanets(): boolean
     {
-        if(!this.object || !this.object.model) return;
+        if(!this.object || !this.object.model) return false;
 
         const planetSystems = this.object.model.getValue<IAssetLogicPlanetSystem[]>(RoomObjectVariable.FURNITURE_PLANETSYSTEM_DATA);
 
@@ -98,6 +93,9 @@ export class FurniturePlanetSystemVisualization extends FurnitureAnimatedVisuali
 
         for(const planet of planetSystems)
         {
+            // A planet without an id has no layer to move.
+            if(planet.id === undefined) continue;
+
             const sprite = this.getSprite(planet.id);
 
             if(sprite)
@@ -109,7 +107,7 @@ export class FurniturePlanetSystemVisualization extends FurnitureAnimatedVisuali
         return true;
     }
 
-    private addPlanet(name: string, index: number, parentName: string, radius: number, arcSpeed: number, arcOffset: number, height: number): void
+    private addPlanet(name: string | undefined, index: number, parentName: string | undefined, radius: number, arcSpeed: number, arcOffset: number, height: number): void
     {
         if(!this._planetIndex) return;
 
@@ -124,8 +122,10 @@ export class FurniturePlanetSystemVisualization extends FurnitureAnimatedVisuali
         }
     }
 
-    private getPlanet(name: string): FurniturePlanetSystemVisualizationPlanetObject
+    private getPlanet(name: string | undefined): FurniturePlanetSystemVisualizationPlanetObject | null
     {
+        if(!this._planetIndex) return null;
+
         for(const planet of this._planetIndex)
         {
             if(planet.name === name) return planet;

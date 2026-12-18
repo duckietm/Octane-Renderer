@@ -37,13 +37,13 @@ export class CollectibleCollectionData
     public score: number = 0;
     public goal: number = 0;
     public completionXp: number = 0;
-    public bonusItem: CollectibleProductData = null;
-    public rewardItem: CollectibleProductData = null;
+    public bonusItem: CollectibleProductData | null = null;
+    public rewardItem: CollectibleProductData | null = null;
     public bonusStart: number = -1;
     public bonusEnd: number = -1;
     public status: number = 0;
-    public bonusClaim: CollectibleItemClaimData = null;
-    public rewardClaim: CollectibleItemClaimData = null;
+    public bonusClaim: CollectibleItemClaimData | null = null;
+    public rewardClaim: CollectibleItemClaimData | null = null;
 
     public static parse(wrapper: IMessageDataWrapper): CollectibleCollectionData
     {

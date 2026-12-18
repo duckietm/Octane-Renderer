@@ -48,7 +48,7 @@ describe('dimmer presets: keep the furniture lights unchanged', () =>
 
         expect(parser.isOn).toBe(true);
         expect(parser.itemId).toBe(812);
-        expect([0, 1, 2].map(i => parser.getPreset(i).keepLights)).toEqual([false, true, false]);
+        expect([0, 1, 2].map(i => parser.getPreset(i)?.keepLights)).toEqual([false, true, false]);
     });
 
     it('leaves every preset without the flag when a server sends no tail', () =>
@@ -60,13 +60,13 @@ describe('dimmer presets: keep the furniture lights unchanged', () =>
         });
 
         expect(parser.itemId).toBe(5);
-        expect([0, 1, 2].map(i => parser.getPreset(i).keepLights)).toEqual([false, false, false]);
+        expect([0, 1, 2].map(i => parser.getPreset(i)?.keepLights)).toEqual([false, false, false]);
     });
 
     it('sends the flag where Flash sent its always-false second boolean', () =>
     {
         expect(new MoodlightSettingsSaveComposer(2, 1, '#0053F7', 200, true, true).getMessageArray()).toEqual([2, 1, '#0053F7', 200, true, true]);
         expect(new MoodlightSettingsSaveComposer(2, 1, '#0053F7', 200, false).getMessageArray()).toEqual([2, 1, '#0053F7', 200, false, false]);
-        expect(new EvaWireFormat().encode(1, [2, 1, '#0053F7', 200, true, true]).getBuffer().byteLength).toBeGreaterThan(0);
+        expect(new EvaWireFormat().encode(1, [2, 1, '#0053F7', 200, true, true])?.getBuffer().byteLength).toBeGreaterThan(0);
     });
 });

@@ -4,7 +4,7 @@ export class CameraPublishStatusMessageParser implements IMessageParser
 {
     private _ok: boolean = false;
     private _secondsToWait: number = 0;
-    private _extraDataId: string;
+    private _extraDataId: string | null = null;
 
     public flush(): boolean
     {
@@ -37,7 +37,7 @@ export class CameraPublishStatusMessageParser implements IMessageParser
         return this._secondsToWait;
     }
 
-    public get extraDataId(): string
+    public get extraDataId(): string | null
     {
         return this._extraDataId;
     }

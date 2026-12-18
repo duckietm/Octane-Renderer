@@ -17,5 +17,5 @@ export class RoomObjectSpriteData
     public type?: string;
     // The room object type (AIR objectType), e.g. boutique_mannequin1.
     public objectType?: string;
-    public posture?: string;
+    public posture?: string | null;
 }

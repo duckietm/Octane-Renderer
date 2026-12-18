@@ -21,8 +21,8 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     private _selectedAvatarId: number = -1;
     private _selectedObjectId: number = -1;
     private _selectedObjectCategory: number = -2;
-    private _objectPlacementSource: string = null;
-    private _pendingAvatarLookTimeout: ReturnType<typeof setTimeout> = null;
+    private _objectPlacementSource: string | null = null;
+    private _pendingAvatarLookTimeout: ReturnType<typeof setTimeout> | null = null;
 
     constructor(
         private readonly _roomEngine: IRoomEngineServices)
@@ -77,6 +77,8 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
         if((category === RoomObjectCategory.UNIT) && this.isAvatarClickedThrough(event, type)) return;
 
+        if(this.isCinematicClickedThrough(event, category)) return;
+
         if((category !== RoomObjectCategory.ROOM) && (!this._roomEngine.isPlayingGame() || category !== RoomObjectCategory.UNIT)) category = RoomObjectCategory.MINIMUM;
 
         const storedEventId = this.getMouseEventId(category, event.type);
@@ -129,7 +131,23 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return (!operation || (operation === RoomObjectOperationType.OBJECT_UNDEFINED));
     }
 
-    public processRoomObjectPlacement(placementSource: string, roomId: number, id: number, category: number, typeId: number, extra: string = null, stuffData: IObjectData = null, state: number = -1, frameNumber: number = -1, posture: string = null): boolean
+    /**
+     * While the wired cinematic camera controls the room, room units (op 76 param 8) and floor and wall furni (param 9)
+     * take no mouse events unless allowed, so a click reaches what is behind them. A roll out still arrives, so a
+     * hover that started before the camera was taken ends.
+     */
+    private isCinematicClickedThrough(event: RoomSpriteMouseEvent, category: number): boolean
+    {
+        if(event.type === MouseEventType.ROLL_OUT) return false;
+
+        if(category === RoomObjectCategory.UNIT) return (this._roomEngine.cinematicClickThroughUsers === true);
+
+        if((category === RoomObjectCategory.FLOOR) || (category === RoomObjectCategory.WALL)) return (this._roomEngine.cinematicClickThroughFurni === true);
+
+        return false;
+    }
+
+    public processRoomObjectPlacement(placementSource: string, roomId: number, id: number, category: number, typeId: number, extra: string | null = null, stuffData: IObjectData | null = null, state: number = -1, frameNumber: number = -1, posture: string | null = null): boolean
     {
         this._objectPlacementSource = placementSource;
 
@@ -214,7 +232,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return true;
     }
 
-    private getMouseEventId(category: number, eventType: string): string
+    private getMouseEventId(category: number, eventType: string): string | null
     {
         const existing = this._eventIds.get(category);
 
@@ -436,7 +454,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
      * there; walk-behind lets the click reach the avatar and also walks the player to the tile
      * behind it. Returns true when the click has been consumed.
      */
-    private applyWiredClickSettings(event: RoomObjectMouseEvent, roomId: number, operation: string): boolean
+    private applyWiredClickSettings(event: RoomObjectMouseEvent, roomId: number, operation: string | null): boolean
     {
         if(!this._roomEngine || !event) return false;
 
@@ -483,7 +501,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     {
         if(!event) return;
 
-        let operation = RoomObjectOperationType.OBJECT_UNDEFINED;
+        let operation: string | null = RoomObjectOperationType.OBJECT_UNDEFINED;
 
         const selectedData = this.getSelectedRoomObjectData(roomId);
 
@@ -635,7 +653,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
                             else if(event.ctrlKey && !event.altKey && !event.shiftKey)
                             {
-                                if(RoomObjectEventHandler.PICKUP_CONFIRM_TYPES.includes(event.objectType))
+                                if(event.objectType && RoomObjectEventHandler.PICKUP_CONFIRM_TYPES.includes(event.objectType))
                                 {
                                     GetEventDispatcher().dispatchEvent(new RoomEngineObjectEvent(RoomEngineObjectEvent.REQUEST_PICKUP, roomId, event.objectId, category));
                                 }
@@ -704,7 +722,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     {
         if(!event) return;
 
-        let operation = RoomObjectOperationType.OBJECT_UNDEFINED;
+        let operation: string | null = RoomObjectOperationType.OBJECT_UNDEFINED;
 
         const selectedData = this.getSelectedRoomObjectData(roomId);
 
@@ -718,7 +736,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
             if(roomCursor && roomCursor.logic)
             {
-                let newEvent: ObjectTileCursorUpdateMessage = null;
+                let newEvent: ObjectTileCursorUpdateMessage | null = null;
 
                 if(event instanceof RoomObjectTileMouseEvent)
                 {
@@ -738,7 +756,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                     newEvent = new ObjectTileCursorUpdateMessage(null, 0, false, event.eventId);
                 }
 
-                roomCursor.processUpdateMessage(newEvent);
+                if(newEvent) roomCursor.processUpdateMessage(newEvent);
             }
         }
 
@@ -759,7 +777,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     {
         if(!event) return;
 
-        let operation = RoomObjectOperationType.OBJECT_UNDEFINED;
+        let operation: string | null = RoomObjectOperationType.OBJECT_UNDEFINED;
 
         const selectedData = this.getSelectedRoomObjectData(roomId);
 
@@ -785,7 +803,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     {
         if(!event) return;
 
-        let operation = RoomObjectOperationType.OBJECT_UNDEFINED;
+        let operation: string | null = RoomObjectOperationType.OBJECT_UNDEFINED;
 
         const selectedData = this.getSelectedRoomObjectData(roomId);
 
@@ -910,13 +928,13 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         switch(event.type)
         {
             case RoomObjectWidgetRequestEvent.OPEN_WIDGET:
-                GetEventDispatcher().dispatchEvent(new RoomEngineTriggerWidgetEvent(RoomEngineTriggerWidgetEvent.OPEN_WIDGET, roomId, objectId, objectCategory, ((event.object as IRoomObjectController).logic.widget)));
+                GetEventDispatcher().dispatchEvent(new RoomEngineTriggerWidgetEvent(RoomEngineTriggerWidgetEvent.OPEN_WIDGET, roomId, objectId, objectCategory, ((event.object as IRoomObjectController | null)?.logic?.widget ?? null)));
                 return;
             case RoomObjectWidgetRequestEvent.CLOSE_WIDGET:
-                GetEventDispatcher().dispatchEvent(new RoomEngineTriggerWidgetEvent(RoomEngineTriggerWidgetEvent.CLOSE_WIDGET, roomId, objectId, objectCategory, ((event.object as IRoomObjectController).logic.widget)));
+                GetEventDispatcher().dispatchEvent(new RoomEngineTriggerWidgetEvent(RoomEngineTriggerWidgetEvent.CLOSE_WIDGET, roomId, objectId, objectCategory, ((event.object as IRoomObjectController | null)?.logic?.widget ?? null)));
                 return;
             case RoomObjectWidgetRequestEvent.OPEN_FURNI_CONTEXT_MENU:
-                GetEventDispatcher().dispatchEvent(new RoomEngineTriggerWidgetEvent(RoomEngineTriggerWidgetEvent.OPEN_FURNI_CONTEXT_MENU, roomId, objectId, objectCategory, ((event.object as IRoomObjectController).logic.contextMenu)));
+                GetEventDispatcher().dispatchEvent(new RoomEngineTriggerWidgetEvent(RoomEngineTriggerWidgetEvent.OPEN_FURNI_CONTEXT_MENU, roomId, objectId, objectCategory, ((event.object as IRoomObjectController | null)?.logic?.contextMenu ?? null)));
                 return;
             case RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU:
                 GetEventDispatcher().dispatchEvent(new RoomEngineTriggerWidgetEvent(RoomEngineTriggerWidgetEvent.CLOSE_FURNI_CONTEXT_MENU, roomId, objectId, objectCategory));
@@ -1119,7 +1137,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
     {
         if(!event) return;
 
-        let eventType: string = null;
+        let eventType: string | null = null;
 
         switch(event.type)
         {
@@ -1278,7 +1296,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
             if(!(((event instanceof RoomObjectTileMouseEvent)) && (this.handleFurnitureMove(roomObject, selectedData, Math.trunc(event.tileX + 0.5), Math.trunc(event.tileY + 0.5), stackingHeightMap))))
             {
-                this.handleFurnitureMove(roomObject, selectedData, selectedData.loc.x, selectedData.loc.y, stackingHeightMap);
+                if(selectedData.loc) this.handleFurnitureMove(roomObject, selectedData, selectedData.loc.x, selectedData.loc.y, stackingHeightMap);
 
                 moveValid = false;
             }
@@ -1346,7 +1364,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
             {
                 if(selectedData.category === RoomObjectCategory.FLOOR)
                 {
-                    this._roomEngine.addFurnitureFloor(roomId, selectedData.id, selectedData.typeId, selectedData.loc, selectedData.dir, 0, selectedData.stuffData, parseFloat(selectedData.instanceData), -1, 0, 0, '', false);
+                    this._roomEngine.addFurnitureFloor(roomId, selectedData.id, selectedData.typeId, selectedData.loc, selectedData.dir, 0, selectedData.stuffData, parseFloat(selectedData.instanceData ?? ''), -1, 0, 0, '', false);
                 }
 
                 else if(selectedData.category === RoomObjectCategory.UNIT)
@@ -1453,7 +1471,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         }
     }
 
-    private handleFurnitureMove(roomObject: IRoomObjectController, selectedObjectData: ISelectedRoomObjectData, x: number, y: number, stackingHeightMap: IFurnitureStackingHeightMap): boolean
+    private handleFurnitureMove(roomObject: IRoomObjectController, selectedObjectData: ISelectedRoomObjectData, x: number, y: number, stackingHeightMap: IFurnitureStackingHeightMap | null): boolean
     {
         if(!roomObject || !selectedObjectData) return false;
 
@@ -1507,11 +1525,11 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return true;
     }
 
-    private validateFurnitureLocation(roomObject: IRoomObject, targetLocation: IVector3D, currentLocation: IVector3D, currentDirection: IVector3D, stackingHeightMap: IFurnitureStackingHeightMap): Vector3d
+    private validateFurnitureLocation(roomObject: IRoomObject, targetLocation: IVector3D, currentLocation: IVector3D | null, currentDirection: IVector3D | null, stackingHeightMap: IFurnitureStackingHeightMap | null): Vector3d | null
     {
         if(!roomObject || !roomObject.model || !targetLocation) return null;
 
-        let resultLocation: Vector3d = null;
+        let resultLocation: Vector3d | null = null;
 
         const direction = roomObject.getDirection();
 
@@ -1577,7 +1595,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return null;
     }
 
-    private validateWallItemLocation(roomObject: IRoomObject, wallLocation: IVector3D, wallWidth: IVector3D, wallHeight: IVector3D, x: number, y: number, selectedObjectData: ISelectedRoomObjectData): Vector3d
+    private validateWallItemLocation(roomObject: IRoomObject, wallLocation: IVector3D, wallWidth: IVector3D, wallHeight: IVector3D, x: number, y: number, selectedObjectData: ISelectedRoomObjectData): Vector3d | null
     {
         if((((((roomObject == null) || (roomObject.model == null)) || (wallLocation == null)) || (wallWidth == null)) || (wallHeight == null)) || (selectedObjectData == null)) return null;
 
@@ -1688,13 +1706,16 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return true;
     }
 
-    private _walkDebounceTimer: ReturnType<typeof setTimeout> = null;
+    private _walkDebounceTimer: ReturnType<typeof setTimeout> | null = null;
     private _lastWalkSentAt: number = 0;
     private static readonly WALK_MIN_INTERVAL_MS = 100;
 
     private sendWalkUpdate(x: number, y: number): void
     {
         if(!this._roomEngine || !GetCommunication().connection) return;
+
+        // The wired cinematic camera controls the room without allowing walking (op 76 param 0).
+        if(this._roomEngine.cinematicWalkBlocked === true) return;
 
         if(this._walkDebounceTimer)
         {
@@ -1726,7 +1747,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         }
     }
 
-    private handleMouseOverObject(category: number, roomId: number, event: RoomObjectMouseEvent): ObjectTileCursorUpdateMessage
+    private handleMouseOverObject(category: number, roomId: number, event: RoomObjectMouseEvent): ObjectTileCursorUpdateMessage | null
     {
         if(category !== RoomObjectCategory.FLOOR) return null;
 
@@ -1764,7 +1785,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return false;
     }
 
-    private getActiveSurfaceLocation(roomObject: IRoomObject, event: RoomObjectMouseEvent): Vector3d
+    private getActiveSurfaceLocation(roomObject: IRoomObject | null, event: RoomObjectMouseEvent): Vector3d | null
     {
         if(!roomObject || !event) return null;
 
@@ -1815,7 +1836,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return null;
     }
 
-    private handleMouseOverTile(event: RoomObjectTileMouseEvent, roomId: number): ObjectTileCursorUpdateMessage
+    private handleMouseOverTile(event: RoomObjectTileMouseEvent, roomId: number): ObjectTileCursorUpdateMessage | null
     {
         if(this.whereYouClickIsWhereYouGo())
         {
@@ -1842,10 +1863,12 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
                     if(stackingHeightMap)
                     {
-                        if(tileObject && tileObject.model && (tileObject.model.getValue<number>(RoomObjectVariable.FURNITURE_IS_VARIABLE_HEIGHT) > 0))
+                        const wallGeometry = this._roomEngine.getLegacyWallGeometry(roomId);
+
+                        if(wallGeometry && tileObject && tileObject.model && (tileObject.model.getValue<number>(RoomObjectVariable.FURNITURE_IS_VARIABLE_HEIGHT) > 0))
                         {
                             const tileHeight = stackingHeightMap.getTileHeight(tileX, tileY);
-                            const wallHeight = this._roomEngine.getLegacyWallGeometry(roomId).getHeight(tileX, tileY);
+                            const wallHeight = wallGeometry.getHeight(tileX, tileY);
 
                             return new ObjectTileCursorUpdateMessage(new Vector3d(tileX, tileY, tileZ), (tileHeight - wallHeight), true, event.eventId);
                         }
@@ -1865,7 +1888,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
         if(!selectedData) return;
 
-        let roomObject: IRoomObjectController = null;
+        let roomObject: IRoomObjectController | null = null;
         let objectId = selectedData.id;
         const category = selectedData.category;
 
@@ -1900,7 +1923,8 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
                     const wallGeometry = this._roomEngine.getLegacyWallGeometry(roomId);
 
-                    if(wallGeometry) wallLocation = wallGeometry.getOldLocationString(location, direction);
+                    // A spot off the wall has no legacy location: it goes out empty, as without wall geometry.
+                    if(wallGeometry) wallLocation = (wallGeometry.getOldLocationString(location, direction) ?? '');
                 }
 
                 direction = ((((direction / 45) % 8) + 8) % 8);
@@ -1941,7 +1965,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
         if(this._roomEngine && GetEventDispatcher())
         {
-            const placedInRoom = (roomObject && (roomObject.id === selectedData.id));
+            const placedInRoom = (!!roomObject && (roomObject.id === selectedData.id));
 
             GetEventDispatcher().dispatchEvent(new RoomEngineObjectPlacedEvent(RoomEngineObjectEvent.PLACED, roomId, objectId, category, wallLocation, x, y, z, direction, placedInRoom, isTileEvent, isWallEvent, selectedData.instanceData));
         }
@@ -2038,7 +2062,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                     {
                         const userData = session.userDataManager.getUserDataByIndex(objectId);
 
-                        session.pickupPet(userData.webID);
+                        if(userData) session.pickupPet(userData.webID);
                     }
                 }
                 break;
@@ -2051,7 +2075,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                     {
                         const userData = session.userDataManager.getUserDataByIndex(objectId);
 
-                        session.pickupBot(userData.webID);
+                        if(userData) session.pickupBot(userData.webID);
                     }
                 }
                 break;
@@ -2065,7 +2089,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
             case RoomObjectOperationType.OBJECT_MOVE_TO: {
                 const selectedData = this.getSelectedRoomObjectData(roomId);
 
-                this.updateSelectedObjectData(roomId, selectedData.id, selectedData.category, selectedData.loc, selectedData.dir, RoomObjectOperationType.OBJECT_MOVE_TO, selectedData.typeId, selectedData.instanceData, selectedData.stuffData, selectedData.state, selectedData.animFrame, selectedData.posture);
+                if(selectedData) this.updateSelectedObjectData(roomId, selectedData.id, selectedData.category, selectedData.loc, selectedData.dir, RoomObjectOperationType.OBJECT_MOVE_TO, selectedData.typeId, selectedData.instanceData, selectedData.stuffData, selectedData.state, selectedData.animFrame, selectedData.posture);
                 this.setFurnitureAlphaMultiplier(roomObject, 1);
                 this._roomEngine.removeObjectMoverIconSprite();
 
@@ -2230,7 +2254,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return direction;
     }
 
-    private isValidLocation(object: IRoomObject, goalDirection: IVector3D, stackingHeightMap: IFurnitureStackingHeightMap): boolean
+    private isValidLocation(object: IRoomObject, goalDirection: IVector3D, stackingHeightMap: IFurnitureStackingHeightMap | null): boolean
     {
         if(!object || !object.model || !goalDirection) return false;
 
@@ -2356,9 +2380,10 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         if(previousAvatar && previousAvatar.logic)
         {
             previousAvatar.logic.processUpdateMessage(new ObjectAvatarSelectedMessage(false));
-
-            this._selectedAvatarId = -1;
         }
+
+        // Cleared even when that avatar is gone: a left user's id was still handed out as the selection.
+        this._selectedAvatarId = -1;
 
         let avatarSelected = false;
 
@@ -2411,6 +2436,9 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
      */
     public cancelPendingSends(): void
     {
+        // The selected avatar belonged to that room too: its id would be read as a user of the next one.
+        this._selectedAvatarId = -1;
+
         if(this._walkDebounceTimer)
         {
             clearTimeout(this._walkDebounceTimer);
@@ -2488,14 +2516,14 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         }
     }
 
-    private getSelectedRoomObjectData(roomId: number): ISelectedRoomObjectData
+    private getSelectedRoomObjectData(roomId: number): ISelectedRoomObjectData | null
     {
         if(!this._roomEngine) return null;
 
         return this._roomEngine.getSelectedRoomObjectData(roomId);
     }
 
-    private setFurnitureAlphaMultiplier(object: IRoomObjectController, multiplier: number): void
+    private setFurnitureAlphaMultiplier(object: IRoomObjectController | null, multiplier: number): void
     {
         if(!object || !object.model) return;
 
@@ -2514,7 +2542,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return true;
     }
 
-    private setSelectedRoomObjectData(roomId: number, id: number, category: number, location: IVector3D, direction: IVector3D, operation: string, typeId: number = 0, instanceData: string = null, stuffData: IObjectData = null, state: number = -1, frameNumber: number = -1, posture: string = null): void
+    private setSelectedRoomObjectData(roomId: number, id: number, category: number, location: IVector3D | null, direction: IVector3D | null, operation: string | null, typeId: number = 0, instanceData: string | null = null, stuffData: IObjectData | null = null, state: number = -1, frameNumber: number = -1, posture: string | null = null): void
     {
         this.resetSelectedObjectData(roomId);
 
@@ -2525,7 +2553,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         this._roomEngine.setSelectedRoomObjectData(roomId, selectedData);
     }
 
-    private updateSelectedObjectData(roomId: number, id: number, category: number, location: IVector3D, direction: IVector3D, operation: string, typeId: number = 0, instanceData: string = null, stuffData: IObjectData = null, state: number = -1, frameNumber: number = -1, posture: string = null): void
+    private updateSelectedObjectData(roomId: number, id: number, category: number, location: IVector3D | null, direction: IVector3D | null, operation: string | null, typeId: number = 0, instanceData: string | null = null, stuffData: IObjectData | null = null, state: number = -1, frameNumber: number = -1, posture: string | null = null): void
     {
         if(!this._roomEngine) return;
 
@@ -2538,7 +2566,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
      * The tile a bot or pet being placed goes to: the floor tile under the cursor, or, over a furni one can stand, sit
      * or lie on (a rug, a tile, a chair), the tile of it under the cursor, as an avatar walks there.
      */
-    private getUnitPlacementTile(event: RoomObjectMouseEvent, roomId: number): { x: number, y: number }
+    private getUnitPlacementTile(event: RoomObjectMouseEvent, roomId: number): { x: number, y: number } | null
     {
         if(event instanceof RoomObjectTileMouseEvent) return { x: Math.trunc(event.tileX + 0.5), y: Math.trunc(event.tileY + 0.5) };
 
@@ -2550,9 +2578,9 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         return point ? { x: point.x, y: point.y } : null;
     }
 
-    private handleUserPlace(roomObject: IRoomObjectController, x: number, y: number, wallGeometry: ILegacyWallGeometry): boolean
+    private handleUserPlace(roomObject: IRoomObjectController, x: number, y: number, wallGeometry: ILegacyWallGeometry | null): boolean
     {
-        if(!wallGeometry.isRoomTile(x, y)) return false;
+        if(!wallGeometry || !wallGeometry.isRoomTile(x, y)) return false;
 
         roomObject.setLocation(new Vector3d(x, y, wallGeometry.getHeight(x, y)));
 

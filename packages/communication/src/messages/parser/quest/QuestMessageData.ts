@@ -14,7 +14,7 @@ export class QuestMessageData
     private _localizationCode: string;
     private _completedSteps: number;
     private _totalSteps: number;
-    private _waitPeriodSeconds: number;
+    private _waitPeriodSeconds: number = 0;
     private _sortOrder: number;
     private _catalogPageName: string;
     private _chainCode: string;

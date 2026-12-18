@@ -4,7 +4,7 @@ import { AdvancedMap } from '@octane/utils';
 export class JukeboxSongDisksMessageParser implements IMessageParser
 {
     private _songDisks: IAdvancedMap<number, number> = new AdvancedMap();
-    private _maxLength: number;
+    private _maxLength: number = 0;
 
     flush(): boolean
     {

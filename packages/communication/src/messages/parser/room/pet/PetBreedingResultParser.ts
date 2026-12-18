@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser, PetBreedingResultData } from '@oct
 
 export class PetBreedingResultParser implements IMessageParser
 {
-    private _resultData: PetBreedingResultData;
-    private _otherResultData: PetBreedingResultData;
+    private _resultData: PetBreedingResultData | null = null;
+    private _otherResultData: PetBreedingResultData | null = null;
 
     public flush(): boolean
     {
@@ -22,12 +22,12 @@ export class PetBreedingResultParser implements IMessageParser
         return true;
     }
 
-    public get resultData(): PetBreedingResultData
+    public get resultData(): PetBreedingResultData | null
     {
         return this._resultData;
     }
 
-    public get otherResultData(): PetBreedingResultData
+    public get otherResultData(): PetBreedingResultData | null
     {
         return this._otherResultData;
     }

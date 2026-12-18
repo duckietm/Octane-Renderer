@@ -115,10 +115,10 @@ export class WiredUserDirectionUpdateData
 
 export class WiredMovementsParser implements IMessageParser
 {
-    private _furniMovements: WiredFurniMovementData[];
-    private _userMovements: WiredUserMovementData[];
-    private _wallItemMovements: WiredWallItemMovementData[];
-    private _userDirectionUpdates: WiredUserDirectionUpdateData[];
+    private _furniMovements: WiredFurniMovementData[] = [];
+    private _userMovements: WiredUserMovementData[] = [];
+    private _wallItemMovements: WiredWallItemMovementData[] = [];
+    private _userDirectionUpdates: WiredUserDirectionUpdateData[] = [];
 
     public flush(): boolean
     {

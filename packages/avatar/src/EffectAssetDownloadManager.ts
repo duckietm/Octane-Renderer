@@ -7,8 +7,8 @@ import { EffectAssetDownloadLibrary } from './EffectAssetDownloadLibrary';
 
 export class EffectAssetDownloadManager
 {
-    private _assets: IAssetManager;
-    private _structure: AvatarStructure;
+    private _assets: IAssetManager | null;
+    private _structure: AvatarStructure | null;
 
     private _missingMandatoryLibs: string[] = [];
     private _effectMap: Map<string, EffectAssetDownloadLibrary[]> = new Map();
@@ -16,9 +16,9 @@ export class EffectAssetDownloadManager
     private _incompleteEffects: Map<string, EffectAssetDownloadLibrary[]> = new Map();
     private _currentDownloads: EffectAssetDownloadLibrary[] = [];
     private _libraryNames: string[] = [];
-    private _libraryLoadedCallback: (event: AvatarRenderEffectLibraryEvent) => void = null;
+    private _libraryLoadedCallback: ((event: AvatarRenderEffectLibraryEvent) => void) | null = null;
 
-    constructor(assets: IAssetManager, structure: AvatarStructure)
+    constructor(assets: IAssetManager | null, structure: AvatarStructure | null)
     {
         this._assets = assets;
         this._structure = structure;
@@ -40,7 +40,7 @@ export class EffectAssetDownloadManager
         }
         catch (err)
         {
-            throw new Error(`Could not load effect map from "${ url }" — check "avatar.effectmap.url" in renderer-config.json (${ err?.message || err })`);
+            throw new Error(`Could not load effect map from "${ url }" — check "avatar.effectmap.url" in renderer-config.json (${ (err instanceof Error) ? (err.message || err) : err })`);
         }
 
         this.processEffectMap(responseData.effects);
@@ -137,7 +137,7 @@ export class EffectAssetDownloadManager
 
         const loadedEffects: string[] = [];
 
-        this._structure.registerAnimation(event.library.animation);
+        this._structure?.registerAnimation(event.library.animation);
 
         for(const [id, libraries] of this._incompleteEffects.entries())
         {

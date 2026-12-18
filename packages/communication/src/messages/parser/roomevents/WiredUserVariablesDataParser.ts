@@ -102,14 +102,14 @@ export interface IWiredContextVariableDefinitionData extends IWiredArrayVariable
 
 export class WiredUserVariablesDataParser implements IMessageParser
 {
-    private _roomId: number;
-    private _definitions: IWiredUserVariableDefinitionData[];
-    private _users: IWiredUserVariablesUserData[];
-    private _furniDefinitions: IWiredFurniVariableDefinitionData[];
-    private _furnis: IWiredUserVariablesFurniData[];
-    private _roomDefinitions: IWiredRoomVariableDefinitionData[];
-    private _roomAssignments: IWiredRoomVariableAssignmentData[];
-    private _contextDefinitions: IWiredContextVariableDefinitionData[];
+    private _roomId: number = 0;
+    private _definitions: IWiredUserVariableDefinitionData[] = [];
+    private _users: IWiredUserVariablesUserData[] = [];
+    private _furniDefinitions: IWiredFurniVariableDefinitionData[] = [];
+    private _furnis: IWiredUserVariablesFurniData[] = [];
+    private _roomDefinitions: IWiredRoomVariableDefinitionData[] = [];
+    private _roomAssignments: IWiredRoomVariableAssignmentData[] = [];
+    private _contextDefinitions: IWiredContextVariableDefinitionData[] = [];
 
     public flush(): boolean
     {

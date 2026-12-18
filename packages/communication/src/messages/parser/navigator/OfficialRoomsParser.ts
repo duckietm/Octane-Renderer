@@ -10,9 +10,9 @@ import { PromotedRoomsData } from './utils/PromotedRoomsData';
  */
 export class OfficialRoomsParser implements IMessageParser
 {
-    private _data: OfficialRoomsData;
-    private _adRoom: OfficialRoomEntryData;
-    private _promotedRooms: PromotedRoomsData;
+    private _data: OfficialRoomsData | null = null;
+    private _adRoom: OfficialRoomEntryData | null = null;
+    private _promotedRooms: PromotedRoomsData | null = null;
 
     public flush(): boolean
     {
@@ -34,17 +34,17 @@ export class OfficialRoomsParser implements IMessageParser
         return true;
     }
 
-    public get data(): OfficialRoomsData
+    public get data(): OfficialRoomsData | null
     {
         return this._data;
     }
 
-    public get adRoom(): OfficialRoomEntryData
+    public get adRoom(): OfficialRoomEntryData | null
     {
         return this._adRoom;
     }
 
-    public get promotedRooms(): PromotedRoomsData
+    public get promotedRooms(): PromotedRoomsData | null
     {
         return this._promotedRooms;
     }

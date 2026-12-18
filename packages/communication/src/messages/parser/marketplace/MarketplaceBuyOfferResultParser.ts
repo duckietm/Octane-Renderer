@@ -2,10 +2,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class MarketplaceBuyOfferResultParser implements IMessageParser
 {
-    private _result: number;
-    private _newOfferId: number;
-    private _newPrice: number;
-    private _requestedOfferId: number;
+    private _result: number = 0;
+    private _newOfferId: number = -1;
+    private _newPrice: number = 0;
+    private _requestedOfferId: number = -1;
 
     public flush(): boolean
     {

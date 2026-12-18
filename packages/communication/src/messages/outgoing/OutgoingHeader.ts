@@ -365,6 +365,33 @@ export class OutgoingHeader
     public static WIRED_VARIABLE_DELETE_ALL_HOLDERS = 2480;
     // Official AIR variable leaderboard subscription; also the hello on entering a room.
     public static WIRED_LEADERBOARD_SUBSCRIBE = 2833;
+    // Official AIR Wired UI (client -> server). AIR's configuration request is 3257, which is taken in Polaris, so
+    // it uses 9487; the others keep their official ids.
+    public static WIRED_UI_GET_CONFIGURATION = 9487;
+    public static WIRED_UI_UPDATE_CONFIGURATION = 2196;
+    public static WIRED_UI_INPUT = 1372;
+    public static WIRED_UI_CLOSE = 727;
+    // Official AIR request for the editor's groups (group membership trigger), no fields.
+    public static GET_WIRED_GROUPS = 1942;
+    // Official AIR click on a wired context menu row: boolean isUnit, int target, int itemId.
+    public static WIRED_CONTEXT_MENU_CLICK = 1390;
+    // Official AIR wired cinematic speech bubble finished: int roomId, int speechId, int result (0 next, 1 timeout, 2 cancel).
+    public static WIRED_CINEMATIC_SPEECH_COMPLETED = 1992;
+    // Official AIR skip of the wired camera control, no fields.
+    public static WIRED_SKIP_CAMERA_CONTROL = 628;
+    // Official AIR group invitations (client -> server): answer one (int invitationId, int answer 0 accept / 1 reject),
+    // ask a groups overview list (list 3 = invitations) and reject all (no fields).
+    public static GROUP_INVITATION_RESPOND = 187;
+    public static GET_GROUP_LIST = 2562;
+    public static GROUP_INVITATIONS_REJECT_ALL = 757;
+    // A manager cancels an invitation (int groupId, int invitationId); invite a friend (int groupId, int userId) or a
+    // user of the current room (int userId). The invitation settings: AIR's 2755 is our CALL_FOR_HELP_FROM_SELFIE and
+    // 2041 our SET_TARGETTED_OFFER_STATE, so they use 9500 (get, no fields) and 9499 (save, int mode).
+    public static GROUP_INVITATION_CANCEL = 2411;
+    public static GROUP_INVITE_FRIEND = 2711;
+    public static GROUP_INVITE_ROOM_USER = 1451;
+    public static GET_GROUP_INVITATION_SETTINGS = 9500;
+    public static SAVE_GROUP_INVITATION_SETTINGS = 9499;
     // Official AIR WIRED Link window (client -> server). AIR's connections request is 2300, which is our
     // ROOM_MODEL, so it uses 9494.
     public static WIRED_LINK_REQUEST_CONFIG = 3208;

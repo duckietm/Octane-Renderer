@@ -2,16 +2,16 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class MarketplaceItemStatsParser implements IMessageParser
 {
-    private _averagePrice: number;
-    private _currentOfferCount: number;
-    private _historyLength: number;
-    private _dayOffsets: number[];
-    private _averagePrices: number[];
-    private _soldAmounts: number[];
-    private _furniTypeId: number;
-    private _furniCategoryId: number;
-    private _lowestCurrentPrice: number;
-    private _suggestedPrice: number;
+    private _averagePrice: number = 0;
+    private _currentOfferCount: number = 0;
+    private _historyLength: number = 0;
+    private _dayOffsets: number[] = [];
+    private _averagePrices: number[] = [];
+    private _soldAmounts: number[] = [];
+    private _furniTypeId: number = 0;
+    private _furniCategoryId: number = 0;
+    private _lowestCurrentPrice: number = 0;
+    private _suggestedPrice: number = 0;
 
     public flush(): boolean
     {

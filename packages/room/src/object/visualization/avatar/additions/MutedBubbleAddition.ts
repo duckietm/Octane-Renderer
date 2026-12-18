@@ -6,11 +6,11 @@ import { IAvatarAddition } from './IAvatarAddition';
 
 export class MutedBubbleAddition implements IAvatarAddition
 {
-    private _asset: Texture = null;
+    private _asset: Texture | null = null;
 
     constructor(
         private _id: number,
-        private _visualization: AvatarVisualization)
+        private _visualization: AvatarVisualization | null)
     {}
 
     public dispose(): void
@@ -19,7 +19,7 @@ export class MutedBubbleAddition implements IAvatarAddition
         this._asset = null;
     }
 
-    public update(sprite: IRoomObjectSprite, scale: number): void
+    public update(sprite: IRoomObjectSprite | null, scale: number): void
     {
         if(!sprite) return;
 
@@ -43,8 +43,8 @@ export class MutedBubbleAddition implements IAvatarAddition
             offsetY = -110;
         }
 
-        if(this._visualization.posture === AvatarAction.POSTURE_SIT) offsetY += (additionScale / 2);
-        else if(this._visualization.posture === AvatarAction.POSTURE_LAY) offsetY += scale;
+        if(this._visualization?.posture === AvatarAction.POSTURE_SIT) offsetY += (additionScale / 2);
+        else if(this._visualization?.posture === AvatarAction.POSTURE_LAY) offsetY += scale;
 
         if(this._asset)
         {
@@ -60,7 +60,7 @@ export class MutedBubbleAddition implements IAvatarAddition
         }
     }
 
-    public animate(sprite: IRoomObjectSprite): boolean
+    public animate(sprite: IRoomObjectSprite | null): boolean
     {
         if(this._asset && sprite)
         {

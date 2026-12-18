@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class HotelClosesAndWillOpenAtMessageParser implements IMessageParser
 {
-    private _openHour: number;
-    private _openMinute: number;
-    private _userThrownOutAtClose: boolean;
+    private _openHour: number = 0;
+    private _openMinute: number = 0;
+    private _userThrownOutAtClose: boolean = false;
 
     public flush(): boolean
     {

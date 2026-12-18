@@ -2,19 +2,25 @@ import { IRoomGeometry, IVector3D } from '@octane/api';
 import { Vector3d } from '@octane/utils';
 import { Point } from 'pixi.js';
 
+// Vector3d's statics admit null and so return null; these take vectors the geometry always holds.
+const sum = (vector1: IVector3D, vector2: IVector3D): IVector3D => new Vector3d((vector1.x + vector2.x), (vector1.y + vector2.y), (vector1.z + vector2.z));
+const dif = (vector1: IVector3D, vector2: IVector3D): IVector3D => new Vector3d((vector1.x - vector2.x), (vector1.y - vector2.y), (vector1.z - vector2.z));
+const product = (vector: IVector3D, value: number): IVector3D => new Vector3d((vector.x * value), (vector.y * value), (vector.z * value));
+const crossProduct = (vector1: IVector3D, vector2: IVector3D): IVector3D => new Vector3d(((vector1.y * vector2.z) - (vector1.z * vector2.y)), ((vector1.z * vector2.x) - (vector1.x * vector2.z)), ((vector1.x * vector2.y) - (vector1.y * vector2.x)));
+
 export class RoomGeometry implements IRoomGeometry
 {
     public static SCALE_ZOOMED_IN: number = 64;
     public static SCALE_ZOOMED_OUT: number = 32;
 
     private _updateId: number = 0;
-    private _x: IVector3D;
-    private _y: IVector3D;
-    private _z: IVector3D;
-    private _directionAxis: IVector3D;
-    private _location: IVector3D;
-    private _direction: IVector3D;
-    private _depth: IVector3D;
+    private _x: IVector3D = new Vector3d();
+    private _y: IVector3D = new Vector3d();
+    private _z: IVector3D = new Vector3d();
+    private _directionAxis: IVector3D = new Vector3d();
+    private _location: IVector3D = new Vector3d();
+    private _direction: IVector3D = new Vector3d();
+    private _depth: IVector3D = new Vector3d();
     private _scale: number = 1;
     private _x_scale: number = 1;
     private _y_scale: number = 1;
@@ -22,22 +28,17 @@ export class RoomGeometry implements IRoomGeometry
     private _x_scale_internal: number = 1;
     private _y_scale_internal: number = 1;
     private _z_scale_internal: number = 1;
-    private _loc: IVector3D;
-    private _dir: IVector3D;
+    private _loc: IVector3D = new Vector3d();
+    private _dir: IVector3D = new Vector3d();
+    private _hasDirection: boolean = false;
+    private _disposed: boolean = false;
     private _clipNear: number = -500;
     private _clipFar: number = 500;
-    private _displacements: Map<string, IVector3D> = null;
+    private _displacements: Map<string, IVector3D> = new Map();
 
-    constructor(scale: number, direction: IVector3D, location: IVector3D, depthVector: IVector3D = null)
+    constructor(scale: number, direction: IVector3D, location: IVector3D, depthVector: IVector3D | null = null)
     {
         this.scale = scale;
-        this._x = new Vector3d();
-        this._y = new Vector3d();
-        this._z = new Vector3d();
-        this._directionAxis = new Vector3d();
-        this._location = new Vector3d();
-        this._direction = new Vector3d();
-        this._depth = new Vector3d();
         this._x_scale_internal = 1;
         this._y_scale_internal = 1;
         this.x_scale = 1;
@@ -54,19 +55,18 @@ export class RoomGeometry implements IRoomGeometry
         {
             this.setDepthVector(direction);
         }
-        this._displacements = new Map();
     }
 
-    public static getIntersectionVector(linePoint: IVector3D, lineVector: IVector3D, planePoint: IVector3D, planeNormal: IVector3D): IVector3D
+    public static getIntersectionVector(linePoint: IVector3D, lineVector: IVector3D, planePoint: IVector3D, planeNormal: IVector3D): IVector3D | null
     {
         const denominator: number = Vector3d.dotProduct(lineVector, planeNormal);
         if(Math.abs(denominator) < 1E-5)
         {
             return null;
         }
-        const difference: IVector3D = Vector3d.dif(linePoint, planePoint);
+        const difference: IVector3D = dif(linePoint, planePoint);
         const scalar: number = (-(Vector3d.dotProduct(planeNormal, difference)) / denominator);
-        const intersection: IVector3D = Vector3d.sum(linePoint, Vector3d.product(lineVector, scalar));
+        const intersection: IVector3D = sum(linePoint, product(lineVector, scalar));
         return intersection;
     }
 
@@ -109,15 +109,11 @@ export class RoomGeometry implements IRoomGeometry
         return this._location;
     }
 
-    public set location(location: IVector3D)
+    public set location(location: IVector3D | null)
     {
         if(location == null)
         {
             return;
-        }
-        if(this._loc == null)
-        {
-            this._loc = new Vector3d();
         }
         const previousX: number = this._loc.x;
         const previousY: number = this._loc.y;
@@ -137,7 +133,7 @@ export class RoomGeometry implements IRoomGeometry
         return this._direction;
     }
 
-    public set direction(direction: IVector3D)
+    public set direction(direction: IVector3D | null)
     {
         let cosZ: number;
         let sinZ: number;
@@ -148,11 +144,8 @@ export class RoomGeometry implements IRoomGeometry
         {
             return;
         }
-        const isFirstAssignment = (this._dir == null);
-        if(isFirstAssignment)
-        {
-            this._dir = new Vector3d();
-        }
+        const isFirstAssignment = !this._hasDirection;
+        this._hasDirection = true;
         const previousX: number = this._dir.x;
         const previousY: number = this._dir.y;
         const previousZ: number = this._dir.z;
@@ -173,20 +166,20 @@ export class RoomGeometry implements IRoomGeometry
         const radiansZ: number = ((direction.z / 180) * Math.PI);
         const cosX: number = Math.cos(radiansX);
         const sinX: number = Math.sin(radiansX);
-        const xAxis1: IVector3D = Vector3d.sum(Vector3d.product(unitY, cosX), Vector3d.product(unitX, -(sinX)));
+        const xAxis1: IVector3D = sum(product(unitY, cosX), product(unitX, -(sinX)));
         const zAxis1: IVector3D = new Vector3d(unitZ.x, unitZ.y, unitZ.z);
-        const yAxis1: IVector3D = Vector3d.sum(Vector3d.product(unitY, sinX), Vector3d.product(unitX, cosX));
+        const yAxis1: IVector3D = sum(product(unitY, sinX), product(unitX, cosX));
         const cosY: number = Math.cos(radiansY);
         const sinY: number = Math.sin(radiansY);
         const xAxis2: IVector3D = new Vector3d(xAxis1.x, xAxis1.y, xAxis1.z);
-        const yAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, cosY), Vector3d.product(yAxis1, sinY));
-        const zAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, -(sinY)), Vector3d.product(yAxis1, cosY));
+        const yAxis2: IVector3D = sum(product(zAxis1, cosY), product(yAxis1, sinY));
+        const zAxis2: IVector3D = sum(product(zAxis1, -(sinY)), product(yAxis1, cosY));
         if(radiansZ !== 0)
         {
             cosZ = Math.cos(radiansZ);
             sinZ = Math.sin(radiansZ);
-            xAxis3 = Vector3d.sum(Vector3d.product(xAxis2, cosZ), Vector3d.product(yAxis2, sinZ));
-            yAxis3 = Vector3d.sum(Vector3d.product(xAxis2, -(sinZ)), Vector3d.product(yAxis2, cosZ));
+            xAxis3 = sum(product(xAxis2, cosZ), product(yAxis2, sinZ));
+            yAxis3 = sum(product(xAxis2, -(sinZ)), product(yAxis2, cosZ));
             zAxis3 = new Vector3d(zAxis2.x, zAxis2.y, zAxis2.z);
             this._x.assign(xAxis3);
             this._y.assign(yAxis3);
@@ -231,18 +224,8 @@ export class RoomGeometry implements IRoomGeometry
 
     public dispose(): void
     {
-        this._x = null;
-        this._y = null;
-        this._z = null;
-        this._loc = null;
-        this._dir = null;
-        this._directionAxis = null;
-        this._location = null;
-        if(this._displacements != null)
-        {
-            this._displacements.clear();
-            this._displacements = null;
-        }
+        this._disposed = true;
+        this._displacements.clear();
     }
 
     public setDisplacement(location: IVector3D, displacement: IVector3D): void
@@ -253,7 +236,7 @@ export class RoomGeometry implements IRoomGeometry
         {
             return;
         }
-        if(this._displacements != null)
+        if(!this._disposed)
         {
             key = Math.trunc(Math.round(location.x)) + '_' + Math.trunc(Math.round(location.y)) + '_' + Math.trunc(Math.round(location.z));
             this._displacements.delete(key);
@@ -264,13 +247,13 @@ export class RoomGeometry implements IRoomGeometry
         }
     }
 
-    private getDisplacenent(location: IVector3D): IVector3D
+    private getDisplacenent(location: IVector3D): IVector3D | null
     {
-        if((this._displacements == null) || !this._displacements.size) return null;
+        if(!this._displacements.size) return null;
 
         const key = Math.trunc(Math.round(location.x)) + '_' + Math.trunc(Math.round(location.y)) + '_' + Math.trunc(Math.round(location.z));
 
-        return this._displacements.get(key);
+        return this._displacements.get(key) ?? null;
     }
 
     public setDepthVector(direction: IVector3D): void
@@ -285,10 +268,10 @@ export class RoomGeometry implements IRoomGeometry
         const cosX: number = Math.cos(radiansX);
         const sinX: number = Math.sin(radiansX);
         const zAxis1: IVector3D = new Vector3d(unitZ.x, unitZ.y, unitZ.z);
-        const yAxis1: IVector3D = Vector3d.sum(Vector3d.product(unitY, sinX), Vector3d.product(unitX, cosX));
+        const yAxis1: IVector3D = sum(product(unitY, sinX), product(unitX, cosX));
         const cosY: number = Math.cos(radiansY);
         const sinY: number = Math.sin(radiansY);
-        const zAxis2: IVector3D = Vector3d.sum(Vector3d.product(zAxis1, -(sinY)), Vector3d.product(yAxis1, cosY));
+        const zAxis2: IVector3D = sum(product(zAxis1, -(sinY)), product(yAxis1, cosY));
         if(radiansZ !== 0)
         {
             zAxis3 = new Vector3d(zAxis2.x, zAxis2.y, zAxis2.z);
@@ -303,16 +286,16 @@ export class RoomGeometry implements IRoomGeometry
 
     public adjustLocation(location: IVector3D, offset: number): void
     {
-        if(((location == null) || (this._z == null)))
+        if((location == null) || this._disposed)
         {
             return;
         }
-        const displacement: IVector3D = Vector3d.product(this._z, -(offset));
+        const displacement: IVector3D = product(this._z, -(offset));
         const adjustedLocation: IVector3D = new Vector3d((location.x + displacement.x), (location.y + displacement.y), (location.z + displacement.z));
         this.location = adjustedLocation;
     }
 
-    public getCoordinatePosition(vector: IVector3D): IVector3D
+    public getCoordinatePosition(vector: IVector3D | null): IVector3D | null
     {
         if(vector == null)
         {
@@ -325,9 +308,9 @@ export class RoomGeometry implements IRoomGeometry
         return position;
     }
 
-    public getScreenPosition(location: IVector3D): IVector3D
+    public getScreenPosition(location: IVector3D): IVector3D | null
     {
-        let position: IVector3D = Vector3d.dif(location, this._loc);
+        let position: IVector3D = dif(location, this._loc);
         position.x = (position.x * this._x_scale);
         position.y = (position.y * this._y_scale);
         position.z = (position.z * this._z_scale);
@@ -340,10 +323,10 @@ export class RoomGeometry implements IRoomGeometry
         let screenY: number = -(Vector3d.scalarProjection(position, this._y));
         screenX = (screenX * this._scale);
         screenY = (screenY * this._scale);
-        const displacement: IVector3D = this.getDisplacenent(location);
+        const displacement: IVector3D | null = this.getDisplacenent(location);
         if(displacement != null)
         {
-            position = Vector3d.dif(location, this._loc);
+            position = dif(location, this._loc);
             position.add(displacement);
             position.x = (position.x * this._x_scale);
             position.y = (position.y * this._y_scale);
@@ -356,9 +339,9 @@ export class RoomGeometry implements IRoomGeometry
         return position;
     }
 
-    public getScreenPoint(location: IVector3D): Point
+    public getScreenPoint(location: IVector3D): Point | null
     {
-        const position: IVector3D = this.getScreenPosition(location);
+        const position: IVector3D | null = this.getScreenPosition(location);
         if(position == null)
         {
             return null;
@@ -367,23 +350,23 @@ export class RoomGeometry implements IRoomGeometry
         return point;
     }
 
-    public getPlanePosition(point: Point, origin: IVector3D, axisX: IVector3D, axisY: IVector3D): Point
+    public getPlanePosition(point: Point, origin: IVector3D, axisX: IVector3D, axisY: IVector3D): Point | null
     {
         let resultX: number;
         let resultY: number;
         const screenX: number = (point.x / this._scale);
         const screenY: number = (-(point.y) / this._scale);
-        const planeVector: IVector3D = Vector3d.product(this._x, screenX);
-        planeVector.add(Vector3d.product(this._y, screenY));
+        const planeVector: IVector3D = product(this._x, screenX);
+        planeVector.add(product(this._y, screenY));
         const linePoint: IVector3D = new Vector3d((this._loc.x * this._x_scale), (this._loc.y * this._y_scale), (this._loc.z * this._z_scale));
         linePoint.add(planeVector);
         const lineVector: IVector3D = this._z;
         const scaledOrigin: IVector3D = new Vector3d((origin.x * this._x_scale), (origin.y * this._y_scale), (origin.z * this._z_scale));
         const scaledAxisX: IVector3D = new Vector3d((axisX.x * this._x_scale), (axisX.y * this._y_scale), (axisX.z * this._z_scale));
         const scaledAxisY: IVector3D = new Vector3d((axisY.x * this._x_scale), (axisY.y * this._y_scale), (axisY.z * this._z_scale));
-        const normal: IVector3D = Vector3d.crossProduct(scaledAxisX, scaledAxisY);
-        const intersection: IVector3D = new Vector3d();
-        intersection.assign(RoomGeometry.getIntersectionVector(linePoint, lineVector, scaledOrigin, normal));
+        const normal: IVector3D = crossProduct(scaledAxisX, scaledAxisY);
+        // A line of sight parallel to the plane never meets it.
+        const intersection: IVector3D | null = RoomGeometry.getIntersectionVector(linePoint, lineVector, scaledOrigin, normal);
         if(intersection != null)
         {
             intersection.subtract(scaledOrigin);

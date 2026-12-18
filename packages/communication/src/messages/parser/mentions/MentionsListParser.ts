@@ -3,8 +3,8 @@ import { MentionListItem } from './MentionListItem';
 
 export class MentionsListParser implements IMessageParser
 {
-    private _mentions: MentionListItem[];
-    private _hasMore: boolean;
+    private _mentions: MentionListItem[] = [];
+    private _hasMore: boolean = false;
 
     public flush(): boolean
     {

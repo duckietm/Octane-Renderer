@@ -14,11 +14,8 @@ import { AvatarCanvas } from './structure';
 
 type PreparedAvatarPart = { part: AvatarImageBodyPartContainer; x: number; y: number; fits: boolean };
 
-// How many live avatar images wear one figure at one scale. Only shared figures are worth a frame
-// in the shared cache; everyone else draws into an atlas cell of their own.
 export type AvatarFigureShare = { count: number };
 
-// The atlas drawing path (cells, kept frames, figure shares) is ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatarAtlasOwner
 {
     private static CHANNELS_UNIQUE: string = 'CHANNELS_UNIQUE';
@@ -30,90 +27,119 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
     private static DEFAULT_DIRECTION: number = 2;
     private static DEFAULT_AVATAR_SET: string = AvatarSetType.FULL;
 
-    protected _mainDirection: number;
-    protected _headDirection: number;
-    protected _mainAction: IActiveActionData;
+    protected _mainDirection: number = 0;
+    protected _headDirection: number = 0;
+    protected _mainAction: IActiveActionData | null = null;
     protected _disposed: boolean = false;
     protected _canvasOffsets: number[] = [];
-    protected _cache: AvatarImageCache;
-    protected _avatarSpriteData: IAvatarDataContainer;
+    protected _cache: AvatarImageCache | null;
+    protected _avatarSpriteData: IAvatarDataContainer | null = null;
     protected _actions: ActiveActionData[] = [];
-    protected _activeTexture: Texture = null;
+    protected _activeTexture: Texture | null = null;
 
-    private _defaultAction: IActiveActionData = null;
+    private _structure: AvatarStructure | null;
+    private _assets: AssetAliasCollection | null;
+    private _figure: AvatarFigureContainer | null;
+    private _scale: string;
+    private _effectManager: EffectAssetDownloadManager | null;
+    private _effectListener: IAvatarEffectListener | null;
+    private _frameTextures: AvatarFrameTextureCache | null;
+    // Null draws every frame into a shared frame texture or a render texture of the avatar's own.
+    private _compositor: AvatarAtlasCompositor | null;
+    private _figureShare: AvatarFigureShare | null;
+    private _defaultAction: IActiveActionData;
     private _frameCounter: number = 0;
     private _directionOffset: number = 0;
     // The direction without the animation offset, so a per-frame offset can be re-applied as the frame counter moves.
     private _baseMainDirection: number = 0;
     private _baseHeadDirection: number = 0;
-    private _directionAnimationId: string = null;
+    private _directionAnimationId: string | null = null;
     private _directionAnimationStartFrame: number = 0;
-    private _directionAnimationActionName: string = null;
+    private _directionAnimationActionName: string | null = null;
     private _changes: boolean = true;
     private _textureRevision: number = 0;
-    private _sprites: ISpriteDataContainer[];
+    private _sprites: ISpriteDataContainer[] = [];
     private _isAnimating: boolean = false;
     private _animationHasResetOnToggle: boolean = false;
     private _actionsSorted: boolean = false;
-    private _sortedActions: IActiveActionData[];
-    private _lastActionsString: string = null;
-    private _currentActionsString: string = null;
+    private _sortedActions: IActiveActionData[] | null = null;
+    private _lastActionsString: string | null = null;
+    private _currentActionsString: string | null = null;
     private _effectIdInUse: number = -1;
     // The running effect animation keeps the frame it started on, so other actions don't restart it.
-    private _effectAnimationId: string = null;
+    private _effectAnimationId: string | null = null;
     private _effectAnimationStartFrame: number = 0;
     private _animationFrameCount: number = -1;
     private _cachedBodyParts: string[] = [];
     private _cachedBodyPartsDirection: number = -1;
-    private _cachedBodyPartsGeometryType: string = null;
-    private _cachedBodyPartsAvatarSet: string = null;
-    private _grayscaleFilter: ColorMatrixFilter = null;
-    private _grayscaleFilterChannel: string = null;
-    private _paletteMapFilter: PaletteMapFilter = null;
-    private _paletteMapFilterSource: IAvatarDataContainer = null;
+    private _cachedBodyPartsGeometryType: string | null = null;
+    private _cachedBodyPartsAvatarSet: string | null = null;
+    private _grayscaleFilter: ColorMatrixFilter | null = null;
+    private _grayscaleFilterChannel: string | null = null;
+    private _paletteMapFilter: PaletteMapFilter | null = null;
+    private _paletteMapFilterSource: IAvatarDataContainer | null = null;
     private _transientBodyParts: AvatarImageBodyPartContainer[] = [];
-    private _sharedFrame: AvatarFrameTexture = null;
-    private _activeSetType: string = null;
+    private _sharedFrame: AvatarFrameTexture | null = null;
+    private _activeSetType: string | null = null;
     // At most eight non-owning hints per image; only the active frame borrows GPU storage.
     private _compositions: Map<string, WeakRef<AvatarFrameTexture>> = new Map();
     private _compositionRevision: number = -1;
     private _preparedParts: PreparedAvatarPart[] = [];
-    private _atlasSlot: AvatarAtlasSlot = null;
+    private _atlasSlot: AvatarAtlasSlot | null = null;
     // Finished frames of the current pose, like AIR's full image cache: a walking avatar redraws
     // its legs four times and then only swaps cells. Each frame owns the part list it was drawn from.
     private _frameSlots: AvatarAtlasSlot[] = [];
     private _frameParts: PreparedAvatarPart[][] = [];
     private _frameDirection: number = -1;
-    private _frameActions: string = null;
-    private _frameSetType: string = null;
+    private _frameActions: string | null = null;
+    private _frameSetType: string | null = null;
     // Cells of an earlier pose, drawn over by the next one instead of going back to the atlas.
     private _spareFrameSlots: AvatarAtlasSlot[] = [];
     // Reused for every immediate render: a new root per render made Pixi build (and destroy) a
     // render group with its own vertex arrays each time.
-    private static _composeRoot: Container = null;
+    private static _composeRoot: Container | null = null;
     private static _composeWrappers: Container[] = [];
 
     constructor(
-        private _structure: AvatarStructure,
-        private _assets: AssetAliasCollection,
-        private _figure: AvatarFigureContainer,
-        private _scale: string,
-        private _effectManager: EffectAssetDownloadManager,
-        private _effectListener: IAvatarEffectListener = null,
-        private _frameTextures: AvatarFrameTextureCache = null,
-        // Null draws every frame into a shared frame texture or a render texture of the avatar's own.
-        private _compositor: AvatarAtlasCompositor = null,
-        private _figureShare: AvatarFigureShare = null)
+        structure: AvatarStructure,
+        assets: AssetAliasCollection,
+        figure: AvatarFigureContainer | null,
+        scale: string,
+        effectManager: EffectAssetDownloadManager | null,
+        effectListener: IAvatarEffectListener | null = null,
+        frameTextures: AvatarFrameTextureCache | null = null,
+        compositor: AvatarAtlasCompositor | null = null,
+        figureShare: AvatarFigureShare | null = null)
     {
-        if(!this._figure) this._figure = new AvatarFigureContainer('hr-893-45.hd-180-2.ch-210-66.lg-270-82.sh-300-91.wa-2007-.ri-1-');
-        if(!this._scale) this._scale = AvatarScaleType.LARGE;
-
-        this._cache = new AvatarImageCache(this._structure, this, this._assets, this._scale);
-        this.setDirection(AvatarImage.DEFAULT_AVATAR_SET, AvatarImage.DEFAULT_DIRECTION);
+        this._structure = structure;
+        this._assets = assets;
+        this._figure = (figure ?? new AvatarFigureContainer('hr-893-45.hd-180-2.ch-210-66.lg-270-82.sh-300-91.wa-2007-.ri-1-'));
+        this._scale = (scale || AvatarScaleType.LARGE);
+        this._effectManager = effectManager;
+        this._effectListener = effectListener;
+        this._frameTextures = frameTextures;
+        this._compositor = compositor;
+        this._figureShare = figureShare;
+        this._cache = new AvatarImageCache(structure, this, assets, this._scale);
         this._defaultAction = new ActiveActionData(AvatarAction.POSTURE_STAND);
-        this._defaultAction.definition = this._structure.getActionDefinition(AvatarImage.DEFAULT_ACTION);
+        this.setDirection(AvatarImage.DEFAULT_AVATAR_SET, AvatarImage.DEFAULT_DIRECTION);
+        this._defaultAction.definition = structure.getActionDefinition(AvatarImage.DEFAULT_ACTION);
         this.resetActions();
         this._animationFrameCount = 0;
+    }
+
+    private get structure(): AvatarStructure
+    {
+        if(!this._structure) throw new Error('AvatarImage is disposed');
+
+        return this._structure;
+    }
+
+    private get cache(): AvatarImageCache
+    {
+        if(!this._cache) throw new Error('AvatarImage is disposed');
+
+        return this._cache;
     }
 
     public disposeInactiveActions(): void
@@ -135,7 +161,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         this._mainAction = null;
         this._figure = null;
         this._avatarSpriteData = null;
-        this._actions = null;
+        this._actions = [];
 
         this.releaseActiveTexture();
         this.releaseAtlasSlot();
@@ -152,19 +178,19 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
         if(this._cache)
         {
-            this._cache.dispose();
+            this.cache.dispose();
             this._cache = null;
         }
 
         this.disposeTransientBodyParts();
         this.disposeFilters();
 
-        this._canvasOffsets = null;
+        this._canvasOffsets = [];
         this._disposed = true;
     }
 
     // The effect's avatar data (palette, ink), read by the camera scene like AIR's avatarSpriteData.
-    public get avatarSpriteData(): IAvatarDataContainer
+    public get avatarSpriteData(): IAvatarDataContainer | null
     {
         return this._avatarSpriteData;
     }
@@ -174,7 +200,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         return this._disposed;
     }
 
-    public getFigure(): IAvatarFigureContainer
+    public getFigure(): IAvatarFigureContainer | null
     {
         return this._figure;
     }
@@ -184,14 +210,16 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         return this._scale;
     }
 
-    public getPartColor(partType: string): IPartColor
+    public getPartColor(partType: string): IPartColor | null
     {
-        return this._structure.getPartColor(this._figure, partType);
+        if(!this._figure) return null;
+
+        return this.structure.getPartColor(this._figure, partType);
     }
 
     public setDirection(avatarPart: string, direction: number): void
     {
-        if(this._structure.isMainAvatarSet(avatarPart)) this._baseMainDirection = direction;
+        if(this.structure.isMainAvatarSet(avatarPart)) this._baseMainDirection = direction;
 
         if(avatarPart === AvatarSetType.HEAD || avatarPart === AvatarSetType.FULL) this._baseHeadDirection = direction;
 
@@ -202,7 +230,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
     {
         direction = (((direction + this._directionOffset) % 8) + 8) % 8;
 
-        if(this._structure.isMainAvatarSet(avatarPart)) this._mainDirection = direction;
+        if(this.structure.isMainAvatarSet(avatarPart)) this._mainDirection = direction;
 
         // Special handling for head direction, including prevention checks for turning
         if(avatarPart === AvatarSetType.HEAD || avatarPart === AvatarSetType.FULL)
@@ -212,7 +240,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
             this._headDirection = direction;
         }
 
-        this._cache.setDirection(avatarPart, direction);
+        this.cache.setDirection(avatarPart, direction);
         this._changes = true;
     }
 
@@ -231,7 +259,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         return this._canvasOffsets;
     }
 
-    public getMainAction(): IActiveActionData
+    public getMainAction(): IActiveActionData | null
     {
         return this._mainAction;
     }
@@ -241,13 +269,13 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         return this._effectIdInUse;
     }
 
-    public getLayerData(sprite: ISpriteDataContainer): IAnimationLayerData
+    public getLayerData(sprite: ISpriteDataContainer): IAnimationLayerData | null
     {
         let frame = this._frameCounter;
 
         if(sprite.animation.id === this._effectAnimationId) frame -= this._effectAnimationStartFrame;
 
-        return this._structure.getBodyPartData(sprite.animation.id, frame, sprite.id);
+        return this.structure.getBodyPartData(sprite.animation.id, frame, sprite.id);
     }
 
     public updateAnimationByFrames(frameCount: number = 1): void
@@ -286,7 +314,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
         if(this._directionAnimationId)
         {
-            const animation = this._structure.getAnimation(this._directionAnimationId);
+            const animation = this.structure.getAnimation(this._directionAnimationId);
 
             if(animation) offset = animation.getDirectionOffset((this._frameCounter - this._directionAnimationStartFrame), this._directionAnimationActionName);
         }
@@ -306,7 +334,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
         const geometryType = this._mainAction.definition.geometryType;
 
-        if(!this._structure.getCanvas(this._scale, geometryType)) return data;
+        if(!this.structure.getCanvas(this._scale, geometryType)) return data;
 
         const bodyParts = this.getBodyParts(AvatarSetType.FULL, geometryType, this._mainDirection) || [];
 
@@ -325,15 +353,15 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
             this._cachedBodyPartsGeometryType = geometryType;
             this._cachedBodyPartsAvatarSet = avatarSet;
 
-            this._cachedBodyParts = this._structure.getBodyParts(avatarSet, geometryType, direction);
+            this._cachedBodyParts = this.structure.getBodyParts(avatarSet, geometryType, direction);
         }
 
         return this._cachedBodyParts;
     }
 
-    private prepareBodyParts(avatarCanvas: AvatarCanvas, setType: string): PreparedAvatarPart[]
+    private prepareBodyParts(avatarCanvas: AvatarCanvas, setType: string, geometryType: string): PreparedAvatarPart[]
     {
-        const bodyParts = this.getBodyParts(setType, this._mainAction.definition.geometryType, this._mainDirection);
+        const bodyParts = this.getBodyParts(setType, geometryType, this._mainDirection);
         // Reused every frame. A part list queued in the atlas is drawn before this avatar can
         // prepare another frame, and a second request in the same frame replaces it anyway.
         const parts = this._preparedParts;
@@ -348,24 +376,26 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
         for(let index = bodyParts.length - 1; index >= 0; index--)
         {
-            const part = this._cache.getImageContainer(bodyParts[index], this._frameCounter);
+            const part = this.cache.getImageContainer(bodyParts[index], this._frameCounter);
 
             if(!part) continue;
             if(!part.isCacheable) this._transientBodyParts.push(part);
             if(!part.layers) continue;
 
-            let prepared = parts[count];
-
-            if(!prepared) prepared = parts[count] = { part: null, x: 0, y: 0, fits: false };
-
             const x = Math.floor(part.regX + offsetX);
             const y = Math.floor(part.regY + offsetY);
             const bounds = part.bounds;
+            const fits = !!bounds && ((x + bounds.x) >= 0) && ((y + bounds.y) >= 0) && ((x + bounds.x + bounds.width) <= width) && ((y + bounds.y + bounds.height) <= height);
+            const prepared = parts[count];
 
-            prepared.part = part;
-            prepared.x = x;
-            prepared.y = y;
-            prepared.fits = !!bounds && ((x + bounds.x) >= 0) && ((y + bounds.y) >= 0) && ((x + bounds.x + bounds.width) <= width) && ((y + bounds.y + bounds.height) <= height);
+            if(prepared)
+            {
+                prepared.part = part;
+                prepared.x = x;
+                prepared.y = y;
+                prepared.fits = fits;
+            }
+            else parts[count] = { part, x, y, fits };
 
             count++;
         }
@@ -375,7 +405,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         return parts;
     }
 
-    private buildAvatarContainer(avatarCanvas: AvatarCanvas, setType: string, parts = this.prepareBodyParts(avatarCanvas, setType), root: Container = null): Container
+    private buildAvatarContainer(avatarCanvas: AvatarCanvas, setType: string, parts: PreparedAvatarPart[], root: Container | null = null): Container
     {
         const container = root ?? new Container();
         const wrappers = AvatarImage._composeWrappers;
@@ -384,7 +414,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         {
             const part = parts[index];
 
-            let wrapper: Container = null;
+            let wrapper: Container | undefined = undefined;
 
             if(root)
             {
@@ -394,7 +424,9 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
             }
             else wrapper = new Container();
 
-            wrapper.addChild(part.part.image);
+            const image = part.part.image;
+
+            if(image) wrapper.addChild(image);
             wrapper.position.set(part.x, part.y);
             container.addChild(wrapper);
         }
@@ -425,7 +457,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
     // deferred: the caller draws the texture with the room this frame (RoomEngine flushes the atlas
     // before the stage renders). Its pixels are not there yet when this returns.
-    public processAsTexture(setType: string, hightlight: boolean, deferred: boolean = false): Texture
+    public processAsTexture(setType: string, hightlight: boolean, deferred: boolean = false): Texture | null
     {
         const revision = AvatarFrameTextureCache.revision;
 
@@ -449,7 +481,11 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
         if(!this._actionsSorted) this.endActionAppends();
 
-        const avatarCanvas = this._structure.getCanvas(this._scale, this._mainAction.definition.geometryType);
+        const geometryType = this._mainAction.definition?.geometryType;
+
+        if(geometryType === undefined) return null;
+
+        const avatarCanvas = this.structure.getCanvas(this._scale, geometryType);
 
         if(!avatarCanvas) return null;
 
@@ -472,15 +508,15 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
             }
         }
 
-        const parts = this.prepareBodyParts(avatarCanvas, setType);
+        const parts = this.prepareBodyParts(avatarCanvas, setType, geometryType);
 
         if(deferred && !shared && this._compositor && !this._avatarSpriteData && !this._transientBodyParts.length && AvatarImage.allPartsFit(parts))
         {
             // Content that animates on its own (hasAnimatedContent is known once the parts exist)
             // does not repeat with the pose, so it is drawn every frame.
-            if((frameIndex >= 0) && !this._cache.hasAnimatedContent)
+            if((frameIndex >= 0) && !this.cache.hasAnimatedContent)
             {
-                let frame = this._frameSlots[frameIndex];
+                let frame: AvatarAtlasSlot | null = (this._frameSlots[frameIndex] ?? null);
 
                 if(!frame || (frame.page.slots[frame.cell] !== frame)) frame = (this.takeSpareFrame(avatarCanvas.width, avatarCanvas.height) ?? this._compositor.allocateFrame(avatarCanvas.width, avatarCanvas.height, this));
 
@@ -530,20 +566,20 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         // Cached body-part trees are immutable until disposed/replaced. Their placement is
         // resolved afresh, including effect offsets, head turns and each part's animation cycle.
         // Asset/UV/sampling updates invalidate every hint; filters and transient parts bypass it.
-        let key: string = null;
+        let key: string | null = null;
 
-        const useFrameTextures = (shared && this._frameTextures && !this._avatarSpriteData && !this._transientBodyParts.length);
+        const frameTextures = ((shared && !this._avatarSpriteData && !this._transientBodyParts.length) ? this._frameTextures : null);
 
-        if(useFrameTextures)
+        if(frameTextures)
         {
             key = `${avatarCanvas.width},${avatarCanvas.height}`;
 
             for(const part of parts) key += `|${part.part.uid},${part.x},${part.y}`;
 
             const hint = this._compositions.get(key);
-            const cached = this._frameTextures.acquireCached(hint?.deref());
+            const cached = frameTextures.acquireCached(hint?.deref() ?? null);
 
-            if(cached)
+            if(cached && hint)
             {
                 this._compositions.delete(key);
                 this._compositions.set(key, hint);
@@ -561,7 +597,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
         try
         {
-            const sharedFrame = useFrameTextures ? this._frameTextures.acquire(container, avatarCanvas.width, avatarCanvas.height) : null;
+            const sharedFrame = frameTextures ? frameTextures.acquire(container, avatarCanvas.width, avatarCanvas.height) : null;
 
             if(sharedFrame)
             {
@@ -574,20 +610,27 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                     this._compositions.delete(key);
                     this._compositions.set(key, new WeakRef(sharedFrame));
 
-                    if(this._compositions.size > 8) this._compositions.delete(this._compositions.keys().next().value);
+                    const oldestKey = this._compositions.keys().next().value;
+
+                    if((this._compositions.size > 8) && (oldestKey !== undefined)) this._compositions.delete(oldestKey);
                 }
             }
             else
             {
-                const reuse = this._activeTexture && !this._sharedFrame &&
-                    this._activeTexture.width === avatarCanvas.width && this._activeTexture.height === avatarCanvas.height;
-                const texture = reuse ? this._activeTexture : GetTexturePool().getTexture(avatarCanvas.width, avatarCanvas.height);
+                const renderer = GetRenderer();
+
+                if(!renderer) return null;
+
+                const activeTexture = this._activeTexture;
+                const reuse = !!activeTexture && !this._sharedFrame &&
+                    activeTexture.width === avatarCanvas.width && activeTexture.height === avatarCanvas.height;
+                const texture = (reuse && activeTexture) ? activeTexture : GetTexturePool().getTexture(avatarCanvas.width, avatarCanvas.height);
 
                 if(!texture) return null;
 
                 try
                 {
-                    GetRenderer().render({ target: texture, container, clear: true });
+                    renderer.render({ target: texture, container, clear: true });
                 }
                 catch (error)
                 {
@@ -643,7 +686,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                 return -1;
         }
 
-        if(this._cache.hasAnimatedContent) return -1;
+        if(this.cache.hasAnimatedContent) return -1;
 
         if((this._frameDirection !== this._mainDirection) || (this._frameActions !== this._currentActionsString) || (this._frameSetType !== setType))
         {
@@ -720,14 +763,14 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         this._frameSetType = null;
     }
 
-    private takeSpareFrame(width: number, height: number): AvatarAtlasSlot
+    private takeSpareFrame(width: number, height: number): AvatarAtlasSlot | null
     {
         const spares = this._spareFrameSlots;
 
-        while(spares.length)
-        {
-            const slot = spares.pop();
+        let slot = spares.pop();
 
+        for(; slot; slot = spares.pop())
+        {
             if(slot.page.slots[slot.cell] !== slot) continue;
             if((slot.page.width === width) && (slot.page.height === height)) return slot;
 
@@ -776,7 +819,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         this.releaseFrames();
     }
 
-    private isAtlasTexture(texture: Texture): boolean
+    private isAtlasTexture(texture: Texture | null): boolean
     {
         if(!texture) return false;
         if(texture === this._atlasSlot?.texture) return true;
@@ -811,7 +854,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         return true;
     }
 
-    private getAtlasSlot(width: number, height: number): AvatarAtlasSlot
+    private getAtlasSlot(width: number, height: number): AvatarAtlasSlot | null
     {
         const slot = this._atlasSlot;
 
@@ -824,7 +867,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
             this.releaseAtlasSlot();
         }
 
-        this._atlasSlot = this._compositor.allocate(width, height, this);
+        this._atlasSlot = (this._compositor ? this._compositor.allocate(width, height, this) : null);
 
         return this._atlasSlot;
     }
@@ -844,12 +887,16 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         this._changes = true;
     }
 
-    public processAsImageUrl(setType: string, scale: number = 1): string
+    public processAsImageUrl(setType: string, scale: number = 1): string | null
     {
         const texture = this.processAsTexture(setType, false);
-        const canvas = GetRenderer().texture.generateCanvas(texture);
+        const renderer = GetRenderer();
 
-        const url = canvas.toDataURL('image/png');
+        // No texture (no main action or no canvas for its geometry) used to be handed to generateCanvas, which threw.
+        if(!texture || !renderer) return null;
+
+        const canvas = renderer.texture.generateCanvas(texture);
+        const url = (canvas.toDataURL?.('image/png') ?? null);
 
         canvas.width = 0;
         canvas.height = 0;
@@ -857,19 +904,21 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         return url;
     }
 
-    public processAsCroppedImageUrl(setType: string, trimTransparentPixels: boolean = false): string
+    public processAsCroppedImageUrl(setType: string, trimTransparentPixels: boolean = false): string | null
     {
         if(!this._mainAction) return null;
 
         if(!this._actionsSorted) this.endActionAppends();
 
-        const avatarCanvas = this._structure.getCanvas(this._scale, this._mainAction.definition.geometryType);
+        const geometryType = this._mainAction.definition?.geometryType;
+
+        if(geometryType === undefined) return null;
+
+        const avatarCanvas = this.structure.getCanvas(this._scale, geometryType);
 
         if(!avatarCanvas) return null;
 
-        const container = this.buildAvatarContainer(avatarCanvas, setType);
-
-        if(!container) return null;
+        const container = this.buildAvatarContainer(avatarCanvas, setType, this.prepareBodyParts(avatarCanvas, setType, geometryType));
 
         try
         {
@@ -877,7 +926,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
             if(trimTransparentPixels) AvatarImage.cropCanvasToOpaqueBounds(canvas);
 
-            const url = canvas.toDataURL('image/png');
+            const url = (canvas.toDataURL?.('image/png') ?? null);
 
             canvas.width = 0;
             canvas.height = 0;
@@ -949,21 +998,27 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         }
     }
 
-    public processAsContainer(setType: string): Container
+    public processAsContainer(setType: string): Container | null
     {
         if(!this._mainAction) return null;
 
         if(!this._actionsSorted) this.endActionAppends();
 
-        const avatarCanvas = this._structure.getCanvas(this._scale, this._mainAction.definition.geometryType);
+        const geometryType = this._mainAction.definition?.geometryType;
+
+        if(geometryType === undefined) return null;
+
+        const avatarCanvas = this.structure.getCanvas(this._scale, geometryType);
 
         if(!avatarCanvas) return null;
 
-        return this.buildAvatarContainer(avatarCanvas, setType);
+        return this.buildAvatarContainer(avatarCanvas, setType, this.prepareBodyParts(avatarCanvas, setType, geometryType));
     }
 
-    public getAsset(name: string): IGraphicAsset
+    public getAsset(name: string): IGraphicAsset | null
     {
+        if(!this._assets) return null;
+
         return this._assets.getAsset(name);
     }
 
@@ -988,11 +1043,13 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
     {
         if(!this.sortActions()) return;
 
-        for(const action of this._sortedActions)
+        const effectManager = this._effectManager;
+
+        for(const action of (this._sortedActions ?? []))
         {
-            if(action.actionType === AvatarAction.EFFECT)
+            if(effectManager && (action.actionType === AvatarAction.EFFECT))
             {
-                if(!this._effectManager.isAvatarEffectReady(parseInt(action.actionParameter))) this._effectManager.downloadAvatarEffect(parseInt(action.actionParameter), this);
+                if(!effectManager.isAvatarEffectReady(parseInt(action.actionParameter))) effectManager.downloadAvatarEffect(parseInt(action.actionParameter), this);
             }
         }
 
@@ -1092,7 +1149,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                 break;
             case AvatarAction.CARRY_OBJECT:
             case AvatarAction.USE_OBJECT: {
-                const actionDefinition = this._structure.getActionDefinitionWithState(actionType);
+                const actionDefinition = this.structure.getActionDefinitionWithState(actionType);
                 if(actionDefinition) actionParameter = actionDefinition.getParameterValue(actionParameter);
                 this.addActionData(actionType, actionParameter);
                 break;
@@ -1104,8 +1161,6 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
     protected addActionData(actionType: string, actionParameter: string = ''): void
     {
-        if(!this._actions) this._actions = [];
-
         const actionExists = this._actions.some(action =>
             action.actionType === actionType && action.actionParameter === actionParameter
         );
@@ -1122,7 +1177,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
     public isAnimating(): boolean
     {
-        return (this._isAnimating) || (this._animationFrameCount > 1) || (!!this._cache && this._cache.hasAnimatedContent);
+        return (this._isAnimating) || (this._animationFrameCount > 1) || (!!this._cache && this.cache.hasAnimatedContent);
     }
 
     private resetActions(): boolean
@@ -1137,7 +1192,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         this.setDirectionOffset(0);
         this._effectAnimationId = null;
         this._effectAnimationStartFrame = 0;
-        this._structure.removeDynamicItems(this);
+        this.structure.removeDynamicItems(this);
         this._mainAction = this._defaultAction;
         this._mainAction.definition = this._defaultAction.definition;
         this.resetBodyPartCache(this._defaultAction);
@@ -1150,7 +1205,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
         for(const action of this._sortedActions)
         {
-            const actionDefinition = this._structure.getActionDefinitionWithState(action.actionType);
+            const actionDefinition = this.structure.getActionDefinitionWithState(action.actionType);
 
             if(actionDefinition != null && actionDefinition.getPreventHeadTurn(action.actionParameter)) return true;
         }
@@ -1165,8 +1220,8 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         let effectChanged = false;
 
         this._currentActionsString = '';
-        this._sortedActions = this._structure.sortActions(this._actions);
-        this._animationFrameCount = this._structure.maxFrames(this._sortedActions);
+        this._sortedActions = this.structure.sortActions(this._actions);
+        this._animationFrameCount = this.structure.maxFrames(this._sortedActions);
 
         if(!this._sortedActions)
         {
@@ -1181,7 +1236,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         }
         else
         {
-            this._canvasOffsets = this._structure.getCanvasOffsets(this._sortedActions, this._scale, this._mainDirection);
+            this._canvasOffsets = this.structure.getCanvasOffsets(this._sortedActions, this._scale, this._mainDirection);
 
             for(const action of this._sortedActions)
             {
@@ -1206,7 +1261,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                 this._effectIdInUse = -1;
             }
 
-            if(effectChanged) this._cache.disposeInactiveActions(0);
+            if(effectChanged) this.cache.disposeInactiveActions(0);
 
             if(this._lastActionsString !== this._currentActionsString)
             {
@@ -1234,7 +1289,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         {
             if(action && action.definition && action.definition.isAnimation)
             {
-                const animation = this._structure.getAnimation(`${action.definition.state}.${action.actionParameter}`);
+                const animation = this.structure.getAnimation(`${action.definition.state}.${action.actionParameter}`);
 
                 if(animation && animation.hasOverriddenActions())
                 {
@@ -1265,7 +1320,7 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
                 {
                     this._isAnimating = action.definition.isAnimated(action.actionParameter);
 
-                    const animation = this._structure.getAnimation(`${action.definition.state}.${action.actionParameter}`);
+                    const animation = this.structure.getAnimation(`${action.definition.state}.${action.actionParameter}`);
 
                     if(animation)
                     {
@@ -1305,25 +1360,27 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
         if(action.definition.isMain)
         {
             this._mainAction = action;
-            this._cache.setGeometryType(action.definition.geometryType);
+            this.cache.setGeometryType(action.definition.geometryType);
         }
 
-        this._cache.setAction(action, currentTime);
+        this.cache.setAction(action, currentTime);
 
         this._changes = true;
     }
 
     private resetBodyPartCache(action: IActiveActionData): void
     {
-        if(!action || action.definition.assetPartDefinition === '') return;
+        const definition = action.definition;
 
-        if(action.definition.isMain)
+        if(!definition || definition.assetPartDefinition === '') return;
+
+        if(definition.isMain)
         {
             this._mainAction = action;
-            this._cache.setGeometryType(action.definition.geometryType);
+            this.cache.setGeometryType(definition.geometryType);
         }
 
-        this._cache.resetBodyPartCache(action);
+        this.cache.resetBodyPartCache(action);
 
         this._changes = true;
     }
@@ -1459,6 +1516,8 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener, IAvatar
 
     public resetEffect(effect: number): void
     {
+        if(this._disposed) return;
+
         if(effect === this._effectIdInUse)
         {
             this.resetActions();

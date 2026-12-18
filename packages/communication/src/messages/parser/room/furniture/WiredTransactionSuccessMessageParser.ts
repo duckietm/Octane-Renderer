@@ -15,7 +15,7 @@ export const WIRED_TRANSACTION_SUCCESS_TRADE = 4;
 export class WiredTransactionSuccessMessageParser implements IMessageParser
 {
     private _successType: number = WIRED_TRANSACTION_SUCCESS_DEPOSIT;
-    private _rewardRule: IWiredTradeRule = null;
+    private _rewardRule: IWiredTradeRule | null = null;
     private _rewardText: string = '';
     private _openByDefault: boolean = false;
 
@@ -62,7 +62,7 @@ export class WiredTransactionSuccessMessageParser implements IMessageParser
     }
 
     /** The reward rule; null when the message carries no reward contents. */
-    public get rewardRule(): IWiredTradeRule
+    public get rewardRule(): IWiredTradeRule | null
     {
         return this._rewardRule;
     }

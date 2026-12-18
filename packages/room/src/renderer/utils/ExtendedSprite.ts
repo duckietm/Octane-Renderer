@@ -11,7 +11,7 @@ export class ExtendedSprite extends Sprite
 {
     private static SCRATCH_POINT: Point = new Point();
 
-    private _planeDisplay: RoomPlaneDisplay = null;
+    private _planeDisplay: RoomPlaneDisplay | null = null;
     private _offsetX: number = 0;
     private _offsetY: number = 0;
     private _tag: string = '';
@@ -22,10 +22,10 @@ export class ExtendedSprite extends Sprite
 
     private _updateId1: number = -1;
     private _updateId2: number = -1;
-    private _filterSource: Filter[] = null;
+    private _filterSource: Filter[] | null = null;
     private _filtersShown: boolean = false;
-    private _sourceTexture: Texture = null;
-    private _highlight: IWiredHighlight = null;
+    private _sourceTexture: Texture | null = null;
+    private _highlight: IWiredHighlight | null = null;
     private _highlightWaitsForParents: boolean = false;
 
     constructor(options?: ConstructorParameters<typeof Sprite>[0])
@@ -47,7 +47,7 @@ export class ExtendedSprite extends Sprite
 
     // Pixi copies and freezes every array handed to `filters`, so the reference a room
     // sprite gave us is remembered here to skip the copy when it has not changed.
-    public setFilters(filters: Filter[]): void
+    public setFilters(filters: Filter[] | null): void
     {
         if(filters === this._filterSource) return;
 
@@ -56,7 +56,7 @@ export class ExtendedSprite extends Sprite
         if(!this._highlight) this.showFilters(true);
     }
 
-    public setTexture(texture: Texture): void
+    public setTexture(texture: Texture | null): void
     {
         if(!texture || texture.destroyed || !texture.source) texture = Texture.EMPTY;
 
@@ -115,7 +115,7 @@ export class ExtendedSprite extends Sprite
 
         this._highlight = highlight;
         this.showFilters(false);
-        this.texture = highlight.texture;
+        this.texture = (highlight.texture ?? this.sourceTexture);
     }
 
     // Every frame: a drawing whose source, context or filter colours changed is redrawn in place.
@@ -294,7 +294,7 @@ export class ExtendedSprite extends Sprite
 
     // A room plane drawn from its tile (room.planes.direct): a RoomPlaneDisplay child draws it, so this
     // sprite's tint, alpha, filters and position apply to it unchanged. Null removes the display.
-    public setPlaneDrawData(data: IRoomPlaneDrawData): void
+    public setPlaneDrawData(data: IRoomPlaneDrawData | null): void
     {
         if(!data)
         {
@@ -319,7 +319,7 @@ export class ExtendedSprite extends Sprite
         this._planeDisplay.setData(data);
     }
 
-    public get planeDrawData(): IRoomPlaneDrawData
+    public get planeDrawData(): IRoomPlaneDrawData | null
     {
         return (this._planeDisplay ? this._planeDisplay.data : null);
     }
@@ -336,7 +336,6 @@ export class ExtendedSprite extends Sprite
 
         if(!super.containsPoint(point)) return false;
 
-        // An avatar atlas cell keeps a hit map of its own rectangle (ported from plus-emulator/volt-renderer, by Dennis, GPL-3.0).
         const region = GetRegionHitMap(texture);
 
         if(region) return ExtendedSprite.regionContainsPoint(texture, region, point, this.alphaTolerance);
@@ -372,6 +371,10 @@ export class ExtendedSprite extends Sprite
     {
         if((!region.pixels || (region.dirty && ((Date.now() - region.time) > 100))) && !ExtendedSprite.readRegionHitMap(texture, region)) return false;
 
+        const pixels = region.pixels;
+
+        if(!pixels) return false;
+
         const resolution = texture.source.resolution;
         const width = Math.max(Math.round(texture.frame.width * resolution), 1);
         const height = Math.max(Math.round(texture.frame.height * resolution), 1);
@@ -380,7 +383,7 @@ export class ExtendedSprite extends Sprite
 
         if((dx < 0) || (dy < 0) || (dx >= width) || (dy >= height)) return false;
 
-        return (region.pixels[((dx + dy * width) * 4) + 3] >= alphaTolerance);
+        return (pixels[((dx + dy * width) * 4) + 3] >= alphaTolerance);
     }
 
     // Reads back only the region's rectangle of its render target.
@@ -437,7 +440,7 @@ export class ExtendedSprite extends Sprite
         const width = Math.max(Math.round(textureSource.width * textureSource.resolution), 1);
         const height = Math.max(Math.round(textureSource.height * textureSource.resolution), 1);
 
-        let pixels: Uint8ClampedArray = ExtendedSprite.getImagePixels(textureSource, width, height);
+        let pixels: Uint8ClampedArray | null = ExtendedSprite.getImagePixels(textureSource, width, height);
 
         if(pixels)
         {
@@ -486,11 +489,11 @@ export class ExtendedSprite extends Sprite
     // A decoded image still holds its pixels on the CPU. Reading them there spares the GPU
     // read back, which waits for every queued frame. Render textures (avatars, palette
     // results) and other sources still go through the GPU.
-    private static getImagePixels(textureSource: TextureSource, width: number, height: number): Uint8ClampedArray
+    private static getImagePixels(textureSource: TextureSource, width: number, height: number): Uint8ClampedArray | null
     {
         const resource = textureSource.resource;
 
-        let image: ImageBitmap | HTMLImageElement = null;
+        let image: ImageBitmap | HTMLImageElement | null = null;
         let imageWidth = 0;
         let imageHeight = 0;
 

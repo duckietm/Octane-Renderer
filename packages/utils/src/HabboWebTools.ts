@@ -44,7 +44,7 @@ export class HabboWebTools
         }
     }
 
-    private static _confirmExternalUrl: (url: string, open: () => void) => void = null;
+    private static _confirmExternalUrl: ((url: string, open: () => void) => void) | null = null;
 
     /** Set by the client: asks the user before a link someone else chose is opened. */
     public static setExternalUrlConfirm(handler: (url: string, open: () => void) => void): void
@@ -119,7 +119,7 @@ export class HabboWebTools
         }
     }
 
-    public static openHabblet(name: string, param: string = null): void
+    public static openHabblet(name: string, param: string = ''): void
     {
         try
         {
@@ -135,7 +135,7 @@ export class HabboWebTools
         }
     }
 
-    public static closeHabblet(name: string, param: string = null): void
+    public static closeHabblet(name: string, param: string = ''): void
     {
         try
         {

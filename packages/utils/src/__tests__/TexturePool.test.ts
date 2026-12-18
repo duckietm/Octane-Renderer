@@ -75,6 +75,10 @@ describe('TexturePool', () =>
 
         const texture = pool.getTexture(64, 64);
 
+        expect(texture).not.toBeNull();
+
+        if(!texture) return;
+
         expect(texture.width).toBe(64);
         expect(texture.height).toBe(64);
         expect(pool.getTotalTextures()).toBe(1);

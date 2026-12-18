@@ -4,7 +4,7 @@ export class CompetitionRoomsData
 {
     private _goalId: number;
     private _pageIndex: number;
-    private _pageCount: number;
+    private _pageCount: number = 0;
 
     constructor(wrapper: IMessageDataWrapper, goalId: number = 0, pageIndex: number = 0)
     {

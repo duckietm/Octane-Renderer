@@ -3,6 +3,12 @@ import { GetConfiguration } from '@octane/configuration';
 
 type HabbiconFrameData = { id: number, x: number, y: number, width: number, height: number };
 
+/** One frame entry of the manifest as read from JSON. */
+type HabbiconRawFrame = { id?: unknown, x?: unknown, y?: unknown, width?: unknown, height?: unknown };
+
+/** One animation step of the manifest as read from JSON. */
+type HabbiconRawStep = { enabled?: unknown, sourceFrame?: unknown, durationMs?: unknown };
+
 type HabbiconDefinition = {
     id: number;
     name: string;
@@ -37,7 +43,7 @@ export type HabbiconRuntimeAsset = {
 
 export class HabbiconAssetManager
 {
-    private static _instance: HabbiconAssetManager = null;
+    private static _instance: HabbiconAssetManager | null = null;
     private static MAX_COMPOSED_TEXTURES: number = 256;
     private static FRAME_SIZE: number = 40;
     private static OUTLINE_SIZE: number = 2;
@@ -62,14 +68,21 @@ export class HabbiconAssetManager
     private _textureUsers = new Map<Texture, number>();
     private _evictedInUse = new Set<Texture>();
     private _animationLoading = new Map<number, Promise<void>>();
-    private _spritesheet: HTMLImageElement = null;
-    private _collectionSpritesheet: HTMLImageElement = null;
+    private _spritesheet: HTMLImageElement | null = null;
+    private _collectionSpritesheet: HTMLImageElement | null = null;
 
     public static getInstance(): HabbiconAssetManager
     {
-        if(!HabbiconAssetManager._instance) HabbiconAssetManager._instance = new HabbiconAssetManager();
+        let instance = HabbiconAssetManager._instance;
 
-        return HabbiconAssetManager._instance;
+        if(!instance)
+        {
+            instance = new HabbiconAssetManager();
+
+            HabbiconAssetManager._instance = instance;
+        }
+
+        return instance;
     }
 
     public preload(): Promise<void>
@@ -104,7 +117,7 @@ export class HabbiconAssetManager
         return this._definitions.get(habbiconId)?.direction || 0;
     }
 
-    public getRuntimeAsset(habbiconId: number): HabbiconRuntimeAsset
+    public getRuntimeAsset(habbiconId: number): HabbiconRuntimeAsset | null
     {
         if(habbiconId <= 0) return null;
 
@@ -130,7 +143,7 @@ export class HabbiconAssetManager
         return fallback;
     }
 
-    public getSourceCanvas(habbiconId: number, frameIndex: number, small: boolean): HTMLCanvasElement
+    public getSourceCanvas(habbiconId: number, frameIndex: number, small: boolean): HTMLCanvasElement | null
     {
         const runtime = this.getRuntimeAsset(habbiconId);
 
@@ -144,7 +157,7 @@ export class HabbiconAssetManager
         return this.getPreviewSourceCanvas(habbiconId, small);
     }
 
-    public getPreviewSourceCanvas(habbiconId: number, small: boolean): HTMLCanvasElement
+    public getPreviewSourceCanvas(habbiconId: number, small: boolean): HTMLCanvasElement | null
     {
         if(habbiconId <= 0) return null;
 
@@ -171,7 +184,7 @@ export class HabbiconAssetManager
         return canvas;
     }
 
-    public getCollectionIconCanvas(collectionId: number, outlined: boolean = false): HTMLCanvasElement
+    public getCollectionIconCanvas(collectionId: number, outlined: boolean = false): HTMLCanvasElement | null
     {
         void this.preload();
 
@@ -211,16 +224,23 @@ export class HabbiconAssetManager
         return this.getImageUrl(`preview:${ habbiconId }`, this.getPreviewSourceCanvas(habbiconId, false));
     }
 
-    private getImageUrl(key: string, canvas: HTMLCanvasElement): string
+    private getImageUrl(key: string, canvas: HTMLCanvasElement | null): string
     {
         if(!canvas) return '';
 
-        if(!this._imageUrls.has(key)) this._imageUrls.set(key, canvas.toDataURL());
+        let url = this._imageUrls.get(key);
 
-        return this._imageUrls.get(key);
+        if(url === undefined)
+        {
+            url = canvas.toDataURL();
+
+            this._imageUrls.set(key, url);
+        }
+
+        return url;
     }
 
-    public composeTexture(source: HTMLCanvasElement, sourceAlpha: number, backgroundAlpha: number, mirrored: boolean, cacheKey: string): Texture
+    public composeTexture(source: HTMLCanvasElement | null, sourceAlpha: number, backgroundAlpha: number, mirrored: boolean, cacheKey: string): Texture | null
     {
         if(!source) return null;
 
@@ -245,6 +265,9 @@ export class HabbiconAssetManager
         while(this._composedTextures.size > HabbiconAssetManager.MAX_COMPOSED_TEXTURES)
         {
             const oldestKey = this._composedTextures.keys().next().value;
+
+            if(oldestKey === undefined) break;
+
             const oldest = this._composedTextures.get(oldestKey);
 
             this._composedTextures.delete(oldestKey);
@@ -258,14 +281,14 @@ export class HabbiconAssetManager
         return texture;
     }
 
-    public retainTexture(texture: Texture): void
+    public retainTexture(texture: Texture | null): void
     {
         if(!texture) return;
 
         this._textureUsers.set(texture, (this._textureUsers.get(texture) ?? 0) + 1);
     }
 
-    public releaseTexture(texture: Texture): void
+    public releaseTexture(texture: Texture | null): void
     {
         if(!texture) return;
 
@@ -283,7 +306,7 @@ export class HabbiconAssetManager
         if(this._evictedInUse.delete(texture) && !texture.destroyed) texture.destroy(true);
     }
 
-    public getPreviewTexture(habbiconId: number, small: boolean): Texture
+    public getPreviewTexture(habbiconId: number, small: boolean): Texture | null
     {
         const source = this.getPreviewSourceCanvas(habbiconId, small);
 
@@ -315,13 +338,13 @@ export class HabbiconAssetManager
 
                 const previewWidth = this.normalizeDimension(habbicon.width);
                 const previewHeight = this.normalizeDimension(habbicon.height);
-                const frameData = Array.isArray(habbicon.frameData) ? habbicon.frameData.map(frame => ({
+                const frameData = Array.isArray(habbicon.frameData) ? habbicon.frameData.map((frame: HabbiconRawFrame) => ({
                     id: Number(frame.id) || 0,
                     x: Number(frame.x) || 0,
                     y: Number(frame.y) || 0,
                     width: this.normalizeDimension(frame.width, previewWidth),
                     height: this.normalizeDimension(frame.height, previewHeight)
-                })).sort((left, right) => left.id - right.id) : [];
+                })).sort((left: HabbiconFrameData, right: HabbiconFrameData) => left.id - right.id) : [];
                 const steps = this.buildAnimationSteps(habbicon.animation);
 
                 this._definitions.set(id, {
@@ -451,14 +474,14 @@ export class HabbiconAssetManager
         if(!playbackSpeed || playbackSpeed <= 0) playbackSpeed = 1;
 
         return steps
-            .filter(step => step?.enabled !== false)
-            .map(step => ({
+            .filter((step: HabbiconRawStep) => step?.enabled !== false)
+            .map((step: HabbiconRawStep) => ({
                 sourceFrame: Math.max(0, Number(step.sourceFrame) || 0),
                 durationMs: Math.max(1, Math.trunc(Math.max(1, Number(step.durationMs) || 0) / playbackSpeed))
             }));
     }
 
-    private createFrameCanvas(image: HTMLImageElement, x: number, y: number, width: number, height: number, scale: number): HTMLCanvasElement
+    private createFrameCanvas(image: HTMLImageElement | null, x: number, y: number, width: number, height: number, scale: number): HTMLCanvasElement | null
     {
         if(!image) return null;
 
@@ -657,9 +680,9 @@ export class HabbiconAssetManager
         return cleanRoot;
     }
 
-    private loadImage(url: string): Promise<HTMLImageElement>
+    private loadImage(url: string): Promise<HTMLImageElement | null>
     {
-        return new Promise(resolve =>
+        return new Promise<HTMLImageElement | null>(resolve =>
         {
             const image = new Image();
 

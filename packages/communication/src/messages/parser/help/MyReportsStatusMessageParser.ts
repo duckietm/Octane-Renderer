@@ -8,7 +8,7 @@ import { MyReportStatusData } from './MyReportStatusData';
  */
 export class MyReportsStatusMessageParser implements IMessageParser
 {
-    private _reports: MyReportStatusData[];
+    private _reports: MyReportStatusData[] = [];
 
     public flush(): boolean
     {

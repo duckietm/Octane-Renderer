@@ -37,7 +37,7 @@ export const decodeGifAnimation = (buffer: ArrayBuffer): DecodedAnimation =>
     const gif = parseGIF(buffer);
     const width = gif?.lsd?.width;
     const height = gif?.lsd?.height;
-    let lastControl: { gce: unknown } = null;
+    let lastControl: { gce: unknown } | null = null;
 
     // A frame without its own Graphic Control Extension keeps the last one seen (delay, disposal, transparency).
     for(const frame of gif.frames)

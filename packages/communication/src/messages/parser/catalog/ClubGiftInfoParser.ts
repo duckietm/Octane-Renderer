@@ -4,10 +4,10 @@ import { ClubGiftData } from './ClubGiftData';
 
 export class ClubGiftInfoParser implements IMessageParser
 {
-    private _daysUntilNextGift: number;
-    private _giftsAvailable: number;
-    private _offers: CatalogPageMessageOfferData[];
-    private _giftData: Map<number, ClubGiftData>;
+    private _daysUntilNextGift: number = 0;
+    private _giftsAvailable: number = 0;
+    private _offers: CatalogPageMessageOfferData[] = [];
+    private _giftData: Map<number, ClubGiftData> = new Map();
 
     public flush(): boolean
     {
@@ -62,11 +62,11 @@ export class ClubGiftInfoParser implements IMessageParser
         this._giftsAvailable = gifts;
     }
 
-    public getOfferExtraData(offerId: number): ClubGiftData
+    public getOfferExtraData(offerId: number): ClubGiftData | null
     {
         if(!offerId) return null;
 
-        return this._giftData.get(offerId);
+        return this._giftData.get(offerId) ?? null;
     }
 
 

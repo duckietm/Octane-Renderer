@@ -73,8 +73,9 @@ describe('RoomEngine tile object map after moves', () =>
         const map = roomEngine.getRoomTileObjectMap(ROOM);
 
         expect(populate).toHaveBeenCalledTimes(1);
-        expect(map.getObjectIntTile(0, 10)).toBe(objects[0]);
-        expect(map.getObjectIntTile(0, 0)).toBeUndefined();
+        expect(map?.getObjectIntTile(0, 10)).toBe(objects[0]);
+        expect(map).not.toBeNull();
+        expect(map?.getObjectIntTile(0, 0)).toBeUndefined();
 
         roomEngine.getRoomTileObjectMap(ROOM);
 

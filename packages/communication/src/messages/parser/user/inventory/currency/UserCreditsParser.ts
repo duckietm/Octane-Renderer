@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class UserCreditsParser implements IMessageParser
 {
-    private _credits: string;
+    private _credits: string = '';
 
     public flush(): boolean
     {
-        this._credits = null;
+        this._credits = '';
 
         return true;
     }

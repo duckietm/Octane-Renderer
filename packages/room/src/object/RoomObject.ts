@@ -15,8 +15,8 @@ export class RoomObject implements IRoomObjectController
     private _direction: IVector3D = new Vector3d();
     private _states: number[] = [];
 
-    private _visualization: IRoomObjectVisualization = null;
-    private _logic: IRoomObjectEventHandler = null;
+    private _visualization: IRoomObjectVisualization | null = null;
+    private _logic: IRoomObjectEventHandler | null = null;
     private _pendingLogicMessages: IRoomObjectUpdateMessage[] = [];
 
     private _updateCounter: number = 0;
@@ -53,7 +53,7 @@ export class RoomObject implements IRoomObjectController
         return this._location;
     }
 
-    public setLocation(vector: IVector3D): void
+    public setLocation(vector: IVector3D | null): void
     {
         if(!vector) return;
 
@@ -71,7 +71,7 @@ export class RoomObject implements IRoomObjectController
         return this._direction;
     }
 
-    public setDirection(vector: IVector3D): void
+    public setDirection(vector: IVector3D | null): void
     {
         if(!vector) return;
 
@@ -111,7 +111,7 @@ export class RoomObject implements IRoomObjectController
         return false;
     }
 
-    public setVisualization(visualization: IRoomObjectVisualization): void
+    public setVisualization(visualization: IRoomObjectVisualization | null): void
     {
         if(this._visualization === visualization) return;
 
@@ -122,7 +122,7 @@ export class RoomObject implements IRoomObjectController
         if(this._visualization) this._visualization.object = this;
     }
 
-    public setLogic(logic: IRoomObjectEventHandler): void
+    public setLogic(logic: IRoomObjectEventHandler | null): void
     {
         if(this._logic === logic) return;
 
@@ -141,11 +141,13 @@ export class RoomObject implements IRoomObjectController
         {
             this._logic.setObject(this);
 
-            while(this._pendingLogicMessages.length)
-            {
-                const message = this._pendingLogicMessages.shift();
+            let message = this._pendingLogicMessages.shift();
 
+            while(message)
+            {
                 this._logic.processUpdateMessage(message);
+
+                message = this._pendingLogicMessages.shift();
             }
         }
     }
@@ -187,17 +189,17 @@ export class RoomObject implements IRoomObjectController
         return this._model;
     }
 
-    public get visualization(): IRoomObjectVisualization
+    public get visualization(): IRoomObjectVisualization | null
     {
         return this._visualization;
     }
 
-    public get mouseHandler(): IRoomObjectMouseHandler
+    public get mouseHandler(): IRoomObjectMouseHandler | null
     {
         return this._logic;
     }
 
-    public get logic(): IRoomObjectEventHandler
+    public get logic(): IRoomObjectEventHandler | null
     {
         return this._logic;
     }

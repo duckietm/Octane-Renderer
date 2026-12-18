@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ElementPointerMessageParser implements IMessageParser
 {
-    private _key: string;
+    private _key: string = '';
 
     public flush(): boolean
     {
-        this._key = null;
+        this._key = '';
         return true;
     }
 

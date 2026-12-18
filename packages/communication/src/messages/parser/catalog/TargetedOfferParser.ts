@@ -3,7 +3,7 @@ import { TargetedOfferData } from './TargetedOfferData';
 
 export class TargetedOfferParser implements IMessageParser
 {
-    private _data: TargetedOfferData;
+    private _data: TargetedOfferData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class TargetedOfferParser implements IMessageParser
         return true;
     }
 
-    public get data(): TargetedOfferData
+    public get data(): TargetedOfferData | null
     {
         return this._data;
     }

@@ -3,9 +3,9 @@ import { MessageData } from './MessageData';
 
 export class UpdateMessageMessageParser implements IMessageParser
 {
-    private _groupId: number;
-    private _threadId: number;
-    private _message: MessageData;
+    private _groupId: number = -1;
+    private _threadId: number = -1;
+    private _message: MessageData | null = null;
 
     public flush(): boolean
     {
@@ -37,7 +37,7 @@ export class UpdateMessageMessageParser implements IMessageParser
         return this._threadId;
     }
 
-    public get message(): MessageData
+    public get message(): MessageData | null
     {
         return this._message;
     }

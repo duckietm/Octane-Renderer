@@ -34,17 +34,17 @@ export class FurnitureSoundBlockLogic extends FurnitureMultiStateLogic
         {
             if(asset.logic.soundSample)
             {
-                this._sampleId = asset.logic.soundSample.id;
-                this._noPitch = asset.logic.soundSample.noPitch;
+                this._sampleId = asset.logic.soundSample.id ?? -1;
+                this._noPitch = asset.logic.soundSample.noPitch ?? false;
             }
         }
 
-        this.object.model.setValue(RoomObjectVariable.FURNITURE_SOUNDBLOCK_RELATIVE_ANIMATION_SPEED, 1);
+        if(this.object) this.object.model.setValue(RoomObjectVariable.FURNITURE_SOUNDBLOCK_RELATIVE_ANIMATION_SPEED, 1);
     }
 
     public dispose(): void
     {
-        if(this._state !== FurnitureSoundBlockLogic.STATE_UNINITIALIZED)
+        if(this.object && this.eventDispatcher && (this._state !== FurnitureSoundBlockLogic.STATE_UNINITIALIZED))
         {
             this.eventDispatcher.dispatchEvent(new RoomObjectSamplePlaybackEvent(RoomObjectSamplePlaybackEvent.ROOM_OBJECT_DISPOSED, this.object, this._sampleId));
         }
@@ -63,8 +63,10 @@ export class FurnitureSoundBlockLogic extends FurnitureMultiStateLogic
     {
         if(!message) return;
 
-        const model = this.object && this.object.model;
-        const location = this.object && this.object.location;
+        if(!this.object || !this.eventDispatcher) return;
+
+        const model = this.object.model;
+        const location = this.object.location;
 
         if(!model || !location) return;
 
@@ -94,7 +96,7 @@ export class FurnitureSoundBlockLogic extends FurnitureMultiStateLogic
 
     private playSoundAt(height: number): void
     {
-        if(!this.object) return;
+        if(!this.object || !this.eventDispatcher) return;
 
         const pitch: number = this.getPitchForHeight(height);
 

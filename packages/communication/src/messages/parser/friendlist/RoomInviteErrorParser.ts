@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomInviteErrorParser implements IMessageParser
 {
-    private _errorCode: number;
-    private _failedRecipients: number[];
+    private _errorCode: number = 0;
+    private _failedRecipients: number[] = [];
 
     public flush(): boolean
     {

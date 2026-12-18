@@ -27,7 +27,7 @@ const PATCH_DOWNSCALE_PIXELS: number = (512 * 512);
 const PATCH_DOWNSCALE: number = 4;
 const POINT: Point = new Point();
 
-const getTilePixels = (texture: Texture): ITilePixels =>
+const getTilePixels = (texture: Texture | null): ITilePixels | null =>
 {
     if(!texture || !texture.source || texture.source.destroyed) return null;
 
@@ -146,7 +146,7 @@ const getPatchAlpha = (patch: IRoomPlanePatch, x: number, y: number): number =>
  * Hit test for a plane drawn from its draw data, in plane pixels (the old baked texture's space):
  * the same rounding and alpha test ExtendedSprite applied to that texture.
  */
-export const RoomPlaneContainsPoint = (data: IRoomPlaneDrawData, localX: number, localY: number, alphaTolerance: number): boolean =>
+export const RoomPlaneContainsPoint = (data: IRoomPlaneDrawData | null, localX: number, localY: number, alphaTolerance: number): boolean =>
 {
     if(!data || (alphaTolerance > 255)) return false;
 

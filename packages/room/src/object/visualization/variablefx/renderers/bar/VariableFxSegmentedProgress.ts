@@ -9,7 +9,7 @@ export class VariableFxSegmentedProgress
 {
     public static MAX_SEGMENTS: number = 100;
 
-    public static resolveSegmentOverride(configExtra: Record<string, string>): number
+    public static resolveSegmentOverride(configExtra: Record<string, string> | null): number | null
     {
         const raw = readVariableFxExtra(configExtra, 'segments');
 
@@ -24,7 +24,7 @@ export class VariableFxSegmentedProgress
         return ((count <= 0) ? null : Math.min(VariableFxSegmentedProgress.MAX_SEGMENTS, count));
     }
 
-    public static resolveSegmentCount(width: string, configExtra: Record<string, string>, byWidth: (width: string) => number): number
+    public static resolveSegmentCount(width: string | null, configExtra: Record<string, string> | null, byWidth: (width: string | null) => number): number
     {
         return ((VariableFxSegmentedProgress.resolveSegmentOverride(configExtra) ?? byWidth(width)) | 0);
     }

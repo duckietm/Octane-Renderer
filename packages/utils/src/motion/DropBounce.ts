@@ -3,7 +3,7 @@
 export class DropBounce extends Interval
 {
     private _height: number;
-    private _offset: number;
+    private _offset: number = 0;
 
     constructor(target: HTMLElement, duration: number, height: number)
     {
@@ -18,14 +18,14 @@ export class DropBounce extends Interval
 
         this._offset = 0;
 
-        this.target.style.top = ((this._offset - this._height) + 'px');
+        if(this.target) this.target.style.top = ((this._offset - this._height) + 'px');
     }
 
     public update(time: number): void
     {
         super.update(time);
 
-        this.target.style.top = (((this._offset - this._height) + (this.getBounceOffset(time) * this._height)) + 'px');
+        if(this.target) this.target.style.top = (((this._offset - this._height) + (this.getBounceOffset(time) * this._height)) + 'px');
     }
 
     protected getBounceOffset(progress: number): number
@@ -53,7 +53,7 @@ export class DropBounce extends Interval
 
     public stop(): void
     {
-        this.target.style.top = (this._offset + 'px');
+        if(this.target) this.target.style.top = (this._offset + 'px');
 
         super.stop();
     }

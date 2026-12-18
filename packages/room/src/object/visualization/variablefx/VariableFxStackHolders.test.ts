@@ -23,7 +23,7 @@ const entry = (key: string, width = 30, height = 10): IRoomObjectVariableFxEntry
     visualizer: visualizer(width, height)
 });
 
-const fakeTexture = (width: number, height: number) => ({ width, height, destroyed: false, source: { update: () => undefined }, destroy()
+const fakeTexture = (width: number, height: number) => ({ width, height, destroyed: false, source: { update: () => undefined }, destroy(this: { destroyed: boolean })
 {
     this.destroyed = true;
 } }) as unknown as Texture;
@@ -99,6 +99,8 @@ describe('variable fx stack on its holders', () =>
 
         const left = visualization.getSprite(0);
         const right = visualization.getSprite(1);
+
+        if(!left || !right) throw new Error('the sprites were not created');
 
         left.texture = fakeTexture(40, 30);
         left.offsetX = -32;

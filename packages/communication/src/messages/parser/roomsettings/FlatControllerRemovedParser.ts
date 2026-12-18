@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FlatControllerRemovedParser implements IMessageParser
 {
-    private _roomId: number;
-    private _userId: number;
+    private _roomId: number = 0;
+    private _userId: number = 0;
 
     public flush(): boolean
     {

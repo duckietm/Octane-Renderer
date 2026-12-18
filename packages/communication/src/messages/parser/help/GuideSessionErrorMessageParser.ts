@@ -8,7 +8,7 @@ export class GuideSessionErrorMessageParser implements IMessageParser
     public static readonly ERROR_NOT_ENOUGH_VOTES: number = 3;
     public static readonly ERROR_NO_CHATLOG_FOUND: number = 4;
 
-    private _errorCode: number;
+    private _errorCode: number = 0;
 
     public flush(): boolean
     {

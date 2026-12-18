@@ -74,7 +74,7 @@ export class RoomSessionWordQuizEvent extends RoomSessionEvent
         return this._question;
     }
 
-    public set question(value: IQuestion)
+    public set question(value: IQuestion | null)
     {
         this._question = value;
     }

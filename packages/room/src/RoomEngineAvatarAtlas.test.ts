@@ -38,7 +38,7 @@ describe('RoomEngine.setAvatarAtlasMode', () =>
         return visualization;
     };
 
-    const createEngine = (visualizations: object[]) =>
+    const createEngine = (visualizations: (object | null)[]) =>
     {
         const engine = Object.create(RoomEngine.prototype) as RoomEngine;
         const categories: number[] = [];
@@ -127,7 +127,7 @@ describe('AvatarVisualization and the atlas flush', () =>
             _wiredHighlight: highlight,
             _object: {
                 getLocation: () => location,
-                model: { getValue: (key: string): string => ((key === RoomObjectVariable.OBJECT_ROOM_ID) ? '7' : null) }
+                model: { getValue: (key: string): string | null => ((key === RoomObjectVariable.OBJECT_ROOM_ID) ? '7' : null) }
             }
         });
 

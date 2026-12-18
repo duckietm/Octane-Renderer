@@ -3,7 +3,7 @@ import { HabbiconData, parseHabbicon } from './HabbiconData';
 
 export class HabbiconInfoParser implements IMessageParser
 {
-    public habbicon: HabbiconData = null;
+    public habbicon: HabbiconData | null = null;
 
     public flush(): boolean
     {

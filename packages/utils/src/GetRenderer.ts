@@ -1,6 +1,6 @@
 import { AutoDetectOptions, Renderer, Texture, WebGLRenderer, autoDetectRenderer } from 'pixi.js';
 
-let renderer: Renderer = null;
+let renderer: Renderer | null = null;
 
 const patchGlTextureSystem = (r: Renderer): void =>
 {
@@ -72,7 +72,7 @@ const patchResizeSkip = (r: Renderer): void =>
  * A WebGL renderer made directly, as autoDetectRenderer would make it for a webgl preference, but without
  * its support check, which creates a throwaway WebGL context first. Null when WebGL cannot start here.
  */
-const createWebGLRenderer = async (options: Partial<AutoDetectOptions>): Promise<Renderer> =>
+const createWebGLRenderer = async (options: Partial<AutoDetectOptions>): Promise<Renderer | null> =>
 {
     const glRenderer = new WebGLRenderer();
 
@@ -103,7 +103,7 @@ const createWebGLRenderer = async (options: Partial<AutoDetectOptions>): Promise
     }
 };
 
-export const PrepareRenderer = async (options: Partial<AutoDetectOptions>): Promise<Renderer> =>
+export const PrepareRenderer = async (options: Partial<AutoDetectOptions>): Promise<Renderer | null> =>
 {
     // Any other preference, or a WebGL that fails to start, goes through Pixi's own detection and fallbacks.
     const direct = ((options.preference === 'webgl') && (typeof document !== 'undefined')) ? await createWebGLRenderer(options) : null;

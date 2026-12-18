@@ -3,7 +3,7 @@ import { QuestMessageData } from './QuestMessageData';
 
 export class SeasonalQuestsParser implements IMessageParser
 {
-    private _quests: QuestMessageData[];
+    private _quests: QuestMessageData[] = [];
 
     public flush(): boolean
     {

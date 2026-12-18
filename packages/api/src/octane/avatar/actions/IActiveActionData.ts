@@ -6,6 +6,6 @@ export interface IActiveActionData
     actionType: string;
     actionParameter: string;
     startFrame: number;
-    definition: IActionDefinition;
-    overridingAction: string;
+    definition: IActionDefinition | null;
+    overridingAction: string | null;
 }

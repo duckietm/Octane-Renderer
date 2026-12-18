@@ -3,9 +3,9 @@ import { FurniItemData } from './FurniItemData';
 
 export class FurniEditorSearchResultMessageParser implements IMessageParser
 {
-    private _items: FurniItemData[];
-    private _total: number;
-    private _page: number;
+    private _items: FurniItemData[] = [];
+    private _total: number = 0;
+    private _page: number = 1;
 
     public flush(): boolean
     {

@@ -10,20 +10,15 @@ export class FurnitureGuildIsometricBadgeVisualization extends IsometricImageFur
     public static DEFAULT_COLOR_1: number = 0xEEEEEE;
     public static DEFAULT_COLOR_2: number = 0x4B4B4B;
 
-    private _color1: number;
-    private _color2: number;
-    private _cachedAssetName: string;
-
-    constructor()
-    {
-        super();
-
-        this._cachedAssetName = null;
-    }
+    private _color1: number = FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_1;
+    private _color2: number = FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_2;
+    private _cachedAssetName: string | null = null;
 
     protected updateModel(scale: number): boolean
     {
         const flag = super.updateModel(scale);
+
+        if(!this.object) return flag;
 
         const assetName = this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_ASSET_NAME);
 
@@ -45,7 +40,7 @@ export class FurnitureGuildIsometricBadgeVisualization extends IsometricImageFur
         return flag;
     }
 
-    public static getGuildColor(color: number, defaultColor: number): number
+    public static getGuildColor(color: number | undefined, defaultColor: number): number
     {
         return ((typeof color === 'number') && !isNaN(color)) ? color : defaultColor;
     }
@@ -100,7 +95,7 @@ export class FurnitureGuildIsometricBadgeVisualization extends IsometricImageFur
         return matrix;
     }
 
-    protected generateTransformedThumbnail(texture: Texture, asset: IGraphicAsset): Texture
+    protected generateTransformedThumbnail(texture: Texture, asset: IGraphicAsset): Texture | null
     {
         const matrix = FurnitureGuildIsometricBadgeVisualization.getThumbnailMatrix(this.direction, texture.width, asset.width, asset.flipH);
 
@@ -124,17 +119,18 @@ export class FurnitureGuildIsometricBadgeVisualization extends IsometricImageFur
     {
         if(sprite.tag === FurnitureGuildIsometricBadgeVisualization.THUMBNAIL)
         {
-            if(this.object && this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_ASSET_NAME))
-            {
-                return '%group.badge.url%' + this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_ASSET_NAME).replace('badge_', '');
-            }
+            const badgeName = this.object?.model.getValue<string>(RoomObjectVariable.FURNITURE_GUILD_CUSTOMIZED_ASSET_NAME);
+
+            if(badgeName) return '%group.badge.url%' + badgeName.replace('badge_', '');
         }
 
         return super.getLibraryAssetNameForSprite(asset, sprite);
     }
 
-    private getBitmapAsset(name: string)
+    private getBitmapAsset(name: string): Texture | null
     {
+        if(!this.asset) return null;
+
         const asset = this.asset.getAsset(name);
 
         if(!asset || !asset.texture) return null;

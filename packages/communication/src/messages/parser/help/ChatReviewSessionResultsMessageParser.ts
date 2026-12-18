@@ -2,15 +2,15 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ChatReviewSessionResultsMessageParser implements IMessageParser
 {
-    private _winningVoteCode: number;
-    private _ownVoteCode: number;
-    private _finalStatus: number[];
+    private _winningVoteCode: number = -1;
+    private _ownVoteCode: number = -1;
+    private _finalStatus: number[] = [];
 
     flush(): boolean
     {
         this._winningVoteCode = -1;
         this._ownVoteCode = -1;
-        this._finalStatus = null;
+        this._finalStatus = [];
         return true;
     }
 

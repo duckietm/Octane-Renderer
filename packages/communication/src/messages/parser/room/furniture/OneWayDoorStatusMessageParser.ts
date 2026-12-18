@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class OneWayDoorStatusMessageParser implements IMessageParser
 {
-    private _itemId: number;
-    private _state: number;
+    private _itemId: number = 0;
+    private _state: number = 0;
 
     public flush(): boolean
     {

@@ -13,8 +13,8 @@ export class VariableFxVisualizer implements IRoomObjectVariableFxVisualizer
 {
     public static RETRY_DELAY_MS: number = 500;
 
-    private _renderer: IVariableFxRenderer = null;
-    private _frame: IRoomObjectVariableFxFrame = null;
+    private _renderer: IVariableFxRenderer | null = null;
+    private _frame: IRoomObjectVariableFxFrame | null = null;
     private _frameUpdateId: number = -1;
     private _frameBitmap: unknown = null;
     private _retryAt: number = 0;
@@ -42,12 +42,12 @@ export class VariableFxVisualizer implements IRoomObjectVariableFxVisualizer
         return this._config;
     }
 
-    public get renderer(): IVariableFxRenderer
+    public get renderer(): IVariableFxRenderer | null
     {
         return this._renderer;
     }
 
-    public get frame(): IRoomObjectVariableFxFrame
+    public get frame(): IRoomObjectVariableFxFrame | null
     {
         const frame = this._renderer?.frame;
 
@@ -98,7 +98,7 @@ export class VariableFxVisualizer implements IRoomObjectVariableFxVisualizer
 
         this._pendingData = false;
 
-        return this._renderer.update(now);
+        return (this._renderer ? this._renderer.update(now) : false);
     }
 
     public dispose(): void

@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ConvertedRoomIdMessageParser implements IMessageParser
 {
-    private _globalId: string;
-    private _convertedId: number;
+    private _globalId: string = '';
+    private _convertedId: number = 0;
 
     public flush(): boolean
     {

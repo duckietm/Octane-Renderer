@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CameraSnapshotMessageParser implements IMessageParser
 {
-    private _roomType: string;
-    private _roomId: number;
+    private _roomType: string = '';
+    private _roomId: number = -1;
 
     public flush(): boolean
     {
-        this._roomType = null;
+        this._roomType = '';
         this._roomId = -1;
 
         return true;

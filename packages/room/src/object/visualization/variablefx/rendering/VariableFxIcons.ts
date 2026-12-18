@@ -149,7 +149,7 @@ export class VariableFxConfiguredIcon
     {}
 
     /** Null when the config has no icon; throws when the icon's bitmap is missing, as AIR does. */
-    public static resolve(configExtra: Record<string, string>, assets: IVariableFxAssetProvider): VariableFxConfiguredIcon
+    public static resolve(configExtra: Record<string, string> | null, assets: IVariableFxAssetProvider | null): VariableFxConfiguredIcon | null
     {
         const icon = readVariableFxExtra(configExtra, VariableFxConfiguredIcon.ICON_CONFIG_EXTRA_KEY);
 
@@ -177,7 +177,7 @@ export class VariableFxConfiguredIcon
         }
     }
 
-    public static resolveBarIconOverlayLayout(contentWidth: number, contentHeight: number, icon: VariableFxConfiguredIcon, alignment: string = VariableFxIconAlignment.LEFT, contentOffsetY: number = VariableFxConfiguredIcon.BAR_ICON_CONTENT_Y_OFFSET_PX): VariableFxIconOverlayLayout
+    public static resolveBarIconOverlayLayout(contentWidth: number, contentHeight: number, icon: VariableFxConfiguredIcon | null, alignment: string = VariableFxIconAlignment.LEFT, contentOffsetY: number = VariableFxConfiguredIcon.BAR_ICON_CONTENT_Y_OFFSET_PX): VariableFxIconOverlayLayout
     {
         return VariableFxIconOverlayLayout.resolve({
             alignment,

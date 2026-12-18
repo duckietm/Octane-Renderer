@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class SnowWarSelectArenaComposer implements IMessageComposer<number[]>
 {
-    private _data: number[];
+    private _data: number[] | null;
 
     constructor(arenaId: number)
     {
@@ -11,6 +11,8 @@ export class SnowWarSelectArenaComposer implements IMessageComposer<number[]>
 
     public getMessageArray(): number[]
     {
+        if(this._data === null) throw new Error('SnowWarSelectArenaComposer is disposed');
+
         return this._data;
     }
     public dispose(): void

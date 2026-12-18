@@ -3,23 +3,23 @@ import { ItemDataStructure } from './ItemDataStructure';
 
 export class TradingListItemParser implements IMessageParser
 {
-    private _firstUserID: number;
-    private _firstUserItemArray: ItemDataStructure[];
-    private _firstUserNumItems: number;
-    private _firstUserNumCredits: number;
-    private _secondUserID: number;
-    private _secondUserItemArray: ItemDataStructure[];
-    private _secondUserNumItems: number;
-    private _secondUserNumCredits: number;
+    private _firstUserID: number = -1;
+    private _firstUserItemArray: ItemDataStructure[] = [];
+    private _firstUserNumItems: number = 0;
+    private _firstUserNumCredits: number = 0;
+    private _secondUserID: number = -1;
+    private _secondUserItemArray: ItemDataStructure[] = [];
+    private _secondUserNumItems: number = 0;
+    private _secondUserNumCredits: number = 0;
 
     public flush(): boolean
     {
         this._firstUserID = -1;
-        this._firstUserItemArray = null;
+        this._firstUserItemArray = [];
         this._firstUserNumItems = 0;
         this._firstUserNumCredits = 0;
         this._secondUserID = -1;
-        this._secondUserItemArray = null;
+        this._secondUserItemArray = [];
         this._secondUserNumItems = 0;
         this._secondUserNumCredits = 0;
 

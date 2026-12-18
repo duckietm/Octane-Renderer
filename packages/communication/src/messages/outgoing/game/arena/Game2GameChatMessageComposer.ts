@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class Game2GameChatMessageComposer implements IMessageComposer<ConstructorParameters<typeof Game2GameChatMessageComposer>>
 {
-    private _data: ConstructorParameters<typeof Game2GameChatMessageComposer>;
+    private _data: ConstructorParameters<typeof Game2GameChatMessageComposer> | null;
 
     constructor(chatLine: string)
     {
@@ -16,6 +16,8 @@ export class Game2GameChatMessageComposer implements IMessageComposer<Constructo
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('Game2GameChatMessageComposer is disposed');
+
         return this._data;
     }
 }

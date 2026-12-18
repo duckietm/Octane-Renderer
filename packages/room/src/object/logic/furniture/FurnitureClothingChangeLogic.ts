@@ -16,6 +16,8 @@ export class FurnitureClothingChangeLogic extends FurnitureLogic
     {
         super.initialize(asset);
 
+        if(!this.object) return;
+
         const furniData = this.object.model.getValue<string>(RoomObjectVariable.FURNITURE_DATA);
 
         this.updateClothingData(furniData);
@@ -30,7 +32,7 @@ export class FurnitureClothingChangeLogic extends FurnitureLogic
 
     private updateClothingData(furnitureData: string): void
     {
-        if(!furnitureData || !furnitureData.length) return;
+        if(!this.object || !furnitureData || !furnitureData.length) return;
 
         const [boyClothing, girlClothing] = furnitureData.split(',');
 

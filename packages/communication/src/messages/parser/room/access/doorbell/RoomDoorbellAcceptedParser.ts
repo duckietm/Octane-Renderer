@@ -3,13 +3,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** FlatAccessible, the doorbell was answered (AIR `?_-bt?/?_-L1W?`): the flat id, then the user name. */
 export class RoomDoorbellAcceptedParser implements IMessageParser
 {
-    private _flatId: number;
-    private _userName: string;
+    private _flatId: number = 0;
+    private _userName: string = '';
 
     public flush(): boolean
     {
         this._flatId = 0;
-        this._userName = null;
+        this._userName = '';
 
         return true;
     }

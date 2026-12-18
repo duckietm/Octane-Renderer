@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GroupPurchasedParser implements IMessageParser
 {
-    private _roomId: number;
-    private _groupId: number;
+    private _roomId: number = 0;
+    private _groupId: number = 0;
 
     flush(): boolean
     {

@@ -743,6 +743,30 @@ export class IncomingHeader
     // Official AIR variable leaderboard (server -> client): the room's panels and a chunk of rows.
     public static WIRED_LEADERBOARD_SNAPSHOT = 1494;
     public static WIRED_LEADERBOARD_CHUNK = 3979;
+    // Official AIR Wired UI (server -> client). AIR's configuration push is 56, which is taken in Polaris, so it
+    // uses 9486; the others keep their official ids.
+    public static WIRED_UI_OPEN_CONFIGURATION = 2991;
+    public static WIRED_UI_CONFIGURATION = 9486;
+    public static WIRED_UI_UPDATE_RESULT = 3596;
+    public static WIRED_UI_SHOW = 1271;
+    public static WIRED_UI_CLOSE = 1873;
+    public static WIRED_UI_INPUT_RESULT = 3271;
+    // Official AIR WIRED trax sample play (server -> client): room id, sample id.
+    public static WIRED_SAMPLE_PLAY = 2303;
+    // The editor's groups for the group membership trigger. AIR's 973 is our messenger search, so it uses 9488.
+    public static WIRED_GROUPS = 9488;
+    // Official AIR wired context menu of a furni (server -> client): furni id (+floor / -wall), item list.
+    public static WIRED_FURNI_CONTEXT_MENU = 3571;
+    // Official AIR wired cinematic camera operations (server -> client): room id, then code / int params / text (code 80).
+    public static WIRED_CINEMATIC_OPERATIONS = 848;
+    // Official AIR group invitations (server -> client). AIR's GroupListResult is 3388, which is our PRODUCT_OFFER,
+    // so it uses 9501.
+    public static GROUP_INVITATION_ACTION_RESULT = 2354;
+    public static GROUP_INVITATION_CHANGED = 1022;
+    public static GROUP_INVITATION_COUNT = 1937;
+    public static GROUP_LIST_RESULT = 9501;
+    public static GROUP_INVITATION_SETTINGS = 3946;
+    public static GROUP_INVITATION_SENT = 2326;
     // Official AIR WIRED Link window (server -> client). AIR's open push is 1715, which is our UNLOADGAME,
     // so it uses 9493.
     public static WIRED_LINK_OPEN = 9493;

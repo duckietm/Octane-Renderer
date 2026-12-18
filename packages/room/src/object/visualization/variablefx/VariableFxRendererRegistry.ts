@@ -17,17 +17,24 @@ import { VARIABLE_FX_RENDERER_MAPPING, VariableFxCategory, VariableFxRendererTyp
  */
 export class VariableFxRendererRegistry implements IVariableFxRendererRegistryLike
 {
-    private static _default: VariableFxRendererRegistry = null;
+    private static _default: VariableFxRendererRegistry | null = null;
 
     private _factories: Record<string, VariableFxRendererFactory> = {};
-    private _registrations: { category: string, style: string, create: VariableFxRendererFactory }[] = [];
+    private _registrations: { category: string, style: string | null, create: VariableFxRendererFactory }[] = [];
     private _byId: Map<number, VariableFxRendererFactory> = new Map();
 
     public static getDefault(): VariableFxRendererRegistry
     {
-        if(!VariableFxRendererRegistry._default) VariableFxRendererRegistry._default = VariableFxRendererRegistry.createDefault();
+        let registry = VariableFxRendererRegistry._default;
 
-        return VariableFxRendererRegistry._default;
+        if(!registry)
+        {
+            registry = VariableFxRendererRegistry.createDefault();
+
+            VariableFxRendererRegistry._default = registry;
+        }
+
+        return registry;
     }
 
     public static createDefault(): VariableFxRendererRegistry
@@ -87,12 +94,12 @@ export class VariableFxRendererRegistry implements IVariableFxRendererRegistryLi
         this._factories[rendererClass] = create;
     }
 
-    public register(category: string, style: string, create: VariableFxRendererFactory): void
+    public register(category: string, style: string | null, create: VariableFxRendererFactory): void
     {
         this._registrations.push({ category, style, create });
     }
 
-    public resolve(category: string, style: string = null): VariableFxRendererFactory
+    public resolve(category: string | null, style: string | null = null): VariableFxRendererFactory | null
     {
         if(style !== null)
         {
@@ -110,13 +117,13 @@ export class VariableFxRendererRegistry implements IVariableFxRendererRegistryLi
         return null;
     }
 
-    public resolveById(rendererId: number): VariableFxRendererFactory
+    public resolveById(rendererId: number): VariableFxRendererFactory | null
     {
         return (this._byId.get(rendererId) ?? null);
     }
 
     /** The class name the mapping gives a server renderer id, for tests and logging. */
-    public static rendererClassOf(rendererId: number): string
+    public static rendererClassOf(rendererId: number): string | null
     {
         return (VARIABLE_FX_RENDERER_MAPPING.find(mapping => (mapping.id === rendererId))?.rendererClass ?? null);
     }

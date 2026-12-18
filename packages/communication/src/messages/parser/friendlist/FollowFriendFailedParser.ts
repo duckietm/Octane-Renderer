@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FollowFriendFailedParser implements IMessageParser
 {
-    private _errorCode: number;
+    private _errorCode: number = 0;
 
     public flush(): boolean
     {

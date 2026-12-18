@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class AchievementResolutionCompletedMessageParser implements IMessageParser
 {
-    private _stuffCode:string;
-    private _badgeCode:string;
+    private _stuffCode: string = '';
+    private _badgeCode: string = '';
 
     public flush(): boolean
     {

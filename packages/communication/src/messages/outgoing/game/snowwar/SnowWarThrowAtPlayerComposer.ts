@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class SnowWarThrowAtPlayerComposer implements IMessageComposer<ConstructorParameters<typeof SnowWarThrowAtPlayerComposer>>
 {
-    private _data: ConstructorParameters<typeof SnowWarThrowAtPlayerComposer>;
+    private _data: ConstructorParameters<typeof SnowWarThrowAtPlayerComposer> | null;
 
     constructor(targetObjectId: number, trajectory: number, turn: number = 0, subturn: number = 0)
     {
@@ -16,6 +16,8 @@ export class SnowWarThrowAtPlayerComposer implements IMessageComposer<Constructo
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('SnowWarThrowAtPlayerComposer is disposed');
+
         return this._data;
     }
 }

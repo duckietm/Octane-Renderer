@@ -8,10 +8,10 @@ import { LeaderboardEntry } from './LeaderboardEntry';
  */
 export class Game2GroupLeaderboardParser implements IMessageParser
 {
-    private _leaderboard: LeaderboardEntry[];
-    private _totalListSize: number;
-    private _gameTypeId: number;
-    private _favouriteGroupId: number;
+    private _leaderboard: LeaderboardEntry[] = [];
+    private _totalListSize: number = -1;
+    private _gameTypeId: number = -1;
+    private _favouriteGroupId: number = -1;
 
     public flush(): boolean
     {

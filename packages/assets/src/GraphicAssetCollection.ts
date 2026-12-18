@@ -9,7 +9,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
 
     private _referenceCount: number = 0;
 
-    public onAssetChanged: (name: string, added: boolean) => void = null;
+    public onAssetChanged: ((name: string, added: boolean) => void) | null = null;
 
     public get assetNames(): IterableIterator<string>
     {
@@ -17,21 +17,22 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
     }
 
     private _name: string;
-    private _textureSource: TextureSource;
+    private _textureSource: TextureSource | null;
     private _data: IAssetData;
     private _textures: Map<string, Texture>;
     private _assets: Map<string, IGraphicAsset>;
     private _palettes: Map<string, IGraphicAssetPalette>;
-    private _paletteAssetNames: string[];
+    // Null once disposed.
+    private _paletteAssetNames: string[] | null;
     /** Textures this collection made itself (palette recolours): the only runtime textures it may destroy. */
     private _paletteTextures: Set<Texture> = new Set();
-    private _masterPaletteName: string;
+    private _masterPaletteName: string | null;
 
-    constructor(data: IAssetData, spritesheet: Spritesheet)
+    constructor(data: IAssetData, spritesheet: Spritesheet | null)
     {
         if(!data) throw new Error('invalid_collection');
 
-        this._name = data.name;
+        this._name = (data.name ?? '');
         this._textureSource = ((spritesheet && spritesheet.textureSource) || null);
         this._data = data;
         this._textures = new Map();
@@ -110,8 +111,8 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
 
             if(!asset) continue;
 
-            const x = (-(asset.x) || 0);
-            const y = (-(asset.y) || 0);
+            const x = (-(asset.x ?? 0) || 0);
+            const y = (-(asset.y ?? 0) || 0);
             let flipH = false;
             let flipV = false;
             const usesPalette = (asset.usesPalette || false);
@@ -148,7 +149,8 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         {
             const palette = palettes[name];
 
-            if(!palette) continue;
+            // A palette without an id used to throw here and fail the whole library; it is left out instead.
+            if(!palette || (palette.id === undefined) || (palette.id === null)) continue;
 
             const id = palette.id.toString();
 
@@ -174,14 +176,15 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
                 colorTwo = ((color2 && color2.length > 0) ? parseInt(color2, 16) : derived);
             }
 
-            this._palettes.set(id, new GraphicAssetPalette(palette.rgb, colorOne, colorTwo));
+            // A palette without colours used to throw in GraphicAssetPalette; it is all black, as missing entries are.
+            this._palettes.set(id, new GraphicAssetPalette((palette.rgb ?? []), colorOne, colorTwo));
 
             if(this._masterPaletteName === null) this._masterPaletteName = id;
             if(palette.master) this._masterPaletteName = id;
         }
     }
 
-    private getFallbackPaletteName(): string
+    private getFallbackPaletteName(): string | null
     {
         if((this._masterPaletteName !== null) && this._palettes.has(this._masterPaletteName)) return this._masterPaletteName;
 
@@ -190,7 +193,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         return (first.done ? null : first.value);
     }
 
-    private derivePaletteSwatchColor(rgb: [number, number, number][]): number
+    private derivePaletteSwatchColor(rgb: [number, number, number][] | undefined): number
     {
         if(!rgb || !rgb.length) return 0xFFFFFF;
 
@@ -252,7 +255,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         return this.createAsset(name, source, texture, flipH, flipV, x, y, usesPalette);
     }
 
-    public getAsset(name: string): IGraphicAsset
+    public getAsset(name: string): IGraphicAsset | null
     {
         if(!name) return null;
 
@@ -263,7 +266,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         return existing;
     }
 
-    public getAssetWithPalette(name: string, paletteName: string): IGraphicAsset
+    public getAssetWithPalette(name: string, paletteName: string): IGraphicAsset | null
     {
         let resolvedPaletteName = paletteName;
         let palette = this.getPalette(resolvedPaletteName);
@@ -273,7 +276,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
             const fallbackName = this.getFallbackPaletteName();
             const fallbackPalette = fallbackName ? this.getPalette(fallbackName) : null;
 
-            if(fallbackPalette)
+            if(fallbackName && fallbackPalette)
             {
                 resolvedPaletteName = fallbackName;
                 palette = fallbackPalette;
@@ -290,7 +293,8 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
 
             if(!asset || !asset.usesPalette) return asset;
 
-            if(palette)
+            // Once disposed there is no list to free the recolour through, so none is made.
+            if(palette && asset.texture && this._paletteAssetNames)
             {
                 const texture = palette.applyPalette(asset.texture);
 
@@ -309,9 +313,9 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         return asset;
     }
 
-    public getTexture(name: string): Texture
+    public getTexture(name: string): Texture | null
     {
-        return this._textures.get(name);
+        return (this._textures.get(name) ?? null);
     }
 
     public getPaletteNames(): string[]
@@ -319,7 +323,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         return Array.from(this._palettes.keys());
     }
 
-    public getPaletteColors(paletteName: string): number[]
+    public getPaletteColors(paletteName: string): number[] | null
     {
         const palette = this.getPalette(paletteName);
 
@@ -328,11 +332,11 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         return null;
     }
 
-    public getPalette(name: string): IGraphicAssetPalette
+    public getPalette(name: string): IGraphicAssetPalette | null
     {
         if(!name) return null;
 
-        return this._palettes.get(name);
+        return (this._palettes.get(name) ?? null);
     }
 
     public addAsset(name: string, texture: Texture, override: boolean, x: number = 0, y: number = 0, flipH: boolean = false, flipV: boolean = false): boolean
@@ -389,18 +393,22 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         this.onAssetChanged?.(name, false);
 
         const ownTexture = existing.texture;
-        const texture = this.getLibraryAsset(existing.source);
+        const source = existing.source;
+        const texture = this.getLibraryAsset(source);
 
-        if(texture)
+        if(source !== null)
         {
-            this._textures.delete(existing.source);
+            if(texture)
+            {
+                this._textures.delete(source);
 
-            texture.destroy(true);
-        }
-        else if(this._textures.get(existing.source) === ownTexture)
-        {
-            // Added at runtime (addAsset keeps it under its own name): the caller owns the texture, the map entry goes.
-            this._textures.delete(existing.source);
+                texture.destroy(true);
+            }
+            else if(this._textures.get(source) === ownTexture)
+            {
+                // Added at runtime (addAsset keeps it under its own name): the caller owns the texture, the map entry goes.
+                this._textures.delete(source);
+            }
         }
 
         // A palette recolour was made here and nobody else holds it: without this every one of them leaked.
@@ -409,7 +417,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         existing.recycle();
     }
 
-    public getLibraryAsset(name: string): Texture
+    public getLibraryAsset(name: string | null): Texture | null
     {
         if(!name) return null;
 
@@ -459,7 +467,7 @@ export class GraphicAssetCollection implements IGraphicAssetCollection
         return this._name;
     }
 
-    public get textureSource(): TextureSource
+    public get textureSource(): TextureSource | null
     {
         return this._textureSource;
     }

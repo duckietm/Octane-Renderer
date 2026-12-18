@@ -4,14 +4,14 @@ import { TalentTrackRewardProduct } from './TalentTrackRewardProduct';
 
 export class TalentLevelUpMessageParser implements IMessageParser
 {
-    private _talentTrackName: string;
-    private _level: number;
-    private _rewardPerks: TalentTrackRewardPerk[];
-    private _rewardProducts: TalentTrackRewardProduct[];
+    private _talentTrackName: string = '';
+    private _level: number = -1;
+    private _rewardPerks: TalentTrackRewardPerk[] = [];
+    private _rewardProducts: TalentTrackRewardProduct[] = [];
 
     public flush(): boolean
     {
-        this._talentTrackName = null;
+        this._talentTrackName = '';
         this._level = -1;
         this._rewardPerks = [];
         this._rewardProducts = [];

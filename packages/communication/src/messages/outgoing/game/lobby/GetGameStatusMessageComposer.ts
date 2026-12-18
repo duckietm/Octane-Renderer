@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class GetGameStatusMessageComposer implements IMessageComposer<ConstructorParameters<typeof GetGameStatusMessageComposer>>
 {
-    private _data: ConstructorParameters<typeof GetGameStatusMessageComposer>;
+    private _data: ConstructorParameters<typeof GetGameStatusMessageComposer> | null;
 
     constructor(gameTypeId: number)
     {
@@ -16,6 +16,8 @@ export class GetGameStatusMessageComposer implements IMessageComposer<Constructo
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('GetGameStatusMessageComposer is disposed');
+
         return this._data;
     }
 }

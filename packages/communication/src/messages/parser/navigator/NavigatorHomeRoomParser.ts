@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class NavigatorHomeRoomParser implements IMessageParser
 {
-    private _homeRoomId: number;
-    private _roomIdToEnter: number;
+    private _homeRoomId: number = -1;
+    private _roomIdToEnter: number = -1;
 
     public flush(): boolean
     {

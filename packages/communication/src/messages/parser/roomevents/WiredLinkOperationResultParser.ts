@@ -13,15 +13,15 @@ export class WiredLinkOperationResultParser implements IMessageParser
     public static OPERATION_DELETE = 4;
     public static OPERATION_CONNECTIONS = 5;
 
-    private _roomId: number;
-    private _furniId: number;
-    private _operation: number;
-    private _resultCode: number;
-    private _hasConfiguration: boolean;
-    private _selectedNetworkId: string;
-    private _receiveLocal: boolean;
-    private _removedNetworkId: string;
-    private _networks: IWiredLinkNetwork[];
+    private _roomId: number = 0;
+    private _furniId: number = 0;
+    private _operation: number = 0;
+    private _resultCode: number = 0;
+    private _hasConfiguration: boolean = false;
+    private _selectedNetworkId: string = WIRED_LINK_NO_NETWORK;
+    private _receiveLocal: boolean = false;
+    private _removedNetworkId: string = WIRED_LINK_NO_NETWORK;
+    private _networks: IWiredLinkNetwork[] = [];
 
     public flush(): boolean
     {

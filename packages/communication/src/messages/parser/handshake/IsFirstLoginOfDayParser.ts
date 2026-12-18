@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class IsFirstLoginOfDayParser implements IMessageParser
 {
-    private _isFirstLoginOfDay: boolean;
+    private _isFirstLoginOfDay: boolean = false;
 
     public flush(): boolean
     {

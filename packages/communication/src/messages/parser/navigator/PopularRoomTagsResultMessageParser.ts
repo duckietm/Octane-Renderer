@@ -3,7 +3,7 @@ import { PopularRoomTagsData } from './PopularRoomTagsData';
 
 export class PopularRoomTagsResultMessageParser implements IMessageParser
 {
-    private _data: PopularRoomTagsData;
+    private _data: PopularRoomTagsData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class PopularRoomTagsResultMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): PopularRoomTagsData
+    public get data(): PopularRoomTagsData | null
     {
         return this._data;
     }

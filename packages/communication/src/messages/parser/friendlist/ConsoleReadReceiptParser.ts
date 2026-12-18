@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ConsoleReadReceiptParser implements IMessageParser
 {
-    private _readerId: number;
+    private _readerId: number = 0;
 
     public flush(): boolean
     {

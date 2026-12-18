@@ -4,12 +4,7 @@ import { RoomPlaneBitmapMaskData } from './RoomPlaneBitmapMaskData';
 
 export class RoomPlaneBitmapMaskParser
 {
-    private _masks: Map<string, RoomPlaneBitmapMaskData>;
-
-    constructor()
-    {
-        this._masks = new Map();
-    }
+    private _masks: Map<string, RoomPlaneBitmapMaskData> = new Map();
 
     public get maskCount(): number
     {
@@ -18,12 +13,7 @@ export class RoomPlaneBitmapMaskParser
 
     public dispose(): void
     {
-        if(this._masks)
-        {
-            this.reset();
-
-            this._masks = null;
-        }
+        this.reset();
     }
 
     public initialize(maskData: RoomMapMaskData): boolean
@@ -61,7 +51,7 @@ export class RoomPlaneBitmapMaskParser
         this._masks.clear();
     }
 
-    public addMask(id: string, type: string, location: IVector3D, category: string): void
+    public addMask(id: string, type: string | null, location: IVector3D | null, category: string): void
     {
         const mask = new RoomPlaneBitmapMaskData(type, location, category);
 
@@ -119,21 +109,21 @@ export class RoomPlaneBitmapMaskParser
         return data;
     }
 
-    public getMaskLocation(mask: RoomPlaneBitmapMaskData): IVector3D
+    public getMaskLocation(mask: RoomPlaneBitmapMaskData): IVector3D | null
     {
         if(!mask) return null;
 
         return mask.loc;
     }
 
-    public getMaskType(mask: RoomPlaneBitmapMaskData): string
+    public getMaskType(mask: RoomPlaneBitmapMaskData): string | null
     {
         if(!mask) return null;
 
         return mask.type;
     }
 
-    public getMaskCategory(mask: RoomPlaneBitmapMaskData): string
+    public getMaskCategory(mask: RoomPlaneBitmapMaskData): string | null
     {
         if(!mask) return null;
 

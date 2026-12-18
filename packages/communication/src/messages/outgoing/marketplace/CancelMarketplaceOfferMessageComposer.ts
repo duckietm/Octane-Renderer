@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class CancelMarketplaceOfferMessageComposer implements IMessageComposer<ConstructorParameters<typeof CancelMarketplaceOfferMessageComposer>>
 {
-    private _data: ConstructorParameters<typeof CancelMarketplaceOfferMessageComposer>;
+    private _data: ConstructorParameters<typeof CancelMarketplaceOfferMessageComposer> | null;
 
     constructor(offerId: number)
     {
@@ -11,6 +11,8 @@ export class CancelMarketplaceOfferMessageComposer implements IMessageComposer<C
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('CancelMarketplaceOfferMessageComposer is disposed');
+
         return this._data;
     }
 

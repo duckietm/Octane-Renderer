@@ -3,7 +3,7 @@ import { AchievementData } from './AchievementData';
 
 export class AchievementParser implements IMessageParser
 {
-    private _achievement: AchievementData;
+    private _achievement: AchievementData | null = null;
 
     public flush(): boolean
     {
@@ -25,7 +25,7 @@ export class AchievementParser implements IMessageParser
         return true;
     }
 
-    public get achievement(): AchievementData
+    public get achievement(): AchievementData | null
     {
         return this._achievement;
     }

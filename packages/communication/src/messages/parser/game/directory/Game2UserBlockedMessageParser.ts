@@ -6,7 +6,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class Game2UserBlockedMessageParser implements IMessageParser
 {
-    private _playerBlockLength: number;
+    private _playerBlockLength: number = 0;
 
     public flush(): boolean
     {

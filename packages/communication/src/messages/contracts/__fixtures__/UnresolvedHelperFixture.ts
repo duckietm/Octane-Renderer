@@ -1,6 +1,6 @@
 class UnresolvedHelperFixture
 {
-    private readMissing: (wrapper: Wrapper) => void;
+    private declare readMissing: (wrapper: Wrapper) => void;
 
     public parse(wrapper: Wrapper): boolean
     {

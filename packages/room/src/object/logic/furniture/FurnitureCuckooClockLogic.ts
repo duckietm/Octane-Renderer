@@ -20,7 +20,7 @@ export class FurnitureCuckooClockLogic extends FurnitureMultiStateLogic
 
         if(message instanceof ObjectDataUpdateMessage)
         {
-            if((this._state !== -1) && (message.state !== this._state))
+            if(this.object && (this._state !== -1) && (message.state !== this._state))
             {
                 this.dispatchSoundEvent(this.object.location.z);
             }
@@ -31,6 +31,8 @@ export class FurnitureCuckooClockLogic extends FurnitureMultiStateLogic
 
     private dispatchSoundEvent(height: number): void
     {
+        if(!this.object || !this.eventDispatcher) return;
+
         const pitch = Math.pow(2, (height - 1.2));
 
         this.eventDispatcher.dispatchEvent(new RoomObjectPlaySoundIdEvent(RoomObjectPlaySoundIdEvent.PLAY_SOUND_AT_PITCH, this.object, 'FURNITURE_cuckoo_clock', pitch));

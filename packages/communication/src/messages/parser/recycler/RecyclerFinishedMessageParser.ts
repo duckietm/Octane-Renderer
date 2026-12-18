@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RecyclerFinishedMessageParser implements IMessageParser
 {
-    private _recyclerFinishedStatus: number;
-    private _prizeId: number;
+    private _recyclerFinishedStatus: number = -1;
+    private _prizeId: number = 0;
 
     public flush(): boolean
     {

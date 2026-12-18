@@ -4,7 +4,7 @@ import { IWiredVariableFxStatusKey, parseWiredVariableFxStatusKey } from './Wire
 /** Values to stop drawing: the holder lost the variable, left, or this viewer may no longer see it. */
 export class WiredVariableFxStatusRemovedParser implements IMessageParser
 {
-    private _keys: IWiredVariableFxStatusKey[];
+    private _keys: IWiredVariableFxStatusKey[] = [];
 
     public flush(): boolean
     {

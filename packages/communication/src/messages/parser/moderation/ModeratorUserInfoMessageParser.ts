@@ -3,7 +3,7 @@ import { ModeratorUserInfoData } from './ModeratorUserInfoData';
 
 export class ModeratorUserInfoMessageParser implements IMessageParser
 {
-    private _data: ModeratorUserInfoData;
+    private _data: ModeratorUserInfoData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class ModeratorUserInfoMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): ModeratorUserInfoData
+    public get data(): ModeratorUserInfoData | null
     {
         return this._data;
     }

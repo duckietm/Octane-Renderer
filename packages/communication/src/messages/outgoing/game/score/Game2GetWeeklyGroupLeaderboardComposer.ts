@@ -7,7 +7,7 @@ import { IMessageComposer } from '@octane/api';
  */
 export class Game2GetWeeklyGroupLeaderboardComposer implements IMessageComposer<ConstructorParameters<typeof Game2GetWeeklyGroupLeaderboardComposer>>
 {
-    private _data: ConstructorParameters<typeof Game2GetWeeklyGroupLeaderboardComposer>;
+    private _data: ConstructorParameters<typeof Game2GetWeeklyGroupLeaderboardComposer> | null;
 
     constructor(gameTypeId: number, weekOffset: number, startRank: number, direction: number, viewSize: number, windowSize: number)
     {
@@ -16,6 +16,8 @@ export class Game2GetWeeklyGroupLeaderboardComposer implements IMessageComposer<
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('Game2GetWeeklyGroupLeaderboardComposer is disposed');
+
         return this._data;
     }
 

@@ -33,6 +33,8 @@ const setup = () =>
             hotelCurrentTimeMs: 0
         };
 
+        if(!event?.callBack) throw new Error('RoomDataHandler registered no GetGuestRoomResultEvent');
+
         vi.spyOn(event, 'getParser').mockReturnValue(parser as never);
         event.callBack(event);
     };

@@ -3,7 +3,7 @@ import { VariableFxBitmap } from './VariableFxBitmap';
 /** The bitmap a renderer last drew, with the anchor the stack places it by (AIR's fx frame). */
 export class VariableFxFrame
 {
-    public bitmap: VariableFxBitmap = null;
+    public bitmap: VariableFxBitmap | null = null;
     public width: number = 0;
     public height: number = 0;
     public anchorX: number = 0;
@@ -15,11 +15,13 @@ export class VariableFxFrame
     {
         this.release();
 
-        this.bitmap = VariableFxBitmap.create(width, height);
-        this.width = this.bitmap.width;
-        this.height = this.bitmap.height;
+        const bitmap = VariableFxBitmap.create(width, height);
 
-        return this.bitmap;
+        this.bitmap = bitmap;
+        this.width = bitmap.width;
+        this.height = bitmap.height;
+
+        return bitmap;
     }
 
     /** Whether the bitmap is there and has the given size. */

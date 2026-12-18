@@ -58,16 +58,16 @@ describe('MentionReceivedParser', () =>
         parser.flush();
         parser.parse(new TestWrapper(new BinaryReader(w.getBuffer())));
         const m = parser.mention;
-        expect(m.mentionId).toBe(7);
-        expect(m.senderId).toBe(42);
-        expect(m.senderUsername).toBe('Bob');
-        expect(m.senderFigure).toBe('hd-180-2.ch-210-66');
-        expect(m.roomId).toBe(99);
-        expect(m.roomName).toBe('My Room');
-        expect(m.message).toBe('ciao @me');
-        expect(m.mentionType).toBe(0);
-        expect(m.timestamp).toBe(1717000000);
-        expect(m.read).toBe(false);
+        expect(m?.mentionId).toBe(7);
+        expect(m?.senderId).toBe(42);
+        expect(m?.senderUsername).toBe('Bob');
+        expect(m?.senderFigure).toBe('hd-180-2.ch-210-66');
+        expect(m?.roomId).toBe(99);
+        expect(m?.roomName).toBe('My Room');
+        expect(m?.message).toBe('ciao @me');
+        expect(m?.mentionType).toBe(0);
+        expect(m?.timestamp).toBe(1717000000);
+        expect(m?.read).toBe(false);
     });
 });
 

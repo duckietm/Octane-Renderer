@@ -7,7 +7,7 @@ export class AnimationItem
     private _y: number;
     private _speedX: number;
     private _speedY: number;
-    private _asset: IGraphicAsset;
+    private _asset: IGraphicAsset | null;
 
     constructor(x: number, y: number, speedX: number, speedY: number, asset: IGraphicAsset)
     {
@@ -23,7 +23,7 @@ export class AnimationItem
         if(isNaN(this._speedY)) this._speedY = 0;
     }
 
-    public get bitmapData(): IGraphicAsset
+    public get bitmapData(): IGraphicAsset | null
     {
         return this._asset;
     }

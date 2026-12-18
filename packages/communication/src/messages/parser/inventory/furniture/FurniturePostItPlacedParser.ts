@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FurniturePostItPlacedParser implements IMessageParser
 {
-    private _itemId: number;
-    private _itemsLeft: number;
+    private _itemId: number = 0;
+    private _itemsLeft: number = 0;
 
     public flush(): boolean
     {

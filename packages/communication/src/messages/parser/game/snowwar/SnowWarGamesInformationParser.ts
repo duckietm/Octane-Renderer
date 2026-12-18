@@ -2,10 +2,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class SnowWarGamesInformationParser implements IMessageParser
 {
-    private _playersInQueue: number;
-    private _gamesPlayed: number;
-    private _minPlayers: number;
-    private _canEdit: boolean;
+    private _playersInQueue: number = -1;
+    private _gamesPlayed: number = -1;
+    private _minPlayers: number = 0;
+    private _canEdit: boolean = false;
 
     public flush(): boolean
     {

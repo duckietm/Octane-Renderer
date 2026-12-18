@@ -6,7 +6,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class MarketplaceClearOwnHistoryResultParser implements IMessageParser
 {
-    private _success: boolean;
+    private _success: boolean = false;
 
     public flush(): boolean
     {

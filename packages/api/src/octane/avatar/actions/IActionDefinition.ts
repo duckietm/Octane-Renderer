@@ -15,5 +15,5 @@ export interface IActionDefinition
     getPrevents(state: string): string[];
     getPreventHeadTurn(state: string): boolean;
     setOffsets(state: string, direction: number, offsets: []): void;
-    getOffsets(state: string, direction: number): number[];
+    getOffsets(state: string, direction: number): number[] | null;
 }

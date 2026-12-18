@@ -8,10 +8,10 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class BanInfoParser implements IMessageParser
 {
-    private _target: number;
-    private _reason: string;
-    private _banExpirySeconds: number;
-    private _localizedReason: string;
+    private _target: number = -1;
+    private _reason: string = '';
+    private _banExpirySeconds: number = -1;
+    private _localizedReason: string = '';
 
     public flush(): boolean
     {

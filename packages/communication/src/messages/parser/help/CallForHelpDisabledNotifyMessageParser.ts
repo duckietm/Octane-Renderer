@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CallForHelpDisabledNotifyMessageParser implements IMessageParser
 {
-    private _infoUrl: string;
+    private _infoUrl: string = '';
 
     public flush(): boolean
     {

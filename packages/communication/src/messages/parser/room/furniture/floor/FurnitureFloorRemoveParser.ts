@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FurnitureFloorRemoveParser implements IMessageParser
 {
-    private _itemId: number;
-    private _isExpired: boolean;
-    private _userId: number;
-    private _delay: number;
-    private _byInvisibleFurniManager: boolean;
+    private _itemId: number = 0;
+    private _isExpired: boolean = true;
+    private _userId: number = 0;
+    private _delay: number = 0;
+    private _byInvisibleFurniManager: boolean = false;
 
     public flush(): boolean
     {

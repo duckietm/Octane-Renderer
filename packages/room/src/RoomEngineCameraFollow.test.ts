@@ -50,6 +50,8 @@ const run = (scenario: Scenario, steps: { target: [ number, number, number ]; ti
     const canvas = { scale: 1, isFlipped: false, geometry, screenOffsetX: scenario.offset?.[0] ?? 0, screenOffsetY: scenario.offset?.[1] ?? 0 };
     const instanceData = new RoomInstanceData(ROOM_ID);
     const camera = instanceData.roomCamera;
+
+    if(!camera) throw new Error('the room has no camera');
     const offsets: unknown[] = [];
     const model = new Map<string, number>([
         [ RoomVariableEnum.ROOM_MIN_X, scenario.room[0] ],
@@ -160,11 +162,15 @@ describe('RoomEngine camera follow', () =>
             getRoomInstanceRenderingCanvas: () => ({ scale: 1, isFlipped: true, geometry, screenOffsetX: 0, screenOffsetY: 0 })
         });
 
-        const before = vector(instanceData.roomCamera.targetObjectLoc);
+        const camera = instanceData.roomCamera;
+
+        if(!camera) throw new Error('the room has no camera');
+
+        const before = vector(camera.targetObjectLoc);
 
         engine.updateRoomCamera(ROOM_ID, 1, new Vector3d(4, 4, 0), 0);
 
-        expect(vector(instanceData.roomCamera.targetObjectLoc)).toEqual(before);
-        expect(instanceData.roomCamera.screenWd).toBe(0);
+        expect(vector(camera.targetObjectLoc)).toEqual(before);
+        expect(camera.screenWd).toBe(0);
     });
 });

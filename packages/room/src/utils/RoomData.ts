@@ -3,18 +3,15 @@ import { RoomMapData } from '../object';
 export class RoomData
 {
     private _roomId: number;
-    private _data: RoomMapData;
-    private _floorType: string;
-    private _wallType: string;
-    private _landscapeType: string;
+    private _data: RoomMapData | null;
+    private _floorType: string | null = null;
+    private _wallType: string | null = null;
+    private _landscapeType: string | null = null;
 
-    constructor(roomId: number, data: RoomMapData)
+    constructor(roomId: number, data: RoomMapData | null)
     {
         this._roomId = roomId;
         this._data = data;
-        this._floorType = null;
-        this._wallType = null;
-        this._landscapeType = null;
     }
 
     public get roomId(): number
@@ -22,37 +19,37 @@ export class RoomData
         return this._roomId;
     }
 
-    public get data(): RoomMapData
+    public get data(): RoomMapData | null
     {
         return this._data;
     }
 
-    public get floorType(): string
+    public get floorType(): string | null
     {
         return this._floorType;
     }
 
-    public set floorType(type: string)
+    public set floorType(type: string | null)
     {
         this._floorType = type;
     }
 
-    public get wallType(): string
+    public get wallType(): string | null
     {
         return this._wallType;
     }
 
-    public set wallType(type: string)
+    public set wallType(type: string | null)
     {
         this._wallType = type;
     }
 
-    public get landscapeType(): string
+    public get landscapeType(): string | null
     {
         return this._landscapeType;
     }
 
-    public set landscapeType(type: string)
+    public set landscapeType(type: string | null)
     {
         this._landscapeType = type;
     }

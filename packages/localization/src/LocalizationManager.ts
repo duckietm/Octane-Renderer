@@ -165,7 +165,27 @@ export class LocalizationManager implements ILocalizationManager
 
     public getRomanNumeral(number: number): string
     {
-        return this._romanNumerals[Math.max(0, (number - 1))];
+        const listed = this._romanNumerals[Math.max(0, (number - 1))];
+
+        if(listed !== undefined) return listed;
+
+        // Badge levels above the list (XXX) printed "undefined" in the badge name.
+        const values = [ 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1 ];
+        const symbols = [ 'M', 'CM', 'D', 'CD', 'C', 'XC', 'L', 'XL', 'X', 'IX', 'V', 'IV', 'I' ];
+
+        let rest = Math.floor(number);
+        let numeral = '';
+
+        for(let i = 0; i < values.length; i++)
+        {
+            while(rest >= values[i])
+            {
+                numeral += symbols[i];
+                rest -= values[i];
+            }
+        }
+
+        return numeral || String(number);
     }
 
     public getPreviousLevelBadgeId(badgeName: string): string

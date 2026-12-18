@@ -3,7 +3,7 @@ import { EvaWireFormat } from '../../../../codec/evawire/EvaWireFormat';
 import { IHotelViewLandingScene } from '../../../parser';
 import { HotelViewLandingSaveSceneComposer } from '../HotelViewLandingSaveSceneComposer';
 
-const scene = (backgroundUnderToolbar: boolean | undefined): IHotelViewLandingScene => ({
+const scene = (backgroundUnderToolbar: boolean): IHotelViewLandingScene => ({
     backgroundUrl: 'bg.png',
     leftUrl: 'left.png',
     rightUrl: 'right.png',
@@ -25,7 +25,7 @@ const scene = (backgroundUnderToolbar: boolean | undefined): IHotelViewLandingSc
 
 const lastByte = (composer: HotelViewLandingSaveSceneComposer) =>
 {
-    const bytes = new Uint8Array(new EvaWireFormat().encode(1, composer.getMessageArray()).getBuffer());
+    const bytes = new Uint8Array(new EvaWireFormat().encode(1, composer.getMessageArray())?.getBuffer() ?? new ArrayBuffer(0));
 
     return bytes[bytes.length - 1];
 };
@@ -44,8 +44,8 @@ describe('HotelViewLandingSaveSceneComposer', () =>
 
     it('writes the flag as the last byte of the packet', () =>
     {
-        const off = new Uint8Array(new EvaWireFormat().encode(1, new HotelViewLandingSaveSceneComposer(scene(false)).getMessageArray()).getBuffer());
-        const on = new Uint8Array(new EvaWireFormat().encode(1, new HotelViewLandingSaveSceneComposer(scene(true)).getMessageArray()).getBuffer());
+        const off = new Uint8Array(new EvaWireFormat().encode(1, new HotelViewLandingSaveSceneComposer(scene(false)).getMessageArray())?.getBuffer() ?? new ArrayBuffer(0));
+        const on = new Uint8Array(new EvaWireFormat().encode(1, new HotelViewLandingSaveSceneComposer(scene(true)).getMessageArray())?.getBuffer() ?? new ArrayBuffer(0));
 
         // "achievement_score", the int currency type, then one byte for the flag.
         expect(Array.from(off.slice(-5))).toEqual([ 0, 0, 0, 0, 0 ]);
@@ -55,6 +55,10 @@ describe('HotelViewLandingSaveSceneComposer', () =>
 
     it('keeps the background under the toolbar for a scene that never said', () =>
     {
-        expect(new HotelViewLandingSaveSceneComposer(scene(undefined)).getMessageArray()[15]).toBe(true);
+        const unsaid = scene(true);
+
+        Reflect.deleteProperty(unsaid, 'backgroundUnderToolbar');
+
+        expect(new HotelViewLandingSaveSceneComposer(unsaid).getMessageArray()[15]).toBe(true);
     });
 });

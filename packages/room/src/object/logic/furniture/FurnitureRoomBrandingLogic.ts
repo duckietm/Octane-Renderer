@@ -17,16 +17,8 @@ export class FurnitureRoomBrandingLogic extends FurnitureLogic
     public static SCALE_KEY: string = 'scale';
     public static ALPHA_KEY: string = 'alpha';
 
-    protected _disableFurnitureSelection: boolean;
-    protected _hasClickUrl: boolean;
-
-    constructor()
-    {
-        super();
-
-        this._disableFurnitureSelection = true;
-        this._hasClickUrl = false;
-    }
+    protected _disableFurnitureSelection: boolean = true;
+    protected _hasClickUrl: boolean = false;
 
     public getEventTypes(): string[]
     {
@@ -39,7 +31,7 @@ export class FurnitureRoomBrandingLogic extends FurnitureLogic
     {
         super.initialize(asset);
 
-        if(this._disableFurnitureSelection)
+        if(this.object && this._disableFurnitureSelection)
         {
             this.object.model.setValue(RoomObjectVariable.FURNITURE_SELECTION_DISABLED, 1);
         }
@@ -64,7 +56,7 @@ export class FurnitureRoomBrandingLogic extends FurnitureLogic
 
     private processAdDataUpdateMessage(message: ObjectDataUpdateMessage): void
     {
-        if(!message) return;
+        if(!message || !this.object) return;
 
         const objectData = new MapDataType();
 

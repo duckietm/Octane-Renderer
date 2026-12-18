@@ -10,13 +10,13 @@ import { SnowWarGameResultTeamData } from './SnowWarGameResultTeamData';
  */
 export class SnowWarOnGameEndingParser implements IMessageParser
 {
-    private _secondsToResults: number;
-    private _teams: SnowWarGameResultTeamData[];
-    private _playerWithMostHits: number;
-    private _playerWithMostKills: number;
-    private _hasPlayerStats: boolean;
-    private _cooperative: boolean;
-    private _outcome: number;
+    private _secondsToResults: number = 0;
+    private _teams: SnowWarGameResultTeamData[] = [];
+    private _playerWithMostHits: number = 0;
+    private _playerWithMostKills: number = 0;
+    private _hasPlayerStats: boolean = false;
+    private _cooperative: boolean = false;
+    private _outcome: number = 0;
 
     public flush(): boolean
     {

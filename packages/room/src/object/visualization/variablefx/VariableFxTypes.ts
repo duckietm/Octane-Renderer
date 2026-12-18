@@ -44,7 +44,7 @@ export class VariableFxCategory
     public static BOSS_BAR: string = 'boss_bar';
     public static NUMBER_DISPLAY: string = 'number_display';
 
-    public static fromId(id: number): string
+    public static fromId(id: number): string | null
     {
         switch(id)
         {
@@ -150,7 +150,7 @@ export const VARIABLE_FX_RENDERER_MAPPING: ReadonlyArray<{ id: number, name: str
 ];
 
 /** Reads a trimmed extra, null when it is not there. */
-export const readVariableFxExtra = (extra: Record<string, string>, key: string): string =>
+export const readVariableFxExtra = (extra: Record<string, string> | null | undefined, key: string): string | null =>
 {
     if(!extra) return null;
 

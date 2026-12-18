@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class Game2InArenaQueueMessageParser implements IMessageParser
 {
-    private _position: number;
+    private _position: number = -1;
 
     public flush(): boolean
     {

@@ -6,13 +6,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class FlatAccessDeniedMessageParser implements IMessageParser
 {
-    private _flatId: number;
-    private _userName: string;
+    private _flatId: number = 0;
+    private _userName: string = '';
 
     public flush(): boolean
     {
         this._flatId = 0;
-        this._userName = null;
+        this._userName = '';
 
         return true;
     }

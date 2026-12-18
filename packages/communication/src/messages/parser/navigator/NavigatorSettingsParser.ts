@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class NavigatorSettingsParser implements IMessageParser
 {
-    private _windowX: number;
-    private _windowY: number;
-    private _windowWidth: number;
-    private _windowHeight: number;
-    private _leftPanelHidden: boolean;
-    private _resultsMode: number;
+    private _windowX: number = 0;
+    private _windowY: number = 0;
+    private _windowWidth: number = 0;
+    private _windowHeight: number = 0;
+    private _leftPanelHidden: boolean = false;
+    private _resultsMode: number = 0;
 
     public flush(): boolean
     {

@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser, RoomControllerLevel } from '@octan
 
 export class RoomRightsParser implements IMessageParser
 {
-    private _controllerLevel: number;
+    private _controllerLevel: number = RoomControllerLevel.NONE;
 
     public flush(): boolean
     {

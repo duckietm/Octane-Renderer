@@ -3,7 +3,7 @@ import { UserInfoDataParser } from './UserInfoDataParser';
 
 export class UserInfoParser implements IMessageParser
 {
-    private _userInfo: UserInfoDataParser;
+    private _userInfo: UserInfoDataParser | null = null;
 
     public flush(): boolean
     {
@@ -23,7 +23,7 @@ export class UserInfoParser implements IMessageParser
         return true;
     }
 
-    public get userInfo(): UserInfoDataParser
+    public get userInfo(): UserInfoDataParser | null
     {
         return this._userInfo;
     }

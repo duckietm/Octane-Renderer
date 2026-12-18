@@ -2,8 +2,9 @@ import { IConnection, IRoomHandlerListener } from '@octane/api';
 
 export class BaseHandler
 {
-    private _connection: IConnection;
-    private _listener: IRoomHandlerListener;
+    // Both are let go of by dispose(); a packet still on its way then finds no listener and is ignored.
+    private _connection: IConnection | null;
+    private _listener: IRoomHandlerListener | null;
     private _roomId: number;
 
     constructor(connection: IConnection, listener: IRoomHandlerListener)
@@ -24,12 +25,12 @@ export class BaseHandler
         this._roomId = id;
     }
 
-    public get connection(): IConnection
+    public get connection(): IConnection | null
     {
         return this._connection;
     }
 
-    public get listener(): IRoomHandlerListener
+    public get listener(): IRoomHandlerListener | null
     {
         return this._listener;
     }

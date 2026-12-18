@@ -5,7 +5,7 @@ export class Game2StartingGameFailedMessageParser implements IMessageParser
     public static readonly NOT_ENOUGH_PLAYERS: number = 1;
     public static readonly GAME_HAS_NO_OWNER: number = 2;
 
-    private _reason: number;
+    private _reason: number = -1;
 
     public flush(): boolean
     {

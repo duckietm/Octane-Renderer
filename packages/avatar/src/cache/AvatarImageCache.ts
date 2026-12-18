@@ -14,19 +14,12 @@ import { AvatarImageDirectionCache } from './AvatarImageDirectionCache';
 import { ImageData } from './ImageData';
 import { AvatarScaleTextureCache } from './AvatarScaleTextureCache';
 
-type AssetsByFrame = Map<number, IGraphicAsset>;
+type AssetsByFrame = Map<number, IGraphicAsset | null>;
 
 export class AvatarImageCache
 {
-    // Every avatar resolves its parts' assets through the same names (scale, action, part type and
-    // id, direction, frame, with up to four fallbacks), and building and hashing those names was most
-    // of the cost of a body part an avatar had not shown yet. Parts repeat across figures, so the
-    // result is kept once for all avatars: part type -> part id -> action -> frame key -> asset or null.
-    // It starts over whenever the alias collection's revision moves (any asset added, removed or
-    // replaced in the asset manager, or any alias added), and when avatar libraries finish loading.
-    // Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
     private static RESOLVED_ASSETS: Map<string, Map<string, Map<string, AssetsByFrame>>> = new Map();
-    private static RESOLVED_ASSETS_OWNER: AssetAliasCollection = null;
+    private static RESOLVED_ASSETS_OWNER: AssetAliasCollection | null = null;
     private static RESOLVED_ASSETS_REVISION: number = -1;
 
     public static clearResolvedAssets(): void
@@ -40,20 +33,20 @@ export class AvatarImageCache
     private static EMPTY_REMOVE_DATA: string[] = [];
     private static EMPTY_ITEMS: Map<string, string> = new Map();
 
-    private _structure: AvatarStructure;
-    private _avatar: IAvatarImage;
-    private _assets: AssetAliasCollection;
+    private _structure: AvatarStructure | null;
+    private _avatar: IAvatarImage | null;
+    private _assets: AssetAliasCollection | null;
     private _scale: string;
     private _cache: Map<string, AvatarImageBodyPartCache>;
-    private _canvas: AvatarCanvas;
+    private _canvas: AvatarCanvas | null;
     private _disposed: boolean;
-    private _geometryType: string;
+    private _geometryType: string = '';
     private _hasAnimatedContent: boolean = false;
     private _defaultAction: string = 'std';
     private _unionImages: ImageData[];
     private _fallbackAssets: Map<string, IGraphicAsset>;
 
-    constructor(structure: AvatarStructure, avatar: IAvatarImage, assets: AssetAliasCollection, scale: string)
+    constructor(structure: AvatarStructure | null, avatar: IAvatarImage | null, assets: AssetAliasCollection | null, scale: string)
     {
         this._structure = structure;
         this._avatar = avatar;
@@ -66,6 +59,27 @@ export class AvatarImageCache
         this._fallbackAssets = new Map();
     }
 
+    private get structure(): AvatarStructure
+    {
+        if(!this._structure) throw new Error('AvatarImageCache is disposed');
+
+        return this._structure;
+    }
+
+    private get avatar(): IAvatarImage
+    {
+        if(!this._avatar) throw new Error('AvatarImageCache is disposed');
+
+        return this._avatar;
+    }
+
+    private get assets(): AssetAliasCollection
+    {
+        if(!this._assets) throw new Error('AvatarImageCache is disposed');
+
+        return this._assets;
+    }
+
     public dispose(): void
     {
         if(this._disposed) return;
@@ -76,33 +90,26 @@ export class AvatarImageCache
         this._canvas = null;
         this._disposed = true;
 
-        if(this._fallbackAssets)
+        for(const asset of this._fallbackAssets.values())
         {
-            for(const asset of this._fallbackAssets.values())
-            {
-                if(!asset) continue;
+            if(!asset) continue;
 
-                // Only a scaled-down copy is counted there; a real half-size sprite is left alone.
-                AvatarScaleTextureCache.release(asset.texture);
+            // Only a scaled-down copy is counted there; a real half-size sprite is left alone.
+            if(asset.texture) AvatarScaleTextureCache.release(asset.texture);
 
-                asset.recycle();
-            }
-
-            this._fallbackAssets.clear();
-            this._fallbackAssets = null;
+            asset.recycle();
         }
 
-        if(this._cache)
+        this._fallbackAssets.clear();
+
+        for(const cache of this._cache.values())
         {
-            for(const cache of this._cache.values())
-            {
-                if(!cache) continue;
+            if(!cache) continue;
 
-                cache.dispose();
-            }
-
-            this._cache = null;
+            cache.dispose();
         }
+
+        this._cache.clear();
 
         if(this._unionImages)
         {
@@ -121,33 +128,27 @@ export class AvatarImageCache
     {
         const time = GetTickerTime();
 
-        if(this._cache)
+        for(const cache of this._cache.values())
         {
-            for(const cache of this._cache.values())
-            {
-                if(!cache) continue;
+            if(!cache) continue;
 
-                cache.disposeActions(maxAge, time);
-            }
+            cache.disposeActions(maxAge, time);
         }
     }
 
     public resetBodyPartCache(action: IActiveActionData): void
     {
-        if(this._cache)
+        for(const cache of this._cache.values())
         {
-            for(const cache of this._cache.values())
-            {
-                if(!cache) continue;
+            if(!cache) continue;
 
-                cache.setAction(action, 0);
-            }
+            cache.setAction(action, 0);
         }
     }
 
     public setDirection(partType: string, direction: number): void
     {
-        const parts = this._structure.getBodyPartsUnordered(partType);
+        const parts = this.structure.getBodyPartsUnordered(partType);
 
         if(parts)
         {
@@ -164,7 +165,7 @@ export class AvatarImageCache
 
     public setAction(action: IActiveActionData, time: number): void
     {
-        const bodyPartIds = this._structure.getActiveBodyPartIds(action, this._avatar);
+        const bodyPartIds = this.structure.getActiveBodyPartIds(action, this.avatar);
 
         for(const bodyPartId of bodyPartIds)
         {
@@ -196,12 +197,16 @@ export class AvatarImageCache
         this._defaultAction = (geometryType === GeometryType.HORIZONTAL) ? 'lay' : 'std';
     }
 
-    public getImageContainer(key: string, frameNumber: number, forceRefresh: boolean = false): AvatarImageBodyPartContainer
+    public getImageContainer(key: string, frameNumber: number, forceRefresh: boolean = false): AvatarImageBodyPartContainer | null
     {
         const bodyPartCache = this.getBodyPartCache(key);
 
         let direction = bodyPartCache.getDirection();
         let action = bodyPartCache.getAction();
+
+        // A body part that never got an action (or one without a definition) used to throw here.
+        if(!action || !action.definition) return null;
+
         let adjustedFrameCount = frameNumber;
 
         if(action.definition.startFromFrameZero) adjustedFrameCount -= action.startFrame;
@@ -217,7 +222,7 @@ export class AvatarImageCache
         {
             let adjustedDirection = direction;
 
-            const animation = this._structure.getAnimation(((action.definition.state + '.') + action.actionParameter));
+            const animation = this.structure.getAnimation(((action.definition.state + '.') + action.actionParameter));
             const animationFrameOffset = (frameNumber - action.startFrame);
 
             if(animation)
@@ -262,7 +267,7 @@ export class AvatarImageCache
 
         if(!directionCache || forceRefresh)
         {
-            const partList = this._structure.getParts(key, this._avatar.getFigure(), adjustedAction, this._geometryType, direction, removeData, this._avatar, items);
+            const partList = this.getParts(key, adjustedAction, direction, removeData, items);
 
             directionCache = new AvatarImageDirectionCache(partList);
 
@@ -302,7 +307,7 @@ export class AvatarImageCache
             }
         }
 
-        const offset = this._structure.getFrameBodyPartOffset(adjustedAction, direction, adjustedFrameCount, key);
+        const offset = this.structure.getFrameBodyPartOffset(adjustedAction, direction, adjustedFrameCount, key);
 
         // The container keeps its own offset point, so nothing is allocated per body part per redraw.
         imageContainer.setOffset((offsetX + offset.x), (offsetY + offset.y));
@@ -336,7 +341,7 @@ export class AvatarImageCache
 
         if(action.definition.isAnimation)
         {
-            const animation = this._structure.getAnimation(((action.definition.state + '.') + action.actionParameter));
+            const animation = this.structure.getAnimation(((action.definition.state + '.') + action.actionParameter));
 
             if(animation)
             {
@@ -369,7 +374,7 @@ export class AvatarImageCache
         }
 
         const directionCache = bodyPartCache.getActionCache(adjustedAction)?.getDirectionCache(direction);
-        const partList = directionCache ? directionCache.getPartList() : this._structure.getParts(key, this._avatar.getFigure(), adjustedAction, this._geometryType, direction, removeData, this._avatar, items);
+        const partList = directionCache ? directionCache.getPartList() : this.getParts(key, adjustedAction, direction, removeData, items);
 
         if(!partList || !partList.length) return;
 
@@ -377,7 +382,7 @@ export class AvatarImageCache
 
         this.collectBodyPartData(direction, partList, adjustedFrameCount, action, target);
 
-        const offset = this._structure.getFrameBodyPartOffset(adjustedAction, direction, adjustedFrameCount, key);
+        const offset = this.structure.getFrameBodyPartOffset(adjustedAction, direction, adjustedFrameCount, key);
 
         positionOffset.x += offset.x;
         positionOffset.y += offset.y;
@@ -389,11 +394,21 @@ export class AvatarImageCache
         }
     }
 
+    private getParts(key: string, action: IActiveActionData, direction: number, removeData: string[], items: Map<string, string>): AvatarImagePartContainer[]
+    {
+        const avatar = this.avatar;
+        const figure = avatar.getFigure();
+
+        if(!figure) return [];
+
+        return this.structure.getParts(key, figure, action, this._geometryType, direction, removeData, avatar, items);
+    }
+
     private collectBodyPartData(direction: number, containers: AvatarImagePartContainer[], frameCount: number, action: IActiveActionData, target: RoomObjectSpriteData[]): void
     {
         const isFlipped = AvatarDirectionAngle.DIRECTION_IS_FLIPPED[direction] || false;
         const isLarge = (this._scale === AvatarScaleType.LARGE);
-        let assetPartDefinition = action.definition.assetPartDefinition;
+        let assetPartDefinition = (action.definition?.assetPartDefinition ?? '');
         let containerIndex = (containers.length - 1);
 
         while(containerIndex >= 0)
@@ -446,12 +461,12 @@ export class AvatarImageCache
                 (this._scale + '_' + this._defaultAction + '_' + partType + '_' + partId + '_' + assetDirection + '_0')
             ];
 
-            let assetName: string = null;
-            let asset: IGraphicAsset = null;
+            let assetName: string | null = null;
+            let asset: IGraphicAsset | null = null;
 
             for(const candidate of candidates)
             {
-                asset = this._assets.getAsset(candidate);
+                asset = this.assets.getAsset(candidate);
 
                 if(asset)
                 {
@@ -460,7 +475,7 @@ export class AvatarImageCache
                 }
             }
 
-            if(!asset) continue;
+            if(!asset || (assetName === null)) continue;
 
             const offset = new Point(-(asset.x), -(asset.y));
 
@@ -468,7 +483,7 @@ export class AvatarImageCache
 
             const data = new RoomObjectSpriteData();
 
-            data.name = this._assets.getAssetName(assetName);
+            data.name = this.assets.getAssetName(assetName);
             data.x = Math.trunc(-(offset.x) - 33);
             data.y = Math.trunc(-(offset.y));
             data.z = (target.length * -0.0001);
@@ -515,19 +530,18 @@ export class AvatarImageCache
         return existing;
     }
 
-    private renderBodyPart(direction: number, containers: AvatarImagePartContainer[], frameCount: number, action: IActiveActionData): AvatarImageBodyPartContainer
+    private renderBodyPart(direction: number, containers: AvatarImagePartContainer[], frameCount: number, action: IActiveActionData): AvatarImageBodyPartContainer | null
     {
         if(!containers || !containers.length) return null;
 
-        if(!this._canvas)
-        {
-            this._canvas = this._structure.getCanvas(this._scale, this._geometryType);
+        if(!this._canvas) this._canvas = this.structure.getCanvas(this._scale, this._geometryType);
 
-            if(!this._canvas) return null;
-        }
+        const canvas = this._canvas;
+
+        if(!canvas) return null;
 
         const isFlipped = AvatarDirectionAngle.DIRECTION_IS_FLIPPED[direction] || false;
-        let assetPartDefinition = action.definition.assetPartDefinition;
+        let assetPartDefinition = (action.definition?.assetPartDefinition ?? '');
         let isCacheable = true;
         let containerIndex = (containers.length - 1);
 
@@ -610,7 +624,7 @@ export class AvatarImageCache
 
         const layers: AvatarPartLayer[] = [];
         const imageData = this.createUnionImage(this._unionImages, isFlipped, layers);
-        const canvasOffset = ((this._scale === AvatarScaleType.LARGE) ? (this._canvas.height - 16) : (this._canvas.height - 8));
+        const canvasOffset = ((this._scale === AvatarScaleType.LARGE) ? (canvas.height - 16) : (canvas.height - 8));
         const offset = new Point(-(imageData.regPoint.x), (canvasOffset - imageData.regPoint.y));
 
         if(isFlipped && (assetPartDefinition !== 'lay')) offset.x = (offset.x + ((this._scale === AvatarScaleType.LARGE) ? 67 : 31));
@@ -630,17 +644,18 @@ export class AvatarImageCache
     }
 
     /** The part's asset through the four names AIR tries, looked up once for all avatars (see RESOLVED_ASSETS). */
-    private resolveAsset(assetPartDefinition: string, partType: string, partId: string, direction: number, frameNumber: number): IGraphicAsset
+    private resolveAsset(assetPartDefinition: string, partType: string, partId: string, direction: number, frameNumber: number): IGraphicAsset | null
     {
-        const revision = this._assets.revision;
+        const assets = this.assets;
+        const revision = assets.revision;
 
         // Without a revision a cached answer could not be known to be current, so every lookup goes to the assets.
         if(revision < 0) return this.findAsset(assetPartDefinition, partType, partId, direction, frameNumber);
 
-        if((AvatarImageCache.RESOLVED_ASSETS_OWNER !== this._assets) || (AvatarImageCache.RESOLVED_ASSETS_REVISION !== revision))
+        if((AvatarImageCache.RESOLVED_ASSETS_OWNER !== assets) || (AvatarImageCache.RESOLVED_ASSETS_REVISION !== revision))
         {
             AvatarImageCache.RESOLVED_ASSETS.clear();
-            AvatarImageCache.RESOLVED_ASSETS_OWNER = this._assets;
+            AvatarImageCache.RESOLVED_ASSETS_OWNER = assets;
             AvatarImageCache.RESOLVED_ASSETS_REVISION = revision;
         }
 
@@ -684,40 +699,40 @@ export class AvatarImageCache
         return asset;
     }
 
-    private findAsset(assetPartDefinition: string, partType: string, partId: string, direction: number, frameNumber: number): IGraphicAsset
+    private findAsset(assetPartDefinition: string, partType: string, partId: string, direction: number, frameNumber: number): IGraphicAsset | null
     {
-        let asset = this._assets.getAsset(this._scale + '_' + assetPartDefinition + '_' + partType + '_' + partId + '_' + direction + '_' + frameNumber);
+        let asset = this.assets.getAsset(this._scale + '_' + assetPartDefinition + '_' + partType + '_' + partId + '_' + direction + '_' + frameNumber);
 
-        if(!asset) asset = this._assets.getAsset(this._scale + '_' + assetPartDefinition + '_' + partType + '_' + partId + '_' + direction + '_0');
-        if(!asset) asset = this._assets.getAsset(this._scale + '_' + this._defaultAction + '_' + partType + '_' + partId + '_' + direction + '_' + frameNumber);
-        if(!asset) asset = this._assets.getAsset(this._scale + '_' + this._defaultAction + '_' + partType + '_' + partId + '_' + direction + '_0');
+        if(!asset) asset = this.assets.getAsset(this._scale + '_' + assetPartDefinition + '_' + partType + '_' + partId + '_' + direction + '_0');
+        if(!asset) asset = this.assets.getAsset(this._scale + '_' + this._defaultAction + '_' + partType + '_' + partId + '_' + direction + '_' + frameNumber);
+        if(!asset) asset = this.assets.getAsset(this._scale + '_' + this._defaultAction + '_' + partType + '_' + partId + '_' + direction + '_0');
 
         return (asset ?? null);
     }
 
-    private getSmallScaleFallbackAsset(assetPartDefinition: string, partType: string, partId: string, assetDirection: number, frameNumber: number): IGraphicAsset
+    private getSmallScaleFallbackAsset(assetPartDefinition: string, partType: string, partId: string, assetDirection: number, frameNumber: number): IGraphicAsset | null
     {
         const large = AvatarScaleType.LARGE;
 
         let largeName = (large + '_' + assetPartDefinition + '_' + partType + '_' + partId + '_' + assetDirection + '_' + frameNumber);
-        let largeAsset = this._assets.getAsset(largeName);
+        let largeAsset = this.assets.getAsset(largeName);
 
         if(!largeAsset)
         {
             largeName = (large + '_' + assetPartDefinition + '_' + partType + '_' + partId + '_' + assetDirection + '_0');
-            largeAsset = this._assets.getAsset(largeName);
+            largeAsset = this.assets.getAsset(largeName);
         }
 
         if(!largeAsset)
         {
             largeName = (large + '_' + this._defaultAction + '_' + partType + '_' + partId + '_' + assetDirection + '_' + frameNumber);
-            largeAsset = this._assets.getAsset(largeName);
+            largeAsset = this.assets.getAsset(largeName);
         }
 
         if(!largeAsset)
         {
             largeName = (large + '_' + this._defaultAction + '_' + partType + '_' + partId + '_' + assetDirection + '_0');
-            largeAsset = this._assets.getAsset(largeName);
+            largeAsset = this.assets.getAsset(largeName);
         }
 
         if(!largeAsset) return null;
@@ -786,12 +801,16 @@ export class AvatarImageCache
 
             if(isFlipped) regX = (containerWidth - (regX + data.rect.width));
 
+            const texture = data.texture;
+
+            if(!texture) continue;
+
             const flipped = (isFlipped !== data.flipH);
             const x = flipped ? ((data.rect.x + data.rect.width) + regX) : (regX - data.rect.x);
             const y = (regY - data.rect.y);
             // Pixi's quad bounds: the trimmed rectangle when there is one.
-            const trim = data.texture.trim;
-            const orig = data.texture.orig;
+            const trim = texture.trim;
+            const orig = texture.orig;
             const quadMinX = trim ? trim.x : 0;
             const quadMaxX = trim ? (trim.x + trim.width) : orig.width;
             const quadMinY = trim ? trim.y : 0;
@@ -799,7 +818,7 @@ export class AvatarImageCache
             const left = flipped ? (x - quadMaxX) : (x + quadMinX);
             const right = flipped ? (x - quadMinX) : (x + quadMaxX);
 
-            layers.push({ texture: data.texture, flipped, x, y, tint: data.colorTransform });
+            layers.push({ texture, flipped, x, y, tint: (data.colorTransform ?? 0xFFFFFF) });
 
             if(left < minX) minX = left;
             if((y + quadMinY) < minY) minY = (y + quadMinY);

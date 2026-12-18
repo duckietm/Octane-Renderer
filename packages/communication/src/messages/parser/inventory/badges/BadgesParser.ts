@@ -14,16 +14,16 @@ export interface IBadgeDetail
 
 export class BadgesParser implements IMessageParser
 {
-    private _allBadgeCodes: string[];
-    private _activeBadgeCodes: string[];
-    private _badgeIds: IAdvancedMap<string, number>;
-    private _badgeDetails: IBadgeDetail[];
+    private _allBadgeCodes: string[] = [];
+    private _activeBadgeCodes: string[] = [];
+    private _badgeIds: IAdvancedMap<string, number> = new AdvancedMap();
+    private _badgeDetails: IBadgeDetail[] = [];
 
     public flush(): boolean
     {
         this._allBadgeCodes = [];
-        this._activeBadgeCodes = null;
-        this._badgeIds = null;
+        this._activeBadgeCodes = [];
+        this._badgeIds = new AdvancedMap();
         this._badgeDetails = [];
 
         return true;
@@ -135,7 +135,7 @@ export class BadgesParser implements IMessageParser
         return wrapper.readBytes(length).toString('utf8');
     }
 
-    public getBadgeId(code: string): number
+    public getBadgeId(code: string): number | undefined
     {
         return this._badgeIds.getValue(code);
     }

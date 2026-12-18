@@ -3,7 +3,7 @@ import { GetAvatarRenderManager } from '@octane/avatar';
 
 export class AvatarVisualizationData implements IObjectVisualizationData
 {
-    public initialize(asset: IAssetData): boolean
+    public initialize(asset: IAssetData | null): boolean
     {
         return true;
     }
@@ -12,14 +12,9 @@ export class AvatarVisualizationData implements IObjectVisualizationData
     {
     }
 
-    public createAvatarImage(figure: string, size: number, gender: string = null, avatarListener: IAvatarImageListener = null, effectListener: IAvatarEffectListener = null): IAvatarImage
+    public createAvatarImage(figure: string, size: number, gender: string | null = null, avatarListener: IAvatarImageListener | null = null, effectListener: IAvatarEffectListener | null = null): IAvatarImage
     {
-        let avatarImage: IAvatarImage = null;
-
-        if(size > 48) avatarImage = GetAvatarRenderManager().createAvatarImage(figure, AvatarScaleType.LARGE, gender, avatarListener, effectListener);
-        else avatarImage = GetAvatarRenderManager().createAvatarImage(figure, AvatarScaleType.SMALL, gender, avatarListener, effectListener);
-
-        return avatarImage;
+        return GetAvatarRenderManager().createAvatarImage(figure, ((size > 48) ? AvatarScaleType.LARGE : AvatarScaleType.SMALL), gender, avatarListener, effectListener);
     }
 
     public createBlockedAvatarImage(size: number): IAvatarImage

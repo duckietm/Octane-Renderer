@@ -4,11 +4,11 @@ import { IWiredLinkNetwork, readWiredLinkNetworks, WIRED_LINK_NO_NETWORK } from 
 /** WIRED Link configuration (AIR 3405): the Link window's opening state. */
 export class WiredLinkConfigurationParser implements IMessageParser
 {
-    private _roomId: number;
-    private _furniId: number;
-    private _selectedNetworkId: string;
-    private _receiveLocal: boolean;
-    private _networks: IWiredLinkNetwork[];
+    private _roomId: number = 0;
+    private _furniId: number = 0;
+    private _selectedNetworkId: string = WIRED_LINK_NO_NETWORK;
+    private _receiveLocal: boolean = false;
+    private _networks: IWiredLinkNetwork[] = [];
 
     public flush(): boolean
     {

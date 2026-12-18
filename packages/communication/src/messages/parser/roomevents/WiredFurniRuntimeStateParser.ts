@@ -2,11 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class WiredFurniRuntimeStateParser implements IMessageParser
 {
-    private _itemId: number;
-    private _key: string;
-    private _value: number;
-    private _supported: boolean;
-    private _success: boolean;
+    private _itemId: number = 0;
+    private _key: string = '';
+    private _value: number = 0;
+    private _supported: boolean = false;
+    private _success: boolean = false;
 
     public flush(): boolean
     {

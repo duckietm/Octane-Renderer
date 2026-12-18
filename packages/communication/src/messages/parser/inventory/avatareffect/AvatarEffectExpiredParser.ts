@@ -2,7 +2,7 @@
 
 export class AvatarEffectExpiredParser implements IMessageParser
 {
-    private _type: number;
+    private _type: number = 0;
 
     public flush(): boolean
     {

@@ -2,10 +2,10 @@
 
 export class TradingOpenParser implements IMessageParser
 {
-    private _userId: number;
-    private _userCanTrade: boolean;
-    private _otherUserId: number;
-    private _otherUserCanTrade: boolean;
+    private _userId: number = -1;
+    private _userCanTrade: boolean = false;
+    private _otherUserId: number = -1;
+    private _otherUserCanTrade: boolean = false;
 
     public flush(): boolean
     {

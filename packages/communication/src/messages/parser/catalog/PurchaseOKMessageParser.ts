@@ -3,7 +3,7 @@ import { PurchaseOKMessageOfferData } from './PurchaseOKMessageOfferData';
 
 export class PurchaseOKMessageParser implements IMessageParser
 {
-    private _offer: PurchaseOKMessageOfferData;
+    private _offer: PurchaseOKMessageOfferData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class PurchaseOKMessageParser implements IMessageParser
         return true;
     }
 
-    public get offer(): PurchaseOKMessageOfferData
+    public get offer(): PurchaseOKMessageOfferData | null
     {
         return this._offer;
     }

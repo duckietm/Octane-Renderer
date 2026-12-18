@@ -345,7 +345,7 @@ describe('RoomSpriteCanvas sprite pool', () =>
         const { ExtendedSprite } = await import('./utils/ExtendedSprite');
         const display = new Container();
         const sprite = new ExtendedSprite();
-        const filters = [ new Filter({ glProgram: null, resources: {} }) ];
+        const filters = [ new Filter({ glProgram: undefined, resources: {} }) ];
 
         sprite.setFilters(filters);
         display.addChild(sprite);

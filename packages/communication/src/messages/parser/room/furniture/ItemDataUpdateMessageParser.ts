@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ItemDataUpdateMessageParser implements IMessageParser
 {
-    private _itemId: number;
-    private _data: string;
+    private _itemId: number = 0;
+    private _data: string = '';
 
     public flush(): boolean
     {

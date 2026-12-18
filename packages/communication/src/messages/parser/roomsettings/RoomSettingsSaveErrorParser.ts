@@ -16,15 +16,15 @@ export class RoomSettingsSaveErrorParser implements IMessageParser
     public static ERROR_NON_USER_CHOOSABLE_TAG: number = 12;
     public static ERROR_TOO_MANY_CHARACTERS_IN_TAG: number = 13;
 
-    private _roomId: number;
-    private _code: number;
-    private _message: string;
+    private _roomId: number = 0;
+    private _code: number = 0;
+    private _message: string = '';
 
     public flush(): boolean
     {
         this._roomId = 0;
         this._code = 0;
-        this._message = null;
+        this._message = '';
 
         return true;
     }

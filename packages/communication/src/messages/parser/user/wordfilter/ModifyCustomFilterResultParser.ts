@@ -3,8 +3,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** ModifyCustomFilterResult (3333): result code followed by the word it refers to. */
 export class ModifyCustomFilterResultParser implements IMessageParser
 {
-    private _result: number;
-    private _word: string;
+    private _result: number = -1;
+    private _word: string = '';
 
     public flush(): boolean
     {

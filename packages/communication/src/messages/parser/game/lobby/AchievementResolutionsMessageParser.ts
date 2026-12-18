@@ -3,9 +3,9 @@ import { AchievementResolutionData } from '../../inventory';
 
 export class AchievementResolutionsMessageParser implements IMessageParser
 {
-    private _stuffId:number;
-    private _achievements:AchievementResolutionData[];
-    private _endTime:number;
+    private _stuffId: number = -1;
+    private _achievements: AchievementResolutionData[] = [];
+    private _endTime: number = -1;
 
     public flush(): boolean
     {

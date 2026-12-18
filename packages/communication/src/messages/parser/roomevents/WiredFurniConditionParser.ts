@@ -3,7 +3,7 @@ import { ConditionDefinition } from './ConditionDefinition';
 
 export class WiredFurniConditionParser implements IMessageParser
 {
-    private _definition: ConditionDefinition;
+    private _definition: ConditionDefinition | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class WiredFurniConditionParser implements IMessageParser
         return true;
     }
 
-    public get definition(): ConditionDefinition
+    public get definition(): ConditionDefinition | null
     {
         return this._definition;
     }

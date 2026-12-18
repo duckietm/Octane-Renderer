@@ -32,9 +32,9 @@ export class FurnitureStackingHeightMap implements IFurnitureStackingHeightMap
     {
         this._width = 0;
         this._height = 0;
-        this._heights = null;
-        this._isNotStackable = null;
-        this._isRoomTile = null;
+        this._heights = [];
+        this._isNotStackable = [];
+        this._isRoomTile = [];
     }
 
     private validPosition(x: number, y: number): boolean

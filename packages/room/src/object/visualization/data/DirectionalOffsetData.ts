@@ -1,13 +1,8 @@
 export class DirectionalOffsetData
 {
-    private _offsetX: Map<number, number>;
-    private _offsetY: Map<number, number>;
-
-    constructor()
-    {
-        this._offsetX = new Map();
-        this._offsetY = new Map();
-    }
+    // A missing offset is kept as undefined and read back as the default.
+    private _offsetX: Map<number, number | undefined> = new Map();
+    private _offsetY: Map<number, number | undefined> = new Map();
 
     public getXOffset(direction: number, defaultX: number): number
     {
@@ -27,7 +22,7 @@ export class DirectionalOffsetData
         return existing;
     }
 
-    public setDirection(direction: number, offsetX: number, offsetY: number): void
+    public setDirection(direction: number, offsetX: number | undefined, offsetY: number | undefined): void
     {
         this._offsetX.set(direction, offsetX);
         this._offsetY.set(direction, offsetY);

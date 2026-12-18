@@ -3,7 +3,7 @@ import { RoomEventData } from './utils';
 
 export class RoomEventMessageParser implements IMessageParser
 {
-    private _data: RoomEventData;
+    private _data: RoomEventData | null = null;
 
     flush(): boolean
     {
@@ -16,7 +16,7 @@ export class RoomEventMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): RoomEventData
+    public get data(): RoomEventData | null
     {
         return this._data;
     }

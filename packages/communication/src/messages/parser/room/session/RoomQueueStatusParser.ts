@@ -9,9 +9,9 @@ import { RoomQueueSetData } from './RoomQueueSetData';
  */
 export class RoomQueueStatusParser implements IMessageParser
 {
-    private _flatId: number;
-    private _activeTarget: number;
-    private _queueSets: RoomQueueSetData[];
+    private _flatId: number = 0;
+    private _activeTarget: number = 0;
+    private _queueSets: RoomQueueSetData[] = [];
 
     public flush(): boolean
     {
@@ -73,7 +73,7 @@ export class RoomQueueStatusParser implements IMessageParser
         return this._queueSets;
     }
 
-    public getQueueSet(target: number): RoomQueueSetData
+    public getQueueSet(target: number): RoomQueueSetData | null
     {
         return this._queueSets.find(queueSet => queueSet.target === target) ?? null;
     }

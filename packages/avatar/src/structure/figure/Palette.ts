@@ -11,7 +11,7 @@ export class Palette implements IPalette
     {
         if(!data) throw new Error('invalid_data');
 
-        this._id = data.id;
+        this._id = (data.id ?? 0);
         this._colors = new AdvancedMap();
 
         this.append(data);
@@ -19,15 +19,17 @@ export class Palette implements IPalette
 
     public append(data: IFigureDataPalette): void
     {
-        for(const color of data.colors)
+        for(const color of (data.colors ?? []))
         {
+            if(color.id === undefined) continue;
+
             const newColor = new PartColor(color);
 
             this._colors.add(color.id.toString(), newColor);
         }
     }
 
-    public getColor(id: number): IPartColor
+    public getColor(id: number): IPartColor | null
     {
         if((id === undefined) || id < 0) return null;
 

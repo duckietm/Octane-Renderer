@@ -2,21 +2,21 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GuideSessionStartedMessageParser implements IMessageParser
 {
-    private _requesterUserId: number;
-    private _requesterName: string;
-    private _requesterFigure: string;
-    private _guideUserId: number;
-    private _guideName: string;
-    private _guideFigure: string;
+    private _requesterUserId: number = 0;
+    private _requesterName: string = '';
+    private _requesterFigure: string = '';
+    private _guideUserId: number = 0;
+    private _guideName: string = '';
+    private _guideFigure: string = '';
 
     public flush(): boolean
     {
         this._requesterUserId = 0;
-        this._requesterName = null;
-        this._requesterFigure = null;
+        this._requesterName = '';
+        this._requesterFigure = '';
         this._guideUserId = 0;
-        this._guideName = null;
-        this._guideFigure = null;
+        this._guideName = '';
+        this._guideFigure = '';
 
         return true;
     }

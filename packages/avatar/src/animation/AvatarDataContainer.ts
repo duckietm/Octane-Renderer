@@ -17,17 +17,16 @@ export class AvatarDataContainer implements IAvatarDataContainer
 
     constructor(data: IAssetAnimationAvatar)
     {
-        this._ink = data.ink;
+        this._ink = (data.ink ?? 0);
 
-        let foreground = data.foreground;
-        let background = data.background;
+        let foreground = (data.foreground ?? '0');
+        let background = (data.background ?? '0');
 
         foreground = foreground.replace('#', '');
         background = background.replace('#', '');
 
         this._foreGround = parseInt(foreground, 16);
         this._backGround = parseInt(background, 16);
-        this._colorTransform = null;
         this._rgb = parseInt(foreground, 16);
         this._r = ((this._rgb >> 16) & 0xFF);
         this._g = ((this._rgb >> 8) & 0xFF);
@@ -57,22 +56,22 @@ export class AvatarDataContainer implements IAvatarDataContainer
 
     public get reds(): number[]
     {
-        return this._colorMap.get('reds');
+        return (this._colorMap.get('reds') ?? []);
     }
 
     public get greens(): number[]
     {
-        return this._colorMap.get('greens');
+        return (this._colorMap.get('greens') ?? []);
     }
 
     public get blues(): number[]
     {
-        return this._colorMap.get('blues');
+        return (this._colorMap.get('blues') ?? []);
     }
 
     public get alphas(): number[]
     {
-        return this._colorMap.get('alphas');
+        return (this._colorMap.get('alphas') ?? []);
     }
 
     public get paletteIsGrayscale(): boolean

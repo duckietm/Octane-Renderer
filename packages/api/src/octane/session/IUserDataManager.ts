@@ -2,13 +2,13 @@ import { IRoomUserData } from './IRoomUserData';
 
 export interface IUserDataManager
 {
-    getUserData(webID: number): IRoomUserData;
-    getPetData(webID: number): IRoomUserData;
-    getBotData(webID: number): IRoomUserData;
-    getRentableBotData(webID: number): IRoomUserData;
-    getDataByType(webID: number, type: number): IRoomUserData;
-    getUserDataByIndex(roomIndex: number): IRoomUserData;
-    getUserDataByName(name: string): IRoomUserData;
+    getUserData(webID: number): IRoomUserData | null;
+    getPetData(webID: number): IRoomUserData | null;
+    getBotData(webID: number): IRoomUserData | null;
+    getRentableBotData(webID: number): IRoomUserData | null;
+    getDataByType(webID: number, type: number): IRoomUserData | null;
+    getUserDataByIndex(roomIndex: number): IRoomUserData | null;
+    getUserDataByName(name: string): IRoomUserData | null;
     updateUserData(data: IRoomUserData): void;
     removeUserData(roomIndex: number): void;
     getUserBadges(userId: number): string[];

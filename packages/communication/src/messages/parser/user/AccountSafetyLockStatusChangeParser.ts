@@ -5,7 +5,7 @@ export class AccountSafetyLockStatusChangeParser implements IMessageParser
     public static SAFETY_LOCK_STATUS_LOCKED: number = 0;
     public static SAFETY_LOCK_STATUS_UNLOCKED: number = 1;
 
-    private _status: number;
+    private _status: number = 0;
 
     public flush(): boolean
     {

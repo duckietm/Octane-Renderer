@@ -14,7 +14,7 @@ export class AvatarImageActionCache
     public static MAX_DIRECTIONS: number = AvatarImageActionCache.ATLAS_MAX_DIRECTIONS;
 
     private _cache: Map<number, AvatarImageDirectionCache>;
-    private _lastAccessTime: number;
+    private _lastAccessTime: number = 0;
 
     constructor()
     {
@@ -37,7 +37,7 @@ export class AvatarImageActionCache
         this._cache.clear();
     }
 
-    public getDirectionCache(direction: number): AvatarImageDirectionCache
+    public getDirectionCache(direction: number): AvatarImageDirectionCache | null
     {
         const existing = this._cache.get(direction);
 
@@ -67,6 +67,9 @@ export class AvatarImageActionCache
         while(this._cache.size > AvatarImageActionCache.MAX_DIRECTIONS)
         {
             const oldestKey = this._cache.keys().next().value;
+
+            if(oldestKey === undefined) break;
+
             const oldest = this._cache.get(oldestKey);
 
             this._cache.delete(oldestKey);

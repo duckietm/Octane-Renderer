@@ -55,6 +55,15 @@ const owner = (): IAvatarAtlasOwner & { lost: number } => ({
     }
 });
 
+// A cell the test relies on: a missing one fails the test here.
+const allocated = (slot: AvatarAtlasSlot | null): AvatarAtlasSlot =>
+{
+    expect(slot).not.toBeNull();
+    if(!slot) throw new Error('No atlas cell');
+
+    return slot;
+};
+
 const part = (layers: AvatarPartLayer[]) => ({ part: { layers }, x: 2, y: 3 });
 
 beforeEach(() =>
@@ -83,7 +92,7 @@ describe('AvatarAtlasCompositor', () =>
     it('hands out cells of one page that do not overlap, each inside a gutter', () =>
     {
         const compositor = new AvatarAtlasCompositor();
-        const slots = Array.from({ length: 40 }, () => compositor.allocate(64, 110, owner()));
+        const slots = Array.from({ length: 40 }, () => allocated(compositor.allocate(64, 110, owner())));
         const page = slots[0].page;
         const frames = slots.map(slot => slot.texture.frame);
 
@@ -116,7 +125,7 @@ describe('AvatarAtlasCompositor', () =>
         expect(compositor.allocate(0, 10, owner())).toBeNull();
 
         // 1022 + 2 gutters: four cells a page.
-        const slots = Array.from({ length: 5 }, () => compositor.allocate(1022, 1022, owner()));
+        const slots = Array.from({ length: 5 }, () => allocated(compositor.allocate(1022, 1022, owner())));
 
         expect(new Set(slots.slice(0, 4).map(slot => slot.page)).size).toBe(1);
         expect(slots[4].page).not.toBe(slots[0].page);
@@ -127,7 +136,7 @@ describe('AvatarAtlasCompositor', () =>
     it('keeps one empty page while it is on and drops every empty page once it is off', () =>
     {
         const compositor = new AvatarAtlasCompositor();
-        const slots = Array.from({ length: 5 }, () => compositor.allocate(1022, 1022, owner()));
+        const slots = Array.from({ length: 5 }, () => allocated(compositor.allocate(1022, 1022, owner())));
         const first = slots[0].page.texture;
         const second = slots[4].page.texture;
         const cell = slots[4].texture;
@@ -146,7 +155,7 @@ describe('AvatarAtlasCompositor', () =>
         expect(first.destroyed).toBe(true);
 
         // Off, the page of a late avatar goes when that avatar leaves.
-        const late = compositor.allocate(1022, 1022, owner());
+        const late = allocated(compositor.allocate(1022, 1022, owner()));
         const latePage = late.page.texture;
 
         compositor.release(late);
@@ -190,7 +199,7 @@ describe('AvatarAtlasCompositor', () =>
         const compositor = new AvatarAtlasCompositor();
         const texture = imageTexture();
         const layers: AvatarPartLayer[] = [{ texture, flipped: false, x: 0, y: 0, tint: 0xFFFFFF }, { texture, flipped: true, x: 8, y: 0, tint: 0xFF0000 }];
-        const slots = Array.from({ length: 10 }, () => compositor.allocate(64, 110, owner()));
+        const slots = Array.from({ length: 10 }, () => allocated(compositor.allocate(64, 110, owner())));
 
         expect(compositor.hasPending).toBe(false);
 
@@ -227,7 +236,7 @@ describe('AvatarAtlasCompositor', () =>
         const compositor = new AvatarAtlasCompositor();
         const texture = imageTexture();
         const layers: AvatarPartLayer[] = [{ texture, flipped: false, x: 0, y: 0, tint: 0xFFFFFF }];
-        const [ kept, cancelled, released, broken ] = Array.from({ length: 4 }, () => compositor.allocate(64, 110, owner()));
+        const [ kept, cancelled, released, broken ] = Array.from({ length: 4 }, () => allocated(compositor.allocate(64, 110, owner())));
         const disposed = new AvatarImageBodyPartContainer(layers.slice(), 8, 12, new Point(), true, new Rectangle(0, 0, 8, 12));
 
         compositor.queue(kept, [ part(layers) ], 1);
@@ -256,7 +265,7 @@ describe('AvatarAtlasCompositor', () =>
     it('ignores a cell released twice instead of dropping another page of its size', () =>
     {
         const compositor = new AvatarAtlasCompositor();
-        const slots = Array.from({ length: 5 }, () => compositor.allocate(1022, 1022, owner()));
+        const slots = Array.from({ length: 5 }, () => allocated(compositor.allocate(1022, 1022, owner())));
         const firstPage = slots[0].page;
 
         compositor.release(slots[4]);
@@ -264,7 +273,7 @@ describe('AvatarAtlasCompositor', () =>
         compositor.release(slots[0]);
 
         // The first page is still listed, so its free cell is used again.
-        expect(compositor.allocate(1022, 1022, owner()).page).toBe(firstPage);
+        expect(allocated(compositor.allocate(1022, 1022, owner())).page).toBe(firstPage);
         expect(firstPage.texture.destroyed).toBe(false);
 
         compositor.dispose();
@@ -274,8 +283,8 @@ describe('AvatarAtlasCompositor', () =>
     {
         const compositor = new AvatarAtlasCompositor();
         const layers: AvatarPartLayer[] = [{ texture: imageTexture(), flipped: false, x: 0, y: 0, tint: 0xFFFFFF }];
-        const failing = compositor.allocate(64, 110, owner());
-        const drawn = compositor.allocate(70, 110, owner());
+        const failing = allocated(compositor.allocate(64, 110, owner()));
+        const drawn = allocated(compositor.allocate(70, 110, owner()));
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
         vi.spyOn(renderer, 'render').mockImplementationOnce(() =>
@@ -306,7 +315,7 @@ describe('AvatarAtlasCompositor', () =>
     {
         const compositor = new AvatarAtlasCompositor();
         const owners = [ owner(), owner(), owner() ];
-        const slots = owners.map(entry => compositor.allocate(64, 110, entry));
+        const slots = owners.map(entry => allocated(compositor.allocate(64, 110, entry)));
 
         compositor.release(slots[2]);
         compositor.contextChange();
@@ -336,7 +345,12 @@ const avatarFixture = (partFrames: number = 1) =>
         getBodyParts: (set: string) => set === AvatarSetType.HEAD ? [ 'head' ] : bodyParts,
         removeDynamicItems: (): void => undefined,
         getActiveBodyPartIds: () => bodyParts,
-        getCanvas: (_scale: string, geometry: string) => new AvatarCanvas(HabboAvatarGeometry.geometry.canvases[0].geometries.find(canvas => canvas.id === geometry), 'h'),
+        getCanvas: (_scale: string, geometry: string) =>
+        {
+            const data = HabboAvatarGeometry.geometry.canvases[0].geometries.find(canvas => canvas.id === geometry);
+
+            return (data ? new AvatarCanvas(data, 'h') : null);
+        },
         getParts: (partId: string, figure: AvatarFigureContainer, action: { definition: IActionDefinition }) => [
             new AvatarImagePartContainer(partId, partId, '1', { rgb: figure.getPartColorIds('ch')[0] } as IPartColor,
                 new Array(partFrames).fill(null), action.definition, true, 0, partId)
@@ -377,7 +391,7 @@ const walking = (avatar: AvatarImage): AvatarImage =>
 
 describe('AvatarImage atlas cells', () =>
 {
-    const create = (frames: AvatarFrameTextureCache, compositor: AvatarAtlasCompositor, share: AvatarFigureShare, fixture = avatarFixture()) =>
+    const create = (frames: AvatarFrameTextureCache | null, compositor: AvatarAtlasCompositor | null, share: AvatarFigureShare | null, fixture = avatarFixture()) =>
     {
         if(share) share.count++;
 
@@ -444,6 +458,8 @@ describe('AvatarImage atlas cells', () =>
             expect(rendering.passes).toBe(1);
 
             rendering.passes = 0;
+            expect(texture).not.toBeNull();
+            if(!texture) return;
             cycle.push(texture);
             avatar.updateAnimationByFrames(1);
         }
@@ -492,7 +508,7 @@ describe('AvatarImage atlas cells', () =>
         const compositor = new AvatarAtlasCompositor();
         const avatar = create(null, compositor, { count: 0 }, avatarFixture(4));
         const queue = vi.spyOn(compositor, 'queue');
-        const shown = new Set<Texture>();
+        const shown = new Set<Texture | null>();
 
         for(let frame = 0; frame < 8; frame++)
         {
@@ -630,7 +646,7 @@ describe('AvatarRenderManager atlas switch', () =>
         AvatarImageActionCache.MAX_DIRECTIONS = AvatarImageActionCache.ATLAS_MAX_DIRECTIONS;
     });
 
-    it('is on by default, as in Volt, with all eight directions kept per action', () =>
+    it('is on by default, with all eight directions kept per action', () =>
     {
         expect(managerFixture().atlasEnabled).toBe(true);
         expect(AvatarImageActionCache.MAX_DIRECTIONS).toBe(AvatarImageActionCache.ATLAS_MAX_DIRECTIONS);
@@ -668,7 +684,7 @@ describe('AvatarRenderManager atlas switch', () =>
 
         manager.atlasEnabled = false;
 
-        const avatar = manager.createAvatarImage('ch-1-16777215', 'h', null);
+        const avatar = manager.createAvatarImage('ch-1-16777215', 'h', '');
 
         expect(manager.atlasEnabled).toBe(false);
         expect(internals(avatar)._compositor).toBeNull();
@@ -687,10 +703,10 @@ describe('AvatarRenderManager atlas switch', () =>
 
         manager.atlasEnabled = true;
 
-        const first = manager.createAvatarImage('ch-1-16777215', 'h', null);
-        const second = manager.createAvatarImage('ch-1-16777215', 'h', null);
-        const other = manager.createAvatarImage('ch-1-255', 'h', null);
-        const small = manager.createAvatarImage('ch-1-16777215', 'sh', null);
+        const first = manager.createAvatarImage('ch-1-16777215', 'h', '');
+        const second = manager.createAvatarImage('ch-1-16777215', 'h', '');
+        const other = manager.createAvatarImage('ch-1-255', 'h', '');
+        const small = manager.createAvatarImage('ch-1-16777215', 'sh', '');
 
         expect(AvatarImageActionCache.MAX_DIRECTIONS).toBe(8);
         expect(internals(first)._compositor).toBeInstanceOf(AvatarAtlasCompositor);
@@ -705,7 +721,7 @@ describe('AvatarRenderManager atlas switch', () =>
 
         manager.atlasEnabled = false;
 
-        const late = manager.createAvatarImage('ch-1-16777215', 'h', null);
+        const late = manager.createAvatarImage('ch-1-16777215', 'h', '');
 
         expect(internals(late)._compositor).toBeNull();
         expect(AvatarImageActionCache.MAX_DIRECTIONS).toBe(3);
@@ -719,7 +735,7 @@ describe('AvatarRenderManager atlas switch', () =>
 
         manager.atlasEnabled = true;
 
-        const avatar = walking(manager.createAvatarImage('ch-1-16777215', 'h', null) as AvatarImage);
+        const avatar = walking(manager.createAvatarImage('ch-1-16777215', 'h', '') as AvatarImage);
 
         avatar.processAsTexture(AvatarSetType.FULL, false, true);
 

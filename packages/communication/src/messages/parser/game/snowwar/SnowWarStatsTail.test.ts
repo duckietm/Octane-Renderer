@@ -13,7 +13,10 @@ const wrapperOf = (values: Value[]): IMessageDataWrapper =>
 
     return {
         readByte: () => next() as number,
-        readBytes: () => null,
+        readBytes: () =>
+        {
+            throw new Error('readBytes is not used');
+        },
         readBoolean: () => next() as boolean,
         readShort: () => next() as number,
         readInt: () => next() as number,
@@ -93,8 +96,8 @@ describe('SnowWarLobbyTeamsParser', () =>
         parser.flush();
 
         expect(parser.parse(wrapperOf([ ...base, 2, 9, 3, 7, 15 ]))).toBe(true);
-        expect(parser.players.find(player => player.userId === 7).skillLevel).toBe(15);
-        expect(parser.players.find(player => player.userId === 9).skillLevel).toBe(3);
+        expect(parser.players.find(player => player.userId === 7)?.skillLevel).toBe(15);
+        expect(parser.players.find(player => player.userId === 9)?.skillLevel).toBe(3);
     });
 });
 

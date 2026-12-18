@@ -18,11 +18,11 @@ export const WIRED_PERMANENT_VARIABLES_ENTITY_HABBO = 1;
  */
 export class WiredUserPermanentVariablesListParser implements IMessageParser
 {
-    private _entityType: number;
-    private _entityId: number;
-    private _entityName: string;
-    private _entityFigure: string;
-    private _variables: IWiredPermanentVariable[];
+    private _entityType: number = 0;
+    private _entityId: number = 0;
+    private _entityName: string = '';
+    private _entityFigure: string = '';
+    private _variables: IWiredPermanentVariable[] = [];
 
     public flush(): boolean
     {

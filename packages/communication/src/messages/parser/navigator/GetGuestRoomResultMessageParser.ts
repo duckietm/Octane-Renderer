@@ -4,16 +4,16 @@ import { RoomChatSettings, RoomModerationSettings } from '../roomsettings';
 
 export class GetGuestRoomResultMessageParser implements IMessageParser
 {
-    private _roomEnter: boolean;
-    private _roomForward: boolean;
-    private _data: RoomDataParser;
-    private _staffPick: boolean;
-    private _isGroupMember: boolean;
-    private _moderation: RoomModerationSettings;
-    private _chat: RoomChatSettings;
-    private _hotelTimeZoneId: string;
-    private _hotelCurrentTimeMs: number;
-    private _roomItemLimit: number;
+    private _roomEnter: boolean = false;
+    private _roomForward: boolean = false;
+    private _data: RoomDataParser | null = null;
+    private _staffPick: boolean = false;
+    private _isGroupMember: boolean = false;
+    private _moderation: RoomModerationSettings | null = null;
+    private _chat: RoomChatSettings | null = null;
+    private _hotelTimeZoneId: string | null = null;
+    private _hotelCurrentTimeMs: number = 0;
+    private _roomItemLimit: number = 0;
 
     public flush(): boolean
     {
@@ -36,13 +36,15 @@ export class GetGuestRoomResultMessageParser implements IMessageParser
         if(!wrapper) return false;
 
         this._roomEnter = wrapper.readBoolean();
-        this._data = new RoomDataParser(wrapper);
+        const data = new RoomDataParser(wrapper);
+
+        this._data = data;
         this._roomForward = wrapper.readBoolean();
         this._staffPick = wrapper.readBoolean();
         this._isGroupMember = wrapper.readBoolean();
-        this.data.allInRoomMuted = wrapper.readBoolean();
+        data.allInRoomMuted = wrapper.readBoolean();
         this._moderation = new RoomModerationSettings(wrapper);
-        this.data.canMute = wrapper.readBoolean();
+        data.canMute = wrapper.readBoolean();
         this._chat = new RoomChatSettings(wrapper);
 
         // Optional trailing blocks, one tier per emulator release:
@@ -72,7 +74,7 @@ export class GetGuestRoomResultMessageParser implements IMessageParser
         return this._roomForward;
     }
 
-    public get data(): RoomDataParser
+    public get data(): RoomDataParser | null
     {
         return this._data;
     }
@@ -87,17 +89,17 @@ export class GetGuestRoomResultMessageParser implements IMessageParser
         return this._isGroupMember;
     }
 
-    public get moderation(): RoomModerationSettings
+    public get moderation(): RoomModerationSettings | null
     {
         return this._moderation;
     }
 
-    public get chat(): RoomChatSettings
+    public get chat(): RoomChatSettings | null
     {
         return this._chat;
     }
 
-    public get hotelTimeZoneId(): string
+    public get hotelTimeZoneId(): string | null
     {
         return this._hotelTimeZoneId;
     }

@@ -32,15 +32,15 @@ const toInt = (value: number): number => (Math.trunc(Number(value) || 0) | 0);
 export class RenderRoomMessageComposer implements IMessageComposer<ConstructorParameters<typeof RenderRoomMessageComposer>>
 {
     private _data: any;
-    private _planes: unknown[] = null;
-    private _sprites: string = null;
-    private _modifiers: string = null;
+    private _planes: unknown[] | null = null;
+    private _sprites: string | null = null;
+    private _modifiers: string | null = null;
     private _effects: string = '[]';
     private _roomId: number = 0;
     private _zoom: number = 1;
     private _topSecurityLevel: number = 0;
     private _time: number = 0;
-    private _renderDataString: string = null;
+    private _renderDataString: string | null = null;
 
     constructor(value: any = '', label: string = '', description: string = '', width: number = -1, height: number = -1)
     {
@@ -97,7 +97,7 @@ export class RenderRoomMessageComposer implements IMessageComposer<ConstructorPa
     }
 
     // The JSON string of the last compressData, before it was deflated.
-    public get renderDataString(): string
+    public get renderDataString(): string | null
     {
         return this._renderDataString;
     }

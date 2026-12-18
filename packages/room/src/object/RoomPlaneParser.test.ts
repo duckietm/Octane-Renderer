@@ -61,7 +61,7 @@ const describePlanes = (parser: RoomPlaneParser) =>
             leftSide: vector(parser.getPlaneLeftSide(index)),
             rightSide: vector(parser.getPlaneRightSide(index)),
             normalDirection: vector(parser.getPlaneNormalDirection(index)),
-            secondaryNormals: parser.getPlaneSecondaryNormals(index).map(vector),
+            secondaryNormals: parser.getPlaneSecondaryNormals(index)?.map(vector),
             temporaryHighlighter: parser.isPlaneTemporaryHighlighter(index),
             masks
         }));

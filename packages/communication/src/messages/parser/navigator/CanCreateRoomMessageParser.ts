@@ -5,8 +5,8 @@ export class CanCreateRoomMessageParser implements IMessageParser
     public static readonly CREATION_ALLOWED = 0;
     public static readonly ROOM_LIMIT_REACHED = 1;
 
-    private _resultCode: number;
-    private _roomLimit: number;
+    private _resultCode: number = 0;
+    private _roomLimit: number = 0;
 
     public flush(): boolean
     {

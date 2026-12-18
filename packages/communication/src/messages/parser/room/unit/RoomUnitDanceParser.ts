@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomUnitDanceParser implements IMessageParser
 {
-    private _unitId: number;
-    private _danceId: number;
+    private _unitId: number = 0;
+    private _danceId: number = 0;
 
     public flush(): boolean
     {
-        this._unitId = null;
+        this._unitId = 0;
         this._danceId = 0;
 
         return true;

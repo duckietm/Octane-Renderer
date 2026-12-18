@@ -12,7 +12,7 @@ export class RoomEventData
     private _eventDescription: string;
     private _creationTime: string;
     private _expirationDate: Date;
-    private _disposed: boolean;
+    private _disposed: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {

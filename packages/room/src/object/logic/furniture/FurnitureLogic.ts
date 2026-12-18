@@ -11,41 +11,25 @@ export class FurnitureLogic extends MovingObjectLogic
     private static BOUNCING_STEPS: number = -1;
     private static BOUNCING_Z: number = -1;
 
-    private _sizeX: number;
-    private _sizeY: number;
-    private _sizeZ: number;
-    private _centerX: number;
-    private _centerY: number;
-    private _centerZ: number;
+    private _sizeX: number = 0;
+    private _sizeY: number = 0;
+    private _sizeZ: number = 0;
+    private _centerX: number = 0;
+    private _centerY: number = 0;
+    private _centerZ: number = 0;
 
-    private _directions: number[];
+    private _directions: number[] = [];
 
-    private _mouseOver: boolean;
+    private _mouseOver: boolean = false;
 
-    private _locationOffset: IVector3D;
-    private _bouncingStep: number;
-    private _storedRotateMessage: RoomObjectUpdateMessage;
-    private _directionInitialized: boolean;
+    private _locationOffset: IVector3D = new Vector3d();
+    private _bouncingStep: number = 0;
+    private _storedRotateMessage: RoomObjectUpdateMessage | null = null;
+    private _directionInitialized: boolean = false;
 
     constructor()
     {
         super();
-
-        this._sizeX = 0;
-        this._sizeY = 0;
-        this._sizeZ = 0;
-        this._centerX = 0;
-        this._centerY = 0;
-        this._centerZ = 0;
-
-        this._directions = [];
-
-        this._mouseOver = false;
-
-        this._locationOffset = new Vector3d();
-        this._bouncingStep = 0;
-        this._storedRotateMessage = null;
-        this._directionInitialized = false;
 
         if(FurnitureLogic.BOUNCING_STEPS === -1)
         {
@@ -95,7 +79,7 @@ export class FurnitureLogic extends MovingObjectLogic
                 {
                     this._sizeX = dimensions.x;
                     this._sizeY = dimensions.y;
-                    this._sizeZ = dimensions.z;
+                    this._sizeZ = (dimensions.z ?? 0);
 
                     this._centerX = (this._sizeX / 2);
                     this._centerY = (this._sizeY / 2);
@@ -136,26 +120,26 @@ export class FurnitureLogic extends MovingObjectLogic
     public dispose(): void
     {
         this._storedRotateMessage = null;
-        this._directions = null;
+        this._directions = [];
 
         super.dispose();
     }
 
-    public setObject(object: IRoomObjectController): void
+    public setObject(object: IRoomObjectController | null): void
     {
         super.setObject(object);
 
         if(object && object.getLocation().length) this._directionInitialized = true;
     }
 
-    protected getAdClickUrl(model: IRoomObjectModel): string
+    protected getAdClickUrl(model: IRoomObjectModel): string | null
     {
         return model.getValue<string>(RoomObjectVariable.FURNITURE_AD_URL);
     }
 
     protected handleAdClick(objectId: number, objectType: string, clickUrl: string): void
     {
-        if(!this.eventDispatcher) return;
+        if(!this.eventDispatcher || !this.object) return;
 
         this.eventDispatcher.dispatchEvent(new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_CLICK, this.object));
     }
@@ -176,7 +160,7 @@ export class FurnitureLogic extends MovingObjectLogic
         }
     }
 
-    private _wiredEffectState: WiredFurnitureEffectState = null;
+    private _wiredEffectState: WiredFurnitureEffectState | null = null;
     private _wiredEffectTime: number = 0;
 
     private getWiredEffectState(): WiredFurnitureEffectState
@@ -193,6 +177,8 @@ export class FurnitureLogic extends MovingObjectLogic
 
     private processWiredEffectMessage(message: RoomObjectUpdateMessage): boolean
     {
+        if(!this.object) return false;
+
         if(message instanceof ObjectFurnitureTransparencyUpdateMessage)
         {
             this.getWiredEffectState().setTransparency(message.transparency, message.allowClickThrough, message.easingMode, message.initialize, this.getWiredEffectTime(), this.object.model);
@@ -210,8 +196,10 @@ export class FurnitureLogic extends MovingObjectLogic
         return false;
     }
 
-    public processUpdateMessage(message: RoomObjectUpdateMessage): void
+    public processUpdateMessage(message: RoomObjectUpdateMessage | null): void
     {
+        if(!message) return;
+
         if(this.processWiredEffectMessage(message)) return;
 
         if(message instanceof ObjectDataUpdateMessage)
@@ -237,7 +225,7 @@ export class FurnitureLogic extends MovingObjectLogic
 
         this._mouseOver = false;
 
-        if(message.location && message.direction)
+        if(this.object && message.location && message.direction)
         {
             if(!(message instanceof ObjectMoveUpdateMessage))
             {
@@ -259,7 +247,7 @@ export class FurnitureLogic extends MovingObjectLogic
             this._directionInitialized = true;
         }
 
-        if(message instanceof ObjectSelectedMessage)
+        if(message && (message instanceof ObjectSelectedMessage))
         {
             if(this.contextMenu && this.eventDispatcher && this.object)
             {
@@ -274,7 +262,7 @@ export class FurnitureLogic extends MovingObjectLogic
 
     private processDataUpdateMessage(message: ObjectDataUpdateMessage): void
     {
-        if(!message) return;
+        if(!message || !this.object) return;
 
         this.object.setState(message.state, 0);
 
@@ -287,20 +275,22 @@ export class FurnitureLogic extends MovingObjectLogic
 
     private processObjectHeightUpdateMessage(message: ObjectHeightUpdateMessage): void
     {
-        if(!message) return;
+        if(!message || !this.object) return;
 
         this.object.model.setValue(RoomObjectVariable.FURNITURE_SIZE_Z, message.height);
     }
 
     private processItemDataUpdateMessage(message: ObjectItemDataUpdateMessage): void
     {
-        if(!message) return;
+        if(!message || !this.object) return;
 
         this.object.model.setValue(RoomObjectVariable.FURNITURE_ITEMDATA, message.data);
     }
 
     public mouseEvent(event: RoomSpriteMouseEvent, geometry: IRoomGeometry): void
     {
+        if(!this.object) return;
+
         const adUrl = this.getAdClickUrl(this.object.model);
 
         switch(event.type)
@@ -406,7 +396,7 @@ export class FurnitureLogic extends MovingObjectLogic
         }
     }
 
-    protected getLocationOffset(): IVector3D
+    protected getLocationOffset(): IVector3D | null
     {
         if(this._bouncingStep <= 0) return null;
 
@@ -452,7 +442,7 @@ export class FurnitureLogic extends MovingObjectLogic
 
         if(clickUrl && clickUrl.length)
         {
-            this.eventDispatcher.dispatchEvent(new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_DOUBLE_CLICK, this.object, null, clickUrl));
+            this.eventDispatcher.dispatchEvent(new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_DOUBLE_CLICK, this.object, '', clickUrl));
         }
 
         if(this.widget) this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.OPEN_WIDGET, this.object));
@@ -462,7 +452,7 @@ export class FurnitureLogic extends MovingObjectLogic
 
     public tearDown(): void
     {
-        if(this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) === 1)
+        if(this.object && this.eventDispatcher && (this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) === 1))
         {
             if(this.widget) this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.CLOSE_WIDGET, this.object));
 

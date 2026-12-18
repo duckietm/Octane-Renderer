@@ -91,7 +91,7 @@ export class AnimationAction
         }
     }
 
-    public getPart(type: string): AnimationActionPart
+    public getPart(type: string): AnimationActionPart | null
     {
         if(!type) return null;
 

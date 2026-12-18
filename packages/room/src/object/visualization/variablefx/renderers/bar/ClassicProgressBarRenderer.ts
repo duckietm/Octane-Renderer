@@ -13,7 +13,7 @@ export interface IVariableFxBarAssetNames
     bar: string;
     darkening: string;
     lighting: string;
-    metallic: string;
+    metallic: string | null;
 }
 
 export interface IVariableFxBarOverlay
@@ -26,7 +26,7 @@ export interface IClassicBarAssets
 {
     background: IVariableFxImage;
     bar: IVariableFxImage;
-    metallic: IVariableFxImage;
+    metallic: IVariableFxImage | null;
     overlays: IVariableFxBarOverlay[];
 }
 
@@ -49,7 +49,7 @@ export class VariableFxDataPrebake<T> implements IVariableFxPrebake
 {
     constructor(
         public data: T,
-        private _dispose: () => void = null)
+        private _dispose: (() => void) | null = null)
     {}
 
     public dispose(): void
@@ -57,7 +57,6 @@ export class VariableFxDataPrebake<T> implements IVariableFxPrebake
         if(this._dispose) this._dispose();
 
         this._dispose = null;
-        this.data = null;
     }
 }
 
@@ -65,9 +64,9 @@ interface IClassicBarPrebake
 {
     assets: IClassicBarAssets;
     background: VariableFxBitmap;
-    barEnd: VariableFxBitmap;
-    bar: VariableFxBitmap;
-    icon: VariableFxConfiguredIcon;
+    barEnd: VariableFxBitmap | null;
+    bar: VariableFxBitmap | null;
+    icon: VariableFxConfiguredIcon | null;
     iconLayout: VariableFxIconOverlayLayout;
     layout: IVariableFxBarLayout;
 }
@@ -94,14 +93,14 @@ export class ClassicProgressBarRenderer extends BarVariableFxRendererBase
 
     protected _assets: IClassicBarAssets;
     protected _background: VariableFxBitmap;
-    protected _icon: VariableFxConfiguredIcon;
+    protected _icon: VariableFxConfiguredIcon | null;
     protected _iconLayout: VariableFxIconOverlayLayout;
     protected _layout: IVariableFxBarLayout;
 
-    private _barPrebake: VariableFxBitmap;
-    private _barEndPrebake: VariableFxBitmap;
-    private _dynamicBar: VariableFxBitmap = null;
-    private _dynamicBarEnd: VariableFxBitmap = null;
+    private _barPrebake: VariableFxBitmap | null;
+    private _barEndPrebake: VariableFxBitmap | null;
+    private _dynamicBar: VariableFxBitmap | null = null;
+    private _dynamicBarEnd: VariableFxBitmap | null = null;
     private _dynamicArgb: number = -1;
 
     constructor(context: VariableFxRendererContext)
@@ -217,7 +216,7 @@ export class ClassicProgressBarRenderer extends BarVariableFxRendererBase
         this._dynamicBarEnd = null;
     }
 
-    public resolveFrameWidth(width: string): number
+    public resolveFrameWidth(width: string | null): number
     {
         switch(width)
         {
@@ -255,12 +254,12 @@ export class ClassicProgressBarRenderer extends BarVariableFxRendererBase
         this.drawIconOverlay(composer, this._iconLayout, this._icon);
     }
 
-    protected drawIconOverlay(composer: VariableFxBitmapComposer, iconLayout: VariableFxIconOverlayLayout, icon: VariableFxConfiguredIcon): void
+    protected drawIconOverlay(composer: VariableFxBitmapComposer, iconLayout: VariableFxIconOverlayLayout, icon: VariableFxConfiguredIcon | null): void
     {
         if(icon) composer.drawLayer(icon.bitmap, iconLayout.iconX, iconLayout.iconY, VariableFxBlendMode.NORMAL, 255);
     }
 
-    protected resolveIconOverlayLayout(layout: IVariableFxBarLayout, icon: VariableFxConfiguredIcon): VariableFxIconOverlayLayout
+    protected resolveIconOverlayLayout(layout: IVariableFxBarLayout, icon: VariableFxConfiguredIcon | null): VariableFxIconOverlayLayout
     {
         return VariableFxConfiguredIcon.resolveBarIconOverlayLayout(layout.width, layout.height, icon, VariableFxConfiguredIcon.resolveAlignment(this._context.config.extra), this.iconContentOffsetY);
     }
@@ -305,7 +304,7 @@ export class ClassicProgressBarRenderer extends BarVariableFxRendererBase
     }
 
     /** The bar's size for a width option: the fill inset by the border, as high as the background. */
-    public resolveLayout(width: string): IVariableFxBarLayout
+    public resolveLayout(width: string | null): IVariableFxBarLayout
     {
         const background = this._context.assets?.getBitmap(this.assetNames.background);
         const insets = this.insets;
@@ -333,7 +332,7 @@ export class ClassicProgressBarRenderer extends BarVariableFxRendererBase
         composer.drawThreeSlice(assets.background, resolveBackgroundSliceLeftWidth(layout), resolveBackgroundSliceRightWidth(layout), layout.width, iconLayout.contentX, iconLayout.contentY, VariableFxBlendMode.NORMAL, 255);
     }
 
-    private barBitmap(): VariableFxBitmap
+    private barBitmap(): VariableFxBitmap | null
     {
         if(this._barPrebake) return this._barPrebake;
 
@@ -342,7 +341,7 @@ export class ClassicProgressBarRenderer extends BarVariableFxRendererBase
         return this._dynamicBar;
     }
 
-    private barEndBitmap(): VariableFxBitmap
+    private barEndBitmap(): VariableFxBitmap | null
     {
         if(this._barEndPrebake) return this._barEndPrebake;
 
@@ -356,7 +355,7 @@ export class ClassicProgressBarRenderer extends BarVariableFxRendererBase
     {
         const argb = this.fillArgb;
 
-        if(this._dynamicArgb === (argb | 0)) return;
+        if(!this._dynamicBar || !this._dynamicBarEnd || (this._dynamicArgb === (argb | 0))) return;
 
         this._dynamicArgb = (argb | 0);
 
@@ -513,7 +512,7 @@ export class HealthProgressBarRenderer extends ClassicProgressBarRenderer
         return true;
     }
 
-    public resolveFrameWidth(width: string): number
+    public resolveFrameWidth(width: string | null): number
     {
         switch(width)
         {
@@ -562,7 +561,7 @@ export class BossHealthBarRenderer extends ClassicProgressBarRenderer
         return BossHealthBarRenderer.OVERLAY_SLICE;
     }
 
-    public resolveFrameWidth(width: string): number
+    public resolveFrameWidth(width: string | null): number
     {
         switch(width)
         {
@@ -572,7 +571,7 @@ export class BossHealthBarRenderer extends ClassicProgressBarRenderer
         }
     }
 
-    protected resolveIconOverlayLayout(layout: IVariableFxBarLayout, icon: VariableFxConfiguredIcon): VariableFxIconOverlayLayout
+    protected resolveIconOverlayLayout(layout: IVariableFxBarLayout, icon: VariableFxConfiguredIcon | null): VariableFxIconOverlayLayout
     {
         const alignment = VariableFxConfiguredIcon.resolveAlignment(this._context.config.extra);
 
@@ -581,7 +580,7 @@ export class BossHealthBarRenderer extends ClassicProgressBarRenderer
         return VariableFxConfiguredIcon.resolveBarIconOverlayLayout((layout.width | 0), (layout.height | 0), icon, alignment, 0);
     }
 
-    protected drawIconOverlay(composer: VariableFxBitmapComposer, iconLayout: VariableFxIconOverlayLayout, icon: VariableFxConfiguredIcon): void
+    protected drawIconOverlay(composer: VariableFxBitmapComposer, iconLayout: VariableFxIconOverlayLayout, icon: VariableFxConfiguredIcon | null): void
     {
         if(!icon) return;
 

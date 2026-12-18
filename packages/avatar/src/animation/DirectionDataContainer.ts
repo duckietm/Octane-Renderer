@@ -6,7 +6,7 @@ export class DirectionDataContainer
 
     constructor(direction: IAssetAnimationDirection)
     {
-        this._offset = direction.offset;
+        this._offset = (direction.offset ?? 0);
     }
 
     public get offset(): number

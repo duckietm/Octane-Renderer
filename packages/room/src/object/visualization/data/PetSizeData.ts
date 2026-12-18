@@ -7,9 +7,9 @@ export class PetSizeData extends AnimationSizeData
 
     private _posturesToAnimations: Map<string, number> = new Map();
     private _gesturesToAnimations: Map<string, number> = new Map();
-    private _defaultPosture: string = null;
+    private _defaultPosture: string | null = null;
 
-    public processPostures(postures: { defaultPosture?: string, postures: IAssetPosture[] }): boolean
+    public processPostures(postures: { defaultPosture?: string, postures?: IAssetPosture[] }): boolean
     {
         if(!postures) return false;
 
@@ -19,14 +19,15 @@ export class PetSizeData extends AnimationSizeData
 
         for(const posture of postures.postures)
         {
-            if(this._posturesToAnimations.get(posture.id)) continue;
+            // A posture without a name cannot be asked for.
+            if((posture.id === undefined) || this._posturesToAnimations.get(posture.id)) continue;
 
             if(this._defaultPosture === null) this._defaultPosture = posture.id;
 
-            this._posturesToAnimations.set(posture.id, posture.animationId);
+            this._posturesToAnimations.set(posture.id, (posture.animationId ?? 0));
         }
 
-        if(this._posturesToAnimations.get(this._defaultPosture) === undefined) return false;
+        if((this._defaultPosture === null) || (this._posturesToAnimations.get(this._defaultPosture) === undefined)) return false;
 
         return true;
     }
@@ -37,9 +38,9 @@ export class PetSizeData extends AnimationSizeData
 
         for(const gesture of gestures)
         {
-            if(this._gesturesToAnimations.get(gesture.id)) continue;
+            if((gesture.id === undefined) || this._gesturesToAnimations.get(gesture.id)) continue;
 
-            this._gesturesToAnimations.set(gesture.id, gesture.animationId);
+            this._gesturesToAnimations.set(gesture.id, (gesture.animationId ?? 0));
         }
 
         return true;
@@ -47,9 +48,13 @@ export class PetSizeData extends AnimationSizeData
 
     public postureToAnimation(posture: string): number
     {
-        if(!this._posturesToAnimations.get(posture)) posture = this._defaultPosture;
+        const animation = this._posturesToAnimations.get(posture);
 
-        return this._posturesToAnimations.get(posture);
+        if(animation) return animation;
+
+        if(this._defaultPosture === null) return PetSizeData.DEFAULT;
+
+        return (this._posturesToAnimations.get(this._defaultPosture) ?? PetSizeData.DEFAULT);
     }
 
     public getGestureDisabled(gesture: string): boolean
@@ -59,14 +64,14 @@ export class PetSizeData extends AnimationSizeData
         return false;
     }
 
-    public gestureToAnimation(gesture: string): number
+    public gestureToAnimation(gesture: string | null): number
     {
-        if(!this._gesturesToAnimations.get(gesture)) return PetSizeData.DEFAULT;
+        if(gesture === null) return PetSizeData.DEFAULT;
 
-        return this._gesturesToAnimations.get(gesture);
+        return (this._gesturesToAnimations.get(gesture) || PetSizeData.DEFAULT);
     }
 
-    public animationToPosture(animationIndex: number, useDefault: boolean): string
+    public animationToPosture(animationIndex: number, useDefault: boolean): string | null
     {
         if((animationIndex >= 0) && (animationIndex < this._posturesToAnimations.size))
         {
@@ -87,7 +92,7 @@ export class PetSizeData extends AnimationSizeData
         return (useDefault) ? this._defaultPosture : null;
     }
 
-    public animationToGesture(index: number): string
+    public animationToGesture(index: number): string | null
     {
         if((index >= 0) && (index < this._gesturesToAnimations.size))
         {
@@ -108,7 +113,7 @@ export class PetSizeData extends AnimationSizeData
         return null;
     }
 
-    public getGestureForAnimationId(animationId: number): string
+    public getGestureForAnimationId(animationId: number): string | null
     {
         for(const gesture of this._gesturesToAnimations.keys())
         {

@@ -124,17 +124,17 @@ export class VariableFxPaintColor
     }
 
     /** The palette entry of a colour name; unknown names paint white like "not applicable". */
-    public static resolve(name: string): IVariableFxColor
+    public static resolve(name: string | null): IVariableFxColor
     {
-        const entry = VariableFxPaintColor.PALETTE[name];
+        const entry = ((name === null) ? undefined : VariableFxPaintColor.PALETTE[name]);
 
         if(!entry) return { name: VariableFxPaintColor.NOT_APPLICABLE, rgb: 0xFFFFFF, metallic: false };
 
-        return { name, rgb: entry.rgb, metallic: entry.metallic };
+        return { name: (name ?? VariableFxPaintColor.NOT_APPLICABLE), rgb: entry.rgb, metallic: entry.metallic };
     }
 
     /** The config's colour with the style's `color` and `metallic` extras applied. */
-    public static resolveConfigured(name: string, configExtra: Record<string, string> = null): IVariableFxColor
+    public static resolveConfigured(name: string | null, configExtra: Record<string, string> | null = null): IVariableFxColor
     {
         const color = VariableFxPaintColor.resolve(name);
         const metallic = VariableFxPaintColor.parseBoolean(readVariableFxExtra(configExtra, 'metallic'));
@@ -147,7 +147,7 @@ export class VariableFxPaintColor
      * The colour to paint for the current value: the band of red to green the progress is in, the
      * level's hue, the team / delegated colour the status carries, or the configured colour.
      */
-    public static resolveTarget(name: string, configExtra: Record<string, string> = null, progress: number = 0, statusExtra: Record<string, string> = null): IVariableFxColor
+    public static resolveTarget(name: string | null, configExtra: Record<string, string> | null = null, progress: number = 0, statusExtra: Record<string, string> | null = null): IVariableFxColor
     {
         const color = VariableFxPaintColor.resolve(name);
 
@@ -172,14 +172,14 @@ export class VariableFxPaintColor
     }
 
     /** The rgb of a red-to-green band, null when the colour is not the red-to-green one. */
-    public static resolveBandRgb(name: string, band: number): number
+    public static resolveBandRgb(name: string | null, band: number): number | null
     {
         if(VariableFxPaintColor.resolve(name).name !== VariableFxPaintColor.DYNAMIC_RED_TO_GREEN) return null;
 
         return VariableFxPaintColor.DYNAMIC_RED_TO_GREEN_BAND_RGBS[Math.max(0, Math.min(2, Math.trunc(band)))];
     }
 
-    public static isDynamic(name: string): boolean
+    public static isDynamic(name: string | null): boolean
     {
         return (VariableFxPaintColor.resolve(name).name.indexOf('DYNAMIC_') === 0);
     }
@@ -194,7 +194,7 @@ export class VariableFxPaintColor
     }
 
     /** Level one green (hue 115), the cap red (hue 360), evenly in between; one level is green unless maxed. */
-    public static resolveDynamicLevellingRgb(statusExtra: Record<string, string>): number
+    public static resolveDynamicLevellingRgb(statusExtra: Record<string, string> | null): number
     {
         const maxLevelValue = Number(readVariableFxExtra(statusExtra, 'max_level'));
         const maxLevel = (Number.isFinite(maxLevelValue) ? (maxLevelValue | 0) : 0);
@@ -237,7 +237,7 @@ export class VariableFxPaintColor
     }
 
     /** `#rrggbb`, `rrggbb` or `0xrrggbb`; null for anything else. */
-    public static parseRgb(value: string): number
+    public static parseRgb(value: string | null): number | null
     {
         if((value === null) || (value === undefined)) return null;
 
@@ -246,7 +246,7 @@ export class VariableFxPaintColor
         return (/^[0-9a-f]{6}$/i.test(hex) ? (parseInt(hex, 16) & 0xFFFFFF) : null);
     }
 
-    public static parseBoolean(value: string): boolean
+    public static parseBoolean(value: string | null): boolean | null
     {
         switch((value === null || value === undefined) ? '' : value.toLowerCase())
         {

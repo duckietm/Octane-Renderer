@@ -4,6 +4,8 @@ export interface IRoomUserData
     activityPoints: number;
     /** Place on the total-badges leaderboard, -1 when unknown. */
     badgesRank: number;
+    /** The user's role in the group of the room (AIR roomGroupRole): 0 not a member, 1 admin, 2 owner, 3 member. */
+    roomGroupRole: number;
     background: number;
     stand: number;
     overlay: number;

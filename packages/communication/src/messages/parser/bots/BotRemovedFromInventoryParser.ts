@@ -2,7 +2,7 @@
 
 export class BotRemovedFromInventoryParser implements IMessageParser
 {
-    private _itemId: number;
+    private _itemId: number = 0;
 
     public flush(): boolean
     {

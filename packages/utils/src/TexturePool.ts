@@ -44,7 +44,7 @@ export class TexturePool
         return this._totalBytes;
     }
 
-    public getTexture(width: number, height: number): Texture
+    public getTexture(width: number, height: number): Texture | null
     {
         // Only read here: a lookup used to create an empty bucket for every size ever asked for, and run() walked all
         // of them every second for the rest of the session.
@@ -69,7 +69,7 @@ export class TexturePool
         return TextureUtils.createRenderTexture(width, height);
     }
 
-    public putTexture(texture: Texture)
+    public putTexture(texture: Texture | null)
     {
         if(!texture || texture.destroyed || !texture.source) return;
 
@@ -162,7 +162,7 @@ export class TexturePool
 
     private evictOldest(): boolean
     {
-        let oldestTextures: Texture[] = null;
+        let oldestTextures: Texture[] | null = null;
         let oldestAt = Infinity;
 
         for(const width in this._textures)

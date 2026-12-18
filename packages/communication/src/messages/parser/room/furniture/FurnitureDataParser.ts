@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser, IObjectData, ObjectDataFactory } f
 
 export class FurnitureDataParser implements IMessageParser
 {
-    private _itemId: number;
-    private _data: IObjectData;
+    private _itemId: number = 0;
+    private _data: IObjectData | null = null;
 
     public flush(): boolean
     {
@@ -25,7 +25,7 @@ export class FurnitureDataParser implements IMessageParser
 
     public static parseObjectData(wrapper: IMessageDataWrapper): IObjectData
     {
-        if(!wrapper) return null;
+        if(!wrapper) throw new Error('No message to read the stuff data from');
 
         const format = wrapper.readInt();
         const data = ObjectDataFactory.getData(format);
@@ -44,7 +44,7 @@ export class FurnitureDataParser implements IMessageParser
         return this._itemId;
     }
 
-    public get objectData(): IObjectData
+    public get objectData(): IObjectData | null
     {
         return this._data;
     }

@@ -4,9 +4,9 @@ import { ActionDefinition } from './ActionDefinition';
 export class AvatarActionManager
 {
     private _actions: Map<string, ActionDefinition>;
-    private _defaultAction: ActionDefinition;
+    private _defaultAction: ActionDefinition | null;
 
-    constructor(assets: IAssetManager, data: any)
+    constructor(assets: IAssetManager | null, data: any)
     {
         this._actions = new Map();
         this._defaultAction = null;
@@ -106,14 +106,14 @@ export class AvatarActionManager
         }
     }
 
-    private getActionByState(state: string): ActionDefinition
+    private getActionByState(state: string): ActionDefinition | null
     {
         if(!state) return null;
 
         return (this._actions.get(state) || this._actions.get(state.toLowerCase()) || this._actions.get(state.toUpperCase()) || null);
     }
 
-    public getActionDefinition(id: string): ActionDefinition
+    public getActionDefinition(id: string): ActionDefinition | null
     {
         if(!id) return null;
 
@@ -127,12 +127,12 @@ export class AvatarActionManager
         return null;
     }
 
-    public getActionDefinitionWithState(state: string): ActionDefinition
+    public getActionDefinitionWithState(state: string): ActionDefinition | null
     {
         return this.getActionByState(state);
     }
 
-    public getDefaultAction(): ActionDefinition
+    public getDefaultAction(): ActionDefinition | null
     {
         if(this._defaultAction) return this._defaultAction;
 
@@ -165,7 +165,7 @@ export class AvatarActionManager
         return canvasOffsets;
     }
 
-    public sortActions(actions: IActiveActionData[]): IActiveActionData[]
+    public sortActions(actions: IActiveActionData[]): IActiveActionData[] | null
     {
         if(!actions) return null;
 
@@ -190,8 +190,8 @@ export class AvatarActionManager
         {
             if(!actionOne || !actionTwo) return 0;
 
-            const precedenceOne = actionOne.definition.precedence;
-            const precedenceTwo = actionTwo.definition.precedence;
+            const precedenceOne = (actionOne.definition?.precedence ?? 0);
+            const precedenceTwo = (actionTwo.definition?.precedence ?? 0);
 
             if(precedenceOne < precedenceTwo) return 1;
 

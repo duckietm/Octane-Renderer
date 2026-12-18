@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class SnowWarOnStageRunningParser implements IMessageParser
 {
-    private _totalSecondsLeft: number;
+    private _totalSecondsLeft: number = -1;
 
     public flush(): boolean
     {

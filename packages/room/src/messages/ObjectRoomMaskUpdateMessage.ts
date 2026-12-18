@@ -12,11 +12,11 @@ export class ObjectRoomMaskUpdateMessage extends RoomObjectUpdateMessage
 
     private _type: string;
     private _maskId: string;
-    private _maskType: string;
-    private _maskLocation: IVector3D;
+    private _maskType: string | null;
+    private _maskLocation: IVector3D | null;
     private _maskCategory: string;
 
-    constructor(type: string, maskId: string, maskType: string = null, maskLocation: IVector3D = null, maskCategory: string = 'window')
+    constructor(type: string, maskId: string, maskType: string | null = null, maskLocation: IVector3D | null = null, maskCategory: string = 'window')
     {
         super(null, null);
 
@@ -37,12 +37,12 @@ export class ObjectRoomMaskUpdateMessage extends RoomObjectUpdateMessage
         return this._maskId;
     }
 
-    public get maskType(): string
+    public get maskType(): string | null
     {
         return this._maskType;
     }
 
-    public get maskLocation(): IVector3D
+    public get maskLocation(): IVector3D | null
     {
         return this._maskLocation;
     }

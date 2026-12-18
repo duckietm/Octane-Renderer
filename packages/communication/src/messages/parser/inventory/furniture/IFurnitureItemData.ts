@@ -7,14 +7,14 @@ export interface IFurnitureItemData
     ref: number;
     spriteId: number;
     category: number;
-    stuffData: IObjectData;
+    stuffData: IObjectData | null;
     isGroupable: boolean;
     isRecycleable: boolean;
     tradable: boolean;
     sellable: boolean;
     secondsToExpiration: number;
     flatId: number;
-    slotId: string;
+    slotId: string | null;
     songId: number;
     extra: number;
     rentable: boolean;

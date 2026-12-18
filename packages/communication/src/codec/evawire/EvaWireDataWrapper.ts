@@ -13,7 +13,7 @@ export class EvaWireDataWrapper implements IMessageDataWrapper
 
     public readBytes(length: number): IBinaryReader
     {
-        if(!this._buffer) return null;
+        if(!this._buffer) throw new Error('EvaWireDataWrapper has no buffer');
 
         return this._buffer.readBytes(length);
     }

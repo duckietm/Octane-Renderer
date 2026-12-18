@@ -6,9 +6,9 @@ export class PetBreedingMessageParser implements IMessageParser
     public static STATE_ACCEPT: number = 2;
     public static STATE_REQUEST: number = 3;
 
-    private _state: number;
-    private _ownPetId: number;
-    private _otherPetId: number;
+    private _state: number = 0;
+    private _ownPetId: number = 0;
+    private _otherPetId: number = 0;
 
     public flush(): boolean
     {

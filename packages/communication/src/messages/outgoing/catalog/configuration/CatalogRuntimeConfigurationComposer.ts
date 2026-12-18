@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class CatalogRuntimeConfigurationComposer implements IMessageComposer<(number | string)[]>
 {
-    private _data: (number | string)[];
+    private _data: (number | string)[] | null;
 
     constructor(requestId: string)
     {
@@ -16,6 +16,8 @@ export class CatalogRuntimeConfigurationComposer implements IMessageComposer<(nu
 
     public getMessageArray(): (number | string)[]
     {
+        if(this._data === null) throw new Error('CatalogRuntimeConfigurationComposer is disposed');
+
         return this._data;
     }
 }

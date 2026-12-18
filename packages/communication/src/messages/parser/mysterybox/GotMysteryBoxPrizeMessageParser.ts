@@ -2,8 +2,8 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GotMysteryBoxPrizeMessageParser implements IMessageParser
 {
-    private _contentType:string;
-    private _classId:number;
+    private _contentType: string = '';
+    private _classId: number = 0;
 
     public flush(): boolean
     {

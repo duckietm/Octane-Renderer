@@ -16,22 +16,24 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
     private _handlers: BaseHandler[] = [];
     // What init registered, so dispose can take it back: the handlers' packets and the socket listeners.
     private _handlerEvents: { connection: IConnection, event: IMessageEvent }[] = [];
-    private _socketListeners: { type: string, callback: (event: IOctaneEvent) => void }[] = [];
+    // Each listener takes its own event type; the dispatcher only needs it back to remove it.
+    private _socketListeners: { type: string, callback: (event: never) => void }[] = [];
     private _sessions: Map<string, IRoomSession> = new Map();
-    private _pendingSession: IRoomSession = null;
+    private _pendingSession: IRoomSession | null = null;
 
-    private _viewerSession: IRoomSession = null;
+    private _viewerSession: IRoomSession | null = null;
     private _playTestMode: boolean = false;
 
     private _lastRoomId: number = -1;
-    private _lastRoomPassword: string = null;
+    // An empty password is "none": it goes out as the same empty string the null did.
+    private _lastRoomPassword: string = '';
     private _isReconnecting: boolean = false;
     // A server-sent disconnect (DesktopView, a refused entry) that came while the reconnect guard was up: dropping it
     // left a ghost room after a kick or an F5 into a room one is banned from. Applied when the guard ends, unless the
     // re-entry succeeded first - then it was the old connection's teardown.
     private _pendingDisconnect: number | null = null;
-    private _reconnectGuardTimer: ReturnType<typeof setTimeout> = null;
-    private _pendingRoomClear: ReturnType<typeof setTimeout> = null;
+    private _reconnectGuardTimer: ReturnType<typeof setTimeout> | null = null;
+    private _pendingRoomClear: ReturnType<typeof setTimeout> | null = null;
     private _savedPosX: number = -1;
     private _savedPosY: number = -1;
     private _activeRoomSessionSnapshot: Readonly<IRoomSessionSnapshot> | null = null;
@@ -95,7 +97,7 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
             this._lastRoomId = roomId;
             // The password is kept in memory only: a socket reconnect still has it, a page reload asks for it again.
-            this._lastRoomPassword = null;
+            this._lastRoomPassword = '';
             sessionStorage.removeItem(STORAGE_KEY_ROOM_PASSWORD);
 
             this._isReconnecting = true;
@@ -136,7 +138,7 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
         this._pendingSession = null;
         this._viewerSession = null;
         this._lastRoomId = -1;
-        this._lastRoomPassword = null;
+        this._lastRoomPassword = '';
         this._isReconnecting = false;
         this._pendingDisconnect = null;
         this._savedPosX = -1;
@@ -233,7 +235,7 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
             this._isReconnecting = false;
             this._pendingDisconnect = null;
             this._lastRoomId = -1;
-            this._lastRoomPassword = null;
+            this._lastRoomPassword = '';
             this.clearPersistedRoom();
             this.clearPersistedPosition();
         });
@@ -244,7 +246,7 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
             this._isReconnecting = false;
             this._pendingDisconnect = null;
             this._lastRoomId = -1;
-            this._lastRoomPassword = null;
+            this._lastRoomPassword = '';
             this.clearPersistedRoom();
             this.clearPersistedPosition();
 
@@ -264,7 +266,9 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
         this._pendingDisconnect = null;
 
-        if(pending !== null) this.removeSession(pending);
+        // Only the room the guard held back: every session shares one key, so a pending id of a room the user has
+        // left since would otherwise end the room they moved to.
+        if(pending !== null && this.getSession(pending)?.roomId === pending) this.removeSession(pending);
     }
 
     private clearGuardTimer(): void
@@ -287,7 +291,7 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
         {
             this._pendingRoomClear = null;
             this._lastRoomId = -1;
-            this._lastRoomPassword = null;
+            this._lastRoomPassword = '';
         }, 5000);
     }
 
@@ -481,7 +485,7 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
         this._pendingSession = null;
     }
 
-    public getSession(id: number): IRoomSession
+    public getSession(id: number): IRoomSession | null
     {
         const existing = this._sessions.get(this.getRoomId(id));
 
@@ -490,12 +494,12 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
         return existing;
     }
 
-    public createSession(roomId: number, password: string = null, spawnX: number = -1, spawnY: number = -1): boolean
+    public createSession(roomId: number, password: string | null = null, spawnX: number = -1, spawnY: number = -1): boolean
     {
         const session = new RoomSession();
 
         session.roomId = roomId;
-        session.password = password;
+        session.password = (password ?? '');
         session.spawnX = spawnX;
         session.spawnY = spawnY;
         session.onSnapshotChange = () => this.invalidateRoomSessionSnapshot();
@@ -505,7 +509,20 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
     private addSession(roomSession: IRoomSession): boolean
     {
-        if(this._sessions.get(this.getRoomId(roomSession.roomId))) this.removeSession(roomSession.roomId, false);
+        const existing = this._sessions.get(this.getRoomId(roomSession.roomId));
+
+        if(existing)
+        {
+            // Another room ends the old one even while the reconnect guard is up (it only holds back the quiet
+            // re-entry of the same room), and a refusal still pending for the old room no longer counts.
+            if(existing.roomId !== roomSession.roomId)
+            {
+                if(this._pendingDisconnect === existing.roomId) this._pendingDisconnect = null;
+
+                this.endSession(existing, false);
+            }
+            else this.removeSession(roomSession.roomId, false);
+        }
 
         this._sessions.set(this.getRoomId(roomSession.roomId), roomSession);
 
@@ -558,7 +575,12 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
         // the hotel view, or a session that failed to start, always ends it.
         if(this._isReconnecting && !openLandingView) return;
 
-        this._sessions.delete(this.getRoomId(id));
+        this.endSession(session, openLandingView);
+    }
+
+    private endSession(session: IRoomSession, openLandingView: boolean): void
+    {
+        this._sessions.delete(this.getRoomId(session.roomId));
 
         if(openLandingView)
         {
@@ -677,7 +699,7 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
         return this._playTestMode;
     }
 
-    public get viewerSession(): IRoomSession
+    public get viewerSession(): IRoomSession | null
     {
         return this._viewerSession;
     }

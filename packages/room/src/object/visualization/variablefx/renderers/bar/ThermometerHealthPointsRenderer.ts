@@ -93,12 +93,12 @@ export class ThermometerHealthPointsRenderer extends BarVariableFxRendererBase
         return this._layout;
     }
 
-    public static resolveSegmentCount(width: string, configExtra: Record<string, string> = null): number
+    public static resolveSegmentCount(width: string | null, configExtra: Record<string, string> | null = null): number
     {
         return VariableFxSegmentedProgress.resolveSegmentCount(width, configExtra, ThermometerHealthPointsRenderer.resolveDefaultSegmentCount);
     }
 
-    public static resolveDefaultSegmentCount(width: string): number
+    public static resolveDefaultSegmentCount(width: string | null): number
     {
         switch(width)
         {
@@ -110,12 +110,12 @@ export class ThermometerHealthPointsRenderer extends BarVariableFxRendererBase
         }
     }
 
-    public static resolveFrameWidth(width: string, configExtra: Record<string, string> = null): number
+    public static resolveFrameWidth(width: string | null, configExtra: Record<string, string> | null = null): number
     {
         return ((ThermometerHealthPointsRenderer.resolveSegmentCount(width, configExtra) * ThermometerHealthPointsRenderer.SEGMENT_WIDTH) + (ThermometerHealthPointsRenderer.FILL_X * 2) + 1);
     }
 
-    public static resolveLayout(width: string, configExtra: Record<string, string>, background: IVariableFxImage): IVariableFxBarLayout
+    public static resolveLayout(width: string | null, configExtra: Record<string, string>, background: IVariableFxImage): IVariableFxBarLayout
     {
         const frameWidth = ThermometerHealthPointsRenderer.resolveFrameWidth(width, configExtra);
 

@@ -3,7 +3,7 @@ import { NavigatorLiftedDataParser } from './NavigatorLiftedDataParser';
 
 export class NavigatorLiftedParser implements IMessageParser
 {
-    private _rooms: NavigatorLiftedDataParser[];
+    private _rooms: NavigatorLiftedDataParser[] = [];
 
     public flush(): boolean
     {

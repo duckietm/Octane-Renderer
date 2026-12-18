@@ -69,5 +69,5 @@ export interface IRoomSession
     isRoomOwner: boolean;
     isDecorating: boolean;
     isSpectator: boolean;
-    moderationSettings: IRoomModerationSettings;
+    moderationSettings: IRoomModerationSettings | null;
 }

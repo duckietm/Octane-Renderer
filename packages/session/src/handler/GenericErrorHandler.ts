@@ -20,6 +20,8 @@ export class GenericErrorHandler extends BaseHandler
 
         if(!parser) return;
 
+        if(!this.listener) return;
+
         const roomSession = this.listener.getSession(this.roomId);
 
         if(!roomSession) return;

@@ -13,11 +13,11 @@ export class SetType implements ISetType
     {
         if(!data) throw new Error('invalid_data');
 
-        this._type = data.type;
-        this._paletteId = data.paletteId;
+        this._type = (data.type ?? '');
+        this._paletteId = (data.paletteId ?? 0);
         this._isMandatory = {};
-        this._isMandatory['F'] = [data.mandatory_f_0, data.mandatory_f_1];
-        this._isMandatory['M'] = [data.mandatory_m_0, data.mandatory_m_1];
+        this._isMandatory['F'] = [(data.mandatory_f_0 ?? false), (data.mandatory_f_1 ?? false)];
+        this._isMandatory['M'] = [(data.mandatory_m_0 ?? false), (data.mandatory_m_1 ?? false)];
         this._isMandatory['U'] = [false, false];
         this._partSets = new AdvancedMap();
 
@@ -33,13 +33,15 @@ export class SetType implements ISetType
             partSet.dispose();
         }
 
-        this._partSets = null;
+        this._partSets.reset();
     }
 
     public cleanUp(data: IFigureDataSetType): void
     {
-        for(const set of data.sets)
+        for(const set of (data.sets ?? []))
         {
+            if(set.id === undefined) continue;
+
             const setId = set.id.toString();
             const partSet = (this._partSets.getValue(setId) as FigurePartSet);
 
@@ -56,10 +58,15 @@ export class SetType implements ISetType
     {
         if(!setType || !setType.sets) return;
 
-        for(const set of setType.sets) this._partSets.add(set.id.toString(), new FigurePartSet(this._type, set));
+        for(const set of setType.sets)
+        {
+            if(set.id === undefined) continue;
+
+            this._partSets.add(set.id.toString(), new FigurePartSet(this._type, set));
+        }
     }
 
-    public getDefaultPartSet(gender: string): IFigurePartSet
+    public getDefaultPartSet(gender: string): IFigurePartSet | null
     {
         for(const set of this._partSets.getValues())
         {
@@ -71,9 +78,9 @@ export class SetType implements ISetType
         return null;
     }
 
-    public getPartSet(id: number): IFigurePartSet
+    public getPartSet(id: number): IFigurePartSet | null
     {
-        return this._partSets.getValue(id.toString());
+        return (this._partSets.getValue(id.toString()) ?? null);
     }
 
     public get type(): string

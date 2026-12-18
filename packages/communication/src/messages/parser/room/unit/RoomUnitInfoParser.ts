@@ -2,33 +2,33 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class RoomUnitInfoParser implements IMessageParser
 {
-    private _unitId: number;
-    private _figure: string;
-    private _gender: string;
-    private _motto: string;
-    private _achievementScore: number;
-    private _backgroundId: number;
-    private _standId: number;
-    private _overlayId: number;
-    private _cardBackgroundId: number;
-    private _borderId: number;
-    private _nickIcon: string;
-    private _prefixText: string;
-    private _prefixColor: string;
-    private _prefixIcon: string;
-    private _prefixEffect: string;
-    private _prefixFont: string;
-    private _displayOrder: string;
-    private _avatarDirection: number;
-    private _avatarOffsetX: number;
-    private _avatarOffsetY: number;
+    private _unitId: number = 0;
+    private _figure: string = '';
+    private _gender: string = 'M';
+    private _motto: string = '';
+    private _achievementScore: number = 0;
+    private _backgroundId: number = 0;
+    private _standId: number = 0;
+    private _overlayId: number = 0;
+    private _cardBackgroundId: number = 0;
+    private _borderId: number = 0;
+    private _nickIcon: string = '';
+    private _prefixText: string = '';
+    private _prefixColor: string = '';
+    private _prefixIcon: string = '';
+    private _prefixEffect: string = '';
+    private _prefixFont: string = '';
+    private _displayOrder: string = 'icon-prefix-name';
+    private _avatarDirection: number = 2;
+    private _avatarOffsetX: number = 0;
+    private _avatarOffsetY: number = 0;
 
     public flush(): boolean
     {
-        this._unitId = null;
-        this._figure = null;
+        this._unitId = 0;
+        this._figure = '';
         this._gender = 'M';
-        this._motto = null;
+        this._motto = '';
         this._achievementScore = 0;
         this._backgroundId = 0;
         this._standId = 0;

@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class CatalogProductMetadataComposer implements IMessageComposer<(number | string)[]>
 {
-    private _data: (number | string)[];
+    private _data: (number | string)[] | null;
 
     constructor(requestId: string, pageId: number, catalogMode: string)
     {
@@ -16,6 +16,8 @@ export class CatalogProductMetadataComposer implements IMessageComposer<(number 
 
     public getMessageArray(): (number | string)[]
     {
+        if(this._data === null) throw new Error('CatalogProductMetadataComposer is disposed');
+
         return this._data;
     }
 }

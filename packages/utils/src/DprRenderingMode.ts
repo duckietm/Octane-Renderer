@@ -16,7 +16,7 @@ export const GetDesiredResolution = (maxResolution?: number): number =>
     const nearest = Math.round(dpr);
     const resolution = (Math.abs(dpr - nearest) < 0.001) ? Math.max(1, nearest) : Math.max(1, Math.floor(dpr));
 
-    if(!Number.isFinite(maxResolution) || (maxResolution < 1)) return resolution;
+    if((maxResolution === undefined) || !Number.isFinite(maxResolution) || (maxResolution < 1)) return resolution;
 
     return Math.min(resolution, Math.floor(maxResolution));
 };

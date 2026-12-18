@@ -3,7 +3,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** The ignored users (AIR `?_-A1M?/?_-02j?`): their user ids. */
 export class IgnoredUsersParser implements IMessageParser
 {
-    private _ignoredUserIds: number[];
+    private _ignoredUserIds: number[] = [];
 
     public flush(): boolean
     {

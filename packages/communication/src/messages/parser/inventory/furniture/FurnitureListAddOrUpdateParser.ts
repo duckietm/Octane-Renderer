@@ -3,7 +3,7 @@ import { FurnitureListItemParser } from './FurnitureListItemParser';
 
 export class FurnitureListAddOrUpdateParser implements IMessageParser
 {
-    private _items: FurnitureListItemParser[];
+    private _items: FurnitureListItemParser[] = [];
 
     public flush(): boolean
     {

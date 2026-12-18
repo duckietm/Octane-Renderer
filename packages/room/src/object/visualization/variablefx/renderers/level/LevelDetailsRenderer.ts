@@ -48,7 +48,7 @@ export class LevelDetailsRenderer implements IVariableFxRenderer
     private _prebake: LevelRendererPrebake;
     private _barConfig: VariableFxConfig;
     private _bar: IVariableFxRenderer;
-    private _badge: ILevelBadgeRender = null;
+    private _badge: ILevelBadgeRender | null = null;
     private _badgeKey: string = '';
     private _renderedSignature: string = '';
     private _renderedPlanKey: string = '';
@@ -112,7 +112,7 @@ export class LevelDetailsRenderer implements IVariableFxRenderer
         return ((0xFF000000 | VariableFxPaintColor.resolveTarget(this._context.config.color, this._context.config.extra, this._animator.progress, createDisplayedLevelStatusExtra(this._context.status.extra, this._animator.level)).rgb) >>> 0);
     }
 
-    public static resolveBarWidth(width: string): number
+    public static resolveBarWidth(width: string | null): number
     {
         switch(width)
         {
@@ -139,12 +139,21 @@ export class LevelDetailsRenderer implements IVariableFxRenderer
         return VariableFxConfig.forSubRenderer(config, VariableFxRendererType.CLASSIC_MINI_PROGRESS, VariableFxRendererType.CLASSIC_MINI_PROGRESS_ID, color, extra);
     }
 
+    private get numberPainter(): LevelDetailsNumberPainter
+    {
+        const painter = this._prebake.numberPainter;
+
+        if(!painter) throw new Error('LevelDetailsRenderer prebake has no number painter');
+
+        return painter;
+    }
+
     /** The numbers shown at the current path, fitted over the bar. */
     public get renderPlan(): ILevelDetailsRenderPlan
     {
         const display = this._numbers.resolveDisplay(this._animator.path);
 
-        return this._prebake.numberPainter.createRenderPlan(display.current, display.max, this.barWidth);
+        return this.numberPainter.createRenderPlan(display.current, display.max, this.barWidth);
     }
 
     public updateData(context: VariableFxRendererContext, now: number): void
@@ -221,7 +230,7 @@ export class LevelDetailsRenderer implements IVariableFxRenderer
 
         if(barBitmap) composer.drawLayer(barBitmap, this.barX, LevelDetailsRenderer.BAR_Y, VariableFxBlendMode.NORMAL, 255);
 
-        this._prebake.numberPainter.draw(composer, plan, (this.barX + (((this.barWidth - (plan.width | 0)) / 2) | 0)), LevelDetailsRenderer.NUMBER_Y);
+        this.numberPainter.draw(composer, plan, (this.barX + (((this.barWidth - (plan.width | 0)) / 2) | 0)), LevelDetailsRenderer.NUMBER_Y);
         this._prebake.badgePainter.drawBadge(composer, this.currentBadge(), this.levelText, LevelDetailsRenderer.BADGE_X, LevelDetailsRenderer.BADGE_Y);
 
         if(background.owned) background.bitmap.dispose();
@@ -258,10 +267,12 @@ export class LevelDetailsRenderer implements IVariableFxRenderer
 
         this.disposeBadge();
 
-        this._badge = this._prebake.badgePainter.createRender(digits, argb);
+        const badge = this._prebake.badgePainter.createRender(digits, argb);
+
+        this._badge = badge;
         this._badgeKey = key;
 
-        return this._badge;
+        return badge;
     }
 
     private disposeBadge(): void

@@ -3,8 +3,8 @@ import { SellablePetPaletteData } from './SellablePetPaletteData';
 
 export class SellablePetPalettesParser implements IMessageParser
 {
-    private _productCode: string;
-    private _palettes: SellablePetPaletteData[];
+    private _productCode: string = '';
+    private _palettes: SellablePetPaletteData[] = [];
 
     public flush(): boolean
     {

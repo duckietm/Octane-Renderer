@@ -9,7 +9,12 @@ vi.mock('./GetRoomEngine', () => ({
     GetRoomEngine: () => null
 }));
 
-const settings = vi.hoisted(() => ({ values: {} }));
+const settings = vi.hoisted(() =>
+{
+    const values: Record<string, unknown> = {};
+
+    return { values };
+});
 
 vi.mock('@octane/configuration', async (importOriginal) => ({
     ...(await importOriginal<object>()),

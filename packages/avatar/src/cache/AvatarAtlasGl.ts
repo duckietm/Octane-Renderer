@@ -1,4 +1,3 @@
-// Ported from plus-emulator/volt-renderer (by Dennis, GPL-3.0).
 import { Renderer, TextureSource, WebGLRenderer } from 'pixi.js';
 import { AvatarLayerQuad, AvatarPartLayer } from '../AvatarImageBodyPartContainer';
 
@@ -56,19 +55,14 @@ void main()
     fragColor = color * vColor;
 }`;
 
-/**
- * Draws atlas cells straight with WebGL2: one buffer upload and a few draws per page, with no
- * scene graph or batcher in between. Pixi's state is handed back with resetState() afterwards.
- * Output matches Pixi's normal blend of the same sprites (premultiplied, ONE / ONE_MINUS_SRC_ALPHA).
- */
 export class AvatarAtlasGl
 {
     private _gl: WebGL2RenderingContext;
-    private _program: WebGLProgram = null;
-    private _vao: WebGLVertexArrayObject = null;
-    private _vertexBuffer: WebGLBuffer = null;
-    private _indexBuffer: WebGLBuffer = null;
-    private _sizeLocation: WebGLUniformLocation = null;
+    private _program: WebGLProgram | null = null;
+    private _vao: WebGLVertexArrayObject | null = null;
+    private _vertexBuffer: WebGLBuffer | null = null;
+    private _indexBuffer: WebGLBuffer | null = null;
+    private _sizeLocation: WebGLUniformLocation | null = null;
     private _data: ArrayBuffer = new ArrayBuffer(MAX_QUADS * 4 * BYTES_PER_VERTEX);
     private _floats: Float32Array = new Float32Array(this._data);
     private _uints: Uint32Array = new Uint32Array(this._data);
@@ -80,7 +74,7 @@ export class AvatarAtlasGl
     private _erases: number = 0;
     private _maxUnits: number = MAX_UNITS;
 
-    public static create(renderer: Renderer): AvatarAtlasGl
+    public static create(renderer: Renderer | null): AvatarAtlasGl | null
     {
         if(!(renderer instanceof WebGLRenderer)) return null;
 
@@ -101,9 +95,11 @@ export class AvatarAtlasGl
     private init(): boolean
     {
         const gl = this._gl;
-        const compile = (type: number, source: string): WebGLShader =>
+        const compile = (type: number, source: string): WebGLShader | null =>
         {
             const shader = gl.createShader(type);
+
+            if(!shader) return null;
 
             gl.shaderSource(shader, source);
             gl.compileShader(shader);
@@ -123,6 +119,14 @@ export class AvatarAtlasGl
         if(!vertex || !fragment) return false;
 
         const program = gl.createProgram();
+
+        if(!program)
+        {
+            gl.deleteShader(vertex);
+            gl.deleteShader(fragment);
+
+            return false;
+        }
 
         gl.attachShader(program, vertex);
         gl.attachShader(program, fragment);

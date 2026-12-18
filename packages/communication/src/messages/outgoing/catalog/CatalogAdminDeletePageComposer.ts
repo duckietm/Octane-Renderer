@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class CatalogAdminDeletePageComposer implements IMessageComposer<ConstructorParameters<typeof CatalogAdminDeletePageComposer>>
 {
-    private _data: ConstructorParameters<typeof CatalogAdminDeletePageComposer>;
+    private _data: ConstructorParameters<typeof CatalogAdminDeletePageComposer> | null;
 
     constructor(pageId: number, catalogMode: string = 'NORMAL', draftVersionId: number = 0, expectedRevision: number = 0, lockToken: string = '', summary: string = '', operationId: string = '')
     {
@@ -16,6 +16,8 @@ export class CatalogAdminDeletePageComposer implements IMessageComposer<Construc
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('CatalogAdminDeletePageComposer is disposed');
+
         return this._data;
     }
 }

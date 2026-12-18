@@ -2,13 +2,13 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class WiredRoomSettingsDataParser implements IMessageParser
 {
-    private _roomId: number;
-    private _inspectMask: number;
-    private _modifyMask: number;
-    private _canInspect: boolean;
-    private _canModify: boolean;
-    private _canManageSettings: boolean;
-    private _timezone: string;
+    private _roomId: number = 0;
+    private _inspectMask: number = 0;
+    private _modifyMask: number = 0;
+    private _canInspect: boolean = false;
+    private _canModify: boolean = false;
+    private _canManageSettings: boolean = false;
+    private _timezone: string = '';
 
     public flush(): boolean
     {

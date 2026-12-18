@@ -17,6 +17,7 @@ const makePreviewer = (category = RoomObjectCategory.FLOOR) =>
     const roomObject = {
         getDirection: () => ({ x: roomDirection }),
         getLocation: () => ({ x: 0.5, y: 2.3, z: 1.8 }),
+        getState: () => 2,
         model: {
             getValue: vi.fn((variable) =>
             {
@@ -261,6 +262,7 @@ describe('RoomPreviewer catalog controls', () =>
         expect(internals._currentPreviewRectangle).toBe(floorReference);
     });
 
+    // The furni keeps the state it shows (a lamp stays on); the state used to be sent as null.
     it('rotates floor furniture in both requested directions and refreshes the preview', () =>
     {
         const { previewer, roomEngine } = makePreviewer();
@@ -270,8 +272,8 @@ describe('RoomPreviewer catalog controls', () =>
 
         expect(roomEngine.objectEventHandler.getValidRoomObjectDirection).toHaveBeenNthCalledWith(1, expect.anything(), false);
         expect(roomEngine.objectEventHandler.getValidRoomObjectDirection).toHaveBeenNthCalledWith(2, expect.anything(), true);
-        expect(roomEngine.updateRoomObjectFloor).toHaveBeenNthCalledWith(1, 77, RoomPreviewer.PREVIEW_OBJECT_ID, expect.anything(), expect.objectContaining({ x: 0 }), null, null);
-        expect(roomEngine.updateRoomObjectFloor).toHaveBeenNthCalledWith(2, 77, RoomPreviewer.PREVIEW_OBJECT_ID, expect.anything(), expect.objectContaining({ x: 180 }), null, null);
+        expect(roomEngine.updateRoomObjectFloor).toHaveBeenNthCalledWith(1, 77, RoomPreviewer.PREVIEW_OBJECT_ID, expect.anything(), expect.objectContaining({ x: 0 }), 2, null);
+        expect(roomEngine.updateRoomObjectFloor).toHaveBeenNthCalledWith(2, 77, RoomPreviewer.PREVIEW_OBJECT_ID, expect.anything(), expect.objectContaining({ x: 180 }), 2, null);
     });
 
     it('mirrors wall furniture around the preview corner and preserves its visual center height', () =>

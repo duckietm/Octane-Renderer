@@ -7,8 +7,8 @@ import { IWiredLeaderboardChoice, IWiredLeaderboardColumn, IWiredLeaderboardDesc
  */
 export class WiredLeaderboardSnapshotParser implements IMessageParser
 {
-    private _descriptors: IWiredLeaderboardDescriptor[];
-    private _valid: boolean;
+    private _descriptors: IWiredLeaderboardDescriptor[] = [];
+    private _valid: boolean = false;
 
     public flush(): boolean
     {

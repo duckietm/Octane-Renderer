@@ -3,7 +3,7 @@ import { CfhChatlogData } from './CfhChatlogData';
 
 export class CfhChatlogMessageParser implements IMessageParser
 {
-    private _data: CfhChatlogData;
+    private _data: CfhChatlogData | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class CfhChatlogMessageParser implements IMessageParser
         return true;
     }
 
-    public get data(): CfhChatlogData
+    public get data(): CfhChatlogData | null
     {
         return this._data;
     }

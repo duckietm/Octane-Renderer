@@ -2,12 +2,12 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class PrefixReceivedParser implements IMessageParser
 {
-    private _id: number;
-    private _text: string;
-    private _color: string;
-    private _icon: string;
-    private _effect: string;
-    private _font: string;
+    private _id: number = 0;
+    private _text: string = '';
+    private _color: string = '';
+    private _icon: string = '';
+    private _effect: string = '';
+    private _font: string = '';
 
     public flush(): boolean
     {

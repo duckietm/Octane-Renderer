@@ -8,9 +8,9 @@ import { GroupDataBadgePart } from './utils';
  */
 export class GroupBuyDataParser implements IMessageParser
 {
-    private _groupCost: number;
-    private _availableRooms: Map<number, string>;
-    private _badgeParts: GroupDataBadgePart[];
+    private _groupCost: number = 0;
+    private _availableRooms: Map<number, string> = new Map();
+    private _badgeParts: GroupDataBadgePart[] = [];
 
     flush(): boolean
     {

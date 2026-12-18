@@ -5,7 +5,7 @@ export class FlatControllerData implements IFlatUser
 {
     private _userId: number;
     private _userName: string;
-    private _selected: boolean;
+    private _selected: boolean = false;
 
     constructor(wrapper: IMessageDataWrapper)
     {

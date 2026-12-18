@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class WelcomeGiftChangeEmailResultParser implements IMessageParser
 {
-    private _result: number;
+    private _result: number = -1;
 
     public flush(): boolean
     {

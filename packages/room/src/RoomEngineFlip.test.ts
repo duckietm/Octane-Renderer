@@ -98,7 +98,7 @@ describe('RoomEngine room flip', () =>
         engine.setRoomInstanceRenderingCanvasScale(roomId, 1, 2);
 
         expect(canvas.scale).toBe(2);
-        expect(instanceData.roomCamera.location).toBeNull();
+        expect(instanceData.roomCamera?.location).toBeNull();
     });
 
     it('snaps discrete levels but passes animated scales through untouched', () =>

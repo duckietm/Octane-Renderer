@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class OpenCampaignCalendarDoorAsStaffComposer implements IMessageComposer<ConstructorParameters<typeof OpenCampaignCalendarDoorAsStaffComposer>>
 {
-    private _data: ConstructorParameters<typeof OpenCampaignCalendarDoorAsStaffComposer>;
+    private _data: ConstructorParameters<typeof OpenCampaignCalendarDoorAsStaffComposer> | null;
 
     constructor(campaignName: string, doorId: number)
     {
@@ -16,6 +16,8 @@ export class OpenCampaignCalendarDoorAsStaffComposer implements IMessageComposer
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('OpenCampaignCalendarDoorAsStaffComposer is disposed');
+
         return this._data;
     }
 }

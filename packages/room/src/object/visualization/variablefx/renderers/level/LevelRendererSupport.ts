@@ -17,11 +17,13 @@ export const resolveLevelProgressSample = (context: VariableFxRendererContext): 
 /** The status extras with the displayed level in place of the target one, for the level colour. */
 export const createDisplayedLevelStatusExtra = (statusExtra: Record<string, string>, displayedLevel: number): Record<string, string> =>
 {
-    const extra: Record<string, string> = {
-        max_level: readVariableFxExtra(statusExtra, 'max_level'),
-        is_maxed: readVariableFxExtra(statusExtra, 'is_maxed'),
-        current_level: String(displayedLevel)
-    };
+    const extra: Record<string, string> = { current_level: String(displayedLevel) };
+    const maxLevel = readVariableFxExtra(statusExtra, 'max_level');
+    const isMaxed = readVariableFxExtra(statusExtra, 'is_maxed');
+
+    // A missing key reads the same as a null one through readVariableFxExtra.
+    if(maxLevel !== null) extra.max_level = maxLevel;
+    if(isMaxed !== null) extra.is_maxed = isMaxed;
     const delegated = readVariableFxExtra(statusExtra, 'delegated_color');
 
     if(delegated !== null) extra.delegated_color = delegated;

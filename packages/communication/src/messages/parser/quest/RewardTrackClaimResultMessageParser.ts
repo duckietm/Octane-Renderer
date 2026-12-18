@@ -3,9 +3,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 /** RewardTrackClaimResult (9451): 0 is success, any other code is localized as reward_track.claim.notification.fail.N. */
 export class RewardTrackClaimResultMessageParser implements IMessageParser
 {
-    private _trackId: string;
-    private _rewardId: string;
-    private _resultCode: number;
+    private _trackId: string = '';
+    private _rewardId: string = '';
+    private _resultCode: number = 0;
 
     public flush(): boolean
     {

@@ -11,7 +11,7 @@ export interface IRecolorFurniUpdate
 /** Official recolour update (181): groups of furni ids that now have the given colour. */
 export class RecolorFurniUpdateParser implements IMessageParser
 {
-    private _updates: IRecolorFurniUpdate[];
+    private _updates: IRecolorFurniUpdate[] = [];
 
     public flush(): boolean
     {

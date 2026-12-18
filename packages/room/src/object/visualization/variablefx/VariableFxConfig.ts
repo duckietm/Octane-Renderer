@@ -41,14 +41,14 @@ export class VariableFxConfig
 {
     private static WIRE_CONFIGS: WeakMap<object, VariableFxConfig> = new WeakMap();
 
-    public prebake: IVariableFxPrebake = null;
+    public prebake: IVariableFxPrebake | null = null;
 
     constructor(
-        public readonly category: string,
-        public readonly style: string,
-        public readonly renderer: string,
-        public readonly width: string,
-        public readonly color: string,
+        public readonly category: string | null,
+        public readonly style: string | null,
+        public readonly renderer: string | null,
+        public readonly width: string | null,
+        public readonly color: string | null,
         public readonly minValue: number,
         public readonly maxValue: number,
         public readonly extra: Record<string, string> = {},
@@ -58,7 +58,9 @@ export class VariableFxConfig
     {}
 
     /** The AIR config for a server config, made once per config object so its prebake is shared. */
-    public static forWire(wire: IVariableFxWireConfig): VariableFxConfig
+    public static forWire(wire: IVariableFxWireConfig): VariableFxConfig;
+    public static forWire(wire: IVariableFxWireConfig | null): VariableFxConfig | null;
+    public static forWire(wire: IVariableFxWireConfig | null): VariableFxConfig | null
     {
         if(!wire) return null;
 
@@ -93,7 +95,7 @@ export class VariableFxConfig
     }
 
     /** The config a level renderer draws its bar with (AIR: range 0 to 1, the bar's renderer). */
-    public static forSubRenderer(parent: VariableFxConfig, renderer: string, rendererId: number, color: string, extra: Record<string, string>): VariableFxConfig
+    public static forSubRenderer(parent: VariableFxConfig, renderer: string | null, rendererId: number, color: string | null, extra: Record<string, string>): VariableFxConfig
     {
         return new VariableFxConfig(VariableFxCategory.PROGRESS_BAR, renderer, renderer, parent.width, color, 0, 1, extra, parent.categoryId, parent.styleId, rendererId);
     }
@@ -101,9 +103,13 @@ export class VariableFxConfig
     /** The prebake on this config, made by `create` the first time. */
     public getOrCreatePrebake<T extends IVariableFxPrebake>(create: () => T): T
     {
-        if(!this.prebake) this.prebake = create();
+        if(this.prebake) return (this.prebake as T);
 
-        return (this.prebake as T);
+        const prebake = create();
+
+        this.prebake = prebake;
+
+        return prebake;
     }
 
     public disposePrebake(): void
@@ -120,28 +126,28 @@ export class VariableFxStatusData
 {
     constructor(
         public readonly value: number,
-        public readonly overrideMinValue: number = null,
-        public readonly overrideMaxValue: number = null,
+        public readonly overrideMinValue: number | null = null,
+        public readonly overrideMaxValue: number | null = null,
         public readonly extra: Record<string, string> = {},
         public readonly isInitialize: boolean = false)
     {}
 
-    public static fromWire(status: IVariableFxWireStatus, initialize: boolean = !!status?.initialize): VariableFxStatusData
+    public static fromWire(status: IVariableFxWireStatus | null, initialize: boolean = !!status?.initialize): VariableFxStatusData
     {
         return new VariableFxStatusData(Number(status?.value), (status?.overrideMinValue ?? null), (status?.overrideMaxValue ?? null), { ...(status?.extra ?? {}) }, initialize);
     }
 
-    public get effectiveOverrideMinValue(): number
+    public get effectiveOverrideMinValue(): number | null
     {
         return VariableFxStatusData.finiteOrNull(this.overrideMinValue);
     }
 
-    public get effectiveOverrideMaxValue(): number
+    public get effectiveOverrideMaxValue(): number | null
     {
         return VariableFxStatusData.finiteOrNull(this.overrideMaxValue);
     }
 
-    private static finiteOrNull(value: number): number
+    private static finiteOrNull(value: number | null): number | null
     {
         if((value === null) || (value === undefined)) return null;
 
@@ -161,15 +167,15 @@ export class VariableFxRendererContext
         public readonly minValue: number,
         public readonly maxValue: number,
         public readonly progress: number,
-        public readonly registry: IVariableFxRendererRegistryLike = null)
+        public readonly registry: IVariableFxRendererRegistryLike | null = null)
     {}
 }
 
 /** The bit of the renderer registry a level renderer needs to make its bar. */
 export interface IVariableFxRendererRegistryLike
 {
-    resolveById(rendererId: number): VariableFxRendererFactory;
-    resolve(category: string, renderer: string): VariableFxRendererFactory;
+    resolveById(rendererId: number): VariableFxRendererFactory | null;
+    resolve(category: string | null, renderer: string | null): VariableFxRendererFactory | null;
 }
 
 /** One of AIR's per-renderer painters. */

@@ -8,33 +8,27 @@ export class RoomObjectLocationCacheItem
 
     private _roomObjectVariableAccurateZ: string;
 
-    private _location: Vector3d;
-    private _screenLocation: Vector3d;
-    private _locationChanged: boolean;
+    private _location: Vector3d = new Vector3d();
+    private _screenLocation: Vector3d = new Vector3d();
+    private _locationChanged: boolean = false;
+    private _disposed: boolean = false;
 
-    private _geometryUpdateId: number;
-    private _objectUpdateId: number;
+    private _geometryUpdateId: number = -1;
+    private _objectUpdateId: number = -1;
 
     constructor(accurateZ: string)
     {
         this._roomObjectVariableAccurateZ = accurateZ || '';
-
-        this._location = new Vector3d();
-        this._screenLocation = new Vector3d();
-        this._locationChanged = false;
-
-        this._geometryUpdateId = -1;
-        this._objectUpdateId = -1;
     }
 
     public dispose(): void
     {
-        this._screenLocation = null;
+        this._disposed = true;
     }
 
-    public updateLocation(object: IRoomObject, geometry: IRoomGeometry): IVector3D
+    public updateLocation(object: IRoomObject | null, geometry: IRoomGeometry | null): IVector3D | null
     {
-        if(!object || !geometry) return null;
+        if(!object || !geometry || this._disposed) return null;
 
         let locationChanged = false;
 

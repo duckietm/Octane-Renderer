@@ -2,17 +2,17 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class FavoriteMembershipUpdateMessageParser implements IMessageParser
 {
-    private _roomIndex: number;
-    private _groupId: number;
-    private _status: number;
-    private _groupName: string;
+    private _roomIndex: number = -1;
+    private _groupId: number = -1;
+    private _status: number = 0;
+    private _groupName: string = '';
 
     public flush(): boolean
     {
         this._roomIndex = -1;
         this._groupId = -1;
         this._status = 0;
-        this._groupName = null;
+        this._groupName = '';
 
         return true;
     }

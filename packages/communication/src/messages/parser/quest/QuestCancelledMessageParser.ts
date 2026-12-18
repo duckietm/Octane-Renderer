@@ -4,8 +4,8 @@ import { QuestMessageData } from './QuestMessageData';
 /** QuestCancelled (3027): the tracked quest stops; AIR 13 sends the expiry flag and the quest. */
 export class QuestCancelledMessageParser implements IMessageParser
 {
-    private _expired: boolean;
-    private _quest: QuestMessageData;
+    private _expired: boolean = false;
+    private _quest: QuestMessageData | null = null;
 
     public flush(): boolean
     {
@@ -29,7 +29,7 @@ export class QuestCancelledMessageParser implements IMessageParser
         return this._expired;
     }
 
-    public get quest(): QuestMessageData
+    public get quest(): QuestMessageData | null
     {
         return this._quest;
     }

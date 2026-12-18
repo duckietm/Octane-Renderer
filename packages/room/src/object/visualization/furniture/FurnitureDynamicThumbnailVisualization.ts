@@ -8,14 +8,13 @@ export class FurnitureDynamicThumbnailVisualization extends IsometricImageFurniV
     // A larger image is not drawn: the URL comes from user data and decoding it costs memory for everyone in the room.
     public static MAXIMUM_IMAGE_SIDE: number = 2048;
 
-    private _cachedUrl: string;
+    private _cachedUrl: string | null = null;
     private _disposed: boolean = false;
 
     constructor()
     {
         super();
 
-        this._cachedUrl = null;
         this._hasOutline = true;
     }
 
@@ -37,7 +36,7 @@ export class FurnitureDynamicThumbnailVisualization extends IsometricImageFurniV
             {
                 this._cachedUrl = thumbnailUrl;
 
-                if(this._cachedUrl && this._cachedUrl !== '')
+                if(thumbnailUrl && thumbnailUrl !== '')
                 {
                     const image = new Image();
 
@@ -90,13 +89,13 @@ export class FurnitureDynamicThumbnailVisualization extends IsometricImageFurniV
         return super.updateModel(scale);
     }
 
-    protected getThumbnailURL(): string
+    protected getThumbnailURL(): string | null
     {
         throw new Error('This method must be overridden!');
     }
 
     /** The URL when the hotel allows furni images from its host, otherwise null. */
-    private static allowedUrl(url: string): string
+    private static allowedUrl(url: string | null): string | null
     {
         if(!url) return url;
 

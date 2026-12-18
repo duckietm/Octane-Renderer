@@ -7,7 +7,7 @@ import { ItemStateUpdateData } from './ItemStateUpdateData';
  */
 export class ItemsStateUpdateParser implements IMessageParser
 {
-    private _items: ItemStateUpdateData[];
+    private _items: ItemStateUpdateData[] = [];
 
     public flush(): boolean
     {
@@ -47,7 +47,7 @@ export class ItemsStateUpdateParser implements IMessageParser
         return this._items.length;
     }
 
-    public getItemData(index: number): ItemStateUpdateData
+    public getItemData(index: number): ItemStateUpdateData | null
     {
         if((index < 0) || (index >= this._items.length)) return null;
 

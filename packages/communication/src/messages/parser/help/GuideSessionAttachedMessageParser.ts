@@ -2,16 +2,16 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class GuideSessionAttachedMessageParser implements IMessageParser
 {
-    private _asGuide: boolean;
-    private _helpRequestType: number;
-    private _helpRequestDescription: string;
-    private _roleSpecificWaitTime: number;
+    private _asGuide: boolean = false;
+    private _helpRequestType: number = 0;
+    private _helpRequestDescription: string = '';
+    private _roleSpecificWaitTime: number = 0;
 
     public flush(): boolean
     {
         this._asGuide = false;
         this._helpRequestType = 0;
-        this._helpRequestDescription = null;
+        this._helpRequestDescription = '';
         this._roleSpecificWaitTime = 0;
 
         return true;

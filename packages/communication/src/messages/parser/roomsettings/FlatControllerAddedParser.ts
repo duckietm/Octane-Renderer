@@ -3,8 +3,8 @@ import { FlatControllerData } from './FlatControllerData';
 
 export class FlatControllerAddedParser implements IMessageParser
 {
-    private _roomId: number;
-    private _data: FlatControllerData;
+    private _roomId: number = 0;
+    private _data: FlatControllerData | null = null;
 
     public flush(): boolean
     {
@@ -29,7 +29,7 @@ export class FlatControllerAddedParser implements IMessageParser
         return this._roomId;
     }
 
-    public get data(): FlatControllerData
+    public get data(): FlatControllerData | null
     {
         return this._data;
     }

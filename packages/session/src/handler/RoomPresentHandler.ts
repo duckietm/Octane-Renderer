@@ -22,6 +22,8 @@ export class RoomPresentHandler extends BaseHandler
 
         if(!parser) return;
 
+        if(!this.listener) return;
+
         const session = this.listener.getSession(this.roomId);
 
         if(!session) return;

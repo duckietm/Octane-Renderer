@@ -2,7 +2,7 @@ import { IMessageComposer } from '@octane/api';
 
 export class GetHabboBasicMembershipExtendOfferComposer implements IMessageComposer<ConstructorParameters<typeof GetHabboBasicMembershipExtendOfferComposer>>
 {
-    private _data: ConstructorParameters<typeof GetHabboBasicMembershipExtendOfferComposer>;
+    private _data: ConstructorParameters<typeof GetHabboBasicMembershipExtendOfferComposer> | null;
 
     constructor()
     {
@@ -11,6 +11,8 @@ export class GetHabboBasicMembershipExtendOfferComposer implements IMessageCompo
 
     public getMessageArray()
     {
+        if(this._data === null) throw new Error('GetHabboBasicMembershipExtendOfferComposer is disposed');
+
         return this._data;
     }
 

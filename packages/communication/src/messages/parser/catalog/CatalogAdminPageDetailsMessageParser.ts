@@ -2,29 +2,29 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class CatalogAdminPageDetailsMessageParser implements IMessageParser
 {
-    private _pageId: number;
-    private _caption: string;
-    private _captionSave: string;
-    private _parentId: number;
-    private _catalogMode: string;
-    private _layout: string;
-    private _iconColor: number;
-    private _iconImage: number;
-    private _minRank: number;
-    private _orderNum: number;
-    private _visible: boolean;
-    private _enabled: boolean;
-    private _clubOnly: boolean;
-    private _vipOnly: boolean;
-    private _headline: string;
-    private _teaser: string;
-    private _special: string;
-    private _textOne: string;
-    private _textTwo: string;
-    private _textDetails: string;
-    private _textTeaser: string;
-    private _roomId: number;
-    private _includes: string;
+    private _pageId: number = -1;
+    private _caption: string = '';
+    private _captionSave: string = '';
+    private _parentId: number = -1;
+    private _catalogMode: string = 'NORMAL';
+    private _layout: string = 'default_3x3';
+    private _iconColor: number = 1;
+    private _iconImage: number = 0;
+    private _minRank: number = 1;
+    private _orderNum: number = 0;
+    private _visible: boolean = true;
+    private _enabled: boolean = true;
+    private _clubOnly: boolean = false;
+    private _vipOnly: boolean = false;
+    private _headline: string = '';
+    private _teaser: string = '';
+    private _special: string = '';
+    private _textOne: string = '';
+    private _textTwo: string = '';
+    private _textDetails: string = '';
+    private _textTeaser: string = '';
+    private _roomId: number = 0;
+    private _includes: string = '';
 
     public flush(): boolean
     {

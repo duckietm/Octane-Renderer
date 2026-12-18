@@ -3,7 +3,7 @@ import { HabboGroupEntryData } from './HabboGroupEntryData';
 
 export class GuildMembershipsMessageParser implements IMessageParser
 {
-    private _groups: HabboGroupEntryData[];
+    private _groups: HabboGroupEntryData[] = [];
 
     public flush(): boolean
     {

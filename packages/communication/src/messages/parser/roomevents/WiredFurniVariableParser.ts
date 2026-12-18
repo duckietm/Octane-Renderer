@@ -3,7 +3,7 @@ import { WiredVariableDefinition } from './WiredVariableDefinition';
 
 export class WiredFurniVariableParser implements IMessageParser
 {
-    private _definition: WiredVariableDefinition;
+    private _definition: WiredVariableDefinition | null = null;
 
     public flush(): boolean
     {
@@ -21,7 +21,7 @@ export class WiredFurniVariableParser implements IMessageParser
         return true;
     }
 
-    public get definition(): WiredVariableDefinition
+    public get definition(): WiredVariableDefinition | null
     {
         return this._definition;
     }

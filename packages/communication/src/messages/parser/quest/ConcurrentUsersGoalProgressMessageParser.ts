@@ -2,9 +2,9 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 export class ConcurrentUsersGoalProgressMessageParser implements IMessageParser
 {
-    private _state: number;
-    private _userCount: number;
-    private _userCountGoal: number;
+    private _state: number = -1;
+    private _userCount: number = -1;
+    private _userCountGoal: number = -1;
 
     public flush(): boolean
     {

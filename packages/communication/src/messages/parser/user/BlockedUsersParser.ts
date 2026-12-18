@@ -6,7 +6,7 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
  */
 export class BlockedUsersParser implements IMessageParser
 {
-    private _blockedUserIds: number[];
+    private _blockedUserIds: number[] = [];
 
     public flush(): boolean
     {

@@ -100,6 +100,8 @@ describe('RoomEngine image cache wiring', () =>
         const first = engine.getGenericRoomObjectImage('chair', '1', direction, 64, null);
         const second = engine.getGenericRoomObjectImage('chair', '1', direction, 64, null);
 
+        if(!first || !second) throw new Error('no image result');
+
         expect(renders.length).toBe(1);
         expect(second.data).toBe(first.data);
         expect(first.getImage()).toBe(second.getImage());
@@ -122,6 +124,8 @@ describe('RoomEngine image cache wiring', () =>
         const stateZero = engine.getGenericRoomObjectImage('chair', '1', direction, 64, null, 0, null, null, 0);
         const stateTwo = engine.getGenericRoomObjectImage('chair', '1', direction, 64, null, 0, null, null, 2);
 
+        if(!stateZero || !stateTwo) throw new Error('no image result');
+
         expect(renders.length).toBe(2);
 
         const cache: RoomObjectImageCache = engine['_imageCache'];
@@ -141,7 +145,7 @@ describe('RoomEngine image cache wiring', () =>
 
         expect(engine['_imageCallbacks'].size).toBe(1);
         expect(engine['_imageCache'].size).toBe(0);
-        expect(result.id).toBe(1);
+        expect(result?.id).toBe(1);
     });
 
     it('does not cache a placeholder rendered without a listener before the type has loaded', () =>
@@ -174,7 +178,7 @@ describe('RoomEngine image cache wiring', () =>
         const entry = cache.get(buildRoomObjectImageKey('chair', '1', direction, 64, null, null, -1, -1, null));
 
         expect(entry).toBeDefined();
-        expect(entry.texture).toBe(result.data);
+        expect(entry?.texture).toBe(result.data);
     });
 
     it('a failed content load is delivered but never cached', () =>
@@ -287,7 +291,9 @@ describe('RoomEngine image cache wiring', () =>
 
         const cache: RoomObjectImageCache = engine['_imageCache'];
         const entry = cache.get(buildRoomObjectImageKey('chair', '1', direction, 64, null, null, -1, -1, null));
-        const texture = entry.texture;
+        const texture = entry?.texture;
+
+        if(!texture) throw new Error('nothing was cached');
 
         engine.clearRoomObjectImageCache();
 
