@@ -3,7 +3,7 @@ import { EvaWireFormat } from '../../../../codec/evawire/EvaWireFormat';
 import { IHotelViewLandingScene } from '../../../parser';
 import { HotelViewLandingSaveSceneComposer } from '../HotelViewLandingSaveSceneComposer';
 
-const scene = (backgroundUnderToolbar: boolean): IHotelViewLandingScene => ({
+const scene = (backgroundUnderToolbar: boolean, christmasEnabled = false): IHotelViewLandingScene => ({
     backgroundUrl: 'bg.png',
     leftUrl: 'left.png',
     rightUrl: 'right.png',
@@ -20,7 +20,8 @@ const scene = (backgroundUnderToolbar: boolean): IHotelViewLandingScene => ({
     hallOfFameMode: 'achievement_score',
     hallOfFameCurrencyType: 0,
     hallOfFameUsers: [],
-    backgroundUnderToolbar
+    backgroundUnderToolbar,
+    christmasEnabled
 });
 
 const lastByte = (composer: HotelViewLandingSaveSceneComposer) =>
@@ -32,25 +33,35 @@ const lastByte = (composer: HotelViewLandingSaveSceneComposer) =>
 
 describe('HotelViewLandingSaveSceneComposer', () =>
 {
-    it('ends with the "background under the toolbar" flag, after the hall of fame currency', () =>
+    it('sends the "background under the toolbar" flag after the hall of fame currency, then the Christmas flag', () =>
     {
         const off = new HotelViewLandingSaveSceneComposer(scene(false)).getMessageArray();
-        const on = new HotelViewLandingSaveSceneComposer(scene(true)).getMessageArray();
+        const on = new HotelViewLandingSaveSceneComposer(scene(true, true)).getMessageArray();
 
-        expect(off).toHaveLength(16);
-        expect(off.slice(-3)).toEqual([ 'achievement_score', 0, false ]);
-        expect(on[15]).toBe(true);
+        expect(off).toHaveLength(17);
+        expect(off.slice(-4)).toEqual([ 'achievement_score', 0, false, false ]);
+        expect(on.slice(-2)).toEqual([ true, true ]);
     });
 
-    it('writes the flag as the last byte of the packet', () =>
+    it('writes the two flags as the last bytes of the packet', () =>
     {
         const off = new Uint8Array(new EvaWireFormat().encode(1, new HotelViewLandingSaveSceneComposer(scene(false)).getMessageArray())?.getBuffer() ?? new ArrayBuffer(0));
-        const on = new Uint8Array(new EvaWireFormat().encode(1, new HotelViewLandingSaveSceneComposer(scene(true)).getMessageArray())?.getBuffer() ?? new ArrayBuffer(0));
+        const on = new Uint8Array(new EvaWireFormat().encode(1, new HotelViewLandingSaveSceneComposer(scene(true, true)).getMessageArray())?.getBuffer() ?? new ArrayBuffer(0));
 
-        // "achievement_score", the int currency type, then one byte for the flag.
-        expect(Array.from(off.slice(-5))).toEqual([ 0, 0, 0, 0, 0 ]);
-        expect(Array.from(on.slice(-5))).toEqual([ 0, 0, 0, 0, 1 ]);
-        expect(lastByte(new HotelViewLandingSaveSceneComposer(scene(true)))).toBe(1);
+        // "achievement_score", the int currency type, then one byte per flag.
+        expect(Array.from(off.slice(-6))).toEqual([ 0, 0, 0, 0, 0, 0 ]);
+        expect(Array.from(on.slice(-6))).toEqual([ 0, 0, 0, 0, 1, 1 ]);
+        expect(lastByte(new HotelViewLandingSaveSceneComposer(scene(true)))).toBe(0);
+        expect(lastByte(new HotelViewLandingSaveSceneComposer(scene(false, true)))).toBe(1);
+    });
+
+    it('leaves the decoration off for a scene that never said', () =>
+    {
+        const unsaid = scene(true);
+
+        Reflect.deleteProperty(unsaid, 'christmasEnabled');
+
+        expect(new HotelViewLandingSaveSceneComposer(unsaid).getMessageArray()[16]).toBe(false);
     });
 
     it('keeps the background under the toolbar for a scene that never said', () =>
