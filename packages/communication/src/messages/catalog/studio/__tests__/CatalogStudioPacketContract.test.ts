@@ -103,7 +103,7 @@ describe('catalog studio packet contract', () =>
         resultWriter.writeString('PAGE'); resultWriter.writeString('NORMAL'); resultWriter.writeInt(1);
         resultWriter.writeString('UPDATE'); resultWriter.writeInt(2); resultWriter.writeString('caption'); resultWriter.writeString('visible');
         const result = new CatalogStudioDocumentResultMessageParser();
-        expect(result.parse(new TestWrapper(new BinaryReader(resultWriter.getBuffer())) as any)).toBe(true);
+        expect(result.parse(new TestWrapper(new BinaryReader(resultWriter.getBuffer())))).toBe(true);
         expect(result).toMatchObject({ success: true, revision: 7, format: 'SQL', changedEntities: 3 });
         expect(result.changes).toEqual([ {
             entityType: 'PAGE', catalogType: 'NORMAL', entityId: 1,
@@ -141,7 +141,7 @@ describe('catalog studio packet contract', () =>
         writer.writeString(encodedPages.slice(0, 40)); writer.writeString(encodedPages.slice(40));
 
         const parser = new CatalogStudioSessionMessageParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.draftVersionId).toBe(1);
         expect(parser.actors).toEqual([]);
         expect(parser.validationCurrent).toBe(true);
@@ -159,7 +159,7 @@ describe('catalog studio packet contract', () =>
         historyWriter.writeInt(1); historyWriter.writeString('OFFER'); historyWriter.writeInt(77); historyWriter.writeString('MOVE');
 
         const history = new CatalogStudioHistoryMessageParser();
-        expect(history.parse(new TestWrapper(new BinaryReader(historyWriter.getBuffer())) as any)).toBe(true);
+        expect(history.parse(new TestWrapper(new BinaryReader(historyWriter.getBuffer())))).toBe(true);
         expect(history.groups[0].entries[0]).toEqual({ entityType: 'OFFER', entityId: 77, operation: 'MOVE' });
 
         const validationWriter = new BinaryWriter();
@@ -170,7 +170,7 @@ describe('catalog studio packet contract', () =>
         validationWriter.writeString('parentId'); validationWriter.writeString('Parent page is missing');
 
         const validation = new CatalogStudioValidationMessageParser();
-        expect(validation.parse(new TestWrapper(new BinaryReader(validationWriter.getBuffer())) as any)).toBe(true);
+        expect(validation.parse(new TestWrapper(new BinaryReader(validationWriter.getBuffer())))).toBe(true);
         expect(validation.issues[0]).toEqual({
             code: 'PAGE_PARENT_MISSING', entityType: 'PAGE', entityId: 44,
             field: 'parentId', message: 'Parent page is missing'

@@ -100,7 +100,7 @@ describe('RewardTrackAdminDataMessageParser', () =>
         const parser = new RewardTrackAdminDataMessageParser();
         parser.flush();
         const wrapper = new TestWrapper(new BinaryReader(writer.getBuffer()));
-        expect(parser.parse(wrapper as any)).toBe(true);
+        expect(parser.parse(wrapper)).toBe(true);
         expect(wrapper.bytesAvailable).toBe(false);
 
         expect(parser.actionTypes).toEqual([ 'chat_with_someone', 'place_item' ]);
@@ -145,7 +145,7 @@ describe('RewardTrackAdminResultMessageParser', () =>
 
         const parser = new RewardTrackAdminResultMessageParser();
         parser.flush();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.success).toBe(false);
         expect(parser.message).toBe('Unknown action type: x');
         expect(parser.entity).toBe('task');

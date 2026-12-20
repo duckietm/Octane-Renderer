@@ -57,7 +57,7 @@ const write = (cameraUrl: string, limits: number[], aliases: string[]): HotelSet
 
     const parser = new HotelSettingsParser();
 
-    expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+    expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
 
     return parser;
 };

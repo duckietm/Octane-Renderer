@@ -62,7 +62,7 @@ describe('SoundboardSettingsParser', () =>
         writer.writeString('/sounds/soundboard/campanella.mp3');
 
         const parser = new SoundboardSettingsParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
 
         expect(parser.enabled).toBe(true);
         expect(parser.cooldownSeconds).toBe(60);
@@ -94,7 +94,7 @@ describe('SoundboardSettingsParser', () =>
         writer.writeString('applauso');
 
         const parser = new SoundboardSettingsParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
 
         expect(parser.sounds).toEqual([
             { id: 7, name: 'Campanella', url: '', classname: 'campanella' },
@@ -115,7 +115,7 @@ describe('SoundboardSettingsParser', () =>
         writer.writeInt(2);
 
         const parser = new SoundboardSettingsParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
 
         expect(parser.enabled).toBe(true);
         expect(parser.roomMode).toBe(2);
@@ -164,7 +164,7 @@ describe('SoundboardSettingsParser', () =>
         writer.writeInt(501);
 
         const parser = new SoundboardSettingsParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(false);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(false);
         expect(parser.sounds).toEqual([]);
     });
 });
@@ -210,7 +210,7 @@ describe('Soundboard management parsers', () =>
         writer.writeInt(13);
 
         const parser = new SoundboardPlayDeniedParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.reason).toBe(1);
         expect(parser.remainingSeconds).toBe(13);
     });
@@ -227,7 +227,7 @@ describe('Soundboard management parsers', () =>
         writer.writeInt(5);
 
         const parser = new SoundboardCatalogParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.sounds).toEqual([
             { id: 7, name: 'Campanella', url: '/sounds/bell.mp3', enabled: false, sortOrder: 20, minRank: 5, classname: '', cooldownSeconds: 0 }
         ]);
@@ -252,7 +252,7 @@ describe('Soundboard management parsers', () =>
         writer.writeInt(45);
 
         const parser = new SoundboardCatalogParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.sounds.map(sound => [ sound.classname, sound.cooldownSeconds ])).toEqual([
             [ 'campanella', 0 ],
             [ 'applauso', 45 ]
@@ -265,7 +265,7 @@ describe('Soundboard management parsers', () =>
         writer.writeInt(501);
 
         const parser = new SoundboardCatalogParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(false);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(false);
         expect(parser.sounds).toEqual([]);
     });
 
@@ -277,7 +277,7 @@ describe('Soundboard management parsers', () =>
         writer.writeInt(7);
 
         const parser = new SoundboardCatalogResultParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.operation).toBe(1);
         expect(parser.resultCode).toBe(3);
         expect(parser.soundId).toBe(7);

@@ -79,7 +79,7 @@ describe('catalog product metadata packet contract', () =>
 
         const parser = new CatalogProductMetadataMessageParser();
 
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser).toMatchObject({ protocolVersion: 1, requestId: 'metadata-1', pageId: 33 });
         expect(parser.entries).toEqual([
             { offerId: 51, itemBaseId: 701, productClassId: 9001, tradeable: true, recyclable: true },
@@ -97,7 +97,7 @@ describe('catalog product metadata packet contract', () =>
 
         const parser = new CatalogProductMetadataMessageParser();
 
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(false);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(false);
         expect(parser.entries).toEqual([]);
     });
 });
