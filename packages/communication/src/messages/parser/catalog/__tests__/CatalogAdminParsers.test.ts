@@ -77,7 +77,7 @@ describe('CatalogAdminPageDetailsMessageParser', () =>
         writer.writeString('1;2;3');
 
         const parser = new CatalogAdminPageDetailsMessageParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
 
         expect(parser.pageId).toBe(42);
         expect((parser as any).parentId).toBe(7);
@@ -123,7 +123,7 @@ describe('CatalogAdminOfferDetailsMessageParser', () =>
         writer.writeString('NORMAL');
 
         const parser = new CatalogAdminOfferDetailsMessageParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
 
         expect(parser.offerId).toBe(99);
         expect((parser as any).pageId).toBe(42);
@@ -154,7 +154,7 @@ describe('CatalogAdminResultMessageParser', () =>
         writer.writeString('Saved');
 
         const parser = new CatalogAdminResultMessageParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.success).toBe(true);
         expect(parser.message).toBe('Saved');
         expect(parser.smartSaveResult).toBeNull();
@@ -169,7 +169,7 @@ describe('CatalogAdminResultMessageParser', () =>
             '{}');
 
         const parser = new CatalogAdminResultMessageParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.smartSaveResult).toMatchObject({
             protocolVersion: 1,
             operationId: 'save-page-1',
@@ -191,7 +191,7 @@ describe('CatalogAdminResultMessageParser', () =>
         const writer = smartSaveWriter(false, '', 'null', '{"caption":"Page caption is required"}', 0);
         const parser = new CatalogAdminResultMessageParser();
 
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.success).toBe(false);
         expect(parser.smartSaveResult?.entity).toBeNull();
         expect(parser.smartSaveResult?.historyGroup).toBeNull();
@@ -203,7 +203,7 @@ describe('CatalogAdminResultMessageParser', () =>
         const writer = smartSaveWriter(true, '{bad json', 'null', '{}');
         const parser = new CatalogAdminResultMessageParser();
 
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.success).toBe(true);
         expect(parser.message).toBe('Saved');
         expect(parser.smartSaveResult).toBeNull();
