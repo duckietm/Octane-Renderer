@@ -40,10 +40,14 @@ export interface IRoomSession
     requestMoodlightSettings(): void;
     mountPet(id: number): void;
     dismountPet(id: number): void;
+    applyPetProduct(itemId: number, petId: number): void;
+    /** @deprecated Use {@link applyPetProduct}: a name that starts with `use` reads as a React hook. */
     usePetProduct(itemId: number, petId: number): void;
     removePetSaddle(id: number): void;
     togglePetBreeding(id: number): void;
     togglePetRiding(id: number): void;
+    activateMultistateItem(id: number): void;
+    /** @deprecated Use {@link activateMultistateItem}: a name that starts with `use` reads as a React hook. */
     useMultistateItem(id: number): void;
     harvestPet(id: number): void;
     compostPlant(id: number): void;
