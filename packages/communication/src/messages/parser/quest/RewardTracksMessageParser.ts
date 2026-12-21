@@ -29,6 +29,20 @@ export class RewardTracksMessageParser implements IMessageParser
 
         this._reload = wrapper.readBoolean();
 
+        // After AIR's fields: the tracks in their claim grace, as count + (track id, unix time the grace ends).
+        if(!wrapper.bytesAvailable) return true;
+
+        const claimOnlyCount = wrapper.readInt();
+
+        for(let i = 0; i < claimOnlyCount; i++)
+        {
+            const trackId = wrapper.readString();
+            const claimOnlyUntil = wrapper.readInt();
+            const track = this._tracks.find(existing => existing.id === trackId);
+
+            if(track) track.claimOnlyUntil = claimOnlyUntil;
+        }
+
         return true;
     }
 

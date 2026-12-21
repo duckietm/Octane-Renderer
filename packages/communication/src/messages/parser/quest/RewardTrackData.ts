@@ -118,6 +118,14 @@ export class RewardTrackTaskData
 
         return Math.min(1, Math.max(0, this._progressCount / level.requiredCount));
     }
+
+    /** A copy with its own progress; the levels never change, so both share them. */
+    public clone(): RewardTrackTaskData
+    {
+        const copy: RewardTrackTaskData = Object.create(RewardTrackTaskData.prototype);
+
+        return Object.assign(copy, this);
+    }
 }
 
 /** A prize on the track (AIR 13 class_3945). */
@@ -220,6 +228,13 @@ export class RewardTrackPrizeData
     {
         return this.isAvailable(track) && !this._claimed;
     }
+
+    public clone(): RewardTrackPrizeData
+    {
+        const copy: RewardTrackPrizeData = Object.create(RewardTrackPrizeData.prototype);
+
+        return Object.assign(copy, this);
+    }
 }
 
 /** A reward track (AIR 13 class_2464). */
@@ -238,6 +253,7 @@ export class RewardTrackData
     private _premiumComplete: boolean;
     private _tasks: RewardTrackTaskData[];
     private _prizes: RewardTrackPrizeData[];
+    private _claimOnlyUntil: number = 0;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -344,6 +360,23 @@ export class RewardTrackData
         return this._prizes;
     }
 
+    /** The season has ended: tasks no longer count and the pass is no longer sold, prizes can still be claimed. */
+    public get claimOnly(): boolean
+    {
+        return this._claimOnlyUntil > 0;
+    }
+
+    /** The unix time the claim grace ends, or 0 while the season runs. */
+    public get claimOnlyUntil(): number
+    {
+        return this._claimOnlyUntil;
+    }
+
+    public set claimOnlyUntil(value: number)
+    {
+        this._claimOnlyUntil = value;
+    }
+
     public getTask(taskId: string): RewardTrackTaskData | null
     {
         return this._tasks.find(task => task.id === taskId) ?? null;
@@ -417,5 +450,16 @@ export class RewardTrackData
 
         this._complete = this._prizes.filter(prize => !prize.premium).every(prize => prize.claimed);
         this._premiumComplete = !this._hasPremiumConfig || (this._complete && this._prizes.filter(prize => prize.premium).every(prize => prize.claimed));
+    }
+
+    /** A copy with its own tasks and prizes, so a change to it leaves this track as it was. */
+    public clone(): RewardTrackData
+    {
+        const copy: RewardTrackData = Object.assign(Object.create(RewardTrackData.prototype), this);
+
+        copy._tasks = this._tasks.map(task => task.clone());
+        copy._prizes = this._prizes.map(prize => prize.clone());
+
+        return copy;
     }
 }
