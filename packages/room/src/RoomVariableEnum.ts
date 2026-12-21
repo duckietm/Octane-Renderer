@@ -12,4 +12,5 @@
     public static HANDITEM_CONTROL_BLOCKED: string = 'handitem_control_blocked';
     public static FREE_FURNI_MOVEMENTS_MODE: string = 'free_furni_movements_mode';
     public static INVISIBLE_FURNI: string = 'invisible_furni';
+    public static CAMERA_DISABLED: string = 'camera_disabled';
 }

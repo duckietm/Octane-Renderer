@@ -53,4 +53,5 @@ export interface IRoomCreator
     setHanditemControlBlocked(roomId: number, blocked: boolean): void;
     setFreeFurniMovementsMode(roomId: number, enabled: boolean): void;
     setInvisibleFurni(roomId: number, invisible: boolean): void;
+    setCameraDisabled(roomId: number, disabled: boolean): void;
 }

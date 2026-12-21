@@ -116,6 +116,8 @@ export interface IRoomEngine
     readonly activeRoomHasHanditemControlBlocked: boolean;
     /** AIR: the room's ConfigurationItemStates let this viewer move, rotate and use any furni. */
     readonly activeRoomHasFreeFurniMovementsMode: boolean;
+    /** AIR: the room's ConfigurationItemStates turn the camera off (no photos may be taken in this room). */
+    readonly activeRoomHasCameraDisabled: boolean;
     moveBlocked: boolean;
     /** AIR "Click through avatars": a plain click on a player goes to what is under the avatar. Off by default. */
     avatarClickThrough: boolean;

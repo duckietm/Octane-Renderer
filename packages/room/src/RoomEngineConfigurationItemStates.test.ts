@@ -112,20 +112,37 @@ describe('RoomEngine ConfigurationItemStates flags (AIR room engine setters)', (
         expect(engine.isRoomVariableActive(1, RoomVariableEnum.INVISIBLE_FURNI)).toBe(false);
     });
 
-    it('forwards all four packet flags to the room engine (AIR onConfigurationItemStates)', () =>
+    it('forwards every packet flag to the room engine (AIR onConfigurationItemStates)', () =>
     {
-        const roomEngine = { setHanditemControlBlocked: vi.fn(), setChooserDisabled: vi.fn(), setFreeFurniMovementsMode: vi.fn(), setInvisibleFurni: vi.fn() };
+        const roomEngine = { setHanditemControlBlocked: vi.fn(), setChooserDisabled: vi.fn(), setFreeFurniMovementsMode: vi.fn(), setInvisibleFurni: vi.fn(), setCameraDisabled: vi.fn() };
         const handler = Object.create(RoomMessageHandler.prototype) as RoomMessageHandler;
 
         Object.assign(handler, { _roomEngine: roomEngine, _currentRoomId: ROOM_ID });
 
         (handler as unknown as { onConfigurationItemStatesEvent: (event: unknown) => void }).onConfigurationItemStatesEvent({
-            getParser: () => ({ isHanditemControlBlocked: true, chooserDisabled: false, freeFurniMovementsEnabled: true, invisibleFurni: true })
+            getParser: () => ({ isHanditemControlBlocked: true, chooserDisabled: false, freeFurniMovementsEnabled: true, invisibleFurni: true, cameraDisabled: true })
         });
 
         expect(roomEngine.setHanditemControlBlocked).toHaveBeenCalledWith(ROOM_ID, true);
         expect(roomEngine.setChooserDisabled).toHaveBeenCalledWith(ROOM_ID, false);
         expect(roomEngine.setFreeFurniMovementsMode).toHaveBeenCalledWith(ROOM_ID, true);
         expect(roomEngine.setInvisibleFurni).toHaveBeenCalledWith(ROOM_ID, true);
+        expect(roomEngine.setCameraDisabled).toHaveBeenCalledWith(ROOM_ID, true);
+    });
+
+    it('stores the camera disabler and reads it for the active room', () =>
+    {
+        const { engine, roomModel } = createEngine();
+
+        expect(engine.activeRoomHasCameraDisabled).toBe(false);
+
+        engine.setCameraDisabled(ROOM_ID, true);
+
+        expect(roomModel.values.get(RoomVariableEnum.CAMERA_DISABLED)).toBe(1);
+        expect(engine.activeRoomHasCameraDisabled).toBe(true);
+
+        engine.setCameraDisabled(ROOM_ID, false);
+
+        expect(engine.activeRoomHasCameraDisabled).toBe(false);
     });
 });

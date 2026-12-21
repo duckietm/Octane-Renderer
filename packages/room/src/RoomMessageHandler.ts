@@ -1977,7 +1977,7 @@ export class RoomMessageHandler
         roomEngine.setRoomEngineGameMode(this._currentRoomId, parser.isPlaying);
     }
 
-    // AIR onConfigurationItemStates forwards all four room flags to the room engine.
+    // AIR onConfigurationItemStates forwards the room flags to the room engine and the camera flag to the room session.
     private onConfigurationItemStatesEvent(event: ConfigurationItemStatesEvent): void
     {
         if(!event || !this._roomEngine) return;
@@ -1990,6 +1990,7 @@ export class RoomMessageHandler
         this._roomEngine.setChooserDisabled(this._currentRoomId, parser.chooserDisabled);
         this._roomEngine.setFreeFurniMovementsMode(this._currentRoomId, parser.freeFurniMovementsEnabled);
         this._roomEngine.setInvisibleFurni(this._currentRoomId, parser.invisibleFurni);
+        this._roomEngine.setCameraDisabled(this._currentRoomId, parser.cameraDisabled);
     }
 
     private addRoomObjectFurnitureFloor(roomId: number, data: FurnitureFloorDataParser): void
