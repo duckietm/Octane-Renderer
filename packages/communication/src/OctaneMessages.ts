@@ -1455,6 +1455,7 @@ import {
     PrivateMarketplaceOfferResultEvent,
     GetPrivateMarketplaceOffersComposer,
     PrivateMarketplaceOffersEvent,
+    LivecamStatusEvent,
     PluginChannelMessageEvent,
     WiredTradeAcceptComposer,
     WiredTradeCancelComposer,
@@ -2176,6 +2177,7 @@ export class OctaneMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.NAME_CHANGE_BOUGHT, NameChangeBoughtEvent);
         this._events.set(IncomingHeader.PRIVATE_MARKETPLACE_OFFER_RESULT, PrivateMarketplaceOfferResultEvent);
         this._events.set(IncomingHeader.PRIVATE_MARKETPLACE_OFFERS, PrivateMarketplaceOffersEvent);
+        this._events.set(IncomingHeader.LIVECAM_STATUS, LivecamStatusEvent);
         this._events.set(IncomingHeader.WIRED_ENVIRONMENT, WiredEnvironmentEvent);
         this._events.set(IncomingHeader.WIRED_CLICK_USER_RESPONSE, WiredClickUserResponseEvent);
         this._events.set(IncomingHeader.WIRED_CLICK_SETTINGS, WiredClickSettingsEvent);
