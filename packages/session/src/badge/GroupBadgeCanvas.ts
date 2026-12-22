@@ -1,4 +1,4 @@
-import { Texture } from 'pixi.js';
+import type { Texture } from 'pixi.js';
 
 /** One drawn layer of a group badge: a part texture at its cell position, the first layer of a part tinted. */
 export interface GroupBadgeLayer

@@ -69,7 +69,7 @@ describe('UserSettingsParser Soundboard volume', () =>
         writer.writeInt(40);
 
         const parser = new UserSettingsParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.volumeSoundboard).toBe(40);
     });
 
@@ -79,7 +79,7 @@ describe('UserSettingsParser Soundboard volume', () =>
         writeLegacySettings(writer);
 
         const parser = new UserSettingsParser();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser.volumeSoundboard).toBe(80);
 
         parser.flush();
@@ -93,7 +93,7 @@ describe('UserSettingsParser per-user preferences', () =>
     {
         const parser = new UserSettingsParser();
         parser.flush();
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         return parser;
     };
 

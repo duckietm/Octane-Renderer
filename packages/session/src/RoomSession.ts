@@ -275,9 +275,15 @@ export class RoomSession implements IRoomSession
         GetCommunication().connection.send(new PetMountComposer(id, false));
     }
 
-    public usePetProduct(itemId: number, petId: number): void
+    public applyPetProduct(itemId: number, petId: number): void
     {
         GetCommunication().connection.send(new UsePetProductComposer(itemId, petId));
+    }
+
+    /** @deprecated Use {@link applyPetProduct}: a name that starts with `use` reads as a React hook. */
+    public usePetProduct(itemId: number, petId: number): void
+    {
+        this.applyPetProduct(itemId, petId);
     }
 
     public removePetSaddle(id: number): void
@@ -295,9 +301,15 @@ export class RoomSession implements IRoomSession
         GetCommunication().connection.send(new TogglePetRidingComposer(id));
     }
 
-    public useMultistateItem(id: number): void
+    public activateMultistateItem(id: number): void
     {
         GetCommunication().connection.send(new FurnitureMultiStateComposer(id));
+    }
+
+    /** @deprecated Use {@link activateMultistateItem}: a name that starts with `use` reads as a React hook. */
+    public useMultistateItem(id: number): void
+    {
+        this.activateMultistateItem(id);
     }
 
     public harvestPet(id: number): void

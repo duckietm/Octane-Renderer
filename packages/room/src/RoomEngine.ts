@@ -1037,6 +1037,17 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         return this.isRoomVariableActive(this._activeRoomId, RoomVariableEnum.HANDITEM_CONTROL_BLOCKED);
     }
 
+    /** AIR `RoomSession.cameraDisabled`: ConfigurationItemStates closes the camera and refuses new photos. */
+    public setCameraDisabled(roomId: number, disabled: boolean): void
+    {
+        this.setRoomVariableFlag(roomId, RoomVariableEnum.CAMERA_DISABLED, disabled);
+    }
+
+    public get activeRoomHasCameraDisabled(): boolean
+    {
+        return this.isRoomVariableActive(this._activeRoomId, RoomVariableEnum.CAMERA_DISABLED);
+    }
+
     /** AIR `setFreeFurniMovementsMode`: ConfigurationItemStates lets this viewer move, rotate and use any furni. */
     public setFreeFurniMovementsMode(roomId: number, enabled: boolean): void
     {

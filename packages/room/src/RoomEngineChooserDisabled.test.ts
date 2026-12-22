@@ -48,7 +48,7 @@ describe('RoomEngine chooser disabled (AIR setChooserDisabled / activeRoomHasCho
 
     it('is fed by the ConfigurationItemStates packet (AIR onConfigurationItemStates)', () =>
     {
-        const roomEngine = { setChooserDisabled: vi.fn(), setHanditemControlBlocked: vi.fn(), setFreeFurniMovementsMode: vi.fn(), setInvisibleFurni: vi.fn() };
+        const roomEngine = { setChooserDisabled: vi.fn(), setHanditemControlBlocked: vi.fn(), setFreeFurniMovementsMode: vi.fn(), setInvisibleFurni: vi.fn(), setCameraDisabled: vi.fn() };
         const handler = Object.create(RoomMessageHandler.prototype) as RoomMessageHandler;
         const dispatch = (chooserDisabled: boolean) => (handler as unknown as { onConfigurationItemStatesEvent: (event: unknown) => void })
             .onConfigurationItemStatesEvent({ getParser: () => ({ chooserDisabled }) });

@@ -831,4 +831,6 @@ export class IncomingHeader
     public static NAME_CHANGE_BOUGHT = 10319;
     public static PRIVATE_MARKETPLACE_OFFER_RESULT = 10321;
     public static PRIVATE_MARKETPLACE_OFFERS = 10323;
+    // CUSTOM (Polaris hotel livecam)
+    public static LIVECAM_STATUS = 10325;
 }

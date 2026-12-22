@@ -138,7 +138,7 @@ export class VariableFxBitmap implements IVariableFxImage
     {
         const context = this._context;
 
-        if(!context || !image || !image.source || (image.width <= 0) || (image.height <= 0)) return;
+        if(!context || !image?.source || (image.width <= 0) || (image.height <= 0)) return;
         if(clip && ((clip.width <= 0) || (clip.height <= 0))) return;
 
         const tinted = (!!transform && hasColorMultipliers(transform));

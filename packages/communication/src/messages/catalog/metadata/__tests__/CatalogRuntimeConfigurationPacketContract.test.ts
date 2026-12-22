@@ -71,7 +71,7 @@ describe('catalog runtime configuration packet contract', () =>
 
         const parser = new CatalogRuntimeConfigurationMessageParser();
 
-        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())) as any)).toBe(true);
+        expect(parser.parse(new TestWrapper(new BinaryReader(writer.getBuffer())))).toBe(true);
         expect(parser).toMatchObject({ protocolVersion: 1, requestId: 'runtime-1', recyclerSlotCount: 6 });
     });
 });
