@@ -52,8 +52,6 @@ export * from './SelectClubGiftComposer';
 export * from './SetTargetedOfferStateComposer';
 export * from './ShopTargetedOfferViewedComposer';
 export * from './HabboClubExtendConfirmMessageComposer';
-export * from './GetSnowWarGameTokensOfferComposer';
-export * from './PurchaseSnowWarGameTokensOfferComposer';
 export * from './studio';
 export * from './metadata';
 export * from './configuration';

@@ -66,8 +66,6 @@ export class OutgoingHeader
     public static GAME2GETWEEKLYLEADERBOARD = 2565;
     public static GAME2GETTOTALGROUPLEADERBOARD = 1776;
     public static GAME2GETWEEKLYGROUPLEADERBOARD = 2691;
-    public static GET_SNOWWAR_GAME_TOKENS_OFFER = 980;
-    public static PURCHASE_SNOWWAR_GAME_TOKENS_OFFER = 391;
     public static GET_GIFT_WRAPPING_CONFIG = 418;
     // Official special items display free claim (has-claimed request, claim).
     public static HAS_CLAIMED_PRODUCT_REQUEST = 395;
@@ -777,26 +775,6 @@ export class OutgoingHeader
     public static REQUEST_MESSENGER_HISTORY = 4901;
     public static SEND_MESSENGER_MESSAGE = 4902;
     public static MARK_MESSENGER_READ = 4903;
-    public static SNOWWAR_LOAD_STAGE_READY = 6000;
-    public static SNOWWAR_EXIT_GAME = 6001;
-    public static SNOWWAR_WALK = 6003;
-    public static SNOWWAR_THROW_AT_LOCATION = 6004;
-    public static SNOWWAR_THROW_AT_PLAYER = 6005;
-    public static SNOWWAR_CREATE_SNOWBALL = 6006;
-    public static SNOWWAR_REQUEST_FULL_GAME_STATUS = 6007;
-    public static SNOWWAR_PLAY_AGAIN = 6008;
-    public static SNOWWAR_GAME_CHAT = 6009;
-    public static SNOWWAR_EDIT_ROOM = 6010;
-    public static SNOWWAR_SAVE_EDITOR = 6011;
-    public static SNOWWAR_JOIN_QUEUE = 6012;
-    public static SNOWWAR_LEAVE_QUEUE = 6013;
-    public static SNOWWAR_EXIT_EDITOR = 6014;
-    public static SNOWWAR_SELECT_ARENA = 6015;
-    public static SNOWWAR_SELECT_MODE = 6016;
-    public static SNOWWAR_GET_ALL_TIME_LEADERBOARD = 6027;
-    public static SNOWWAR_GET_ALL_TIME_FRIENDS_LEADERBOARD = 6028;
-    public static SNOWWAR_GET_WEEKLY_LEADERBOARD = 6029;
-    public static SNOWWAR_GET_WEEKLY_FRIENDS_LEADERBOARD = 6030;
 
     // Hotel view landing scene (client -> server)
     public static HOTEL_VIEW_LANDING_REQUEST = 9410;
@@ -807,7 +785,7 @@ export class OutgoingHeader
     public static USER_SETTINGS_PRIVACY = 9415;
     public static REQUEST_OFFLINE_MESSAGES = 9416;
     // Trigger habbicon (client -> server). 9417 to match emulator TriggerHabbiconEvent;
-    // 6010 is reserved by SnowWar EDIT_ROOM.
+    // 6010 stays reserved for SnowStorm (now played on the CMS).
     public static TRIGGER_HABBICON = 9417;
     // AIR 13 avatar editor hot looks tab (client -> server). 9360 to match emulator GetHotLooksEvent.
     public static GET_HOT_LOOKS = 9360;
