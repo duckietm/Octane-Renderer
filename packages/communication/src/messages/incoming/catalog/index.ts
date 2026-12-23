@@ -40,7 +40,6 @@ export * from './ChatStyleNotificationMessageEvent';
 export * from './LtdRaffleEnteredMessageEvent';
 export * from './LtdRaffleResultMessageEvent';
 export * from './PurchasableChatStylesMessageEvent';
-export * from './SnowWarGameTokensMessageEvent';
 export * from './studio';
 export * from './metadata';
 export * from './configuration';

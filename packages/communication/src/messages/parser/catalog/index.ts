@@ -55,8 +55,6 @@ export * from './ChatStyleNotificationMessageParser';
 export * from './LtdRaffleEnteredMessageParser';
 export * from './LtdRaffleResultMessageParser';
 export * from './PurchasableChatStylesMessageParser';
-export * from './SnowWarGameTokenOffer';
-export * from './SnowWarGameTokensMessageParser';
 export * from './studio';
 export * from './metadata';
 export * from './configuration';

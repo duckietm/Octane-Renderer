@@ -505,7 +505,6 @@ import {
     GetSecondsUntilMessageComposer,
     GetSelectedNftWardrobeOutfitComposer,
     GetSellablePetPalettesComposer,
-    GetSnowWarGameTokensOfferComposer,
     GetSongInfoMessageComposer,
     GetSoundMachinePlayListMessageComposer,
     GetSoundSettingsComposer,
@@ -898,7 +897,6 @@ import {
     PurchasePrefixComposer,
     PurchaseRewardTrackPremiumMessageComposer,
     PurchaseRoomAdMessageComposer,
-    PurchaseSnowWarGameTokensOfferComposer,
     PurchaseTargetedOfferComposer,
     PurchaseVipMembershipExtensionComposer,
     QuestCancelledMessageEvent,
@@ -1117,46 +1115,6 @@ import {
     ShowEnforceRoomCategoryDialogEvent,
     ShowMysteryBoxWaitMessageEvent,
     SimpleAlertMessageEvent,
-    SnowWarCreateSnowballComposer,
-    SnowWarEditRoomComposer,
-    SnowWarExitEditorComposer,
-    SnowWarExitGameComposer,
-    SnowWarFullGameStatusEvent,
-    SnowWarGameChatComposer,
-    SnowWarGameEndedEvent,
-    SnowWarGamesInformationEvent,
-    SnowWarGamesLeftEvent,
-    SnowWarGameStatusEvent,
-    SnowWarGameTokensMessageEvent,
-    SnowWarGenericErrorEvent,
-    SnowWarGetAllTimeFriendsLeaderboardComposer,
-    SnowWarGetAllTimeLeaderboardComposer,
-    SnowWarGetWeeklyFriendsLeaderboardComposer,
-    SnowWarGetWeeklyLeaderboardComposer,
-    SnowWarInitArenaEvent,
-    SnowWarJoinQueueComposer,
-    SnowWarLeaveQueueComposer,
-    SnowWarLevelDataEvent,
-    SnowWarLoadStageReadyComposer,
-    SnowWarLobbyTeamsEvent,
-    SnowWarOnGameEndingEvent,
-    SnowWarOnStageEndingEvent,
-    SnowWarOnStageRunningEvent,
-    SnowWarOnStageStartEvent,
-    SnowWarPlayAgainComposer,
-    SnowWarPlayerExitedArenaEvent,
-    SnowWarQueuePositionEvent,
-    SnowWarRejoinPreviousRoomEvent,
-    SnowWarRequestFullGameStatusComposer,
-    SnowWarSaveEditorComposer,
-    SnowWarSelectArenaComposer,
-    SnowWarSelectModeComposer,
-    SnowWarStartLobbyCounterEvent,
-    SnowWarThrowAtLocationComposer,
-    SnowWarThrowAtPlayerComposer,
-    SnowWarUserChatEvent,
-    SnowWarUserRematchedEvent,
-    SnowWarWalkComposer,
     SoundboardCatalogEvent,
     SoundboardCatalogReorderComposer,
     SoundboardCatalogRequestComposer,
@@ -1728,26 +1686,6 @@ export class OctaneMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.GAME_CENTER_GAME_NOT_FOUND, Game2GameNotFoundMessageEvent);
         this._events.set(IncomingHeader.GAME_CENTER_GAME_CANCELLED, Game2GameCancelledMessageEvent);
         this._events.set(IncomingHeader.GAME_CENTER_USER_BLOCKED, Game2UserBlockedMessageEvent);
-        this._events.set(IncomingHeader.SNOWWAR_GAME_TOKENS, SnowWarGameTokensMessageEvent);
-        this._events.set(IncomingHeader.SNOWWAR_QUEUE_POSITION, SnowWarQueuePositionEvent);
-        this._events.set(IncomingHeader.SNOWWAR_START_LOBBY_COUNTER, SnowWarStartLobbyCounterEvent);
-        this._events.set(IncomingHeader.SNOWWAR_GAME_ENDED, SnowWarGameEndedEvent);
-        this._events.set(IncomingHeader.SNOWWAR_LOBBY_TEAMS, SnowWarLobbyTeamsEvent);
-        this._events.set(IncomingHeader.SNOWWAR_GAMES_LEFT, SnowWarGamesLeftEvent);
-        this._events.set(IncomingHeader.SNOWWAR_GAMES_INFORMATION, SnowWarGamesInformationEvent);
-        this._events.set(IncomingHeader.SNOWWAR_GAME_STATUS, SnowWarGameStatusEvent);
-        this._events.set(IncomingHeader.SNOWWAR_FULL_GAME_STATUS, SnowWarFullGameStatusEvent);
-        this._events.set(IncomingHeader.SNOWWAR_ON_STAGE_START, SnowWarOnStageStartEvent);
-        this._events.set(IncomingHeader.SNOWWAR_INIT_ARENA, SnowWarInitArenaEvent);
-        this._events.set(IncomingHeader.SNOWWAR_REJOIN_PREVIOUS_ROOM, SnowWarRejoinPreviousRoomEvent);
-        this._events.set(IncomingHeader.SNOWWAR_LEVEL_DATA, SnowWarLevelDataEvent);
-        this._events.set(IncomingHeader.SNOWWAR_ON_GAME_ENDING, SnowWarOnGameEndingEvent);
-        this._events.set(IncomingHeader.SNOWWAR_USER_CHAT, SnowWarUserChatEvent);
-        this._events.set(IncomingHeader.SNOWWAR_ON_STAGE_RUNNING, SnowWarOnStageRunningEvent);
-        this._events.set(IncomingHeader.SNOWWAR_ON_STAGE_ENDING, SnowWarOnStageEndingEvent);
-        this._events.set(IncomingHeader.SNOWWAR_PLAYER_EXITED_ARENA, SnowWarPlayerExitedArenaEvent);
-        this._events.set(IncomingHeader.SNOWWAR_GENERIC_ERROR, SnowWarGenericErrorEvent);
-        this._events.set(IncomingHeader.SNOWWAR_USER_REMATCHED, SnowWarUserRematchedEvent);
         this._events.set(IncomingHeader.GAMEACHIEVEMENTS, GameAchievementsMessageEvent);
         this._events.set(IncomingHeader.GAMEINVITE, GameInviteMessageEvent);
         this._events.set(IncomingHeader.JOINEDQUEUEMESSAGE, JoinedQueueMessageEvent);
@@ -2613,29 +2551,7 @@ export class OctaneMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.GAME2GETWEEKLYLEADERBOARD, Game2GetWeeklyLeaderboardComposer);
         this._composers.set(OutgoingHeader.GAME2GETTOTALGROUPLEADERBOARD, Game2GetTotalGroupLeaderboardComposer);
         this._composers.set(OutgoingHeader.GAME2GETWEEKLYGROUPLEADERBOARD, Game2GetWeeklyGroupLeaderboardComposer);
-        this._composers.set(OutgoingHeader.GET_SNOWWAR_GAME_TOKENS_OFFER, GetSnowWarGameTokensOfferComposer);
-        this._composers.set(OutgoingHeader.PURCHASE_SNOWWAR_GAME_TOKENS_OFFER, PurchaseSnowWarGameTokensOfferComposer);
         this._composers.set(OutgoingHeader.CLIENT_LATENCY, LatencyPingRequestMessageComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_LOAD_STAGE_READY, SnowWarLoadStageReadyComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_EXIT_GAME, SnowWarExitGameComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_WALK, SnowWarWalkComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_THROW_AT_LOCATION, SnowWarThrowAtLocationComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_THROW_AT_PLAYER, SnowWarThrowAtPlayerComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_CREATE_SNOWBALL, SnowWarCreateSnowballComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_REQUEST_FULL_GAME_STATUS, SnowWarRequestFullGameStatusComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_PLAY_AGAIN, SnowWarPlayAgainComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_GAME_CHAT, SnowWarGameChatComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_JOIN_QUEUE, SnowWarJoinQueueComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_LEAVE_QUEUE, SnowWarLeaveQueueComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_EDIT_ROOM, SnowWarEditRoomComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_SAVE_EDITOR, SnowWarSaveEditorComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_EXIT_EDITOR, SnowWarExitEditorComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_SELECT_ARENA, SnowWarSelectArenaComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_SELECT_MODE, SnowWarSelectModeComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_GET_ALL_TIME_LEADERBOARD, SnowWarGetAllTimeLeaderboardComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_GET_ALL_TIME_FRIENDS_LEADERBOARD, SnowWarGetAllTimeFriendsLeaderboardComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_GET_WEEKLY_LEADERBOARD, SnowWarGetWeeklyLeaderboardComposer);
-        this._composers.set(OutgoingHeader.SNOWWAR_GET_WEEKLY_FRIENDS_LEADERBOARD, SnowWarGetWeeklyFriendsLeaderboardComposer);
         this._composers.set(OutgoingHeader.TRIGGER_HABBICON, TriggerHabbiconComposer);
         this._composers.set(OutgoingHeader.GET_HABBICON_SHOP_DATA, GetHabbiconShopDataComposer);
         this._composers.set(OutgoingHeader.GET_HABBICON_INFO, GetHabbiconInfoComposer);

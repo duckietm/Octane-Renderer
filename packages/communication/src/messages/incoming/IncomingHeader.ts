@@ -53,7 +53,6 @@ export class IncomingHeader
     public static GAME_CENTER_GAME_NOT_FOUND = 444;
     public static GAME_CENTER_GAME_CANCELLED = 3493;
     public static GAME_CENTER_USER_BLOCKED = 3508;
-    public static SNOWWAR_GAME_TOKENS = 3419;
     public static GAMESTATUSMESSAGE = 3805;
     public static GAMEACHIEVEMENTS = 1689;
     public static GAMEINVITE = 904;
@@ -676,30 +675,11 @@ export class IncomingHeader
     public static MESSENGER_MESSAGE_FAILED = 4903;
     public static MESSENGER_MESSAGE = 4904;
     public static MESSENGER_READ_CURSOR = 4905;
-    public static SNOWWAR_QUEUE_POSITION = 5001;
-    public static SNOWWAR_START_LOBBY_COUNTER = 5003;
-    public static SNOWWAR_GAME_ENDED = 5006;
-    public static SNOWWAR_LOBBY_TEAMS = 5007;
-    public static SNOWWAR_GAMES_LEFT = 5010;
-    public static SNOWWAR_GAMES_INFORMATION = 5012;
-    public static SNOWWAR_GAME_STATUS = 5015;
-    public static SNOWWAR_FULL_GAME_STATUS = 5016;
-    public static SNOWWAR_ON_STAGE_START = 5017;
-    public static SNOWWAR_INIT_ARENA = 5018;
-    public static SNOWWAR_REJOIN_PREVIOUS_ROOM = 5019;
-    public static SNOWWAR_LEVEL_DATA = 5021;
-    public static SNOWWAR_ON_GAME_ENDING = 5022;
-    public static SNOWWAR_USER_CHAT = 5023;
-    public static SNOWWAR_ON_STAGE_RUNNING = 5024;
-    public static SNOWWAR_ON_STAGE_ENDING = 5025;
-    public static SNOWWAR_PLAYER_EXITED_ARENA = 5027;
-    public static SNOWWAR_GENERIC_ERROR = 5028;
-    public static SNOWWAR_USER_REMATCHED = 5029;
 
     // Hotel view landing scene (server -> client)
     public static HOTEL_VIEW_LANDING = 9409;
     // Room unit habbicon broadcast (server -> client). 9410 to match emulator
-    // RoomUseHabbiconComposer; 6011 is reserved by SnowWar SAVE_EDITOR.
+    // RoomUseHabbiconComposer; 6011 stays reserved for SnowStorm (now played on the CMS).
     public static ROOM_USE_HABBICON = 9410;
     // AIR 13 avatar editor hot looks tab (server -> client). 9360 to match emulator HotLooksComposer.
     public static HOT_LOOKS = 9360;
