@@ -43,6 +43,7 @@ export interface ISessionDataManager
     replenishRespect(): void;
     setFriendBarState(expanded: boolean): void;
     setRoomToolsState(expanded: boolean): void;
+    setWiredUIWarningIgnored(ignored: boolean): void;
     getGroupBadge(groupId: number): string;
     userId: number;
     userName: string;

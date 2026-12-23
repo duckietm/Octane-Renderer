@@ -901,6 +901,12 @@ export class SessionDataManager implements ISessionDataManager
         this.setUIFlag(2, expanded);
     }
 
+    /** Official `SessionDataManager.setWiredUIWarningIgnored` -> `setUIFlag(4, state)`: no warning for rooms with player-made windows. */
+    public setWiredUIWarningIgnored(ignored: boolean): void
+    {
+        this.setUIFlag(4, ignored);
+    }
+
     /**
      * Official `SessionDataManager.setUIFlag`: nothing is sent when the bit already has the
      * requested value, otherwise the whole flag word goes back to the server.

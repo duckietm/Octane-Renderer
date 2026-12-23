@@ -1,12 +1,12 @@
-import { IPlaneVisualization, IRoomCanvasMouseListener, IRoomGeometry, IRoomObject, IRoomObjectSprite, IRoomObjectSpriteVisualization, IRoomRenderingCanvas, IRoomSpriteCanvasContainer, IRoomSpriteMouseEvent, MouseEventType, RoomObjectSpriteData, RoomObjectSpriteType } from '@octane/api';
+import { IPlaneVisualization, IRoomCanvasMouseListener, IRoomCanvasObjectLight, IRoomGeometry, IRoomObject, IRoomObjectSprite, IRoomObjectSpriteVisualization, IRoomRenderingCanvas, IRoomSpriteCanvasContainer, IRoomSpriteMouseEvent, MouseEventType, RoomObjectSpriteData, RoomObjectSpriteType } from '@octane/api';
 import { GetConfiguration } from '@octane/configuration';
 import { RoomSpriteMouseEvent } from '@octane/events';
-import { GetTicker, TextureUtils, Vector3d } from '@octane/utils';
-import { Container, Graphics, Matrix, Point, PointData, Rectangle, Texture } from 'pixi.js';
+import { GetRenderer, GetTicker, TextureUtils, Vector3d } from '@octane/utils';
+import { Container, Graphics, Matrix, Point, PointData, Rectangle, Texture, WebGLRenderer } from 'pixi.js';
 import { RoomEnterEffect, RoomGeometry, RoomRotatingEffect, RoomShakingEffect } from '../utils';
 import { RoomObjectCache, RoomObjectCacheItem } from './cache';
 import { getObjectAltitudeDepth } from './ObjectAltitudeDepth';
-import { ExtendedSprite, ObjectMouseData, SortableSprite } from './utils';
+import { ExtendedSprite, getObjectLightStrength, ObjectMouseData, RoomObjectLightDisplay, SortableSprite } from './utils';
 
 export class RoomSpriteCanvas implements IRoomRenderingCanvas
 {
@@ -74,6 +74,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     private _usesMask: boolean = true;
     private _canvasUpdated: boolean = false;
     private _spriteColor: number = 0xFFFFFF;
+    private _objectLight: IRoomCanvasObjectLight | null = null;
+    private _objectLightDisplay: RoomObjectLightDisplay | null = null;
+    private _objectLightStrengths: Map<string, number> = new Map();
 
     private _objectCache: RoomObjectCache | null;
 
@@ -137,6 +140,15 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         if(this._mask) this._mask = null;
 
         if(this._boundaryMask) this._boundaryMask = null;
+
+        this._objectLight = null;
+
+        if(this._objectLightDisplay)
+        {
+            this._objectLightDisplay.destroy();
+
+            this._objectLightDisplay = null;
+        }
 
         if(this._objectCache)
         {
@@ -242,6 +254,101 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     public get spriteColor(): number
     {
         return this._spriteColor;
+    }
+
+    /**
+     * Darkens the canvas with a light at an object that lights objects along their outlines; null ends it. True once
+     * the canvas has shown it, false while it has not or when it cannot.
+     */
+    public setObjectLight(light: IRoomCanvasObjectLight | null): boolean
+    {
+        const master = this._master;
+        const display = this._display;
+
+        if(!light || !master || !display || !this.canLightObject(light))
+        {
+            this._objectLight = null;
+
+            if(this._objectLightDisplay) this._objectLightDisplay.hide();
+
+            return false;
+        }
+
+        if(!this._objectLightDisplay)
+        {
+            this._objectLightDisplay = new RoomObjectLightDisplay();
+
+            master.addChildAt(this._objectLightDisplay, (master.getChildIndex(display) + 1));
+        }
+
+        this._objectLight = light;
+
+        return this._objectLightDisplay.drawn;
+    }
+
+    private canLightObject(light: IRoomCanvasObjectLight): boolean
+    {
+        if(!(GetRenderer() instanceof WebGLRenderer)) return false;
+
+        const object = this._container.getRoomObject(light.targetInstanceId);
+
+        if(!object) return false;
+        if(light.allObjects) return true;
+
+        const sprites = (object.visualization as IRoomObjectSpriteVisualization | null)?.sprites ?? [];
+
+        return sprites.some(sprite => sprite.visible && !!sprite.texture && !sprite.planeDrawData && (sprite.blendMode !== 'add') && (sprite.blendMode !== 'screen'));
+    }
+
+    private updateObjectLight(): void
+    {
+        const light = this._objectLight;
+        const lightDisplay = this._objectLightDisplay;
+
+        if(!light || !lightDisplay) return;
+
+        const target = this._container.getRoomObject(light.targetInstanceId);
+        const centre = target ? this.getObjectScreenPoint(target) : null;
+
+        lightDisplay.setLight(this._width, this._height, centre, light.radius, light.innerRatio, light.opacity);
+
+        const targetLabel = light.targetInstanceId.toString();
+        const strengths = this._objectLightStrengths;
+
+        strengths.clear();
+
+        lightDisplay.drawObjects(GetRenderer(), this.display, this._activeSpriteCount, label =>
+        {
+            if(!centre) return 0;
+            if(!light.allObjects) return ((label === targetLabel) ? 1 : 0);
+
+            let strength = strengths.get(label);
+
+            if(strength === undefined)
+            {
+                const instanceId = Number(label);
+                const object = light.unlitInstanceIds.has(instanceId) ? null : this._container.getRoomObject(instanceId);
+                const point = object ? this.getObjectScreenPoint(object) : null;
+
+                strength = (point ? getObjectLightStrength((point.x - centre.x), (point.y - centre.y), light.radius, light.innerRatio) : 0);
+
+                strengths.set(label, strength);
+            }
+
+            return strength;
+        });
+    }
+
+    private getObjectScreenPoint(object: IRoomObject): PointData | null
+    {
+        const point = this.roomGeometry.getScreenPoint(object.getLocation());
+
+        if(!point) return null;
+
+        return {
+            x: (((point.x + Math.trunc(this._width / 2)) * this.displayScale) + this._screenOffsetX),
+            y: (((point.y + Math.trunc(this._height / 2)) * this.displayScale) + this._screenOffsetY)
+        };
     }
 
     /** A sprite's own colour multiplied by the canvas colour; the lights (add / screen blend) keep their own. */
@@ -549,6 +656,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         this.cleanSprites(spriteCount);
 
         this.updateBoundaryMask();
+        this.updateObjectLight();
 
         if(update) this._canvasUpdated = true;
 

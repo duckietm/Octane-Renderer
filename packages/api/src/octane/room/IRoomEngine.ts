@@ -1,5 +1,5 @@
 import { Container, Point, PointData, Rectangle, RenderTexture, Texture } from 'pixi.js';
-import { IRoomGeometry, IRoomManager, IRoomObject, IRoomObjectController, IRoomRenderingCanvas } from '../../room';
+import { IRoomGeometry, IRoomManager, IRoomObject, IRoomObjectController, IRoomObjectLight, IRoomRenderingCanvas } from '../../room';
 import { IVector3D } from '../../utils';
 import { IPetCustomPart } from '../session';
 import { ICinematicCameraPermissions } from './ICinematicCameraPermissions';
@@ -147,8 +147,16 @@ export interface IRoomEngine
     zoomCinematicCamera(roomId: number, scale: number, durationMs: number): boolean;
     /** Op 71: strength in pixels. */
     shakeCinematicCamera(roomId: number, strength: number, durationMs: number): boolean;
+    /** Op 75 type 2 (dizziness): sways the view at this level, 0 to 1, until it is set to 0. False when not controlled. */
+    swayCinematicCamera(roomId: number, level: number): boolean;
     /** Op 70 param 0: zooms back to the view taken over, then the normal camera resumes. */
     stopCinematicCamera(roomId: number, zoomBackDurationMs?: number): boolean;
+    /**
+     * Op 79 shapes 2 and 3: the room dark, with the target (or every object near it) lit along its own outline. Null
+     * ends it. True once the room canvas shows it; false while it does not, or when it cannot (no such object, nothing
+     * of it to draw, no WebGL): the client then draws its plain light.
+     */
+    setRoomObjectLight(roomId: number, targetId: number, targetCategory: number, light: IRoomObjectLight | null): boolean;
     readonly cinematicClickThroughUsers: boolean;
     readonly cinematicClickThroughFurni: boolean;
     readonly cinematicWalkBlocked: boolean;
