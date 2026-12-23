@@ -270,6 +270,30 @@ describe('RoomEngine cinematic camera', () =>
         expect(canvas.focus().y).toBeCloseTo(centre.y, 0);
     });
 
+    it('moves only the drawing by the effect offset, without a controlled camera', () =>
+    {
+        const canvas = new FakeCanvas(800, 600, 40, 30);
+        const { engine } = createEngine(canvas);
+        const drawn: number[][] = [];
+
+        Object.assign(engine, { _cinematicEffectOffset: { roomId: -1, x: 0, y: 0 } });
+
+        const draw = () =>
+        {
+            engine['applyCinematicEffectOffset'](1);
+            drawn.push([ canvas.screenOffsetX, canvas.screenOffsetY ]);
+            engine['applyCinematicEffectOffset'](-1);
+        };
+
+        engine.setCinematicEffectOffset(ROOM_ID, 5.6, -3.2);
+        draw();
+        engine.setCinematicEffectOffset(ROOM_ID, 0, 0);
+        draw();
+
+        expect(drawn).toEqual([[ 46, 27 ], [ 40, 30 ]]);
+        expect([ canvas.screenOffsetX, canvas.screenOffsetY ]).toEqual([ 40, 30 ]);
+    });
+
     it('hands an object light to the canvas by instance ids, and ends it without its target', () =>
     {
         const canvas = Object.assign(new FakeCanvas(800, 600, 0, 0), { setObjectLight: vi.fn((light: unknown) => !!light) });

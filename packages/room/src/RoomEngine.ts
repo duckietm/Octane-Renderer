@@ -82,6 +82,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     private _roomInstanceDatas: Map<number, RoomInstanceData> = new Map();
     private _skipFurnitureCreationForNextFrame: boolean = false;
     private _mouseCursorUpdate: boolean = false;
+    private _cinematicEffectOffset: Readonly<{ roomId: number; x: number; y: number }> = { roomId: -1, x: 0, y: 0 };
     private _badgeListenerObjects: Map<string, RoomObjectBadgeImageAssetListener[]> = new Map();
     private _badgeImageReadyCallback: ((event: BadgeImageReadyEvent) => void) | null = null;
     private _areaSelectionManager: IRoomAreaSelectionManager = new RoomAreaSelectionManager(this);
@@ -1122,7 +1123,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         GetTexturePool().flushReleased();
         GetTexturePool().run();
 
+        this.applyCinematicEffectOffset(1);
         this._roomManager.update(time, update);
+        this.applyCinematicEffectOffset(-1);
 
         this.updateRoomCameras(time);
 
@@ -1528,7 +1531,30 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     {
         const camera = this.getControlledCinematicCamera(roomId);
 
-        return (camera ? camera.sway(level) : false);
+        return (camera ? camera.sway(level, this.cinematicNow()) : false);
+    }
+
+    /**
+     * Draws the room `x`, `y` screen pixels off its place until it is set to 0, 0 (the shock fx). Only the drawing moves:
+     * the camera, controlled or the viewer's own, never sees it.
+     */
+    public setCinematicEffectOffset(roomId: number, x: number, y: number): void
+    {
+        this._cinematicEffectOffset = { roomId, x: Math.round(x), y: Math.round(y) };
+    }
+
+    private applyCinematicEffectOffset(direction: number): void
+    {
+        const { roomId, x, y } = this._cinematicEffectOffset;
+
+        if((x === 0) && (y === 0)) return;
+
+        const canvas = this.getRoomInstanceRenderingCanvas(roomId, RoomEngine.CINEMATIC_CANVAS_ID);
+
+        if(!canvas) return;
+
+        canvas.screenOffsetX += (direction * x);
+        canvas.screenOffsetY += (direction * y);
     }
 
     /**

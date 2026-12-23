@@ -143,6 +143,7 @@ export class RoomCinematicCamera
     private _follow: CinematicCameraFollowTarget | null = null;
     private _shake: CinematicShake | null = null;
     private _sway: number = 0;
+    private _swayStart: number = 0;
     private _shownX: number = 0;
     private _shownY: number = 0;
     private _lastStep: number | null = null;
@@ -272,12 +273,19 @@ export class RoomCinematicCamera
         return true;
     }
 
-    /** The dizziness fx: the view sways as strongly as `level` (0 to 1, times the scale) until it is set to 0. */
-    public sway(level: number): boolean
+    /**
+     * The dizziness fx: the view sways as strongly as `level` (0 to 1, times the scale) until it is set to 0. The sway
+     * begins in the middle: its rhythm runs from the moment it started.
+     */
+    public sway(level: number, now: number): boolean
     {
         if(!this._controlled) return false;
 
-        this._sway = Math.min(1, Math.max(0, level));
+        const next = Math.min(1, Math.max(0, level));
+
+        if((this._sway === 0) && (next > 0)) this._swayStart = now;
+
+        this._sway = next;
 
         return true;
     }
@@ -383,9 +391,10 @@ export class RoomCinematicCamera
         if(this._sway > 0)
         {
             const amount = (this._sway * this._scale);
+            const time = (now - this._swayStart);
 
-            shakeX += Math.round(Math.sin(now * 0.0018) * 36 * amount);
-            shakeY += Math.round(Math.sin(now * 0.0024) * 18 * amount);
+            shakeX += Math.round(Math.sin(time * 0.0018) * 36 * amount);
+            shakeY += Math.round(Math.sin(time * 0.0024) * 18 * amount);
         }
 
         this._shownX = shakeX;

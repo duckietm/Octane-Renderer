@@ -149,6 +149,8 @@ export interface IRoomEngine
     shakeCinematicCamera(roomId: number, strength: number, durationMs: number): boolean;
     /** Op 75 type 2 (dizziness): sways the view at this level, 0 to 1, until it is set to 0. False when not controlled. */
     swayCinematicCamera(roomId: number, level: number): boolean;
+    /** Op 75 type 5 with its shake: draws the room this many screen pixels off its place, controlled or not; 0, 0 ends it. */
+    setCinematicEffectOffset(roomId: number, x: number, y: number): void;
     /** Op 70 param 0: zooms back to the view taken over, then the normal camera resumes. */
     stopCinematicCamera(roomId: number, zoomBackDurationMs?: number): boolean;
     /**
