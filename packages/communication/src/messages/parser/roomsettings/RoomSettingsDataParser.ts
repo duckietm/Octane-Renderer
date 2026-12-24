@@ -67,6 +67,14 @@ export class RoomSettingsDataParser implements IMessageParser
 
         this._roomSettingsData.hiddenByBc = wrapper.readBoolean();
 
+        if(!wrapper.bytesAvailable) return true;
+
+        this._roomSettingsData.groupId = wrapper.readInt();
+
+        if(!wrapper.bytesAvailable) return true;
+
+        this._roomSettingsData.hasPassword = wrapper.readBoolean();
+
         return true;
     }
 

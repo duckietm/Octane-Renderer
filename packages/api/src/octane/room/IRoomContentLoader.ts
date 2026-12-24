@@ -33,6 +33,7 @@ export interface IRoomContentLoader
     downloadImage(id: number, type: string, param: string, events?: IEventDispatcher | null): boolean;
     getRoomObjectAdUrl(type: string): string;
     getPetColorResult(petIndex: number, paletteIndex: number): IPetColorResult | null;
+    getPetDefaultPalette(petIndex: number, layerTag: string): IPetColorResult | null;
     getPetColorResultsForTag(petIndex: number, tagName: string): IPetColorResult[];
     setIconListener(listener: IRoomContentListener): void;
     pets: { [index: string]: number };

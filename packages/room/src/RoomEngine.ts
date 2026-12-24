@@ -4752,6 +4752,11 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         return this._roomContentLoader.getPetColorResult(petIndex, paletteIndex);
     }
 
+    public getPetDefaultPalette(petIndex: number, layerTag: string): IPetColorResult | null
+    {
+        return this._roomContentLoader.getPetDefaultPalette(petIndex, layerTag);
+    }
+
     public getPetColorResultsForTag(petIndex: number, tagName: string): IPetColorResult[]
     {
         return this._roomContentLoader.getPetColorResultsForTag(petIndex, tagName);

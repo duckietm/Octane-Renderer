@@ -76,8 +76,9 @@ describe('Collectibles marketplace parsers', () =>
         writer.writeInt(0);
         writer.writeInt(0);
         // A sold offer carries its 64-bit status time; the open offer after it has to stay in step.
-        writer.writeInt(0);
-        writer.writeInt(1700000000);
+        const soldAt = 1700000000000;
+        writer.writeInt(Math.floor(soldAt / 0x100000000));
+        writer.writeInt(soldAt | 0);
         writeNftOffer(writer, 42, 1);
         writer.writeInt(250);
         writer.writeInt(30);
@@ -91,7 +92,9 @@ describe('Collectibles marketplace parsers', () =>
         expect(parser.offers[0].productCode).toBe('nft_h23_bunny');
         expect(parser.offers[0].status).toBe(2);
         expect(parser.offers[0].price).toBe(100);
+        expect(parser.offers[0].statusTime).toBe(soldAt);
         expect(parser.offers[1].offerId).toBe(42);
+        expect(parser.offers[1].statusTime).toBe(0);
         expect(parser.offers[1].price).toBe(250);
     });
 

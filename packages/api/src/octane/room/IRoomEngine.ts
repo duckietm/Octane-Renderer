@@ -74,6 +74,7 @@ export interface IRoomEngine
     clearSelectedAvatar(roomId: number): void;
     cancelRoomObjectInsert(): void;
     getPetColorResult(petIndex: number, paletteIndex: number): IPetColorResult | null;
+    getPetDefaultPalette(petIndex: number, layerTag: string): IPetColorResult | null;
     getPetColorResultsForTag(petIndex: number, tagName: string): IPetColorResult[];
     cancelRoomObjectPlacement(): void;
     useRoomObject(objectId: number, category: number): boolean;

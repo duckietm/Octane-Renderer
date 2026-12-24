@@ -19,6 +19,8 @@ export class GroupInformationParser implements IMessageParser
     private _flag: boolean = false;
     private _canMembersDecorate: boolean = false;
     private _pendingRequestsCount: number = 0;
+    private _maxMembers: number = 0;
+    private _ownerOnlyInvitations: boolean = false;
     private _hasForum: boolean = false;
 
     public flush(): boolean
@@ -41,6 +43,8 @@ export class GroupInformationParser implements IMessageParser
         this._canMembersDecorate = false;
         this._pendingRequestsCount = 0;
         this._hasForum = false;
+        this._maxMembers = 0;
+        this._ownerOnlyInvitations = false;
 
         return true;
     }
@@ -68,6 +72,12 @@ export class GroupInformationParser implements IMessageParser
         this._canMembersDecorate = wrapper.readBoolean();
         this._pendingRequestsCount = wrapper.readInt();
         this._hasForum = wrapper.readBoolean();
+
+        if(wrapper.bytesAvailable)
+        {
+            this._maxMembers = wrapper.readInt();
+            this._ownerOnlyInvitations = wrapper.readBoolean();
+        }
 
         return true;
     }
@@ -160,5 +170,17 @@ export class GroupInformationParser implements IMessageParser
     public get hasForum(): boolean
     {
         return this._hasForum;
+    }
+
+    /** The most members a group can have; 0 from a server that does not say. */
+    public get maxMembers(): number
+    {
+        return this._maxMembers;
+    }
+
+    /** Inviting to this private group is its owner's alone, and this player is not the owner (nor staff). */
+    public get ownerOnlyInvitations(): boolean
+    {
+        return this._ownerOnlyInvitations;
     }
 }

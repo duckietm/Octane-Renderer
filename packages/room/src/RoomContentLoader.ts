@@ -247,6 +247,17 @@ export class RoomContentLoader implements IRoomContentLoader
         return colorResults.get(paletteIndex) ?? null;
     }
 
+    /** The palette a layer ('hair', 'tail') of this pet takes when nothing else is chosen: the master palette tagged for it. */
+    public getPetDefaultPalette(petIndex: number, layerTag: string): IPetColorResult | null
+    {
+        for(const result of this._petColors.get(petIndex)?.values() ?? [])
+        {
+            if(result.isMaster && result.layerTags.includes(layerTag)) return result;
+        }
+
+        return null;
+    }
+
     public getPetColorResultsForTag(petIndex: number, tagName: string): IPetColorResult[]
     {
         const colorResults = this._petColors.get(petIndex);

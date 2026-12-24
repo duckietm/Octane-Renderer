@@ -10,12 +10,14 @@ export class GroupBuyDataParser implements IMessageParser
 {
     private _groupCost: number = 0;
     private _availableRooms: Map<number, string> = new Map();
+    private _roomsWithRights: Set<number> = new Set();
     private _badgeParts: GroupDataBadgePart[] = [];
 
     flush(): boolean
     {
         this._groupCost = 0;
         this._availableRooms = new Map();
+        this._roomsWithRights = new Set();
         this._badgeParts = [];
 
         return true;
@@ -32,9 +34,11 @@ export class GroupBuyDataParser implements IMessageParser
         {
             const roomId = wrapper.readInt();
             const roomName = wrapper.readString();
-            wrapper.readBoolean();
+            const hasRights = wrapper.readBoolean();
 
             this._availableRooms.set(roomId, roomName);
+
+            if(hasRights) this._roomsWithRights.add(roomId);
 
             availableRoomsCount--;
         }
@@ -67,6 +71,12 @@ export class GroupBuyDataParser implements IMessageParser
     public get availableRooms(): Map<number, string>
     {
         return this._availableRooms;
+    }
+
+    /** The rooms where someone was given rights; those rights go when the room becomes a group room. */
+    public get roomsWithRights(): Set<number>
+    {
+        return this._roomsWithRights;
     }
 
     /** The default badge the creator opens on; the first part is the base. */
