@@ -25,4 +25,12 @@ describe('WiredFilter', () =>
         expect(filter.uniforms.uOffset[2]).toBeCloseTo(80 / 255);
         expect(filter.uniforms.uAlpha).toBeCloseTo(0.8);
     });
+
+    it('takes nearly black (red under 4, green under 2, any blue) for the outline', () =>
+    {
+        const fragment = new WiredFilter({ lineColor: 0xFFFFFF, color: 0x000000 }).glProgram.fragment;
+
+        expect(fragment).toContain('rgb.r < (4.0 / 255.0) && rgb.g < (2.0 / 255.0)');
+        expect(fragment).not.toMatch(/rgb\.b\s*[<=]/);
+    });
 });

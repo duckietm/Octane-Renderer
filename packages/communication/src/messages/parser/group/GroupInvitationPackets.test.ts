@@ -243,8 +243,9 @@ describe('group invitation packets', () =>
 
     it('writes 2562 with the fixed chunk size and a trimmed query of at most 30 characters', () =>
     {
-        expect(new GetGroupListComposer(4, GroupListType.INVITATIONS).getMessageArray()).toEqual([ 4, 3, 0, 100, '' ]);
-        expect(new GetGroupListComposer(5, 0, 2, '  ' + 'x'.repeat(40) + ' ').getMessageArray()).toEqual([ 5, 0, 2, 100, 'x'.repeat(30) ]);
+        expect(new GetGroupListComposer(4, GroupListType.INVITATIONS).getMessageArray()).toEqual([ 4, 3, 0, 100, '', 0 ]);
+        expect(new GetGroupListComposer(5, 0, 2, '  ' + 'x'.repeat(40) + ' ').getMessageArray()).toEqual([ 5, 0, 2, 100, 'x'.repeat(30), 0 ]);
+        expect(new GetGroupListComposer(6, 0, 0, '', 3).getMessageArray()).toEqual([ 6, 0, 0, 100, '', 3 ]);
     });
 
     it('sends no fields for 757', () =>

@@ -14,14 +14,16 @@ export class MarketplaceOffer
     private readonly _offerCount: number;
     private readonly _productCode: string | null;
     private readonly _nftFurniType: number;
+    private readonly _statusTime: number;
 
     /** AIR's offer type of a collectible (an nft_* furni sold for emeralds). */
     public static readonly TYPE_NFT: number = 5;
 
-    constructor(offerId: number, furniId: number, furniType: number, extraData: string, stuffData: IObjectData | null, price: number, status: number, timeLeftMinutes: number, averagePrice: number, offerCount: number = -1, productCode: string | null = null, nftFurniType: number = 0)
+    constructor(offerId: number, furniId: number, furniType: number, extraData: string, stuffData: IObjectData | null, price: number, status: number, timeLeftMinutes: number, averagePrice: number, offerCount: number = -1, productCode: string | null = null, nftFurniType: number = 0, statusTime: number = 0)
     {
         this._productCode = productCode;
         this._nftFurniType = nftFurniType;
+        this._statusTime = statusTime;
         this._offerId = offerId;
         this._furniId = furniId;
         this._furniType = furniType;
@@ -44,6 +46,12 @@ export class MarketplaceOffer
     public get productCode(): string | null
     {
         return this._productCode;
+    }
+
+    /** When an own offer was sold or expired, in milliseconds since 1970; 0 when unknown. */
+    public get statusTime(): number
+    {
+        return this._statusTime;
     }
 
     public get nftFurniType(): number

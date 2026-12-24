@@ -142,6 +142,10 @@ export class RoomCinematicCamera
     private _move: CinematicMove | null = null;
     private _follow: CinematicCameraFollowTarget | null = null;
     private _shake: CinematicShake | null = null;
+    private _sway: number = 0;
+    private _swayStart: number = 0;
+    private _shownX: number = 0;
+    private _shownY: number = 0;
     private _lastStep: number | null = null;
 
     public static clampScale(scale: number): number
@@ -191,6 +195,7 @@ export class RoomCinematicCamera
         this._move = null;
         this._follow = null;
         this._shake = null;
+        this._sway = 0;
 
         const saved = this._saved;
 
@@ -264,6 +269,23 @@ export class RoomCinematicCamera
         if(!this._controlled) return false;
 
         this._shake = ((durationMs > 0) && (strength > 0)) ? { strength, start: now, duration: durationMs } : null;
+
+        return true;
+    }
+
+    /**
+     * The dizziness fx: the view sways as strongly as `level` (0 to 1, times the scale) until it is set to 0. The sway
+     * begins in the middle: its rhythm runs from the moment it started.
+     */
+    public sway(level: number, now: number): boolean
+    {
+        if(!this._controlled) return false;
+
+        const next = Math.min(1, Math.max(0, level));
+
+        if((this._sway === 0) && (next > 0)) this._swayStart = now;
+
+        this._sway = next;
 
         return true;
     }
@@ -366,6 +388,18 @@ export class RoomCinematicCamera
             }
         }
 
+        if(this._sway > 0)
+        {
+            const amount = (this._sway * this._scale);
+            const time = (now - this._swayStart);
+
+            shakeX += Math.round(Math.sin(time * 0.0018) * 36 * amount);
+            shakeY += Math.round(Math.sin(time * 0.0024) * 18 * amount);
+        }
+
+        this._shownX = shakeX;
+        this._shownY = shakeY;
+
         if(released)
         {
             const saved = this._saved;
@@ -412,6 +446,9 @@ export class RoomCinematicCamera
         this._move = null;
         this._follow = null;
         this._shake = null;
+        this._sway = 0;
+        this._shownX = 0;
+        this._shownY = 0;
         this._lastStep = null;
         this._permissions = { ...DEFAULT_PERMISSIONS };
 
@@ -444,6 +481,17 @@ export class RoomCinematicCamera
     public get followTarget(): CinematicCameraFollowTarget | null
     {
         return this._follow;
+    }
+
+    /** How far shake and sway moved the last frame off its centre, in screen pixels. */
+    public get shownX(): number
+    {
+        return this._shownX;
+    }
+
+    public get shownY(): number
+    {
+        return this._shownY;
     }
 
     public get scale(): number

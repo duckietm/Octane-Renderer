@@ -6,7 +6,7 @@ export interface WiredFilterOptions
     color: ColorSource;
     /** How far the colour pulls the furni towards it (0 keeps the furni's own colours). */
     mix?: number;
-    /** Whether black outline pixels take the line colour. */
+    /** Whether (nearly) black outline pixels take the line colour. */
     replaceLine?: boolean;
     /** Applied last, per channel: colour * scale + offset (offset 0..1), as a Flash ColorMatrixFilter does. */
     scale?: [number, number, number];
@@ -97,7 +97,7 @@ export class WiredFilter extends Filter
                 // The texture is premultiplied; the colour work happens on the straight colour.
                 vec3 rgb = currentColor.rgb / currentColor.a;
 
-                if(uReplaceLine > 0.5 && currentColor.r == 0.0 && currentColor.g == 0.0 && currentColor.b == 0.0) {
+                if(uReplaceLine > 0.5 && rgb.r < (4.0 / 255.0) && rgb.g < (2.0 / 255.0)) {
                     rgb = uLineColor;
                 } else {
                     rgb = mix(rgb, uColor, uMix);

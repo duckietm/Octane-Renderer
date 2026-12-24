@@ -1,4 +1,5 @@
 import { IMessageDataWrapper, IObjectData } from '@octane/api';
+import { GetTickerTime } from '@octane/utils';
 import { FurnitureDataParser } from '../../room';
 import { IFurnitureItemData } from './IFurnitureItemData';
 
@@ -75,7 +76,7 @@ export class FurnitureListItemParser implements IFurnitureItemData
         this._isGroupable = wrapper.readBoolean();
         this._sellable = wrapper.readBoolean();
         this._secondsToExpiration = wrapper.readInt();
-        this._expirationTimeStamp = 0; //GetTickerTime
+        this._expirationTimeStamp = GetTickerTime();
 
         if(this.secondsToExpiration > -1)
         {

@@ -249,6 +249,66 @@ describe('RoomEngine cinematic camera', () =>
         expect(canvas.scale).toBe(2);
     });
 
+    it('forgets the sway of the moment when the viewer zooms', () =>
+    {
+        const canvas = new FakeCanvas(800, 600, 0, 0);
+        const { engine } = createEngine(canvas);
+        const centre = canvas.focus();
+
+        engine.setCinematicCameraControl(ROOM_ID, true);
+        engine.setCinematicUserZoomAllowed(ROOM_ID, true);
+        engine.swayCinematicCamera(ROOM_ID, 1);
+        tick(engine, 700);
+
+        expect(Math.abs(canvas.focus().x - centre.x)).toBeGreaterThan(10);
+
+        engine.setRoomInstanceRenderingCanvasScale(ROOM_ID, 1, 1);
+        engine.swayCinematicCamera(ROOM_ID, 0);
+        tick(engine, 16);
+
+        expect(canvas.focus().x).toBeCloseTo(centre.x, 0);
+        expect(canvas.focus().y).toBeCloseTo(centre.y, 0);
+    });
+
+    it('moves only the drawing by the effect offset, without a controlled camera', () =>
+    {
+        const canvas = new FakeCanvas(800, 600, 40, 30);
+        const { engine } = createEngine(canvas);
+        const drawn: number[][] = [];
+
+        Object.assign(engine, { _cinematicEffectOffset: { roomId: -1, x: 0, y: 0 } });
+
+        const draw = () =>
+        {
+            engine['applyCinematicEffectOffset'](1);
+            drawn.push([ canvas.screenOffsetX, canvas.screenOffsetY ]);
+            engine['applyCinematicEffectOffset'](-1);
+        };
+
+        engine.setCinematicEffectOffset(ROOM_ID, 5.6, -3.2);
+        draw();
+        engine.setCinematicEffectOffset(ROOM_ID, 0, 0);
+        draw();
+
+        expect(drawn).toEqual([[ 46, 27 ], [ 40, 30 ]]);
+        expect([ canvas.screenOffsetX, canvas.screenOffsetY ]).toEqual([ 40, 30 ]);
+    });
+
+    it('hands an object light to the canvas by instance ids, and ends it without its target', () =>
+    {
+        const canvas = Object.assign(new FakeCanvas(800, 600, 0, 0), { setObjectLight: vi.fn((light: unknown) => !!light) });
+        const target = { instanceId: 31, getLocation: () => ({ x: 0, y: 0, z: 0 }) as IVector3D, visualization: { getBoundingRectangle: () => new Rectangle() } };
+        const { engine } = createEngine(canvas, new Map([[ '10:5', target ]]));
+        const light = { opacity: 0.5, radius: 90, innerRatio: 0, allObjects: true };
+
+        Object.assign(engine, { getRoomObjects: (_roomId: number, category: number) => ((category === RoomObjectCategory.ROOM) ? [ { instanceId: 1 } ] : [ { instanceId: 2 } ]) });
+
+        expect(engine.setRoomObjectLight(ROOM_ID, 5, 10, light)).toBe(true);
+        expect(canvas.setObjectLight).toHaveBeenLastCalledWith({ ...light, targetInstanceId: 31, unlitInstanceIds: new Set([ 1, 2 ]) });
+        expect(engine.setRoomObjectLight(ROOM_ID, 6, 10, light)).toBe(false);
+        expect(canvas.setObjectLight).toHaveBeenLastCalledWith(null);
+    });
+
     it('lets a flip through while controlled', () =>
     {
         const canvas = new FakeCanvas(800, 600, 0, 0);

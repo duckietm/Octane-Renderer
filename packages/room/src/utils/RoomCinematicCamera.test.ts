@@ -157,6 +157,49 @@ describe('RoomCinematicCamera', () =>
         expect(camera.step(100, { x: 0, y: 0 })).toMatchObject({ focusX: 0, focusY: 0 });
     });
 
+    it('sways further the closer it is zoomed, until it is set to 0 or stops', () =>
+    {
+        const camera = new RoomCinematicCamera();
+
+        expect(camera.sway(1, 0)).toBe(false);
+
+        camera.take(2, 0, 0);
+
+        expect(camera.sway(0.5, 0)).toBe(true);
+
+        const frame = camera.step(700, null);
+
+        expect(frame.shakeX).toBe(Math.round(Math.sin(700 * 0.0018) * 36));
+        expect(frame.shakeY).toBe(Math.round(Math.sin(700 * 0.0024) * 18));
+
+        camera.zoomTo(4, 0, 700);
+
+        expect(camera.step(700, null).shakeX).toBe(Math.round(Math.sin(700 * 0.0018) * 72));
+
+        camera.sway(0, 0);
+
+        expect(camera.step(700, null)).toMatchObject({ shakeX: 0, shakeY: 0 });
+
+        camera.sway(1, 0);
+        camera.stop(0, 700);
+
+        expect(camera.step(700, null)).toMatchObject({ shakeX: 0, shakeY: 0 });
+    });
+
+    it('begins every sway in the middle', () =>
+    {
+        const camera = new RoomCinematicCamera();
+
+        camera.take(1, 0, 0);
+        camera.sway(1, 5000);
+
+        expect(camera.step(5000, null)).toMatchObject({ shakeX: 0, shakeY: 0 });
+
+        camera.sway(0.5, 5700);
+
+        expect(camera.step(5700, null).shakeX).toBe(Math.round(Math.sin(700 * 0.0018) * 18));
+    });
+
     it('shakes by the official offsets, scaled and fading out, and stops after its duration', () =>
     {
         const camera = controlled(2);

@@ -70,13 +70,17 @@ export class MarketplaceOwnOffersParser implements IMessageParser
             const local9 = wrapper.readInt();
             const local10 = wrapper.readInt();
 
+            let statusTime = 0;
+
             // A sold (2) or expired (3) offer carries its status time, a 64-bit number sent as two halves.
             if((status === 2) || (status === 3))
             {
-                wrapper.readInt();
-                wrapper.readInt();
+                const high = wrapper.readInt();
+                const low = wrapper.readInt();
+
+                statusTime = (high * 0x100000000) + (low >>> 0);
             }
-            const local13 = new MarketplaceOffer(offerId, furniId, furniType, extraData, stuffData, price, status, local9, local10, -1, productCode, nftFurniType);
+            const local13 = new MarketplaceOffer(offerId, furniId, furniType, extraData, stuffData, price, status, local9, local10, -1, productCode, nftFurniType, statusTime);
 
             if(i < MarketplaceOwnOffersParser.MAX_LIST_LENGTH)
             {

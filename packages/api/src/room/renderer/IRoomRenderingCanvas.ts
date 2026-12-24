@@ -4,6 +4,7 @@ import { IRoomObject } from '../object';
 import { RoomObjectSpriteData } from '../RoomObjectSpriteData';
 import { ISortableSprite } from '../object';
 import { IRoomCanvasMouseListener } from './IRoomCanvasMouseListener';
+import { IRoomCanvasObjectLight } from './IRoomObjectLight';
 
 export interface IRoomRenderingCanvas
 {
@@ -16,6 +17,8 @@ export interface IRoomRenderingCanvas
      */
     setSpriteColor(color: number): void;
     readonly spriteColor: number;
+    /** Darkens the canvas round an object that is lit itself; null ends it. True once that is what the canvas shows. */
+    setObjectLight(light: IRoomCanvasObjectLight | null): boolean;
     // `point` is the screen position that must stay under the cursor across the
     // transform change; `offsetPoint` is where it should land (defaults to `point`).
     setScale(scale: number, point?: PointData | null, offsetPoint?: PointData | null, isFlipForced?: boolean): void;

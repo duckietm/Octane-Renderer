@@ -5,6 +5,8 @@ export class RoomModerationSettings implements IRoomModerationSettings
     public static MODERATION_LEVEL_NONE: number = 0;
     public static MODERATION_LEVEL_USER_WITH_RIGHTS: number = 1;
     public static MODERATION_LEVEL_ALL: number = 2;
+    public static MODERATION_LEVEL_GROUP_ADMINS: number = 4;
+    public static MODERATION_LEVEL_GROUP_ADMINS_AND_RIGHTS: number = 5;
 
     private _allowMute: number;
     private _allowKick: number;

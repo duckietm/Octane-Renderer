@@ -1,4 +1,4 @@
-import { ICinematicCameraPermissions, IFurnitureStackingHeightMap, IGetImageListener, IImageResult, ILegacyWallGeometry, IObjectData, IPetColorResult, IPlaneDrawingData, IPetCustomPart, IRoomAreaSelectionManager, IRoomContentListener, IRoomContentLoader, IRoomCreator, IRoomEngine, IRoomEngineServices, IRoomGeometry, IRoomInstance, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectModel, IRoomObjectVariableFxEntry, IRoomObjectVisualization, IRoomRenderer, IRoomRenderingCanvas, IRoomSessionManager, ISelectedRoomObjectData, ISessionDataManager, ITileObjectMap, IUpdateReceiver, IVector3D, LegacyDataType, MouseEventType, ObjectDataFactory, PetFigureData, RoomControllerLevel, RoomObjectCategory, RoomObjectOperationType, RoomObjectUserType, RoomObjectVariable, ToolbarIconEnum } from '@octane/api';
+import { ICinematicCameraPermissions, IFurnitureStackingHeightMap, IGetImageListener, IImageResult, ILegacyWallGeometry, IObjectData, IPetColorResult, IPlaneDrawingData, IPetCustomPart, IRoomAreaSelectionManager, IRoomContentListener, IRoomContentLoader, IRoomCreator, IRoomEngine, IRoomEngineServices, IRoomGeometry, IRoomInstance, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectLight, IRoomObjectModel, IRoomObjectVariableFxEntry, IRoomObjectVisualization, IRoomRenderer, IRoomRenderingCanvas, IRoomSessionManager, ISelectedRoomObjectData, ISessionDataManager, ITileObjectMap, IUpdateReceiver, IVector3D, LegacyDataType, MouseEventType, ObjectDataFactory, PetFigureData, RoomControllerLevel, RoomObjectCategory, RoomObjectOperationType, RoomObjectUserType, RoomObjectVariable, ToolbarIconEnum } from '@octane/api';
 import { GetCommunication, RenderRoomMessageComposer, RenderRoomThumbnailMessageComposer, RoomUnitLookComposer } from '@octane/communication';
 import { GetAssetManager } from '@octane/assets';
 import { GetAvatarRenderManager } from '@octane/avatar';
@@ -82,6 +82,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     private _roomInstanceDatas: Map<number, RoomInstanceData> = new Map();
     private _skipFurnitureCreationForNextFrame: boolean = false;
     private _mouseCursorUpdate: boolean = false;
+    private _cinematicEffectOffset: Readonly<{ roomId: number; x: number; y: number }> = { roomId: -1, x: 0, y: 0 };
     private _badgeListenerObjects: Map<string, RoomObjectBadgeImageAssetListener[]> = new Map();
     private _badgeImageReadyCallback: ((event: BadgeImageReadyEvent) => void) | null = null;
     private _areaSelectionManager: IRoomAreaSelectionManager = new RoomAreaSelectionManager(this);
@@ -512,6 +513,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         // While the cinematic camera controls the room the viewer zooms only when allowed.
         if(!isFlipForced && cinematicCamera && cinematicCamera.controlled && !cinematicCamera.permissions.allowUserZoom) return;
 
+        const previousScale = this.getCanvasTransformScale(roomCanvas);
+
         if(isFlipForced) roomCanvas.setFlip(!roomCanvas.isFlipped, point, offsetPoint);
         else roomCanvas.setScale(level, point, offsetPoint, false);
 
@@ -522,7 +525,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
                 // The viewer's zoom ends a running camera zoom; the view stays where they put it.
                 const focus = this.getCinematicCanvasFocus(roomCanvas);
 
-                cinematicCamera.userZoom(roomCanvas.scale, focus.x, focus.y);
+                cinematicCamera.userZoom(roomCanvas.scale, (focus.x + (cinematicCamera.shownX / previousScale)), (focus.y + (cinematicCamera.shownY / previousScale)));
             }
             else
             {
@@ -1120,7 +1123,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         GetTexturePool().flushReleased();
         GetTexturePool().run();
 
+        this.applyCinematicEffectOffset(1);
         this._roomManager.update(time, update);
+        this.applyCinematicEffectOffset(-1);
 
         this.updateRoomCameras(time);
 
@@ -1521,6 +1526,37 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         return camera.shake(strength, durationMs, this.cinematicNow());
     }
 
+    /** The dizziness fx (op 75 type 2) at `level` 0 to 1: the view sways, further the closer it is zoomed; 0 ends it. */
+    public swayCinematicCamera(roomId: number, level: number): boolean
+    {
+        const camera = this.getControlledCinematicCamera(roomId);
+
+        return (camera ? camera.sway(level, this.cinematicNow()) : false);
+    }
+
+    /**
+     * Draws the room `x`, `y` screen pixels off its place until it is set to 0, 0 (the shock fx). Only the drawing moves:
+     * the camera, controlled or the viewer's own, never sees it.
+     */
+    public setCinematicEffectOffset(roomId: number, x: number, y: number): void
+    {
+        this._cinematicEffectOffset = { roomId, x: Math.round(x), y: Math.round(y) };
+    }
+
+    private applyCinematicEffectOffset(direction: number): void
+    {
+        const { roomId, x, y } = this._cinematicEffectOffset;
+
+        if((x === 0) && (y === 0)) return;
+
+        const canvas = this.getRoomInstanceRenderingCanvas(roomId, RoomEngine.CINEMATIC_CANVAS_ID);
+
+        if(!canvas) return;
+
+        canvas.screenOffsetX += (direction * x);
+        canvas.screenOffsetY += (direction * y);
+    }
+
     /**
      * Op 70: gives the camera back. Move, follow and shake end at once; the view zooms back to the scale and centre it
      * had when the camera was taken over `zoomBackDurationMs` (0 at once), the viewer may do anything meanwhile, and
@@ -1539,6 +1575,25 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         this.updateCinematicCamera(instanceData);
 
         return true;
+    }
+
+    /**
+     * Wired cinematic darkness, shapes 2 and 3: the room dark, with the target or every object near it lit along its
+     * own outline. Null ends it. True once the canvas shows it; false while it does not or when it cannot.
+     */
+    public setRoomObjectLight(roomId: number, targetId: number, targetCategory: number, light: IRoomObjectLight | null): boolean
+    {
+        const canvas = this.getRoomInstanceRenderingCanvas(roomId, RoomEngine.CINEMATIC_CANVAS_ID);
+
+        if(!canvas) return false;
+
+        const target = light ? this.getRoomObject(roomId, targetId, targetCategory) : null;
+
+        if(!light || !target) return canvas.setObjectLight(null);
+
+        const unlitInstanceIds = new Set([ RoomObjectCategory.ROOM, RoomObjectCategory.CURSOR ].flatMap(category => this.getRoomObjects(roomId, category).map(object => object.instanceId)));
+
+        return canvas.setObjectLight({ ...light, targetInstanceId: target.instanceId, unlitInstanceIds });
     }
 
     /** Clicks pass through room units in the active room: the cinematic camera controls it without allowing them. */
@@ -4695,6 +4750,11 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     public getPetColorResult(petIndex: number, paletteIndex: number): IPetColorResult | null
     {
         return this._roomContentLoader.getPetColorResult(petIndex, paletteIndex);
+    }
+
+    public getPetDefaultPalette(petIndex: number, layerTag: string): IPetColorResult | null
+    {
+        return this._roomContentLoader.getPetDefaultPalette(petIndex, layerTag);
     }
 
     public getPetColorResultsForTag(petIndex: number, tagName: string): IPetColorResult[]

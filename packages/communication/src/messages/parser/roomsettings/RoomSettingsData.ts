@@ -45,6 +45,8 @@ export class RoomSettingsData
     private _idleAutokickEnabled: boolean = false;
     private _idleAutokickTimeoutSeconds: number = 0;
     private _hiddenByBc: boolean = false;
+    private _groupId: number = 0;
+    private _hasPassword: boolean = false;
 
     public static from(settings: RoomSettingsData)
     {
@@ -81,6 +83,8 @@ export class RoomSettingsData
         instance._idleAutokickEnabled = settings._idleAutokickEnabled;
         instance._idleAutokickTimeoutSeconds = settings._idleAutokickTimeoutSeconds;
         instance._hiddenByBc = settings._hiddenByBc;
+        instance._groupId = settings._groupId;
+        instance._hasPassword = settings._hasPassword;
 
         return instance;
     }
@@ -425,5 +429,27 @@ export class RoomSettingsData
     public set hiddenByBc(value: boolean)
     {
         this._hiddenByBc = value;
+    }
+
+    /** The group whose room this is; 0 for an ordinary room, or when the server does not say. */
+    public get groupId(): number
+    {
+        return this._groupId;
+    }
+
+    public set groupId(groupId: number)
+    {
+        this._groupId = groupId;
+    }
+
+    /** Whether the room still keeps a password, so the password mode can come back without typing it again. */
+    public get hasPassword(): boolean
+    {
+        return this._hasPassword;
+    }
+
+    public set hasPassword(hasPassword: boolean)
+    {
+        this._hasPassword = hasPassword;
     }
 }

@@ -16,6 +16,7 @@ export class GroupSettingsParser implements IMessageParser
     private _badgeCode: string = '';
     private _membersCount: number = 0;
     private _hasForum: boolean = false;
+    private _allowPrivateInvitations: boolean = false;
 
     public flush(): boolean
     {
@@ -32,6 +33,7 @@ export class GroupSettingsParser implements IMessageParser
         this._badgeCode = '';
         this._membersCount = 0;
         this._hasForum = false;
+        this._allowPrivateInvitations = false;
 
         return true;
     }
@@ -104,6 +106,8 @@ export class GroupSettingsParser implements IMessageParser
         this._membersCount = wrapper.readInt();
         this._hasForum = wrapper.readBoolean();
 
+        if(wrapper.bytesAvailable) this._allowPrivateInvitations = wrapper.readBoolean();
+
         return true;
     }
 
@@ -170,5 +174,11 @@ export class GroupSettingsParser implements IMessageParser
     public get hasForum(): boolean
     {
         return this._hasForum;
+    }
+
+    /** Whether the admins may invite too while the group is private. */
+    public get allowPrivateInvitations(): boolean
+    {
+        return this._allowPrivateInvitations;
     }
 }
