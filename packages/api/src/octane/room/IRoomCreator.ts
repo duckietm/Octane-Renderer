@@ -1,4 +1,4 @@
-import { IRoomInstance, IRoomObjectController } from '../../room';
+import { IRoomInstance, IRoomObject, IRoomObjectController } from '../../room';
 import { IVector3D } from '../../utils';
 import { IObjectData, IRoomMapData } from './object';
 import { IFurnitureStackingHeightMap, ILegacyWallGeometry } from './utils';
@@ -18,6 +18,7 @@ export interface IRoomCreator
     getFurnitureStackingHeightMap(roomId: number): IFurnitureStackingHeightMap | null;
     setFurnitureStackingHeightMap(roomId: number, heightMap: IFurnitureStackingHeightMap): void;
     getLegacyWallGeometry(roomId: number): ILegacyWallGeometry | null;
+    getRoomObjects(roomId: number, category: number): IRoomObject[];
     getRoomObject(roomId: number, objectId: number, category: number): IRoomObjectController | null;
     getRoomObjectByIndex(roomId: number, index: number, category: number): IRoomObjectController | null;
     getRoomObjectCursor(roomId: number): IRoomObjectController | null;

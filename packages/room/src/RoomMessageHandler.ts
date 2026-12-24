@@ -1,7 +1,7 @@
 import { AvatarGuideStatus, IConnection, IMessageEvent, IRoomCreator, IRoomObjectController, IRoomObject, IVector3D, LegacyDataType, MapDataType, ObjectRolling, PetType, RoomObjectCategory, RoomObjectType, RoomObjectUserType, RoomObjectVariable } from '@octane/api';
 import { wiredMovementPosture, wiredMovementSeatOffset, wiredSeatAnchorId } from './wiredMovementPosture';
 import { AreaHideMessageEvent, ConfigurationItemStatesEvent, ConfInvisStateMessageEvent, DiceValueMessageEvent, FloorHeightMapEvent, FurnitureAliasesComposer, FurnitureAliasesEvent, FurnitureDataEvent, FurnitureFloorAddEvent, FurnitureFloorDataParser, FurnitureFloorEvent, FurnitureFloorRemoveEvent, FurnitureFloorUpdateEvent, FurnitureWallAddEvent, FurnitureWallDataParser, FurnitureWallEvent, FurnitureWallRemoveEvent, FurnitureWallUpdateEvent, GetCommunication, GetRoomEntryDataMessageComposer, GuideSessionEndedMessageEvent, GuideSessionErrorMessageEvent, GuideSessionStartedMessageEvent, IgnoreResultEvent, ItemDataUpdateMessageEvent, ObjectsDataUpdateEvent, ObjectsRollingEvent, OneWayDoorStatusMessageEvent, RecolorFurniUpdateEvent, PetExperienceEvent, PetFigureUpdateEvent, RoomEntryTileMessageEvent, RoomEntryTileMessageParser, RoomHeightMapEvent, RoomHeightMapUpdateEvent, RoomPaintEvent, RoomReadyMessageEvent, RoomUnitChatEvent, RoomUnitChatShoutEvent, RoomUnitChatWhisperEvent, RoomUnitDanceEvent, RoomUnitEffectEvent, RoomUnitEvent, RoomUnitExpressionEvent, RoomUseHabbiconEvent, RoomUnitHandItemEvent, RoomUnitIdleEvent, RoomUnitInfoEvent, RoomUnitNumberEvent, RoomUnitRemoveEvent, RoomUnitStatusEvent, RoomUnitStatusMessage, RoomUnitTypingEvent, RoomVisualizationSettingsEvent, UserInfoEvent, WiredFurniMoveStyleEvent, WiredFurniMoveStyleParser, WiredFurniMovementData, WiredMovementsEvent, WiredUserDirectionUpdateData, WiredUserMovementData, YouArePlayingGameEvent, WiredFurniHighlightEvent, WiredFurniTransparencyEvent, WiredFurniVisualizationStateEvent, WiredUserHighlightEvent, WiredUserTransparencyEvent, WiredUserVisualizationStateEvent } from '@octane/communication';
-import { GetEventDispatcher, OctaneEventType, RoomEngineObjectEvent } from '@octane/events';
+import { GetEventDispatcher, OctaneEventType, RoomEngineObjectEvent, SocketReauthenticatedEvent } from '@octane/events';
 import { GetRoomSessionManager, GetSessionDataManager } from '@octane/session';
 import { Vector3d } from '@octane/utils';
 import { FloorHeightMapMessageParser } from '@octane/communication';
@@ -14,6 +14,14 @@ import { RoomPlaneParser } from './object/RoomPlaneParser';
 import { FurnitureStackingHeightMap, LegacyWallGeometry } from './utils';
 
 const ROOM_OWN_OBJECT_ID = -1;
+
+/** What the server named since a resumed session asked for its room again. */
+type RoomCatchUp = {
+    units: Set<number>;
+    floorItems: Set<number>;
+    wallItems: Set<number>;
+    itemsArrived: boolean;
+};
 
 type AreaHideControllerState = {
     rootX: number;
@@ -52,6 +60,7 @@ export class RoomMessageHandler
     private _activeAreaHideControllers = new Map<number, AreaHideControllerState>();
     private _areaHideReapplyTimeouts: ReturnType<typeof setTimeout>[] = [];
     private _isConfInvisControlActive = false;
+    private _catchUp: RoomCatchUp | null = null;
 
     private _currentRoomId: number = 0;
     private _ownUserId: number = 0;
@@ -133,12 +142,15 @@ export class RoomMessageHandler
 
         GetEventDispatcher().addEventListener(OctaneEventType.BLOCKED_USERS_UPDATED, this.onBlockedUsersUpdated);
         GetEventDispatcher().addEventListener(RoomEngineObjectEvent.ADDED, this.onWiredEffectObjectAdded);
+        GetEventDispatcher().addEventListener(OctaneEventType.SOCKET_REAUTHENTICATED, this.onSocketReauthenticated);
     }
 
     public dispose(): void
     {
         GetEventDispatcher().removeEventListener(OctaneEventType.BLOCKED_USERS_UPDATED, this.onBlockedUsersUpdated);
         GetEventDispatcher().removeEventListener(RoomEngineObjectEvent.ADDED, this.onWiredEffectObjectAdded);
+        GetEventDispatcher().removeEventListener(OctaneEventType.SOCKET_REAUTHENTICATED, this.onSocketReauthenticated);
+        this._catchUp = null;
         this._pendingWiredEffects.clear();
 
         if(this._connection)
@@ -179,6 +191,7 @@ export class RoomMessageHandler
         }
 
         this._currentRoomId = id;
+        this._catchUp = null;
         this._latestEntryTileEvent = null;
         this._pendingWiredEffects.clear();
         this._activeWiredUserMovements.clear();
@@ -198,6 +211,7 @@ export class RoomMessageHandler
     {
         this.clearDelayedFloorRemovals();
         this._currentRoomId = 0;
+        this._catchUp = null;
         this._latestEntryTileEvent = null;
         this._pendingWiredEffects.clear();
         this._activeWiredUserMovements.clear();
@@ -210,6 +224,71 @@ export class RoomMessageHandler
         this._activeAreaHideControllers.clear();
         this.clearAreaHideReapplyTimeouts();
         this._isConfInvisControlActive = false;
+    }
+
+    /**
+     * The session was resumed and the room stayed open, so no entry follows: ask the server for the room as it is now.
+     * Whatever its lists do not name left while the connection was gone. An older server does not answer.
+     */
+    private onSocketReauthenticated = (event: SocketReauthenticatedEvent): void =>
+    {
+        this._catchUp = null;
+
+        if(!event.sessionResumed || (this._currentRoomId <= 0) || (event.roomId !== this._currentRoomId)) return;
+
+        if(!this._connection || !this._roomEngine?.getRoomInstance(this._currentRoomId)) return;
+
+        this._catchUp = { units: new Set(), floorItems: new Set(), wallItems: new Set(), itemsArrived: false };
+        this._connection.send(new GetRoomEntryDataMessageComposer());
+    };
+
+    /** The lists are complete: everything they left out is taken away, and the effects sent next start from nothing. */
+    private finishCatchUp(): void
+    {
+        const catchUp = this._catchUp;
+        const roomEngine = this._roomEngine;
+
+        if(!catchUp || !catchUp.itemsArrived || !roomEngine) return;
+
+        this._catchUp = null;
+
+        const roomId = this._currentRoomId;
+        const missing = (category: number, named: Set<number>) =>
+            roomEngine.getRoomObjects(roomId, category).map(object => object.id).filter(id => (id > 0) && !named.has(id));
+
+        for(const id of missing(RoomObjectCategory.FLOOR, catchUp.floorItems)) roomEngine.removeRoomObjectFloor(roomId, id);
+        for(const id of missing(RoomObjectCategory.WALL, catchUp.wallItems)) roomEngine.removeRoomObjectWall(roomId, id);
+
+        roomEngine.refreshTileObjectMap(roomId, 'RoomMessageHandler.finishCatchUp()');
+
+        const session = GetRoomSessionManager().getSession(roomId);
+
+        for(const id of missing(RoomObjectCategory.UNIT, catchUp.units))
+        {
+            if(id === session?.ownRoomIndex) continue;
+
+            this.removeUnit(id);
+            session?.userDataManager.removeUserData(id);
+        }
+
+        for(const itemId of [ ...this._activeAreaHideControllers.keys() ]) this.removeAreaHideController(itemId);
+
+        this._pendingWiredEffects.clear();
+
+        const noHighlight = new ObjectFurnitureHighlightUpdateMessage(0, 0, 0, 0, 0, true);
+        const opaque = new ObjectFurnitureTransparencyUpdateMessage(0, false, 0, true);
+
+        for(const category of [ RoomObjectCategory.FLOOR, RoomObjectCategory.WALL, RoomObjectCategory.UNIT ])
+        {
+            for(const { id } of roomEngine.getRoomObjects(roomId, category))
+            {
+                const object = roomEngine.getRoomObject(roomId, id, category);
+
+                object?.processUpdateMessage(noHighlight);
+
+                if(category === RoomObjectCategory.UNIT) object?.processUpdateMessage(opaque);
+            }
+        }
     }
 
     private onUserInfoEvent(event: UserInfoEvent): void
@@ -973,6 +1052,7 @@ export class RoomMessageHandler
 
         if(!item) return;
 
+        this._catchUp?.floorItems.add(item.itemId);
         this.addRoomObjectFurnitureFloor(this._currentRoomId, item);
         this.applyConfInvisStateToFloorObjects([ item.itemId ]);
         this.applyAreaHideStateToFloorObjects([ item.itemId ]);
@@ -994,7 +1074,7 @@ export class RoomMessageHandler
         {
             const object = parser.items[iterator];
 
-            if(object) this.addRoomObjectFurnitureFloor(this._currentRoomId, object);
+            if(object && !this.catchUpFloorItem(object)) this.addRoomObjectFurnitureFloor(this._currentRoomId, object);
 
             iterator++;
         }
@@ -1112,14 +1192,43 @@ export class RoomMessageHandler
 
         if(!item || !item.data) return;
 
+        this.updateFloorItem(item);
+        this.applyConfInvisStateToFloorObjects([ item.itemId ]);
+        this.applyAreaHideStateToFloorObjects([ item.itemId ]);
+    }
+
+    /** Puts a furni that already stands in the room as the server has it; false when it is not there. */
+    private updateFloorItem(item: FurnitureFloorDataParser): boolean
+    {
+        if(!this._roomEngine || !item.data) return false;
+
         const location: IVector3D = new Vector3d(item.x, item.y, item.z);
         const direction: IVector3D = new Vector3d(item.direction);
 
-        this._roomEngine.updateRoomObjectFloor(this._currentRoomId, item.itemId, location, direction, item.data.state, item.data, item.extra);
+        const present = this._roomEngine.updateRoomObjectFloor(this._currentRoomId, item.itemId, location, direction, item.data.state, item.data, item.extra);
+
         this._roomEngine.updateRoomObjectFloorHeight(this._currentRoomId, item.itemId, item.stackHeight);
         this._roomEngine.updateRoomObjectFloorExpiration(this._currentRoomId, item.itemId, item.expires);
-        this.applyConfInvisStateToFloorObjects([ item.itemId ]);
-        this.applyAreaHideStateToFloorObjects([ item.itemId ]);
+
+        return present;
+    }
+
+    private catchUpFloorItem(item: FurnitureFloorDataParser): boolean
+    {
+        if(!this._catchUp) return false;
+
+        this._catchUp.floorItems.add(item.itemId);
+
+        return this.updateFloorItem(item);
+    }
+
+    private catchUpWallItem(item: FurnitureWallDataParser): boolean
+    {
+        if(!this._catchUp) return false;
+
+        this._catchUp.wallItems.add(item.itemId);
+
+        return this.updateWallItem(item);
     }
 
     private onConfInvisStateMessageEvent(event: ConfInvisStateMessageEvent): void
@@ -1130,6 +1239,8 @@ export class RoomMessageHandler
 
         if(!parser?.stateData) return;
         if(parser.stateData.roomId !== this._currentRoomId) return;
+
+        this.finishCatchUp();
 
         this._isConfInvisControlActive = parser.stateData.active;
         this._activeConfInvisHiddenItemIds = new Set<number>(parser.stateData.hiddenItemIds);
@@ -1205,6 +1316,7 @@ export class RoomMessageHandler
 
         if(!data) return;
 
+        this._catchUp?.wallItems.add(data.itemId);
         this.addRoomObjectFurnitureWall(this._currentRoomId, data);
         this.applyAreaHideStateToWallObjects([ data.itemId ]);
     }
@@ -1225,10 +1337,12 @@ export class RoomMessageHandler
         {
             const data = parser.items[iterator];
 
-            if(data) this.addRoomObjectFurnitureWall(this._currentRoomId, data);
+            if(data && !this.catchUpWallItem(data)) this.addRoomObjectFurnitureWall(this._currentRoomId, data);
 
             iterator++;
         }
+
+        if(this._catchUp) this._catchUp.itemsArrived = true;
 
         this.applyAreaHideStateToWallObjects();
         this.scheduleAreaHideReapply(this._currentRoomId);
@@ -1250,20 +1364,28 @@ export class RoomMessageHandler
     {
         if(!(event instanceof FurnitureWallUpdateEvent) || !event.connection || !this._roomEngine) return;
 
-        const wallGeometry = this._roomEngine.getLegacyWallGeometry(this._currentRoomId);
-
-        if(!wallGeometry) return;
-
         const item = event.getParser().item;
 
-        if(!item) return;
+        if(!item || !this.updateWallItem(item)) return;
+
+        this.applyAreaHideStateToWallObjects([ item.itemId ]);
+    }
+
+    /** Puts a wall item that already hangs in the room as the server has it; false when it is not there. */
+    private updateWallItem(item: FurnitureWallDataParser): boolean
+    {
+        const wallGeometry = this._roomEngine?.getLegacyWallGeometry(this._currentRoomId);
+
+        if(!this._roomEngine || !wallGeometry) return false;
 
         const location = wallGeometry.getLocation(item.width, item.height, item.localX, item.localY, item.direction);
         const direction = new Vector3d(wallGeometry.getDirection(item.direction));
 
-        this._roomEngine.updateRoomObjectWall(this._currentRoomId, item.itemId, location, direction, item.state, item.stuffData);
+        const present = this._roomEngine.updateRoomObjectWall(this._currentRoomId, item.itemId, location, direction, item.state, item.stuffData);
+
         this._roomEngine.updateRoomObjectWallExpiration(this._currentRoomId, item.itemId, item.secondsToExpiration);
-        this.applyAreaHideStateToWallObjects([ item.itemId ]);
+
+        return present;
     }
 
     private onFurnitureDataEvent(event: FurnitureDataEvent): void
@@ -1611,6 +1733,8 @@ export class RoomMessageHandler
         {
             if(!user) continue;
 
+            this._catchUp?.units.add(user.roomIndex);
+
             const location = new Vector3d(user.x, user.y, user.z);
             const direction = new Vector3d(user.dir);
 
@@ -1632,7 +1756,7 @@ export class RoomMessageHandler
 
             this._roomEngine.addRoomObjectUser(this._currentRoomId, user.roomIndex, location, direction, user.dir, user.userType, user.figure);
 
-            if((RoomObjectUserType.getTypeString(user.userType) === RoomObjectUserType.USER) && (user.webID === this._ownUserId))
+            if((RoomObjectUserType.getTypeString(user.userType) === RoomObjectUserType.USER) && (user.webID === this._ownUserId) && !this._catchUp)
             {
                 this._roomEngine.setRoomSessionOwnUser(this._currentRoomId, user.roomIndex);
                 this._roomEngine.updateRoomObjectUserOwn(this._currentRoomId, user.roomIndex);
@@ -1710,8 +1834,12 @@ export class RoomMessageHandler
     {
         if(!(event instanceof RoomUnitRemoveEvent) || !event.connection || !this._roomEngine) return;
 
-        const unitId = event.getParser().unitId;
+        this.removeUnit(event.getParser().unitId);
+        this.updateGuideMarker();
+    }
 
+    private removeUnit(unitId: number): void
+    {
         this._activeRoomUserWalks.delete(unitId);
         this._jumpingUnitIds.delete(unitId);
         this._walkingUnitIds.delete(unitId);
@@ -1726,9 +1854,7 @@ export class RoomMessageHandler
             }
         }
 
-        this._roomEngine.removeRoomObjectUser(this._currentRoomId, unitId);
-
-        this.updateGuideMarker();
+        this._roomEngine?.removeRoomObjectUser(this._currentRoomId, unitId);
     }
 
     private onRoomUnitStatusEvent(event: RoomUnitStatusEvent): void
