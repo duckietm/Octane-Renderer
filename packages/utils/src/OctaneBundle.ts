@@ -1,6 +1,6 @@
-import { inflate } from 'pako';
 import { Texture } from 'pixi.js';
 import { BinaryReader } from './BinaryReader';
+import { inflateBytes } from './CompressedBytes';
 import { isHabBundle, readHabBundleAsync } from './HabBundle';
 
 export type OctaneBundleTextureDecoder = (bytes: ArrayBuffer, entryName: string) => Promise<Texture>;
@@ -36,7 +36,7 @@ export class OctaneBundle
             const fileName = binaryReader.readBytes(fileNameLength).toString();
             const fileLength = binaryReader.readInt();
             const buffer = binaryReader.readBytes(fileLength);
-            const inflatedBuffer = inflate(buffer.toArrayBuffer());
+            const inflatedBuffer = inflateBytes(new Uint8Array(buffer.toArrayBuffer()));
 
             if(fileName.endsWith('.json'))
             {

@@ -3,6 +3,7 @@ export * from './BinaryReader';
 export * from './BinaryWriter';
 export * from './BootPrefetch';
 export * from './ColorConverter';
+export * from './CompressedBytes';
 export * from './DprRenderingMode';
 export * from './FurniId';
 export * from './GamedataLoader';

@@ -1,6 +1,10 @@
-import { deflate, deflateRaw } from 'pako';
+import { deflateRawSync, deflateSync } from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HAB_NATIVE_INFLATE_MIN_BYTES, readHabBundle, readHabBundleAsync } from './HabBundle';
+
+// Node's own zlib packs the fixtures, so the reader is checked against a library it shares no code with.
+const deflate = (bytes: Uint8Array): Uint8Array => new Uint8Array(deflateSync(bytes));
+const deflateRaw = (bytes: Uint8Array): Uint8Array => new Uint8Array(deflateRawSync(bytes));
 
 const buildHab = (index: object, data: Uint8Array, version: number = 1): ArrayBuffer =>
 {
@@ -111,7 +115,7 @@ describe('readHabBundleAsync', () =>
 
         const contents = await readHabBundleAsync(buffer);
 
-        // Only the large entry goes through the browser's stream; the small one stays with pako.
+        // Only the large entry goes through the browser's stream; the small one stays with the script inflater.
         expect(nativeStreams).toBe(1);
 
         expect(contents).toEqual(readHabBundle(buffer));
