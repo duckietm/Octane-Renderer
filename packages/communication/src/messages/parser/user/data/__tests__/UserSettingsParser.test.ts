@@ -149,6 +149,32 @@ describe('UserSettingsParser per-user preferences', () =>
         expect(parse(writer).wiredMenuPreferences).toBe('1,0,0,1,volter');
     });
 
+    it('reads the chat text size after the wired volume, and has none from an older emulator', () =>
+    {
+        const writer = new BinaryWriter();
+        writeLegacySettings(writer);
+        writer.writeInt(40);
+        writer.writeByte(0);
+        writer.writeInt(1);
+        writer.writeInt(2);
+        writer.writeInt(0);
+        writer.writeInt(2);
+        writer.writeByte(1);
+        writer.writeString('');
+        writer.writeInt(70);
+
+        const older = parse(writer);
+
+        writer.writeInt(3);
+
+        const newer = parse(writer);
+
+        expect(older.volumeWired).toBe(70);
+        expect(older.chatFontSize).toBe(-1);
+        expect(newer.volumeWired).toBe(70);
+        expect(newer.chatFontSize).toBe(3);
+    });
+
     it('has no wired menu preferences from an emulator that does not send them', () =>
     {
         const writer = new BinaryWriter();

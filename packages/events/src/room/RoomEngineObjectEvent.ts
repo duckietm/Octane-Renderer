@@ -19,13 +19,15 @@ export class RoomEngineObjectEvent extends RoomEngineEvent
 
     private _objectId: number;
     private _category: number;
+    private _modifierKey: boolean;
 
-    constructor(type: string, roomId: number, objectId: number, category: number)
+    constructor(type: string, roomId: number, objectId: number, category: number, modifierKey: boolean = false)
     {
         super(type, roomId);
 
         this._objectId = objectId;
         this._category = category;
+        this._modifierKey = modifierKey;
     }
 
     public get objectId(): number
@@ -36,5 +38,11 @@ export class RoomEngineObjectEvent extends RoomEngineEvent
     public get category(): number
     {
         return this._category;
+    }
+
+    /** Alt, Ctrl or Shift was held with the click (AIR passes it with SELECTED). */
+    public get modifierKey(): boolean
+    {
+        return this._modifierKey;
     }
 }

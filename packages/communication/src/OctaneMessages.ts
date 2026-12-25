@@ -89,6 +89,7 @@ import {
     CallForHelpReplyMessageEvent,
     CallForHelpResultMessageEvent,
     CameraPublishStatusMessageEvent,
+    CameraPurchaseFailedMessageEvent,
     CameraPurchaseOKMessageEvent,
     CameraSnapshotMessageEvent,
     CameraStorageUrlMessageEvent,
@@ -1392,6 +1393,7 @@ import {
     PetRenameResultEvent,
     RelinkTeleportComposer,
     RenamePetComposer,
+    SetPetCommandNamesComposer,
     TeleportRelinkResultEvent,
     GetWornCollectiblesComposer,
     WornCollectiblesEvent,
@@ -1540,6 +1542,7 @@ export class OctaneMessages implements IMessageConfiguration
         // CAMERA
         this._events.set(IncomingHeader.CAMERA_PUBLISH_STATUS, CameraPublishStatusMessageEvent);
         this._events.set(IncomingHeader.CAMERA_PURCHASE_OK, CameraPurchaseOKMessageEvent);
+        this._events.set(IncomingHeader.CAMERA_PURCHASE_FAILED, CameraPurchaseFailedMessageEvent);
         this._events.set(IncomingHeader.CAMERA_STORAGE_URL, CameraStorageUrlMessageEvent);
         this._events.set(IncomingHeader.COMPETITION_STATUS, CompetitionStatusMessageEvent);
         this._events.set(IncomingHeader.INIT_CAMERA, InitCameraMessageEvent);
@@ -2946,6 +2949,7 @@ export class OctaneMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.BOT_DIALOGUE_OPEN, BotDialogueOpenComposer);
         this._composers.set(OutgoingHeader.BOT_DIALOGUE_CHOOSE, BotDialogueChooseComposer);
         this._composers.set(OutgoingHeader.RENAME_PET, RenamePetComposer);
+        this._composers.set(OutgoingHeader.SET_PET_COMMAND_NAMES, SetPetCommandNamesComposer);
         this._composers.set(OutgoingHeader.RELINK_TELEPORT, RelinkTeleportComposer);
         this._composers.set(OutgoingHeader.GET_WORN_COLLECTIBLES, GetWornCollectiblesComposer);
         this._composers.set(OutgoingHeader.GET_PET_LOCATIONS, GetPetLocationsComposer);

@@ -11,9 +11,10 @@ vi.mock('@octane/communication', async (importOriginal) => ({
     GetCommunication: () => ({ connection: { send: vi.fn() } })
 }));
 
-const shiftClick = (objectType: string) =>
+const shiftClick = (objectType: string, shiftKey: boolean = true) =>
 {
     const modifyRoomObject = vi.fn(() => true);
+    const setSelectedObject = vi.fn();
     const handler = Object.create(RoomObjectEventHandler.prototype) as RoomObjectEventHandler;
 
     Object.assign(handler, {
@@ -33,27 +34,33 @@ const shiftClick = (objectType: string) =>
         _selectedAvatarId: -1,
         modifyRoomObject,
         getSelectedRoomObjectData: (): null => null,
-        setSelectedObject: vi.fn(),
+        setSelectedObject,
         whereYouClickIsWhereYouGo: () => false,
         clickRoomObject: vi.fn()
     });
 
     (handler as unknown as { handleRoomObjectMouseClickEvent: (event: unknown, roomId: number) => void }).handleRoomObjectMouseClickEvent(
-        { objectId: 7, objectType, eventId: '', altKey: false, ctrlKey: false, shiftKey: true }, 1);
+        { objectId: 7, objectType, eventId: '', altKey: false, ctrlKey: false, shiftKey }, 1);
 
-    return modifyRoomObject;
+    return { modifyRoomObject, setSelectedObject };
 };
 
 describe('RoomObjectEventHandler shift-click', () =>
 {
     it.each([ RoomObjectUserType.RENTABLE_BOT, RoomObjectUserType.MONSTER_PLANT ])('turns a %s', (type) =>
     {
-        expect(shiftClick(type)).toHaveBeenCalledWith(1, 7, RoomObjectCategory.UNIT, RoomObjectOperationType.OBJECT_ROTATE_POSITIVE);
+        expect(shiftClick(type).modifyRoomObject).toHaveBeenCalledWith(1, 7, RoomObjectCategory.UNIT, RoomObjectOperationType.OBJECT_ROTATE_POSITIVE);
     });
 
     it('does not turn another user', () =>
     {
-        expect(shiftClick(RoomObjectUserType.USER)).not.toHaveBeenCalled();
+        expect(shiftClick(RoomObjectUserType.USER).modifyRoomObject).not.toHaveBeenCalled();
+    });
+
+    it('tells the selection whether a modifier key was held (AIR: a WIRED label stays closed then)', () =>
+    {
+        expect(shiftClick(RoomObjectUserType.USER).setSelectedObject).toHaveBeenCalledWith(1, 7, RoomObjectCategory.UNIT, true);
+        expect(shiftClick(RoomObjectUserType.USER, false).setSelectedObject).toHaveBeenCalledWith(1, 7, RoomObjectCategory.UNIT, false);
     });
 
     it('lets a unit without a furniture size turn on a free tile', () =>

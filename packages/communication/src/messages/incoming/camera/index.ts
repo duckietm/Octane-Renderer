@@ -1,4 +1,5 @@
 export * from './CameraPublishStatusMessageEvent';
+export * from './CameraPurchaseFailedMessageEvent';
 export * from './CameraPurchaseOKMessageEvent';
 export * from './CameraSnapshotMessageEvent';
 export * from './CameraStorageUrlMessageEvent';

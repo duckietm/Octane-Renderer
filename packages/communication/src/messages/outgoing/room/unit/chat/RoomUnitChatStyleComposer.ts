@@ -1,15 +1,23 @@
 import { IMessageComposer } from '@octane/api';
 
-export class RoomUnitChatStyleComposer implements IMessageComposer<ConstructorParameters<typeof RoomUnitChatStyleComposer>>
-{
-    private _data: ConstructorParameters<typeof RoomUnitChatStyleComposer>;
+type RoomUnitChatStylePayload = [ number, number? ];
 
-    constructor(styleId: number)
+/**
+ * Saves the chat style and, as an optional second int, the chat text size (AIR chatFontSizeMode, 0-4). The size is left
+ * out when not given, so the server keeps the stored one.
+ */
+export class RoomUnitChatStyleComposer implements IMessageComposer<RoomUnitChatStylePayload>
+{
+    private _data: RoomUnitChatStylePayload;
+
+    constructor(styleId: number, fontSize?: number)
     {
-        this._data = [styleId];
+        this._data = [ styleId ];
+
+        if(fontSize !== undefined) this._data.push(fontSize);
     }
 
-    public getMessageArray()
+    public getMessageArray(): RoomUnitChatStylePayload
     {
         return this._data;
     }

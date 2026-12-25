@@ -549,7 +549,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
                 didMove = true;
 
-                if(event.objectId !== -1) this.setSelectedObject(roomId, event.objectId, category);
+                if(event.objectId !== -1) this.setSelectedObject(roomId, event.objectId, category, event.altKey || event.ctrlKey || event.shiftKey);
 
                 break;
             case RoomObjectOperationType.OBJECT_PLACE:
@@ -598,7 +598,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                 {
                     if(!this._roomEngine.isAreaSelectionMode() || (category === RoomObjectCategory.UNIT))
                     {
-                        this.setSelectedObject(roomId, event.objectId, category);
+                        this.setSelectedObject(roomId, event.objectId, category, event.altKey || event.ctrlKey || event.shiftKey);
                     }
                     else
                     {
@@ -2310,7 +2310,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         GetEventDispatcher().dispatchEvent(new RoomEngineObjectPlacedOnUserEvent(RoomEngineObjectEvent.PLACED_ON_USER, roomId, objectId, category, objectData.id, objectData.category));
     }
 
-    public setSelectedObject(roomId: number, objectId: number, category: number): void
+    public setSelectedObject(roomId: number, objectId: number, category: number, modifierKey: boolean = false): void
     {
         if(!this._roomEngine) return;
 
@@ -2348,7 +2348,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                     }
                 }
 
-                GetEventDispatcher().dispatchEvent(new RoomEngineObjectEvent(RoomEngineObjectEvent.SELECTED, roomId, objectId, category));
+                GetEventDispatcher().dispatchEvent(new RoomEngineObjectEvent(RoomEngineObjectEvent.SELECTED, roomId, objectId, category, modifierKey));
 
                 return;
         }
