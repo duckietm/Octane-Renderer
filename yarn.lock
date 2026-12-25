@@ -453,7 +453,6 @@ __metadata:
     "@octane/events": "npm:1.0.0"
     "@octane/utils": "npm:1.0.0"
     "@thumbmarkjs/thumbmarkjs": "npm:^1.13.0"
-    pako: "npm:^3.0.3"
     pixi.js: "npm:^8.23.0"
     typescript: "npm:^6.0.3"
   languageName: unknown
@@ -565,7 +564,7 @@ __metadata:
   resolution: "@octane/utils@workspace:packages/utils"
   dependencies:
     "@octane/api": "npm:1.0.0"
-    pako: "npm:^3.0.3"
+    fflate: "npm:^0.8.4"
     pixi.js: "npm:^8.23.0"
     strip-json-comments: "npm:^5.1.0"
     typescript: "npm:^6.0.3"
@@ -1810,6 +1809,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"fflate@npm:^0.8.4":
+  version: 0.8.4
+  resolution: "fflate@npm:0.8.4"
+  checksum: 10c0/3153e13bf21afc3456eead0e895d12d964bfd89e36e67e2be1fb4197835b0618ef4f606049b4b712cc88aaada1175806d9821d7853adfc9cc8e7bc5e6a24e815
+  languageName: node
+  linkType: hard
+
 "file-entry-cache@npm:11.1.5 || >11.1.6 <12":
   version: 11.1.5
   resolution: "file-entry-cache@npm:11.1.5"
@@ -2542,13 +2548,6 @@ __metadata:
   version: 1.9.0
   resolution: "package-manager-detector@npm:1.9.0"
   checksum: 10c0/c901b08e9d284e9b517d27be1783fc279f3e814fac9de4c30441129a3a4b1475b16314ff95b98268daf49e20d5076478c50bc7b1b3ff8a591eb39f03f02dbb16
-  languageName: node
-  linkType: hard
-
-"pako@npm:3.0.3":
-  version: 3.0.3
-  resolution: "pako@npm:3.0.3"
-  checksum: 10c0/556ce60a9232817719a5f80ba77c9facc5741007a27e369305c6c4c3e0f32d700bd394f1d303d29032871b5dde81e3f74574a5834bfafa005f019e964d731dac
   languageName: node
   linkType: hard
 

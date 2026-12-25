@@ -10,7 +10,7 @@
   "main": "./index.ts",
   "dependencies": {
     "@octane/api": "1.0.0",
-    "pako": "^3.0.3",
+    "fflate": "^0.8.4",
     "pixi.js": "^8.23.0",
     "strip-json-comments": "^5.1.0"
   },
