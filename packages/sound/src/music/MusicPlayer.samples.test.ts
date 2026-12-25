@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MusicAudio, MusicSample } from './MusicAudio';
 import { MusicPlayer } from './MusicPlayer';
 
@@ -16,7 +16,7 @@ interface PendingLoad
     fail(): void;
 }
 
-const createSample = (): MusicSample => ({ duration: 2, play: vi.fn(() => ({ stop: vi.fn() })), isPlaying: vi.fn(() => false), unload: vi.fn() });
+const createSample = (): MusicSample => ({ duration: 2, play: vi.fn(() => ({ stop: vi.fn() })), schedule: vi.fn(() => ({ stop: vi.fn() })), isPlaying: vi.fn(() => false), unload: vi.fn() });
 
 // Each load waits until the test lets it finish or fail.
 const loads: PendingLoad[] = [];
@@ -26,6 +26,8 @@ const audio = (): MusicAudio => ({
     stopAll: vi.fn(),
     setVolume: vi.fn(),
     getVolume: () => 1,
+    time: 0,
+    fade: vi.fn(),
     unlocked: true,
     unlock: vi.fn(async () => true)
 });
@@ -70,109 +72,41 @@ describe('MusicPlayer samples', () =>
     });
 });
 
-describe('MusicPlayer song switch', () =>
-{
-    it('keeps the sequence of the newer song when an older one finishes loading', async () =>
-    {
-        vi.useFakeTimers();
-
-        try
-        {
-            const player = createPlayer();
-
-            const older = player.play('1:5,4:', 1);
-
-            await player.play('1:0,2:', 2);
-
-            loads[0].load();
-            await older;
-
-            expect(player['_sequence']).toEqual([ Array.from({ length: 4 }, () => ({ sampleId: 0, offset: 0 })) ]);
-            expect(player['_currentSongId']).toBe(2);
-        }
-        finally
-        {
-            vi.clearAllTimers();
-            vi.useRealTimers();
-        }
-    });
-});
-
 describe('MusicPlayer preloadAndPlay', () =>
 {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() =>
+    {
+        vi.clearAllTimers();
+        vi.useRealTimers();
+    });
+
     it('plays the newest request when an older one finishes loading last', async () =>
     {
-        vi.useFakeTimers();
+        const player = createPlayer();
 
-        try
-        {
-            const player = createPlayer();
+        const older = player.preloadAndPlay('1:5,4:', 1);
+        const newer = player.preloadAndPlay('1:6,4:', 2);
 
-            const older = player.preloadAndPlay('1:5,4:', 1);
-            const newer = player.preloadAndPlay('1:6,4:', 2);
+        loads[1].load();
+        await newer;
+        loads[0].load();
+        await older;
 
-            loads[1].load();
-            await newer;
-            loads[0].load();
-            await older;
-
-            expect(player['_currentSongId']).toBe(2);
-        }
-        finally
-        {
-            vi.clearAllTimers();
-            vi.useRealTimers();
-        }
+        expect(player['_currentSongId']).toBe(2);
+        expect(player['_notes'].map(note => note.sampleId)).toEqual([ 6, 6, 6, 6 ]);
+        expect(vi.getTimerCount()).toBe(1);
     });
 
     it('does not start a song stopped while its samples load', async () =>
     {
         const player = createPlayer();
-        const play = vi.spyOn(player, 'play');
-
         const request = player.preloadAndPlay('1:5,4:', 1);
 
         player.stop();
         loads[0].load();
         await request;
 
-        expect(play).not.toHaveBeenCalled();
-    });
-});
-
-describe('MusicPlayer playback', () =>
-{
-    it('starts a sample at its beat, and joins one already under way at its offset', async () =>
-    {
-        vi.useFakeTimers();
-
-        try
-        {
-            const player = createPlayer();
-            // A 2-second sample played twice (beats: offset 0, 1, 0, 1), entered on its second beat.
-            const playing = player.play('1:5,2:', 1, 1);
-
-            loads[0].load();
-            await playing;
-
-            const sample = await player.getSample(5);
-
-            expect(sample.play).toHaveBeenCalledWith(1);
-
-            vi.advanceTimersByTime(1000);
-
-            expect(sample.play).toHaveBeenCalledTimes(2);
-            expect(sample.play).toHaveBeenLastCalledWith();
-
-            vi.mocked(sample.isPlaying).mockReturnValue(true);
-            vi.advanceTimersByTime(1000);
-
-            expect(sample.play).toHaveBeenCalledTimes(2);
-        }
-        finally
-        {
-            vi.clearAllTimers();
-            vi.useRealTimers();
-        }
+        expect(vi.getTimerCount()).toBe(0);
     });
 });

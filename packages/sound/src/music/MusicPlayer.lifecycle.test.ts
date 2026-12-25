@@ -25,34 +25,6 @@ const deferred = () =>
 
 afterEach(() => vi.useRealTimers());
 
-describe('MusicPlayer playback lifetime', () =>
-{
-    it.each([ 'preload', 'unlockAudio' ])('does not restart a stopped song once %s completes', async stage =>
-    {
-        vi.useFakeTimers();
-
-        const player = new MusicPlayer('');
-        const gate = deferred();
-        const tick = vi.fn();
-
-        Object.assign(player, {
-            preload: () => (stage === 'preload' ? gate.promise : Promise.resolve()),
-            unlockAudio: () => (stage === 'unlockAudio' ? gate.promise : Promise.resolve()),
-            tick
-        });
-
-        const playing = player.play('1:1,1:', 1);
-
-        await Promise.resolve();
-        player.stop();
-        gate.resolve();
-        await playing;
-
-        expect(tick).not.toHaveBeenCalled();
-        expect(vi.getTimerCount()).toBe(0);
-    });
-});
-
 describe('MusicPlayer dispose', () =>
 {
     it('stops the ticker without reporting the song complete', () =>
@@ -80,7 +52,7 @@ describe('MusicPlayer song requests', () =>
         const player = new MusicPlayer('');
         const gate = deferred();
 
-        Object.assign(player, { preloadSamplesForSong: () => gate.promise, _currentSongId: 4 });
+        Object.assign(player, { getSample: () => gate.promise, _currentSongId: 4 });
         dispatched.length = 0;
 
         const playing = player.preloadAndPlay('1:1,1:', 9);

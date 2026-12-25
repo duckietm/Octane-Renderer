@@ -13,6 +13,8 @@ export interface MusicSample
     readonly duration: number;
     /** Starts another playback from `offset` seconds; playbacks of one sample may overlap. */
     play(offset?: number): MusicVoice;
+    /** Plays it as a note of the song: starts at `when` and is cut at `until`, both on the audio clock, and follows the song's fades. */
+    schedule(when: number, offset: number, until: number): MusicVoice;
     isPlaying(): boolean;
     /** Stops its playbacks and frees the decoded audio. */
     unload(): void;
@@ -26,6 +28,10 @@ export interface MusicAudio
     stopAll(): void;
     setVolume(volume: number): void;
     getVolume(): number;
+    /** The audio clock, in seconds. */
+    readonly time: number;
+    /** Moves the loudness of scheduled notes from one level to another, 0-1, between two times of the audio clock. */
+    fade(from: number, to: number, start: number, end: number): void;
     readonly unlocked: boolean;
     /** Resumes the output if the browser suspended it; resolves with whether it now runs. */
     unlock(): Promise<boolean>;
@@ -35,13 +41,14 @@ const UNLOCK_EVENTS = [ 'pointerdown', 'touchend', 'click', 'keydown' ];
 
 /**
  * Web Audio output: one context and one master gain for every sample, so a volume change or a stop reaches all of
- * them at once. The context is created on the first load; a browser that starts it suspended is resumed on the next
+ * them at once. Notes of a song pass a second gain first, which carries its fades. The context is created on the first load; a browser that starts it suspended is resumed on the next
  * user gesture, or by unlock().
  */
 export class WebAudioMusicAudio implements MusicAudio
 {
     private _context: AudioContext | null = null;
     private _master: GainNode | null = null;
+    private _songLevel: GainNode | null = null;
     private _volume: number = 1;
     private _voices: Set<AudioBufferSourceNode> = new Set();
 
@@ -78,6 +85,27 @@ export class WebAudioMusicAudio implements MusicAudio
         return this._volume;
     }
 
+    public get time(): number
+    {
+        return (this._context?.currentTime ?? 0);
+    }
+
+    public fade(from: number, to: number, start: number, end: number): void
+    {
+        const level = this._songLevel?.gain;
+
+        if(!level) return;
+
+        level.cancelScheduledValues(start);
+
+        if(end > start)
+        {
+            level.setValueAtTime(from, start);
+            level.linearRampToValueAtTime(to, end);
+        }
+        else level.setValueAtTime(to, start);
+    }
+
     public get unlocked(): boolean
     {
         return (this._context?.state === 'running');
@@ -108,6 +136,8 @@ export class WebAudioMusicAudio implements MusicAudio
         this._master = this._context.createGain();
         this._master.gain.value = this._volume;
         this._master.connect(this._context.destination);
+        this._songLevel = this._context.createGain();
+        this._songLevel.connect(this._master);
 
         if(this._context.state !== 'running') for(const type of UNLOCK_EVENTS) document.addEventListener(type, this.onUserGesture, true);
 
@@ -129,29 +159,33 @@ export class WebAudioMusicAudio implements MusicAudio
         const voices: Set<AudioBufferSourceNode> = new Set();
         let decoded: AudioBuffer | null = buffer;
 
+        const start = (output: GainNode | null, when: number, offset: number, until: number): MusicVoice =>
+        {
+            if(!decoded) return { stop: () => undefined };
+
+            const voice = this.context.createBufferSource();
+
+            voice.buffer = decoded;
+            if(output) voice.connect(output);
+            voice.onended = () =>
+            {
+                voices.delete(voice);
+                this._voices.delete(voice);
+                voice.disconnect();
+            };
+
+            voices.add(voice);
+            this._voices.add(voice);
+            voice.start(when, Math.max(0, Math.min(offset, decoded.duration)));
+            if(Number.isFinite(until)) voice.stop(until);
+
+            return { stop: () => this.stopVoice(voice) };
+        };
+
         return {
             duration: buffer.duration,
-            play: (offset: number = 0) =>
-            {
-                if(!decoded) return { stop: () => undefined };
-
-                const voice = this.context.createBufferSource();
-
-                voice.buffer = decoded;
-                if(this._master) voice.connect(this._master);
-                voice.onended = () =>
-                {
-                    voices.delete(voice);
-                    this._voices.delete(voice);
-                    voice.disconnect();
-                };
-
-                voices.add(voice);
-                this._voices.add(voice);
-                voice.start(0, Math.max(0, Math.min(offset, decoded.duration)));
-
-                return { stop: () => this.stopVoice(voice) };
-            },
+            play: (offset: number = 0) => start(this._master, 0, offset, Infinity),
+            schedule: (when: number, offset: number, until: number) => start(this._songLevel, when, offset, until),
             isPlaying: () => (voices.size > 0),
             unload: () =>
             {

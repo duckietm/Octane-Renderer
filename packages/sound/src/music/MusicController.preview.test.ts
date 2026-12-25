@@ -34,12 +34,13 @@ const setup = () =>
     const player = {
         current: -1,
         setVolume: vi.fn(),
-        preloadAndPlay: async (_data: string, id: number) =>
+        preloadSamplesForSong: vi.fn(async () => undefined),
+        preloadAndPlay: async (_data: string, id: number, ..._rest: unknown[]) =>
         {
             player.current = id;
             played.push(id);
         },
-        stop: () =>
+        stop: (_immediate?: boolean) =>
         {
             const id = player.current;
 
@@ -85,6 +86,43 @@ describe('MusicController with a trax editor preview', () =>
 
         controller.playSong(2, MusicPriorities.PRIORITY_ROOM_PLAYLIST);
         expect(played.at(-1)).toBe(2);
+    });
+});
+
+describe('MusicController song fades', () =>
+{
+    it('hands the fades of a request to the player, and only the room song keeps pace while loading', () =>
+    {
+        const { controller, player } = setup();
+        const play = vi.spyOn(player, 'preloadAndPlay');
+
+        controller.playSong(1, MusicPriorities.PRIORITY_ROOM_PLAYLIST, 4.5, 0, 1, 1);
+        expect(play.mock.lastCall?.slice(1)).toEqual([ 1, expect.closeTo(4.5, 1), 0, { fadeInSeconds: 1, fadeOutSeconds: 1, keepPace: true } ]);
+
+        controller.playSong(2, MusicPriorities.PRIORITY_PURCHASE_PREVIEW, 15, 40, 0, 2);
+        expect(play.mock.lastCall?.slice(1)).toEqual([ 2, expect.closeTo(15, 1), 40, { fadeInSeconds: 0, fadeOutSeconds: 2, keepPace: false } ]);
+    });
+
+    it('cuts the room song off for a preview, and lets it fade when it is stopped', () =>
+    {
+        const { controller, player } = setup();
+        const stop = vi.spyOn(player, 'stop');
+
+        controller.playSong(1, MusicPriorities.PRIORITY_ROOM_PLAYLIST);
+        controller.playSong(2, MusicPriorities.PRIORITY_SONG_PLAY);
+        expect(stop).toHaveBeenLastCalledWith(true);
+
+        controller.stop(MusicPriorities.PRIORITY_SONG_PLAY);
+        expect(stop).toHaveBeenLastCalledWith(false);
+    });
+
+    it('loads the samples of the song that follows', () =>
+    {
+        const { controller, player } = setup();
+
+        controller.addSongInfoRequest(2);
+
+        expect(player.preloadSamplesForSong).toHaveBeenCalledWith('data');
     });
 });
 
