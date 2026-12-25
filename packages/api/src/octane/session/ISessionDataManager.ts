@@ -32,6 +32,7 @@ export interface ISessionDataManager
     hasSecurity(level: number): boolean;
     hasPermission(key: string, fallbackLevel: number): boolean;
     giveRespect(userId: number): void;
+    refundRespect(): void;
     givePetRespect(petId: number): void;
     sendSpecialCommandMessage(text: string, styleId?: number): void;
     ignoreUser(userId: number): void;
