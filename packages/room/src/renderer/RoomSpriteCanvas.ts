@@ -304,8 +304,9 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     {
         const light = this._objectLight;
         const lightDisplay = this._objectLightDisplay;
+        const renderer = GetRenderer();
 
-        if(!light || !lightDisplay) return;
+        if(!light || !lightDisplay || !renderer) return;
 
         const target = this._container.getRoomObject(light.targetInstanceId);
         const centre = target ? this.getObjectScreenPoint(target) : null;
@@ -317,7 +318,7 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
         strengths.clear();
 
-        lightDisplay.drawObjects(GetRenderer(), this.display, this._activeSpriteCount, label =>
+        lightDisplay.drawObjects(renderer, this.display, this._activeSpriteCount, label =>
         {
             if(!centre) return 0;
             if(!light.allObjects) return ((label === targetLabel) ? 1 : 0);
