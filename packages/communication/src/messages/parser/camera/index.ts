@@ -1,4 +1,5 @@
 export * from './CameraPublishStatusMessageParser';
+export * from './CameraPurchaseFailedMessageParser';
 export * from './CameraPurchaseOKMessageParser';
 export * from './CameraSnapshotMessageParser';
 export * from './CameraStorageUrlMessageParser';

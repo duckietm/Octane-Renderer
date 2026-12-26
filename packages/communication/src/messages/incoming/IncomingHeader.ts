@@ -813,4 +813,6 @@ export class IncomingHeader
     public static PRIVATE_MARKETPLACE_OFFERS = 10323;
     // CUSTOM (Polaris hotel livecam)
     public static LIVECAM_STATUS = 10325;
+    /** CUSTOM (Polaris): a photo purchase that did not go through. */
+    public static CAMERA_PURCHASE_FAILED = 10327;
 }

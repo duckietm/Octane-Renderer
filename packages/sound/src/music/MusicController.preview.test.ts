@@ -11,7 +11,10 @@ vi.mock('@octane/events', async importOriginal => ({
 }));
 vi.mock('../GetSoundManager', () => ({ GetSoundManager: () => ({ traxVolume: 1 }) }));
 vi.mock('./JukeboxPlaylistController', () => ({ JukeboxPlaylistController: class
-{} }));
+{
+    public init = vi.fn();
+    public dispose = vi.fn();
+} }));
 
 import { SongDataEntry } from '../common';
 import { MusicController } from './MusicController';
@@ -34,12 +37,13 @@ const setup = () =>
     const player = {
         current: -1,
         setVolume: vi.fn(),
-        preloadAndPlay: async (_data: string, id: number) =>
+        preloadSamplesForSong: vi.fn(async () => undefined),
+        preloadAndPlay: async (_data: string, id: number, ..._rest: unknown[]) =>
         {
             player.current = id;
             played.push(id);
         },
-        stop: () =>
+        stop: (_immediate?: boolean) =>
         {
             const id = player.current;
 
@@ -88,6 +92,43 @@ describe('MusicController with a trax editor preview', () =>
     });
 });
 
+describe('MusicController song fades', () =>
+{
+    it('hands the fades of a request to the player, and only the room song keeps pace while loading', () =>
+    {
+        const { controller, player } = setup();
+        const play = vi.spyOn(player, 'preloadAndPlay');
+
+        controller.playSong(1, MusicPriorities.PRIORITY_ROOM_PLAYLIST, 4.5, 0, 1, 1);
+        expect(play.mock.lastCall?.slice(1)).toEqual([ 1, expect.closeTo(4.5, 1), 0, { fadeInSeconds: 1, fadeOutSeconds: 1, keepPace: true } ]);
+
+        controller.playSong(2, MusicPriorities.PRIORITY_PURCHASE_PREVIEW, 15, 40, 0, 2);
+        expect(play.mock.lastCall?.slice(1)).toEqual([ 2, expect.closeTo(15, 1), 40, { fadeInSeconds: 0, fadeOutSeconds: 2, keepPace: false } ]);
+    });
+
+    it('cuts the room song off for a preview, and lets it fade when it is stopped', () =>
+    {
+        const { controller, player } = setup();
+        const stop = vi.spyOn(player, 'stop');
+
+        controller.playSong(1, MusicPriorities.PRIORITY_ROOM_PLAYLIST);
+        controller.playSong(2, MusicPriorities.PRIORITY_SONG_PLAY);
+        expect(stop).toHaveBeenLastCalledWith(true);
+
+        controller.stop(MusicPriorities.PRIORITY_SONG_PLAY);
+        expect(stop).toHaveBeenLastCalledWith(false);
+    });
+
+    it('loads the samples of the song that follows', () =>
+    {
+        const { controller, player } = setup();
+
+        controller.addSongInfoRequest(2);
+
+        expect(player.preloadSamplesForSong).toHaveBeenCalledWith('data');
+    });
+});
+
 describe('MusicController top request priority', () =>
 {
     it('is the highest priority that still holds a request, not the length of the list', () =>
@@ -102,5 +143,41 @@ describe('MusicController top request priority', () =>
 
         controller.stop(MusicPriorities.PRIORITY_ROOM_PLAYLIST);
         expect(internals.getTopRequestPriority()).toBe(-1);
+    });
+});
+
+describe('MusicController with several jukeboxes in a room', () =>
+{
+    it('keeps the playlist until the last one is gone', () =>
+    {
+        const { controller } = setup();
+        const jukebox = controller as unknown as { onJukeboxInit: (event: object) => void; onJukeboxDispose: (event: object) => void };
+
+        jukebox.onJukeboxInit({ roomId: 1, objectId: 10 });
+
+        const playlist = controller.getRoomItemPlaylist();
+
+        jukebox.onJukeboxInit({ roomId: 1, objectId: 11 });
+        jukebox.onJukeboxDispose({ roomId: 1, objectId: 10 });
+        expect(controller.getRoomItemPlaylist()).toBe(playlist);
+
+        jukebox.onJukeboxDispose({ roomId: 1, objectId: 11 });
+        expect(controller.getRoomItemPlaylist()).toBeUndefined();
+    });
+
+    it('starts afresh in the next room, whatever order the rooms close in', () =>
+    {
+        const { controller } = setup();
+        const jukebox = controller as unknown as { onJukeboxInit: (event: object) => void; onJukeboxDispose: (event: object) => void };
+
+        jukebox.onJukeboxInit({ roomId: 1, objectId: 10 });
+
+        const playlist = controller.getRoomItemPlaylist();
+
+        jukebox.onJukeboxInit({ roomId: 2, objectId: 10 });
+        jukebox.onJukeboxDispose({ roomId: 1, objectId: 10 });
+
+        expect(controller.getRoomItemPlaylist()).toBeDefined();
+        expect(controller.getRoomItemPlaylist()).not.toBe(playlist);
     });
 });

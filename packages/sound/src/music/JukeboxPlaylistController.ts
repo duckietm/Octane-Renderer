@@ -5,11 +5,15 @@ import { GetSoundManager } from '../GetSoundManager';
 import { SongDataEntry } from '../common';
 import { MusicPriorities } from './MusicPriorities';
 
+/** A now playing message this close, in ms, to where the song already is only names its place in the playlist. */
+const SAME_POSITION_MS = 1500;
+
 export class JukeboxPlaylistController implements IPlaylistController
 {
     private _isPlaying = false;
     private _entries: ISongInfo[] = [];
     private _currentSongId: number = -1;
+    private _songStartedAt: number = 0;
     private _missingSongInfo: Set<number> = new Set();
     private _playPosition: number = -1;
     private _disposed: boolean = false;
@@ -54,8 +58,15 @@ export class JukeboxPlaylistController implements IPlaylistController
 
         if(parser.currentSongId >= 0)
         {
-            GetSoundManager().musicController.playSong(parser.currentSongId, MusicPriorities.PRIORITY_ROOM_PLAYLIST, (parser.syncCount / 1000), 0, 1, 1);
-            this._currentSongId = parser.currentSongId;
+            const songStartedAt = Date.now() - parser.syncCount;
+            const isUnderWay = (parser.currentSongId === this._currentSongId) && (Math.abs(songStartedAt - this._songStartedAt) < SAME_POSITION_MS);
+
+            if(!isUnderWay)
+            {
+                GetSoundManager().musicController.playSong(parser.currentSongId, MusicPriorities.PRIORITY_ROOM_PLAYLIST, (parser.syncCount / 1000), 0, 1, 1);
+                this._currentSongId = parser.currentSongId;
+                this._songStartedAt = songStartedAt;
+            }
         }
         else
         {

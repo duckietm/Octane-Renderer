@@ -76,7 +76,7 @@ describe('Collectibles marketplace parsers', () =>
         writer.writeInt(0);
         writer.writeInt(0);
         // A sold offer carries its 64-bit status time; the open offer after it has to stay in step.
-        const soldAt = 1700000000000;
+        const soldAt = 1700000000123;
         writer.writeInt(Math.floor(soldAt / 0x100000000));
         writer.writeInt(soldAt | 0);
         writeNftOffer(writer, 42, 1);

@@ -799,6 +799,14 @@ export class SessionDataManager implements ISessionDataManager
      * Reserve the point immediately — the UI must not offer more than we have —
      * but pace the sends so every one of them is actually accepted.
      */
+    /** Official `SessionDataManager.giveRespectFailed()`: the server refused a respect, so it can be given again. */
+    public refundRespect(): void
+    {
+        this._respectsLeft++;
+
+        this.invalidateUserDataSnapshot();
+    }
+
     public giveRespect(userId: number): void
     {
         if((userId < 0) || (this._respectsLeft <= 0)) return;

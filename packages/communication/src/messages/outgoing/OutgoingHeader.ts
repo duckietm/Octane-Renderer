@@ -856,4 +856,5 @@ export class OutgoingHeader
     public static BUY_NAME_CHANGE = 10318;
     public static MAKE_PRIVATE_MARKETPLACE_OFFER = 10320;
     public static GET_PRIVATE_MARKETPLACE_OFFERS = 10322;
+    public static SET_PET_COMMAND_NAMES = 10324;
 }

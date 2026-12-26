@@ -31,12 +31,21 @@ class FakeAudio implements MusicAudio
                     this.stops++;
                 } };
             },
+            schedule: (): MusicVoice => ({ stop: () => undefined }),
             isPlaying: () => false,
             unload: () => undefined
         };
 
         return Promise.resolve(sample);
     }
+
+    public get time(): number
+    {
+        return 0;
+    }
+
+    public fade(): void
+    {}
 
     public stopAll(): void
     {}

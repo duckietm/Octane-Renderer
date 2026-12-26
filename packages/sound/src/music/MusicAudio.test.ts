@@ -11,6 +11,8 @@ class FakeSource
     public stop = vi.fn();
 }
 
+const createFakeGain = () => ({ gain: { value: 1, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn() }, connect: vi.fn() });
+
 class FakeContext
 {
     public static last: FakeContext;
@@ -19,7 +21,9 @@ class FakeContext
     public currentTime = 0;
     public destination = {};
     public sources: FakeSource[] = [];
-    public gain = { gain: { value: 1, setValueAtTime: vi.fn() }, connect: vi.fn() };
+    public gain = createFakeGain();
+    public songLevel = createFakeGain();
+    private _gains = [ this.gain, this.songLevel ];
     public resume = vi.fn(async () =>
     {
         this.state = 'running';
@@ -33,7 +37,7 @@ class FakeContext
 
     public createGain()
     {
-        return this.gain;
+        return this._gains.shift();
     }
 
     public createBufferSource()
@@ -146,5 +150,34 @@ describe('WebAudioMusicAudio', () =>
 
         expect(FakeContext.last.sources).toHaveLength(1);
         expect(FakeContext.last.sources[0].stop).toHaveBeenCalledOnce();
+    });
+
+    it('plays the notes of a song through the gain that fades, cut off at their end', async () =>
+    {
+        const audio = new WebAudioMusicAudio(fetchOk);
+
+        audio.fade(1, 0, 0, 1);
+
+        const sample = await audio.load('a.mp3');
+        const context = FakeContext.last;
+
+        context.currentTime = 7;
+        expect(audio.time).toBe(7);
+
+        sample.schedule(8, 0.5, 9);
+        sample.schedule(9, 0, Infinity);
+
+        expect(context.sources[0].connect).toHaveBeenCalledWith(context.songLevel);
+        expect(context.sources[0].start).toHaveBeenCalledWith(8, 0.5);
+        expect(context.sources[0].stop).toHaveBeenCalledWith(9);
+        expect(context.sources[1].stop).not.toHaveBeenCalled();
+        expect(context.songLevel.connect).toHaveBeenCalledWith(context.gain);
+
+        audio.fade(0.4, 0, 10, 12);
+
+        expect(context.songLevel.gain.cancelScheduledValues).toHaveBeenCalledWith(10);
+        expect(context.songLevel.gain.setValueAtTime).toHaveBeenLastCalledWith(0.4, 10);
+        expect(context.songLevel.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0, 12);
+        expect(context.gain.gain.setValueAtTime).not.toHaveBeenCalled();
     });
 });

@@ -22,6 +22,7 @@ export class UserSettingsParser implements IMessageParser
     private _profileVisible: boolean = true;
     private _wiredMenuPreferences: string = '';
     private _volumeWired: number = 100;
+    private _chatFontSize: number = -1;
 
     public flush(): boolean
     {
@@ -45,6 +46,7 @@ export class UserSettingsParser implements IMessageParser
         this._profileVisible = true;
         this._wiredMenuPreferences = '';
         this._volumeWired = 100;
+        this._chatFontSize = -1;
 
         return true;
     }
@@ -76,8 +78,10 @@ export class UserSettingsParser implements IMessageParser
         this._profileVisible = wrapper.bytesAvailable ? wrapper.readBoolean() : true;
         // The wired menu preferences the server stored ("menu,inspect,playtest,showAll,style"), or ''.
         this._wiredMenuPreferences = wrapper.bytesAvailable ? wrapper.readString() : '';
-        // The WIRED volume (official `wiredVolume`, the last field); full volume when the server does not say.
+        /* The WIRED volume (official `wiredVolume`); full volume when the server does not say. */
         this._volumeWired = wrapper.bytesAvailable ? wrapper.readInt() : 100;
+        /* The chat text size, 0-4; -1 while the player never picked one or the server does not say. */
+        this._chatFontSize = wrapper.bytesAvailable ? wrapper.readInt() : -1;
 
         return true;
     }
@@ -106,6 +110,12 @@ export class UserSettingsParser implements IMessageParser
     public get volumeWired(): number
     {
         return this._volumeWired;
+    }
+
+    /** The chat text size (AIR chatFontSizeMode, 0-4), or -1 when none is stored. */
+    public get chatFontSize(): number
+    {
+        return this._chatFontSize;
     }
 
     public get oldChat(): boolean

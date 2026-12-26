@@ -1,4 +1,4 @@
-import { inflate, inflateRaw } from 'pako';
+import { inflateBytes, inflateRawBytes } from './CompressedBytes';
 
 /**
  * Habbo's .hab asset bundle (the HTML5 client's replacement for .swf):
@@ -122,7 +122,7 @@ const checkedEntry = (entry: HabIndexEntry, bytes: Uint8Array): HabBundleEntry =
 /** Reads every entry of a .hab bundle; every length is checked, so a damaged file fails loudly. */
 export const readHabBundle = (buffer: ArrayBuffer): HabBundleContents =>
 {
-    const layout = readHabLayout(buffer, stored => inflate(stored));
+    const layout = readHabLayout(buffer, inflateBytes);
 
     const entries = layout.entries.map(entry =>
     {
@@ -137,11 +137,11 @@ export const readHabBundle = (buffer: ArrayBuffer): HabBundleContents =>
 /**
  * The same as {@link readHabBundle}, but larger compressed entries are inflated by the browser's own
  * DecompressionStream, off the script's thread, and all entries at once. Where that stream is missing or
- * refuses an entry (a raw deflate stream), the entry is inflated by pako as before.
+ * refuses an entry (a raw deflate stream), the entry is inflated in script as before.
  */
 export const readHabBundleAsync = async (buffer: ArrayBuffer): Promise<HabBundleContents> =>
 {
-    const layout = readHabLayout(buffer, stored => inflate(stored));
+    const layout = readHabLayout(buffer, inflateBytes);
 
     const entries = await Promise.all(layout.entries.map(async entry =>
     {
@@ -153,7 +153,7 @@ export const readHabBundleAsync = async (buffer: ArrayBuffer): Promise<HabBundle
     return { name: layout.name, entries };
 };
 
-/** Smaller entries inflate faster in pako than through a stream. */
+/** Smaller entries inflate faster in script than through a stream. */
 export const HAB_NATIVE_INFLATE_MIN_BYTES = 4096;
 
 const inflateEntryAsync = async (stored: Uint8Array): Promise<Uint8Array> =>
@@ -168,7 +168,7 @@ const inflateEntryAsync = async (stored: Uint8Array): Promise<Uint8Array> =>
         }
         catch
         {
-            // Not a zlib stream, or the browser refused it: pako below.
+            // Not a zlib stream, or the browser refused it: the script inflater below.
         }
     }
 
@@ -180,10 +180,10 @@ const inflateEntry = (stored: Uint8Array): Uint8Array =>
 {
     try
     {
-        return inflate(stored);
+        return inflateBytes(stored);
     }
     catch
     {
-        return inflateRaw(stored);
+        return inflateRawBytes(stored);
     }
 };

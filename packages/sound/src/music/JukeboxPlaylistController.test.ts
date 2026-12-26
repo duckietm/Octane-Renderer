@@ -5,7 +5,9 @@ import { JukeboxPlaylistController } from './JukeboxPlaylistController';
 const state = vi.hoisted(() => ({
     songs: new Map<number, any>(),
     dispatched: [] as string[],
-    requestSongInfoWithoutSamples: null as any
+    requestSongInfoWithoutSamples: null as any,
+    playSong: null as any,
+    addSongInfoRequest: null as any
 }));
 
 vi.mock('@octane/communication', () => ({
@@ -45,7 +47,10 @@ vi.mock('../GetSoundManager', () => ({
     GetSoundManager: () => ({
         musicController: {
             getSongInfo: (id: number) => state.songs.get(id) ?? null,
-            requestSongInfoWithoutSamples: state.requestSongInfoWithoutSamples
+            requestSongInfoWithoutSamples: state.requestSongInfoWithoutSamples,
+            playSong: state.playSong,
+            addSongInfoRequest: state.addSongInfoRequest,
+            stop: () => undefined
         }
     })
 }));
@@ -68,6 +73,8 @@ beforeEach(() =>
     state.songs.clear();
     state.dispatched.length = 0;
     state.requestSongInfoWithoutSamples = vi.fn();
+    state.playSong = vi.fn();
+    state.addSongInfoRequest = vi.fn();
 });
 
 describe('JukeboxPlaylistController disk list', () =>
@@ -123,5 +130,42 @@ describe('JukeboxPlaylistController disk list', () =>
 
         expect(state.dispatched).toEqual([]);
         expect(controller.getEntry(0)?.id).toBe(2);
+    });
+});
+
+describe('JukeboxPlaylistController now playing', () =>
+{
+    const nowPlaying = (controller: JukeboxPlaylistController, currentSongId: number, currentPosition: number, syncCount: number, nextSongId: number = -1) =>
+        (controller as any).onNowPlayingMessageEvent({ getParser: () => ({ currentSongId, currentPosition, nextSongId, nextPosition: 0, syncCount }) });
+
+    it('keeps the music going when the song only moved in the playlist', () =>
+    {
+        const controller = new JukeboxPlaylistController();
+
+        nowPlaying(controller, 7, 2, 30_000);
+        nowPlaying(controller, 7, 1, 30_400);
+
+        expect(state.playSong).toHaveBeenCalledOnce();
+        expect(state.playSong).toHaveBeenCalledWith(7, 0, 30, 0, 1, 1);
+        expect(controller.playPosition).toBe(1);
+    });
+
+    it('starts the same song again when the playlist comes round to it', () =>
+    {
+        const controller = new JukeboxPlaylistController();
+
+        nowPlaying(controller, 7, 0, 30_000);
+        nowPlaying(controller, 7, 0, 0);
+        nowPlaying(controller, -1, -1, 0);
+        nowPlaying(controller, 7, 0, 0);
+
+        expect(state.playSong).toHaveBeenCalledTimes(3);
+    });
+
+    it('asks for the song that follows ahead of time', () =>
+    {
+        nowPlaying(new JukeboxPlaylistController(), 7, 0, 0, 9);
+
+        expect(state.addSongInfoRequest).toHaveBeenCalledWith(9);
     });
 });

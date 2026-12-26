@@ -1,7 +1,10 @@
-import { deflate } from 'pako';
+import { deflateSync } from 'node:zlib';
 import { Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { OctaneBundle } from './OctaneBundle';
+
+// Node's own zlib packs the fixtures, so the reader is checked against a library it shares no code with.
+const deflate = (bytes: Uint8Array): Uint8Array => new Uint8Array(deflateSync(bytes));
 
 interface BundleEntry
 {

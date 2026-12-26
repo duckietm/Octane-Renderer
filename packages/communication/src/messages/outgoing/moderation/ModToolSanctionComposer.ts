@@ -4,9 +4,9 @@ export class ModToolSanctionComposer implements IMessageComposer<ConstructorPara
 {
     private _data: ConstructorParameters<typeof ModToolSanctionComposer>;
 
-    constructor(userId: number, sanctionLevelId: number, categoryId: number)
+    constructor(issueId: number, accountId: number, topicId: number)
     {
-        this._data = [userId, sanctionLevelId, categoryId];
+        this._data = [issueId, accountId, topicId];
     }
 
     public getMessageArray()

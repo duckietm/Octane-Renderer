@@ -9,6 +9,7 @@ import { TraxData } from '../trax/TraxData';
 import { JukeboxPlaylistController } from './JukeboxPlaylistController';
 import { MusicPlayer } from './MusicPlayer';
 import { MusicPriorities } from './MusicPriorities';
+import { TRAX_BAR_SECONDS } from './TraxTimeline';
 
 export class MusicController implements IMusicController
 {
@@ -33,6 +34,9 @@ export class MusicController implements IMusicController
     private _previewing: boolean = false;
     private _requestNumberPlaying: number = -1;
     private _roomItemPlaylist: IPlaylistController | undefined;
+    private _jukeboxRoomId: number = -1;
+    /** The jukeboxes and sound machines of the room: a room from before sound machines played holds several. */
+    private _jukeboxObjectIds: Set<number> = new Set();
     private _musicPlayer: MusicPlayer | undefined;
 
     private _songIdPlaying: number = -1;
@@ -44,8 +48,6 @@ export class MusicController implements IMusicController
     {
         this.onJukeboxInit = this.onJukeboxInit.bind(this);
         this.onJukeboxDispose = this.onJukeboxDispose.bind(this);
-        this.onSoundMachineInit = this.onSoundMachineInit.bind(this);
-        this.onSoundMachineDispose = this.onSoundMachineDispose.bind(this);
 
         this.onTraxSongComplete = this.onTraxSongComplete.bind(this);
     }
@@ -63,8 +65,6 @@ export class MusicController implements IMusicController
 
         GetEventDispatcher().addEventListener(RoomObjectSoundMachineEvent.JUKEBOX_INIT, this.onJukeboxInit);
         GetEventDispatcher().addEventListener(RoomObjectSoundMachineEvent.JUKEBOX_DISPOSE, this.onJukeboxDispose);
-        GetEventDispatcher().addEventListener(RoomObjectSoundMachineEvent.SOUND_MACHINE_INIT, this.onSoundMachineInit);
-        GetEventDispatcher().addEventListener(RoomObjectSoundMachineEvent.SOUND_MACHINE_DISPOSE, this.onSoundMachineDispose);
         GetEventDispatcher().addEventListener(SoundManagerEvent.TRAX_SONG_COMPLETE, this.onTraxSongComplete);
     }
 
@@ -142,6 +142,7 @@ export class MusicController implements IMusicController
     /**
      * Plays a raw trax song-data string directly, bypassing the song-id
      * machinery — used by the trax editor to audition unsaved compositions.
+     * The start is counted in song units of two seconds, as the editor draws them.
      */
     public async previewTraxData(songData: string, startPosSeconds: number = 0): Promise<void>
     {
@@ -156,12 +157,12 @@ export class MusicController implements IMusicController
         this._previewing = true;
 
         this._musicPlayer?.setVolume(GetSoundManager().traxVolume);
-        await this._musicPlayer?.preloadAndPlay(songData, -1, Math.max(0, startPosSeconds), -1);
+        await this._musicPlayer?.preloadAndPlay(songData, -1, Math.max(0, startPosSeconds) * (TRAX_BAR_SECONDS / 2), -1);
     }
 
     public stopPreview(): void
     {
-        this._musicPlayer?.stop();
+        this._musicPlayer?.stop(true);
     }
 
     /** Auditions a single sample once (trax editor sample buttons). */
@@ -176,9 +177,18 @@ export class MusicController implements IMusicController
         this._musicPlayer?.stopSampleOnce();
     }
 
+    /** Asks for a song that plays soon: its info, and its samples as soon as that is known. */
     public addSongInfoRequest(songId: number): void
     {
-        this.requestSong(songId, true);
+        const song = this.getSongDataEntry(songId);
+
+        if(song) this.preloadSamples(song);
+        else this.requestSong(songId, true);
+    }
+
+    private preloadSamples(song: SongDataEntry): void
+    {
+        this._musicPlayer?.preloadSamplesForSong(song.songData).catch(error => OctaneLogger.warn('song ' + song.id + ' was not loaded ahead', error));
     }
 
     public requestSongInfoWithoutSamples(songId: number): void
@@ -213,8 +223,6 @@ export class MusicController implements IMusicController
 
         GetEventDispatcher().removeEventListener(RoomObjectSoundMachineEvent.JUKEBOX_INIT, this.onJukeboxInit);
         GetEventDispatcher().removeEventListener(RoomObjectSoundMachineEvent.JUKEBOX_DISPOSE, this.onJukeboxDispose);
-        GetEventDispatcher().removeEventListener(RoomObjectSoundMachineEvent.SOUND_MACHINE_INIT, this.onSoundMachineInit);
-        GetEventDispatcher().removeEventListener(RoomObjectSoundMachineEvent.SOUND_MACHINE_DISPOSE, this.onSoundMachineDispose);
         GetEventDispatcher().removeEventListener(SoundManagerEvent.TRAX_SONG_COMPLETE, this.onTraxSongComplete);
 
         // The player's one-second ticker kept running, and kept the song playing, after the controller was gone.
@@ -223,6 +231,7 @@ export class MusicController implements IMusicController
 
         // The jukebox playlist kept its packet listeners, and the requests of the old session stayed queued.
         this.disposeRoomPlaylist();
+        this._jukeboxObjectIds.clear();
         this._songRequestList = [];
         this._requestedSongs.clear();
         this._songRequestSentAt.clear();
@@ -322,11 +331,6 @@ export class MusicController implements IMusicController
 
             if(!songAvailable)
             {
-                if(!areSamplesRequested)
-                {
-                    //_local_9 = this._soundManager.loadTraxSong(_local_6.id, _local_6.data);
-                }
-
                 const songInfoEntry: SongDataEntry = new SongDataEntry(song.id, song.length, song.name, song.creator, song.data);
                 this._availableSongs.set(song.id, songInfoEntry);
 
@@ -336,6 +340,7 @@ export class MusicController implements IMusicController
                 {
                     this.playSongObject(topRequestPriotityIndex, songId);
                 }
+                else if(areSamplesRequested) this.preloadSamples(songInfoEntry);
                 GetEventDispatcher().dispatchEvent(new SongInfoReceivedEvent(SongInfoReceivedEvent.SIR_TRAX_SONG_INFO_RECEIVED, song.id));
                 // Re-announce the inventory as each missing name lands, not only once all have: one that never arrives must not hold back the rest.
                 if(this._diskInventoryMissingData.delete(song.id))
@@ -433,6 +438,8 @@ export class MusicController implements IMusicController
 
     private requestSong(songId: number, arg2: boolean): void
     {
+        if(arg2 && (this._requestedSongs.get(songId) === false)) this._requestedSongs.set(songId, true);
+
         const sentAt = this._songRequestSentAt.get(songId);
         // A request lost on a dropped socket, or a song the server did not answer for, may be asked again later.
         const unanswered = (sentAt !== undefined)
@@ -465,15 +472,6 @@ export class MusicController implements IMusicController
             this.addSongInfoRequest(songId);
             return false;
         }
-        /* if(_local_3.soundObject == null)
-        {
-            _local_3.soundObject = this._soundManager.loadTraxSong(_local_3.id, _local_3.songData);
-        }
-        const _local_4:IHabboSound = _local_3.soundObject;
-        if(!_local_4.ready)
-        {
-            return false;
-        } */
         return true;
     }
 
@@ -501,7 +499,7 @@ export class MusicController implements IMusicController
             return false;
         }
         let stopped = false;
-        if(this.stopSongAtPriority(this._priorityPlaying))
+        if(this.stopSongAtPriority(this._priorityPlaying, (priority > MusicPriorities.PRIORITY_ROOM_PLAYLIST)))
         {
             stopped = true;
         }
@@ -517,6 +515,8 @@ export class MusicController implements IMusicController
         this._musicPlayer?.setVolume(GetSoundManager().traxVolume);
         let startPos = MusicController.SKIP_POSITION_SET;
         let playLength = 0;
+        let fadeInSeconds = 0;
+        let fadeOutSeconds = 0;
 
         const songRequestData = this.getSongStartRequest(priority);
 
@@ -524,6 +524,8 @@ export class MusicController implements IMusicController
         {
             startPos = songRequestData.startPos;
             playLength = songRequestData.playLength;
+            fadeInSeconds = songRequestData.fadeInSeconds;
+            fadeOutSeconds = songRequestData.fadeOutSeconds;
         }
         if(startPos >= (songData.length / 1000))
         {
@@ -534,14 +536,6 @@ export class MusicController implements IMusicController
             startPos = 0;
         }
 
-        startPos = Math.trunc(startPos);
-        /*
-        _local_5.fadeInSeconds = _local_8;
-        _local_5.fadeOutSeconds = _local_9;
-        _local_5.position = _local_6;
-        _local_5.play(_local_7);
-        */
-
         this._previewing = false;
         this._priorityPlaying = priority;
         this._requestNumberPlaying = this.getSongRequestCountAtPriority(priority);
@@ -550,7 +544,7 @@ export class MusicController implements IMusicController
         {
             this.notifySongPlaying(songData);
         }
-        this._musicPlayer?.preloadAndPlay(songData.songData, songData.id, startPos, playLength).catch(error => OctaneLogger.error('failed to play song ' + songData.id, error));
+        this._musicPlayer?.preloadAndPlay(songData.songData, songData.id, startPos, playLength, { fadeInSeconds, fadeOutSeconds, keepPace: (priority === MusicPriorities.PRIORITY_ROOM_PLAYLIST) }).catch(error => OctaneLogger.error('failed to play song ' + songData.id, error));
         if(priority > MusicPriorities.PRIORITY_ROOM_PLAYLIST)
         {
             GetEventDispatcher().dispatchEvent(new NowPlayingEvent(NowPlayingEvent.NPE_USER_PLAY_SONG, priority, songData.id, -1));
@@ -658,43 +652,43 @@ export class MusicController implements IMusicController
         this._songRequestCountsPerPriority[priority] = (this._songRequestCountsPerPriority[priority] + 1);
     }
 
-    private stopSongAtPriority(priority: number): boolean
+    /** Ends the song of a priority, after its fade-out unless a preview takes over (`immediate`). */
+    private stopSongAtPriority(priority: number, immediate: boolean = false): boolean
     {
         if(((priority === this._priorityPlaying) && (this._priorityPlaying >= 0)))
         {
             const songIdAtPriority = this.getSongIdPlayingAtPriority(priority);
             if(songIdAtPriority >= 0)
             {
-                //this.stopSongDataEntry(_local_3);
-                this._musicPlayer?.stop();
+                this._musicPlayer?.stop(immediate);
                 return true;
             }
         }
         return false;
     }
 
-    private onSoundMachineInit(event: Event): void
+    private onJukeboxInit(event: RoomObjectSoundMachineEvent): void
     {
-        this.disposeRoomPlaylist();
-        //this._roomItemPlaylist = (new SoundMachinePlayListController(this._soundManager, this, this._events) as IPlaylistController);
-    }
+        if(event.roomId !== this._jukeboxRoomId) this._jukeboxObjectIds.clear();
 
-    private onSoundMachineDispose(event: Event): void
-    {
-        this.disposeRoomPlaylist();
-    }
+        this._jukeboxRoomId = event.roomId;
+        this._jukeboxObjectIds.add(event.objectId);
 
-    private onJukeboxInit(event: Event): void
-    {
+        if(this._roomItemPlaylist && (this._jukeboxObjectIds.size > 1)) return;
+
         this.disposeRoomPlaylist();
         this._roomItemPlaylist = (new JukeboxPlaylistController());
         this._roomItemPlaylist.init();
         GetCommunication().connection.send(new GetNowPlayingMessageComposer());
     }
 
-    private onJukeboxDispose(event: Event): void
+    private onJukeboxDispose(event: RoomObjectSoundMachineEvent): void
     {
-        this.disposeRoomPlaylist();
+        if(event.roomId !== this._jukeboxRoomId) return;
+
+        this._jukeboxObjectIds.delete(event.objectId);
+
+        if(!this._jukeboxObjectIds.size) this.disposeRoomPlaylist();
     }
 
     private disposeRoomPlaylist(): void

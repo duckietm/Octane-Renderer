@@ -18,3 +18,16 @@ describe('SessionDataManager UI flags', () =>
         expect(send).toHaveBeenCalledTimes(3);
     });
 });
+
+describe('SessionDataManager respect', () =>
+{
+    it('gives a refused respect back', () =>
+    {
+        const manager = new SessionDataManager();
+        const before = manager.getUserDataSnapshot().respectsLeft;
+
+        manager.refundRespect();
+
+        expect(manager.getUserDataSnapshot().respectsLeft).toBe(before + 1);
+    });
+});

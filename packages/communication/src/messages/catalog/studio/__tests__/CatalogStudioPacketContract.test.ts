@@ -1,5 +1,5 @@
+import { gzipSync } from 'node:zlib';
 import { BinaryReader, BinaryWriter } from '@octane/utils';
-import { gzip } from 'pako';
 import { describe, expect, it } from 'vitest';
 import { OctaneMessages } from '../../../../OctaneMessages';
 import { IncomingHeader } from '../../../incoming/IncomingHeader';
@@ -16,7 +16,7 @@ import { CatalogStudioHistoryMessageParser } from '../../../parser/catalog/studi
 import { CatalogStudioDocumentResultMessageParser } from '../../../parser/catalog/studio/CatalogStudioDocumentResultMessageParser';
 import { CatalogStudioSessionMessageParser } from '../../../parser/catalog/studio/CatalogStudioSessionMessageParser';
 import { CatalogStudioValidationMessageParser } from '../../../parser/catalog/studio/CatalogStudioValidationMessageParser';
-import { CATALOG_STUDIO_DOCUMENT_ENCODING, decodeCatalogStudioDocument, encodeCatalogStudioDocument } from '../CatalogStudioDocumentWireCodec';
+import { CATALOG_STUDIO_DOCUMENT_ENCODING, CATALOG_STUDIO_DOCUMENT_MAX_BYTES, decodeCatalogStudioDocument, encodeCatalogStudioDocument } from '../CatalogStudioDocumentWireCodec';
 
 class TestWrapper
 {
@@ -122,6 +122,16 @@ describe('catalog studio packet contract', () =>
         expect(decodeCatalogStudioDocument(encoded.encoding, encoded.chunks)).toBe(document);
     });
 
+    it('reads a document another gzip packed, and refuses one that inflates past the size limit', () =>
+    {
+        const chunksOf = (bytes: Uint8Array): string[] => gzipSync(bytes).toString('base64').match(/.{1,32767}/g) ?? [];
+
+        expect(decodeCatalogStudioDocument(CATALOG_STUDIO_DOCUMENT_ENCODING, chunksOf(new TextEncoder().encode('UPDATE catalog_pages SET caption = \'Rari\';'))))
+            .toBe('UPDATE catalog_pages SET caption = \'Rari\';');
+        expect(() => decodeCatalogStudioDocument(CATALOG_STUDIO_DOCUMENT_ENCODING, chunksOf(new Uint8Array(CATALOG_STUDIO_DOCUMENT_MAX_BYTES + 1))))
+            .toThrow('Catalog Studio SQL document exceeds the decompressed size limit.');
+    });
+
     it('parses the direct-live manager session', () =>
     {
         const pages = [{
@@ -131,7 +141,7 @@ describe('catalog studio packet contract', () =>
             pageHeadline: '', pageTeaser: '', pageSpecial: '', pageText1: '', pageText2: '',
             pageTextDetails: '', pageTextTeaser: '', roomId: 0, includes: ''
         }];
-        const encodedPages = Buffer.from(gzip(JSON.stringify(pages))).toString('base64');
+        const encodedPages = gzipSync(JSON.stringify(pages)).toString('base64');
         const writer = new BinaryWriter();
         writer.writeInt(1); writer.writeInt(1); writer.writeInt(7);
         writer.writeString('2026-08-02T10:00:00Z'); writer.writeString('2026-08-02T10:05:00Z');

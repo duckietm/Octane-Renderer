@@ -98,6 +98,12 @@ export class ChatRecordData
         return this.getInt('messageId');
     }
 
+    /** Where a forum message is in its thread, counted from 0. */
+    public get messageIndex(): number
+    {
+        return this.getInt('messageIndex');
+    }
+
     private getInt(key: string): number
     {
         const value = this._context.get(key);
