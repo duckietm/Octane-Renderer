@@ -34,6 +34,9 @@ export class MusicController implements IMusicController
     private _previewing: boolean = false;
     private _requestNumberPlaying: number = -1;
     private _roomItemPlaylist: IPlaylistController | undefined;
+    private _jukeboxRoomId: number = -1;
+    /** The jukeboxes and sound machines of the room: a room from before sound machines played holds several. */
+    private _jukeboxObjectIds: Set<number> = new Set();
     private _musicPlayer: MusicPlayer | undefined;
 
     private _songIdPlaying: number = -1;
@@ -228,6 +231,7 @@ export class MusicController implements IMusicController
 
         // The jukebox playlist kept its packet listeners, and the requests of the old session stayed queued.
         this.disposeRoomPlaylist();
+        this._jukeboxObjectIds.clear();
         this._songRequestList = [];
         this._requestedSongs.clear();
         this._songRequestSentAt.clear();
@@ -663,17 +667,28 @@ export class MusicController implements IMusicController
         return false;
     }
 
-    private onJukeboxInit(event: Event): void
+    private onJukeboxInit(event: RoomObjectSoundMachineEvent): void
     {
+        if(event.roomId !== this._jukeboxRoomId) this._jukeboxObjectIds.clear();
+
+        this._jukeboxRoomId = event.roomId;
+        this._jukeboxObjectIds.add(event.objectId);
+
+        if(this._roomItemPlaylist && (this._jukeboxObjectIds.size > 1)) return;
+
         this.disposeRoomPlaylist();
         this._roomItemPlaylist = (new JukeboxPlaylistController());
         this._roomItemPlaylist.init();
         GetCommunication().connection.send(new GetNowPlayingMessageComposer());
     }
 
-    private onJukeboxDispose(event: Event): void
+    private onJukeboxDispose(event: RoomObjectSoundMachineEvent): void
     {
-        this.disposeRoomPlaylist();
+        if(event.roomId !== this._jukeboxRoomId) return;
+
+        this._jukeboxObjectIds.delete(event.objectId);
+
+        if(!this._jukeboxObjectIds.size) this.disposeRoomPlaylist();
     }
 
     private disposeRoomPlaylist(): void

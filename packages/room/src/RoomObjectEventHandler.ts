@@ -329,12 +329,6 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
             case RoomObjectFurnitureActionEvent.ENTER_ONEWAYDOOR:
                 this.onRoomObjectFurnitureActionEvent((event), roomId);
                 return;
-            case RoomObjectFurnitureActionEvent.SOUND_MACHINE_INIT:
-            case RoomObjectFurnitureActionEvent.SOUND_MACHINE_START:
-            case RoomObjectFurnitureActionEvent.SOUND_MACHINE_STOP:
-            case RoomObjectFurnitureActionEvent.SOUND_MACHINE_DISPOSE:
-                this.handleObjectSoundMachineEvent(event, roomId);
-                return;
             case RoomObjectFurnitureActionEvent.JUKEBOX_INIT:
             case RoomObjectFurnitureActionEvent.JUKEBOX_START:
             case RoomObjectFurnitureActionEvent.JUKEBOX_MACHINE_STOP:
@@ -1052,38 +1046,6 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
         if(!event) return;
 
         this.useObject(roomId, event.object.id, event.object.type, event.type);
-    }
-
-    private handleObjectSoundMachineEvent(event: RoomObjectEvent, roomId: number): void
-    {
-        if(!event) return;
-
-        const objectCategory = this._roomEngine.getRoomObjectCategoryForType(event.objectType);
-        const selectedData = this.getSelectedRoomObjectData(roomId);
-
-        if(selectedData)
-        {
-            if((selectedData.category === objectCategory) && (selectedData.id === event.objectId))
-            {
-                if(selectedData.operation === RoomObjectOperationType.OBJECT_PLACE) return;
-            }
-        }
-
-        switch(event.type)
-        {
-            case RoomObjectFurnitureActionEvent.SOUND_MACHINE_INIT:
-                GetEventDispatcher().dispatchEvent(new RoomObjectSoundMachineEvent(RoomObjectSoundMachineEvent.SOUND_MACHINE_INIT, roomId, event.objectId, objectCategory));
-                return;
-            case RoomObjectFurnitureActionEvent.SOUND_MACHINE_START:
-                GetEventDispatcher().dispatchEvent(new RoomObjectSoundMachineEvent(RoomObjectSoundMachineEvent.SOUND_MACHINE_SWITCHED_ON, roomId, event.objectId, objectCategory));
-                return;
-            case RoomObjectFurnitureActionEvent.SOUND_MACHINE_STOP:
-                GetEventDispatcher().dispatchEvent(new RoomObjectSoundMachineEvent(RoomObjectSoundMachineEvent.SOUND_MACHINE_SWITCHED_OFF, roomId, event.objectId, objectCategory));
-                return;
-            case RoomObjectFurnitureActionEvent.SOUND_MACHINE_DISPOSE:
-                GetEventDispatcher().dispatchEvent(new RoomObjectSoundMachineEvent(RoomObjectSoundMachineEvent.SOUND_MACHINE_DISPOSE, roomId, event.objectId, objectCategory));
-                return;
-        }
     }
 
     private handleObjectJukeboxEvent(event: RoomObjectEvent, roomId: number): void

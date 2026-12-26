@@ -11,7 +11,10 @@ vi.mock('@octane/events', async importOriginal => ({
 }));
 vi.mock('../GetSoundManager', () => ({ GetSoundManager: () => ({ traxVolume: 1 }) }));
 vi.mock('./JukeboxPlaylistController', () => ({ JukeboxPlaylistController: class
-{} }));
+{
+    public init = vi.fn();
+    public dispose = vi.fn();
+} }));
 
 import { SongDataEntry } from '../common';
 import { MusicController } from './MusicController';
@@ -140,5 +143,41 @@ describe('MusicController top request priority', () =>
 
         controller.stop(MusicPriorities.PRIORITY_ROOM_PLAYLIST);
         expect(internals.getTopRequestPriority()).toBe(-1);
+    });
+});
+
+describe('MusicController with several jukeboxes in a room', () =>
+{
+    it('keeps the playlist until the last one is gone', () =>
+    {
+        const { controller } = setup();
+        const jukebox = controller as unknown as { onJukeboxInit: (event: object) => void; onJukeboxDispose: (event: object) => void };
+
+        jukebox.onJukeboxInit({ roomId: 1, objectId: 10 });
+
+        const playlist = controller.getRoomItemPlaylist();
+
+        jukebox.onJukeboxInit({ roomId: 1, objectId: 11 });
+        jukebox.onJukeboxDispose({ roomId: 1, objectId: 10 });
+        expect(controller.getRoomItemPlaylist()).toBe(playlist);
+
+        jukebox.onJukeboxDispose({ roomId: 1, objectId: 11 });
+        expect(controller.getRoomItemPlaylist()).toBeUndefined();
+    });
+
+    it('starts afresh in the next room, whatever order the rooms close in', () =>
+    {
+        const { controller } = setup();
+        const jukebox = controller as unknown as { onJukeboxInit: (event: object) => void; onJukeboxDispose: (event: object) => void };
+
+        jukebox.onJukeboxInit({ roomId: 1, objectId: 10 });
+
+        const playlist = controller.getRoomItemPlaylist();
+
+        jukebox.onJukeboxInit({ roomId: 2, objectId: 10 });
+        jukebox.onJukeboxDispose({ roomId: 1, objectId: 10 });
+
+        expect(controller.getRoomItemPlaylist()).toBeDefined();
+        expect(controller.getRoomItemPlaylist()).not.toBe(playlist);
     });
 });
