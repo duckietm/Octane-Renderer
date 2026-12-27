@@ -602,6 +602,7 @@ export class OutgoingHeader
     public static GET_GUIDE_REPORTING_STATUS = 3786;
     public static GET_PENDING_CALLS_FOR_HELP = 3267;
     public static GET_QUIZ_QUESTIONS = 1296;
+    public static GUIDE_ADVERTISEMENT_READ = 2084;
     public static GUIDE_SESSION_CREATE = 3338;
     public static GUIDE_SESSION_FEEDBACK = 477;
     public static GUIDE_SESSION_GET_REQUESTER_ROOM = 1052;

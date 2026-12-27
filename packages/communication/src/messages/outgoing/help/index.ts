@@ -15,6 +15,7 @@ export * from './GetFaqTextMessageComposer';
 export * from './GetGuideReportingStatusMessageComposer';
 export * from './GetPendingCallsForHelpMessageComposer';
 export * from './GetQuizQuestionsComposer';
+export * from './GuideAdvertisementReadMessageComposer';
 export * from './GuideSessionCreateMessageComposer';
 export * from './GuideSessionFeedbackMessageComposer';
 export * from './GuideSessionGetRequesterRoomMessageComposer';

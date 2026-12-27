@@ -568,6 +568,7 @@ import {
     GuideOnDutyStatusMessageEvent,
     GuideReportingStatusMessageEvent,
     GuideSessionAttachedMessageEvent,
+    GuideAdvertisementReadMessageComposer,
     GuideSessionCreateMessageComposer,
     GuideSessionDetachedMessageEvent,
     GuideSessionEndedMessageEvent,
@@ -2626,6 +2627,7 @@ export class OctaneMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.GET_GUIDE_REPORTING_STATUS, GetGuideReportingStatusMessageComposer);
         this._composers.set(OutgoingHeader.GET_PENDING_CALLS_FOR_HELP, GetPendingCallsForHelpMessageComposer);
         this._composers.set(OutgoingHeader.GET_QUIZ_QUESTIONS, GetQuizQuestionsComposer);
+        this._composers.set(OutgoingHeader.GUIDE_ADVERTISEMENT_READ, GuideAdvertisementReadMessageComposer);
         this._composers.set(OutgoingHeader.GUIDE_SESSION_CREATE, GuideSessionCreateMessageComposer);
         this._composers.set(OutgoingHeader.GUIDE_SESSION_FEEDBACK, GuideSessionFeedbackMessageComposer);
         this._composers.set(OutgoingHeader.GUIDE_SESSION_GET_REQUESTER_ROOM, GuideSessionGetRequesterRoomMessageComposer);

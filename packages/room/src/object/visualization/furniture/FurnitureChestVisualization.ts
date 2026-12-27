@@ -1,6 +1,7 @@
 import { RoomObjectVariable } from '@octane/api';
 import { Assets, Texture } from 'pixi.js';
 import { GetRoomEngine } from '../../../GetRoomEngine';
+import { createChestIconTexture, OUTLINE_SIZE } from './ChestIconOutline';
 import { FurnitureAnimatedVisualization } from './FurnitureAnimatedVisualization';
 
 /**
@@ -149,21 +150,25 @@ export class FurnitureChestVisualization extends FurnitureAnimatedVisualization
         return Math.min(Math.max(alpha, farAlpha), nearAlpha);
     }
 
-    /** `visuals` entries look like `isWallItem,typeId[,extra]`, the way the official writes them. */
+    /**
+     * `visuals` entries look like `isWallItem,typeId[,extra]`, the way the official writes them. The extra is a
+     * poster's number, which picks its own picture.
+     */
     private async loadIcon(entry: string, index: number): Promise<void>
     {
         const parts = entry.split(',');
         const wallItem = parts[0] === 'true';
         const typeId = parseInt(parts[1], 10);
+        const extra = parts[2] ?? '';
 
         if(isNaN(typeId) || (typeId <= 0) || !this.asset) return;
 
         const roomEngine = GetRoomEngine();
-        const url = wallItem ? roomEngine?.getFurnitureWallIconUrl(typeId) : roomEngine?.getFurnitureFloorIconUrl(typeId);
+        const url = wallItem ? roomEngine?.getFurnitureWallIconUrl(typeId, extra) : roomEngine?.getFurnitureFloorIconUrl(typeId);
 
         if(!url) return;
 
-        const name = `chest_icon_${ wallItem ? 'w' : 'f' }_${ typeId }`;
+        const name = `chest_icon_${ wallItem ? 'w' : 'f' }_${ typeId }${ extra ? `_${ extra }` : '' }`;
 
         if(FurnitureChestVisualization._failedIcons.has(name)) return;
 
@@ -184,7 +189,10 @@ export class FurnitureChestVisualization extends FurnitureAnimatedVisualization
 
                 if(!this.asset) return;
 
-                this.asset.addAsset(name, texture, true, 0, 0, false, false);
+                const outlined = createChestIconTexture(texture);
+                const offset = outlined ? -OUTLINE_SIZE : 0;
+
+                this.asset.addAsset(name, outlined ?? texture, true, offset, offset, false, false);
             }
         }
         catch
@@ -202,8 +210,9 @@ export class FurnitureChestVisualization extends FurnitureAnimatedVisualization
 
         if(icon && asset)
         {
-            icon.width = asset.width;
-            icon.height = asset.height;
+            /** The outline sits around the icon, so the icon itself is placed by its own size. */
+            icon.width = asset.width + (asset.x * 2);
+            icon.height = asset.height + (asset.y * 2);
         }
 
         this._iconAssetNames[index] = name;

@@ -2,10 +2,11 @@ import { IMessageDataWrapper, IMessageParser } from '@octane/api';
 
 /**
  * Something happened to a chest its owner asked to hear about.
- * Wire layout: int chestId, int reason, string chestName, string actorName, int amount.
+ * Wire layout: int chestId, int reason, string chestName, string actorName, int amount[, int roomId].
  *
  * The chest's name travels with it because this is read somewhere else -- the owner may be in another
- * room entirely, where "your chest" needs to say which one.
+ * room entirely, where "your chest" needs to say which one. The room id at the end is 0 when the room is unknown, and
+ * an older server leaves it out.
  */
 export class ChestNotificationMessageParser implements IMessageParser
 {
@@ -20,6 +21,7 @@ export class ChestNotificationMessageParser implements IMessageParser
     private _chestName: string = '';
     private _actorName: string = '';
     private _amount: number = 0;
+    private _roomId: number = 0;
 
     public flush(): boolean
     {
@@ -28,6 +30,7 @@ export class ChestNotificationMessageParser implements IMessageParser
         this._chestName = '';
         this._actorName = '';
         this._amount = 0;
+        this._roomId = 0;
 
         return true;
     }
@@ -39,6 +42,11 @@ export class ChestNotificationMessageParser implements IMessageParser
         this._chestName = wrapper.readString();
         this._actorName = wrapper.readString();
         this._amount = wrapper.readInt();
+        this._roomId = 0;
+
+        if(!wrapper.bytesAvailable) return true;
+
+        this._roomId = wrapper.readInt();
 
         return true;
     }
@@ -62,5 +70,10 @@ export class ChestNotificationMessageParser implements IMessageParser
     public get amount(): number
     {
         return this._amount;
+    }
+    /** The room the chest stands in, 0 when it is unknown. */
+    public get roomId(): number
+    {
+        return this._roomId;
     }
 }
