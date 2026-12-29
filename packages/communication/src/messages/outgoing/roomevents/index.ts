@@ -29,6 +29,7 @@ export * from './WiredVariableHoldersRequestComposer';
 export * from './WiredVariableHashesComposer';
 export * from './WiredAllVariablesRequestComposer';
 export * from './WiredGetVariablesForObjectComposer';
+export * from './WiredObjectVariableChangeComposer';
 export * from './WiredGenerateWebApiKeyComposer';
 export * from './WiredLeaderboardSubscribeComposer';
 export * from './WiredLinkCreateNetworkComposer';

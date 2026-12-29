@@ -43,9 +43,9 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
     private _roomScale: number = 0;
     private _colorBackgroundOnly: boolean = true;
     private _color: number = 0xFFFFFF;
-    private _redColor: number = 0xFFFFFF;
-    private _greenColor: number = 0xFFFFFF;
-    private _blueColor: number = 0xFFFFFF;
+    private _redColor: number = 0xFF;
+    private _greenColor: number = 0xFF;
+    private _blueColor: number = 0xFF;
     private _wallType: string | null = null;
     private _floorType: string | null = null;
     private _landscapeType: string | null = null;
