@@ -12,6 +12,8 @@ export interface WiredFilterOptions
     scale?: [number, number, number];
     offset?: [number, number, number];
     alpha?: number;
+    /** A glow along the inside of the edges after all that, 4 px wide at strength 4, as a Flash inner GlowFilter draws it. */
+    innerGlow?: ColorSource | null;
 }
 
 export class WiredFilter extends Filter
@@ -24,6 +26,7 @@ export class WiredFilter extends Filter
         scale: [ 1, 1, 1 ],
         offset: [ 0, 0, 0 ],
         alpha: 1,
+        innerGlow: null,
     };
 
     // uMix, uReplaceLine, uScale, uOffset and uAlpha are set once, when the filter is made; only the
@@ -35,7 +38,8 @@ export class WiredFilter extends Filter
         uReplaceLine: number,
         uScale: Float32Array,
         uOffset: Float32Array,
-        uAlpha: number
+        uAlpha: number,
+        uGlow: Float32Array
     };
 
     private _lineColor!: Color;
@@ -49,7 +53,7 @@ export class WiredFilter extends Filter
             vertex: `in vec2 aPosition;
             out vec2 vTextureCoord;
             
-            uniform vec4 uInputSize;
+            uniform highp vec4 uInputSize;
             uniform vec4 uOutputFrame;
             uniform vec4 uOutputTexture;
             
@@ -85,6 +89,29 @@ export class WiredFilter extends Filter
             uniform vec3 uScale;
             uniform vec3 uOffset;
             uniform float uAlpha;
+            uniform vec4 uGlow;
+            uniform highp vec4 uInputSize;
+            uniform highp vec4 uInputClamp;
+
+            float coverage(vec2 coord) {
+                if(any(lessThan(coord, uInputClamp.xy)) || any(greaterThan(coord, uInputClamp.zw))) return 0.0;
+
+                return texture(uTexture, coord).a * uAlpha;
+            }
+
+            float innerGlow() {
+                float open = 0.0;
+
+                for(int y = -2; y <= 2; y++) {
+                    for(int x = -2; x <= 2; x++) {
+                        float weight = ((x == -2 || x == 2) ? 0.5 : 1.0) * ((y == -2 || y == 2) ? 0.5 : 1.0);
+
+                        open += weight * (1.0 - coverage(vTextureCoord + vec2(float(x), float(y)) * uInputSize.zw));
+                    }
+                }
+
+                return clamp(open / 16.0 * 4.0, 0.0, 1.0);
+            }
 
             void main(void) {
                 vec4 currentColor = texture(uTexture, vTextureCoord);
@@ -105,6 +132,8 @@ export class WiredFilter extends Filter
 
                 rgb = clamp(rgb * uScale + uOffset, 0.0, 1.0);
 
+                if(uGlow.a > 0.5) rgb = mix(rgb, uGlow.rgb, innerGlow());
+
                 float alpha = currentColor.a * uAlpha;
 
                 finalColor = vec4(rgb * alpha, alpha);
@@ -124,7 +153,8 @@ export class WiredFilter extends Filter
                     uReplaceLine: { value: options.replaceLine ? 1 : 0, type: 'f32' },
                     uScale: { value: new Float32Array(options.scale ?? [ 1, 1, 1 ]), type: 'vec3<f32>' },
                     uOffset: { value: new Float32Array(options.offset ?? [ 0, 0, 0 ]), type: 'vec3<f32>' },
-                    uAlpha: { value: options.alpha, type: 'f32' }
+                    uAlpha: { value: options.alpha, type: 'f32' },
+                    uGlow: { value: new Float32Array(options.innerGlow == null ? [ 0, 0, 0, 0 ] : new Color(options.innerGlow).toArray()), type: 'vec4<f32>' }
                 },
             },
         });

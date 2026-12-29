@@ -52,6 +52,16 @@ export class FurnitureStackingHeightMap implements IFurnitureStackingHeightMap
         if(this.validPosition(x, y)) this._heights[((y * this._width) + x)] = height;
     }
 
+    public getStackingBlocked(x: number, y: number): boolean
+    {
+        return ((this.validPosition(x, y)) ? this._isNotStackable[((y * this._width) + x)] : false);
+    }
+
+    public getIsRoomTile(x: number, y: number): boolean
+    {
+        return ((this.validPosition(x, y)) ? this._isRoomTile[((y * this._width) + x)] : false);
+    }
+
     public setStackingBlocked(x: number, y: number, isNotStackable: boolean): void
     {
         if(this.validPosition(x, y)) this._isNotStackable[((y * this._width) + x)] = isNotStackable;

@@ -8,13 +8,15 @@ export interface IWiredPermanentVariable extends IWiredVariableStorage
     variableId: string;
 }
 
-/** The entity type of a Habbo: the one whose list carries no owner. */
+/** The entity types of a holder; a Habbo's list is the one that carries no owner. */
 export const WIRED_PERMANENT_VARIABLES_ENTITY_HABBO = 1;
+export const WIRED_PERMANENT_VARIABLES_ENTITY_PET = 2;
+export const WIRED_PERMANENT_VARIABLES_ENTITY_BOT = 4;
 
 /**
  * Official AIR `WiredUserPermanentVariablesList` (2933): one holder and the permanent variables it holds.
- * AIR adds an owner (id, name, figure) after the figure for an entity that is not a Habbo; the server lists every
- * holder as a Habbo, so that block is never sent and is not read here.
+ * An entity that is not a Habbo (a pet or a bot) also carries its owner: id, name and figure. The entity id is the
+ * server's holder key, negative for pets and bots.
  */
 export class WiredUserPermanentVariablesListParser implements IMessageParser
 {
@@ -22,6 +24,9 @@ export class WiredUserPermanentVariablesListParser implements IMessageParser
     private _entityId: number = 0;
     private _entityName: string = '';
     private _entityFigure: string = '';
+    private _ownerId: number = 0;
+    private _ownerName: string = '';
+    private _ownerFigure: string = '';
     private _variables: IWiredPermanentVariable[] = [];
 
     public flush(): boolean
@@ -30,6 +35,9 @@ export class WiredUserPermanentVariablesListParser implements IMessageParser
         this._entityId = 0;
         this._entityName = '';
         this._entityFigure = '';
+        this._ownerId = 0;
+        this._ownerName = '';
+        this._ownerFigure = '';
         this._variables = [];
 
         return true;
@@ -43,6 +51,13 @@ export class WiredUserPermanentVariablesListParser implements IMessageParser
         this._entityId = wrapper.readInt();
         this._entityName = wrapper.readString();
         this._entityFigure = wrapper.readString();
+
+        if(this._entityType !== WIRED_PERMANENT_VARIABLES_ENTITY_HABBO)
+        {
+            this._ownerId = wrapper.readInt();
+            this._ownerName = wrapper.readString();
+            this._ownerFigure = wrapper.readString();
+        }
 
         this._variables = [];
 
@@ -81,6 +96,21 @@ export class WiredUserPermanentVariablesListParser implements IMessageParser
     public get entityFigure(): string
     {
         return this._entityFigure;
+    }
+
+    public get ownerId(): number
+    {
+        return this._ownerId;
+    }
+
+    public get ownerName(): string
+    {
+        return this._ownerName;
+    }
+
+    public get ownerFigure(): string
+    {
+        return this._ownerFigure;
     }
 
     public get variables(): IWiredPermanentVariable[]

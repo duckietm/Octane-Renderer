@@ -1,6 +1,6 @@
 import { BinaryReader, BinaryWriter } from '@octane/utils';
 import { describe, expect, it } from 'vitest';
-import { WIRED_PERMANENT_VARIABLE_ACTION_CREATE, WiredPermanentVariableSetComposer, WiredPermanentVariablesRequestComposer, WiredVariableDeleteAllHoldersComposer } from '../../outgoing/roomevents';
+import { WIRED_PERMANENT_VARIABLE_ACTION_CREATE, WiredObjectVariableChangeComposer, WiredPermanentVariableSetComposer, WiredPermanentVariablesRequestComposer, WiredVariableDeleteAllHoldersComposer } from '../../outgoing/roomevents';
 import { WiredPermanentVariableResultParser } from './WiredPermanentVariableResultParser';
 import { WiredUserPermanentVariablesListParser } from './WiredUserPermanentVariablesListParser';
 
@@ -67,6 +67,21 @@ describe('official permanent variable messages', () =>
         ]);
     });
 
+    it('reads the owner of a pet or a bot', () =>
+    {
+        const writer = new BinaryWriter();
+        writer.writeInt(2).writeInt(-14).writeString('Rex').writeString('0 1 ffffff').writeInt(7).writeString('dave').writeString('hr-1').writeInt(1);
+        variable(writer, 'user:10', 5);
+
+        const parser = new WiredUserPermanentVariablesListParser();
+        parser.flush();
+        parser.parse(wrapper(writer));
+
+        expect(parser.entityId).toBe(-14);
+        expect([ parser.ownerId, parser.ownerName, parser.ownerFigure ]).toEqual([ 7, 'dave', 'hr-1' ]);
+        expect(parser.variables.map(entry => entry.value)).toEqual([ 5 ]);
+    });
+
     it('reads the result', () =>
     {
         const parser = new WiredPermanentVariableResultParser();
@@ -82,6 +97,7 @@ describe('official permanent variable messages', () =>
     {
         expect(new WiredPermanentVariablesRequestComposer(1, 7).getMessageArray()).toEqual([ 1, 7 ]);
         expect(new WiredPermanentVariableSetComposer(1, 7, 'user:10', 5, WIRED_PERMANENT_VARIABLE_ACTION_CREATE).getMessageArray()).toEqual([ 1, 7, 'user:10', 5, 1 ]);
+        expect(new WiredObjectVariableChangeComposer(0, 501, '-110', 3, 0).getMessageArray()).toEqual([ 0, 501, '-110', 3, 0 ]);
         expect(new WiredVariableDeleteAllHoldersComposer('user:10').getMessageArray()).toEqual([ 'user:10' ]);
     });
 });

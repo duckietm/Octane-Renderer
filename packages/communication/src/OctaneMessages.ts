@@ -1312,6 +1312,7 @@ import {
     WiredFurniVisualizationStateEvent,
     WiredGenerateWebApiKeyComposer,
     WiredGetVariablesForObjectComposer,
+    WiredObjectVariableChangeComposer,
     WiredLabelSaveSettingsComposer,
     WiredLabelSaveTextComposer,
     WiredLabelsEvent,
@@ -3001,6 +3002,7 @@ export class OctaneMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.WIRED_VARIABLE_HASHES, WiredVariableHashesComposer);
         this._composers.set(OutgoingHeader.WIRED_ALL_VARIABLES_REQUEST, WiredAllVariablesRequestComposer);
         this._composers.set(OutgoingHeader.WIRED_GET_VARIABLES_FOR_OBJECT, WiredGetVariablesForObjectComposer);
+        this._composers.set(OutgoingHeader.WIRED_OBJECT_VARIABLE_CHANGE, WiredObjectVariableChangeComposer);
         this._composers.set(OutgoingHeader.WIRED_GENERATE_WEB_API_KEY, WiredGenerateWebApiKeyComposer);
         this._composers.set(OutgoingHeader.TRANSLATION_LANGUAGES_REQUEST, TranslationLanguagesRequestComposer);
         this._composers.set(OutgoingHeader.TRANSLATION_TEXT_REQUEST, TranslationTextRequestComposer);

@@ -46,6 +46,9 @@ export class RoomMessageHandler
     private _roomEngine: IRoomCreator | null = null;
     private _planeParser: RoomPlaneParser | null = new RoomPlaneParser();
     private _latestEntryTileEvent: RoomEntryTileMessageEvent | null = null;
+    private _serverFloor: FloorHeightMapMessageParser | null = null;
+    private _serverStackingMap: FurnitureStackingHeightMap | null = null;
+    private _previewFloor: FloorHeightMapMessageParser | null = null;
     private _messageEvents: IMessageEvent[] = [];
     // Wired transparency and highlight for objects that are not in the room yet, applied when they are added.
     private _pendingWiredEffects = new Map<string, Map<string, RoomObjectUpdateMessage>>();
@@ -165,6 +168,9 @@ export class RoomMessageHandler
         this._connection = null;
         this._roomEngine = null;
         this._latestEntryTileEvent = null;
+        this._serverFloor = null;
+        this._serverStackingMap = null;
+        this._previewFloor = null;
         this._activeWiredUserMovements.clear();
         this._activeRoomUserWalks.clear();
         this._jumpingUnitIds.clear();
@@ -193,6 +199,9 @@ export class RoomMessageHandler
         this._currentRoomId = id;
         this._catchUp = null;
         this._latestEntryTileEvent = null;
+        this._serverFloor = null;
+        this._serverStackingMap = null;
+        this._previewFloor = null;
         this._pendingWiredEffects.clear();
         this._activeWiredUserMovements.clear();
         this._activeRoomUserWalks.clear();
@@ -213,6 +222,9 @@ export class RoomMessageHandler
         this._currentRoomId = 0;
         this._catchUp = null;
         this._latestEntryTileEvent = null;
+        this._serverFloor = null;
+        this._serverStackingMap = null;
+        this._previewFloor = null;
         this._pendingWiredEffects.clear();
         this._activeWiredUserMovements.clear();
         this._activeRoomUserWalks.clear();
@@ -365,6 +377,8 @@ export class RoomMessageHandler
 
         if(!roomMap) return;
 
+        this._serverFloor = parser;
+        this._previewFloor = null;
         this._roomEngine.createRoomInstance(this._currentRoomId, roomMap);
     }
 
@@ -401,6 +415,10 @@ export class RoomMessageHandler
         return true;
     }
 
+    /**
+     * The stacking heights for a floor plan that is only drawn here. The server's map holds the top of the furni on each tile, so
+     * each tile keeps what stands on it above its new floor, and the server's own plan gives back exactly the server's map.
+     */
     private _rebuildFurnitureStackingMap(parser: FloorHeightMapMessageParser): void
     {
         if(!this._roomEngine) return;
@@ -408,29 +426,26 @@ export class RoomMessageHandler
         const width = parser.width;
         const height = parser.height;
         const heightMap = new FurnitureStackingHeightMap(width, height);
-        const BLOCKED = FloorHeightMapMessageParser.TILE_BLOCKED;
+        const server = this._serverStackingMap;
+        const serverFloor = this._serverFloor;
 
-        let y = 0;
-
-        while(y < height)
+        for(let y = 0; y < height; y++)
         {
-            let x = 0;
-
-            while(x < width)
+            for(let x = 0; x < width; x++)
             {
                 const tileHeight = parser.getHeight(x, y);
-                const isRoomTile = (tileHeight !== BLOCKED);
+                const isRoomTile = (tileHeight !== FloorHeightMapMessageParser.TILE_BLOCKED);
+                const oldFloor = (serverFloor && (x < serverFloor.width) && (y < serverFloor.height)) ? serverFloor.getHeight(x, y) : FloorHeightMapMessageParser.TILE_BLOCKED;
+                const isKept = (isRoomTile && !!server && server.getIsRoomTile(x, y) && (oldFloor !== FloorHeightMapMessageParser.TILE_BLOCKED));
+                const above = (isKept && server) ? (server.getTileHeight(x, y) - oldFloor) : 0;
 
-                heightMap.setTileHeight(x, y, isRoomTile ? tileHeight : 0);
-                heightMap.setStackingBlocked(x, y, false);
+                heightMap.setTileHeight(x, y, isRoomTile ? (tileHeight + above) : 0);
+                heightMap.setStackingBlocked(x, y, (isKept && server) ? server.getStackingBlocked(x, y) : false);
                 heightMap.setIsRoomTile(x, y, isRoomTile);
-
-                x++;
             }
-
-            y++;
         }
 
+        this._previewFloor = parser;
         this._roomEngine.setFurnitureStackingHeightMap(this._currentRoomId, heightMap);
         this._roomEngine.refreshTileObjectMap(this._currentRoomId, 'RoomMessageHandler.applyFloorModelLocally');
     }
@@ -566,6 +581,8 @@ export class RoomMessageHandler
             y++;
         }
 
+        this._serverStackingMap = heightMap;
+        this._previewFloor = null;
         this._roomEngine.setFurnitureStackingHeightMap(this._currentRoomId, heightMap);
     }
 
@@ -577,7 +594,8 @@ export class RoomMessageHandler
 
         if(!parser) return;
 
-        const heightMap = this._roomEngine.getFurnitureStackingHeightMap(this._currentRoomId);
+        const previewFloor = this._previewFloor;
+        const heightMap = (previewFloor && this._serverStackingMap) ? this._serverStackingMap : this._roomEngine.getFurnitureStackingHeightMap(this._currentRoomId);
 
         if(!heightMap) return;
 
@@ -588,7 +606,8 @@ export class RoomMessageHandler
             heightMap.setIsRoomTile(parser.x, parser.y, parser.isRoomTile());
         }
 
-        this._roomEngine.refreshTileObjectMap(this._currentRoomId, 'RoomMessageHandler.onRoomHeightMapUpdateEvent()');
+        if(previewFloor) this._rebuildFurnitureStackingMap(previewFloor);
+        else this._roomEngine.refreshTileObjectMap(this._currentRoomId, 'RoomMessageHandler.onRoomHeightMapUpdateEvent()');
     }
 
     private onRoomThicknessEvent(event: RoomVisualizationSettingsEvent): void

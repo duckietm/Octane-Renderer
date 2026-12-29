@@ -408,6 +408,7 @@ export class OutgoingHeader
     public static WIRED_VARIABLE_HASHES = 1497;
     public static WIRED_ALL_VARIABLES_REQUEST = 1735;
     public static WIRED_GET_VARIABLES_FOR_OBJECT = 3661;
+    public static WIRED_OBJECT_VARIABLE_CHANGE = 3978;
     public static WIRED_GENERATE_WEB_API_KEY = 2819;
     public static TRANSLATION_LANGUAGES_REQUEST = 10032;
     public static TRANSLATION_TEXT_REQUEST = 10033;
