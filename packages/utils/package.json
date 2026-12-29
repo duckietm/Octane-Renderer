@@ -11,7 +11,7 @@
   "dependencies": {
     "@octane/api": "1.0.0",
     "fflate": "^0.8.4",
-    "pixi.js": "^8.23.0",
+    "pixi.js": "^8.24.0",
     "strip-json-comments": "^5.1.0"
   },
   "devDependencies": {
